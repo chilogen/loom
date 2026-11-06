@@ -1,0 +1,39 @@
+---
+title: Deliverable status, creation and gate fields go through loom commands
+trigger:
+  events: [tool]
+  tools: [write, edit]
+  paths: ['.ledger/pipeline/**', '**/.ledger/pipeline/**', 'pipeline/**']
+deliver:
+  as: block
+topic: loom.ledger
+examples:
+  - expect: hit
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/tasks/TASK-0003-dash.md], content: "status: review"}
+  - expect: hit
+    event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/threads/THREAD-0009-x.md], content: "---\nid: THREAD-0009\nstatus: sketch\n---\n"}
+  - expect: miss
+    event: {kind: tool, tool: edit, effect: edit, paths: [game/player.gd], content: "status: review"}
+---
+```python3 jitr-judge
+import json, os, re, sys
+ev = json.load(sys.stdin)
+ev = ev.get("event", ev)
+FIELDS = {{gate_fields|py}}
+base = ev.get("root") or ev.get("cwd") or os.getcwd()
+content = ev.get("content") or ""
+new = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", content, re.M))
+for raw in ev.get("paths") or []:
+    p = raw if os.path.isabs(raw) else os.path.join(base, raw)
+    if not p.endswith(".md") or "pipeline" not in p.split(os.sep):
+        continue
+    if not os.path.isfile(p):
+        sys.exit(0 if "status" in new else 1)              # a deliverable created by hand
+    head = open(p, encoding="utf-8").read().split("\n---\n", 1)[0]
+    cur = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", head, re.M))
+    for k in ["status", *FIELDS]:
+        if new.get(k) and new[k] != cur.get(k):
+            sys.exit(0)                                     # changed the status, or filled in a human gate field on someone's behalf
+sys.exit(1)
+```
+Deliverable status transitions, creation and human gate fields (approved_by, triaged_by, decided_by) go through commands: `./loom set <ID> status=…`, `./loom new <kind> "<title>"`, which check entry conditions and run hooks. The body can be edited directly, leaving these frontmatter items as they are.

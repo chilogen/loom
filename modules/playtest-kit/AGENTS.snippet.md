@@ -1,0 +1,1 @@
+**Playtests (playtest-kit)**: prepare a playtest with `./loom guide playtest-prep` (in Claude Code, `/loom-playtest-prep <BUILD-ID>`); organize notes with `./loom guide playtest-notes`, only categorizing, never rewriting meaning, keeping playtesters' own words in quotes.

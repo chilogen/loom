@@ -1,0 +1,61 @@
+name = "branching"
+version = "0.2.0"
+summary = "one branch per thread: thread/* and task/* grow from main and merge back into main when the thread closes; state belongs to the ledger, branches only carry output"
+requires = ["core"]
+docs = ["README.md"]
+setup = "suggest protecting main on GitHub (taking only merges from ./loom finish)"
+gitignore = [".worktrees/"]
+
+[config]
+main = "main"
+remote = "origin"
+push = true
+worktrees = ".worktrees"   # worktrees of parallel tasks live inside the main repository, where jitr rules apply too
+verify = ""                # optional: project command run on the branch to be merged before merging into main (such as tests); non-zero refuses
+prepare = ""               # optional: the project command run in the worktree after ./loom start checks it out (dependency install, engine import, etc.); runs on every start, must be repeatable
+
+[[commands]]
+name = "start"
+run = "{python} {module}/tools/flow.py start"
+description = "start a thread or a task: `./loom start <ID> [--as <role>] [--worktree] [--takeover]` (for a task, adding --as claims it; --takeover takes over a task suspected interrupted, listing the progress, commits and uncommitted changes the predecessor left)"
+
+[[commands]]
+name = "finish"
+run = "{python} {module}/tools/flow.py finish"
+description = "merge: task → its thread (tasks only from feedback → main); thread → main, closing the thread. Fix tasks first fold in fixup commits and check each FB has exactly one commit; changing team-wide conventions needs human confirmation. If conditions aren't met it tells you what's missing"
+
+[[commands]]
+name = "drop"
+run = "{python} {module}/tools/flow.py drop"
+description = "archive a thread the human dropped (dropped/parked) or a cancelled task: the branch is saved as a tag, then deleted"
+
+[[commands]]
+name = "pluck"
+run = "{python} {module}/tools/flow.py pluck"
+description = "`./loom pluck <TASK-ID> <BUILD-ID>#FB-n --why \"<review comment>\"`: during review, pull a failing FB out of a fix batch — remove its commit, send the FB back to to-fix, and merge the rest as usual"
+
+[[commands]]
+name = "branches"
+run = "{python} {module}/tools/flow.py branches"
+description = "main and in-progress branches, with their deliverables"
+
+[[commands]]
+name = "release"
+run = "{python} {module}/tools/flow.py release"
+description = "`./loom release <version> <BUILD-ID>`: tag a build that has been playtested, fully triaged and has no critical feedback as a version"
+
+[[commands]]
+name = "branch-guard"
+run = "{python} {module}/tools/flow.py guard"
+description = "script judgments for jitr rules"
+hidden = true
+
+[[hooks]]
+on = "check"
+run = "{python} {module}/tools/flow.py hook-check"
+description = "every commit on main maps to a deliverable ID"
+
+[[hooks]]
+on = "build:ready"
+run = "{python} {module}/tools/flow.py hook-build-ready"
+description = "builds must come from commits on main"

@@ -1,0 +1,244 @@
+# core — Loom's skeleton: one thread through three loops, two human gates, core Agent roles and rules.
+# It is itself a module, in exactly the same format as .loom/modules/* and project/extensions/*.
+# For the module format see .loom/core/docs/20-modules.md
+
+name = "core"
+version = "0.2.0"
+summary = "skeleton: a thread (THREAD) runs through ideation → production → playtest, with tasks (TASK) and builds (BUILD) attached to the thread"
+docs = ["docs/00-overview.md"]
+gitignore = [".ledger/", ".loom/**/__pycache__/"]   # written into the project .gitignore's managed block; caches the framework itself produces are ignored by the framework
+
+[config]
+# Line budget for files every session must read: the context an Agent needs to finish one thing doesn't grow as the project grows.
+# md_budget is enforced by rule loom.doc-budget at write time; agents_md_budget is checked on the generated AGENTS.md by ./loom check.
+md_budget = { "project/vision.md" = 80, "project/tech-stack.md" = 150, "project/AGENTS.project.md" = 60 }
+agents_md_budget = 120
+# How long a claimed task may go quiet (ledger writes, branch commits, workspace changes all count) before it's listed as "suspected interrupted" and can be taken over with --takeover
+stale_after_hours = 2
+# Team-wide conventions: changing them needs human confirmation (field convention_by, checked by ./loom finish before merging; rule loom.conventions reminds at write time)
+conventions = ["project/AGENTS.project.md", "project/tech-stack.md", "project/extensions/*/rules/**"]
+
+# ------------------------------------------------------------------ deliverable kinds
+# thread: the full record of a feature from idea to closing the thread. Stage = which section it has reached.
+[[kinds]]
+name = "thread"
+prefix = "THREAD"
+dir = "pipeline/threads"
+template = "templates/thread.md"
+loop = "ideation→production"
+statuses = ["sketch", "prototype", "review", "production", "done", "parked", "dropped"]
+terminal = ["done", "parked", "dropped"]
+no_open_questions = ["review", "production"]    # in these statuses ## Open questions must be empty
+required = { parked = ["decided_by"], dropped = ["decided_by"] }
+required_sections = { review = ["@spec"], production = ["@spec"] }
+
+# Task: the smallest unit that can be claimed in parallel. Only two kinds of basis: a finalized thread, or triaged feedback (from BUILD-x#FB-n; one task may bundle several).
+[[kinds]]
+name = "task"
+prefix = "TASK"
+dir = "pipeline/tasks"
+template = "templates/task.md"
+loop = "production"
+statuses = ["todo", "doing", "blocked", "review", "done", "cancelled"]
+terminal = ["done", "cancelled"]
+from_prefixes = ["THREAD", "BUILD"]
+claimable = true
+enums = { lane = ["game", "tool", "asset", "infra"] }
+required = { doing = ["owner"], blocked = ["blocked_reason"] }
+required_sections = { review = ["@evidence"], done = ["@evidence"] }   # fix tasks also need one @fixes line per FB (built into core)
+
+# Build: a playable version; playtest logs and feedback are written in it. Problem reports from ./loom report also attach to builds (a build can sit at ready with to-fix items).
+[[kinds]]
+name = "build"
+prefix = "BUILD"
+dir = "pipeline/builds"
+template = "templates/build.md"
+loop = "production→playtest"
+statuses = ["building", "ready", "broken", "feedback", "triaged"]
+terminal = ["triaged", "broken"]
+required_sections = { feedback = ["@sessions", "@feedback"] }
+
+# Snag: a gap in the framework itself — somewhere you can't proceed without reading .loom/. Written as a handoff document to upstream Loom; the human decides whether to hand it over.
+[[kinds]]
+name = "snag"
+prefix = "SNAG"
+dir = "pipeline/snags"
+template = "templates/snag.md"
+loop = "framework"
+statuses = ["open", "sent", "fixed", "dropped"]
+terminal = ["fixed", "dropped"]
+required = { sent = ["sent_to"] }
+required_sections = { open = ["@doing", "@need", "@gap"], sent = ["@doing", "@need", "@tried", "@gap", "@proposal", "@accept"] }
+
+[[kinds]]
+name = "decision"
+prefix = "ADR"
+dir = "pipeline/decisions"
+template = "templates/decision.md"
+loop = "*"
+statuses = ["proposed", "accepted", "superseded"]
+terminal = ["accepted", "superseded"]
+required = { accepted = ["decided_by"] }        # decisions are signed off by humans
+
+# ------------------------------------------------------------------ entries
+# Content in a block, one per line, read back by programs. The same format is used both for writing (./loom add) and reading (check / export).
+# {id} auto-numbered by prefix, {n} row number auto-incremented, {date} defaults to today; [?…] is an optional fragment; routed means the line may end with "→ destination".
+[[entries]]
+kind = "thread"
+name = "tuning"
+label = "Tuning"
+anchor = "proto.tuning"
+line = "| {n} | {date} | {change} | {said} |"
+
+[[entries]]
+kind = "thread"
+name = "fr"
+label = "Functional requirements"
+anchor = "spec.fr"
+prefix = "FR"
+line = "- {id}: {text}"
+
+[[entries]]
+kind = "thread"
+name = "ac"
+label = "Acceptance criteria"
+anchor = "spec.ac"
+prefix = "AC"
+line = "- {id}: {text}"
+
+[[entries]]
+kind = "thread"
+name = "pq"
+label = "Playtest focus"
+anchor = "spec.pq"
+prefix = "PQ"
+line = "- {id}: {text}"
+
+[[entries]]
+kind = "thread"
+name = "question"
+label = "Open questions"
+anchor = "questions"
+prefix = "Q"
+line = "- [ ] {id} **{title}** ({by}[?, from {from}]): {text}"
+routed = true
+blocks = true                 # when from is a task: appending sets it blocked, resolving the last question restores todo
+
+[[entries]]
+kind = "thread"
+name = "log"
+label = "Log"
+anchor = "log"
+line = "| {date} | {event} | {by} |"
+
+[[entries]]
+kind = "task"
+name = "progress"
+label = "Progress"
+anchor = "progress"
+line = "- {date} {by}: {text}"
+
+[[entries]]
+kind = "task"
+name = "review"
+label = "Review"
+anchor = "review"
+line = "- {date} {by}: {verdict}[?, {text}]"
+enums = { verdict = ["pass", "reject"] }
+
+[[entries]]
+kind = "task"
+name = "fix"
+label = "Fixes"
+anchor = "fixes"
+line = "- {fb} | repro: {repro} | cause: {cause} | before: {before} | after: {after}"
+
+[[entries]]
+kind = "build"
+name = "fb"
+label = "Feedback"
+anchor = "feedback"
+prefix = "FB"
+line = "- {id} [{severity}] {text}[? (at {at})] | suggestion: {suggest} — {why}"
+enums = { severity = ["critical", "major", "minor"], suggest = ["to-fix", "new thread", "ignore"] }
+routed = true                 # destination: to-fix (who) → TASK-x appended once bundled; THREAD-x; ignore: reason
+
+# ------------------------------------------------------------------ human gates
+# Only two, falling exactly at the two moments "you can only judge after playing it yourself".
+# On entering to (and the after statuses), fields must be filled by a human; documents in the from status appear in `./loom next human`.
+[[gates]]
+id = "settle"
+name = "Finalization gate"
+kind = "thread"
+from = "review"
+to = ["production"]
+after = ["done"]
+fields = ["approved_by"]
+question = "I've played the prototype and read the spec — is this it?"
+
+[[gates]]
+id = "triage"
+name = "Triage gate"
+kind = "build"
+from = "feedback"
+to = ["triaged"]
+fields = ["triaged_by"]
+question = "Where does each of these FBs go?"
+
+# ------------------------------------------------------------------ to-dos (simple rules)
+# Derivation rules such as dependencies and upstream/downstream are in derived_next in loom.py; modules just use these declarative rules.
+[[inbox]]
+who = "ideation"
+title = "New threads: prototype, or (small changes needing no prototype) draft the spec directly → loom-designer"
+kind = "thread"
+statuses = ["sketch"]
+
+[[inbox]]
+who = "ideation"
+title = "Prototyping: play and tune together with the human → loom-designer"
+kind = "thread"
+statuses = ["prototype"]
+
+[[inbox]]
+who = "production"
+title = "Awaiting review → loom-reviewer"
+kind = "task"
+statuses = ["review"]
+
+[[inbox]]
+who = "production"
+title = "Building: build, test and release on main → loom-integrator"
+kind = "build"
+statuses = ["building"]
+
+[[inbox]]
+who = "production"
+title = "Build failed → loom-integrator"
+kind = "build"
+statuses = ["broken"]
+
+[[inbox]]
+who = "human"
+title = "Playable: after playtesting, jot down your impressions (hand them to an Agent to organize: \"Playtest notes\" in ./loom guide)"
+kind = "build"
+statuses = ["ready"]
+
+[[inbox]]
+who = "human"
+title = "Framework snags: after reading, decide whether to hand upstream (./loom snag send SNAG-x)"
+kind = "snag"
+statuses = ["open"]
+
+[[inbox]]
+who = "human"
+title = "Snags handed upstream: set to fixed once upstream fixes it and ./loom upgrade runs"
+kind = "snag"
+statuses = ["sent"]
+show = "sent_to"
+
+[[inbox]]
+who = "human"
+title = "Blocked tasks (the answer is in the thread's open questions)"
+kind = "task"
+statuses = ["blocked"]
+show = "blocked_reason"

@@ -1,0 +1,5 @@
+# Performance budget (maintained by humans). Key suffixes _max / _min mean upper / lower bound,
+# Without the suffix, it's the name of the JSON metric output by the capture command.
+frame_ms_p95_max = 16.7
+memory_mb_max = 1024
+load_time_s_max = 10

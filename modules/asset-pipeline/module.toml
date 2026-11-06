@@ -1,0 +1,44 @@
+name = "asset-pipeline"
+version = "0.2.0"
+summary = "asset production line: asset requests, origin and license tracking, the art direction gate"
+requires = ["core"]
+docs = ["README.md"]
+setup = "fill in project/art-direction.md; asset production can only start after a human confirms it (status: confirmed)"
+
+[[kinds]]
+name = "asset"
+prefix = "ASSET"
+dir = "pipeline/assets"
+template = "templates/asset.md"
+loop = "production"
+statuses = ["requested", "producing", "review", "approved", "rejected", "replaced"]
+terminal = ["approved", "rejected", "replaced"]
+from_prefixes = ["THREAD", "TASK", "BUILD"]
+enums = { type = ["model", "texture", "sprite", "animation", "sfx", "music", "vfx", "ui", "font", "data"], source = ["handmade", "ai-generated", "licensed", "purchased"] }
+required = { review = ["source", "files"], approved = ["source", "files", "license"] }
+
+[[gates]]
+id = "art"
+name = "Art gate"
+kind = "asset"
+from = "review"
+to = ["approved", "rejected"]
+after = ["replaced"]
+fields = ["approved_by"]
+question = "Does this asset match the art direction?"
+
+[[inbox]]
+who = "production"
+title = "Assets to produce"
+kind = "asset"
+statuses = ["requested", "producing"]
+
+[[hooks]]
+on = "asset:producing"
+run = "{python} {module}/tools/require_art_direction.py"
+description = "asset production can't start before the art direction is confirmed by a human"
+
+[[hooks]]
+on = "check"
+run = "{python} {module}/tools/check_assets.py"
+description = "asset files exist; AI-generated assets have a generation record; external assets have a license"

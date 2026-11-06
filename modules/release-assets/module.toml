@@ -1,0 +1,36 @@
+name = "release-assets"
+version = "0.2.0"
+summary = "large files stay out of git: the asset manifest goes into git, asset files are stored by content hash in GitHub Releases; build artifacts are published as Releases"
+requires = ["core"]
+docs = ["README.md"]
+setup = "needs the GitHub CLI installed and logged in (gh auth login). Suggest creating an empty asset repository and filling it in as repo under [module.release-assets] in loom.toml"
+
+[config]
+backend = "github"        # github: GitHub Release; dir: shared directory (NAS / cloud-synced directory / local testing)
+repo = ""                 # the repository owner/name holding assets for the github backend; empty = the current repository. Suggest a separate empty repository so the Releases page isn't flooded
+dir = ""                  # the directory for the dir backend
+manifest = "assets.manifest"
+# Files managed by the manifest (not in git): patterns with / match by path, without / match by file name (same as .gitignore)
+track = ["assets/**", "*.psd", "*.kra", "*.blend", "*.fbx", "*.glb", "*.png", "*.jpg", "*.tga", "*.exr", "*.wav", "*.ogg", "*.mp3", "*.flac", "*.mp4", "*.mov", "*.zip"]
+# Text files that stay in git even if they match track
+keep = ["*.md", "*.txt", "*.json", "*.toml", "*.yaml", "*.yml", "*.csv", "*.meta", ".gitkeep"]
+
+[[commands]]
+name = "assets"
+run = "{python} {module}/tools/assets.py"
+description = "assets: status / push [path] [--prune] / pull [--force] / publish <tag|--build ID> <files...> / init"
+
+[[hooks]]
+on = "setup"
+run = "{python} {module}/tools/assets.py init"
+description = "write the .gitignore block, and install a git hook that pulls assets automatically after switching branches"
+
+[[hooks]]
+on = "workspace:ready"
+run = "{python} {module}/tools/assets.py pull"
+description = "pull assets into this worktree after ./loom start checks it out"
+
+[[hooks]]
+on = "check"
+run = "{python} {module}/tools/assets.py check"
+description = "the manifest is well-formed, and no large files were committed to git"

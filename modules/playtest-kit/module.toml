@@ -1,0 +1,10 @@
+name = "playtest-kit"
+version = "0.2.0"
+summary = "playtest toolkit: playtest facilitation guide, organizing scattered notes into a build's playtest log, playtest completeness checks"
+requires = ["core"]
+docs = ["README.md"]
+
+[[hooks]]
+on = "build:feedback"
+run = "{python} {module}/tools/check_pq_answered.py"
+description = "every playtest log must answer every playtest focus (PQ) of the build"

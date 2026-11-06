@@ -1,0 +1,14 @@
+name = "perf-budget"
+version = "0.2.0"
+summary = "performance budget: before a build enters ready, performance capture runs automatically against the budget, blocking when over"
+requires = ["core"]
+docs = ["README.md"]
+setup = "configure command in [module.perf-budget] in loom.toml (outputting JSON metrics), and adjust project/perf-budget.toml for the project"
+
+[config]
+command = ""
+
+[[hooks]]
+on = "build:ready"
+run = "{python} {module}/tools/check_budget.py"
+description = "run the performance capture command and compare against project/perf-budget.toml; refuse entering ready when over budget"

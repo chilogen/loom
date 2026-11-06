@@ -1,0 +1,5 @@
+name: loom-dev
+packs:
+  - name: core
+    source: builtin
+settings: {}
