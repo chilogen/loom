@@ -1,8 +1,9 @@
 # AGENTS.md
 
-This is the **Loom framework repository**, not a game project. You're developing the framework itself: the engine `loom.py` `loomkit/`, the skeleton `core/`, modules `modules/`.
+This is the **Loom framework repository**, not a game project: the engine `loom.py` `loomkit/`, the skeleton `core/`, modules `modules/`.
 
-- Read `README.md` first (directory, two sets of rules, maintainer rules); designs to implement are in `ROADMAP.md`.
-- Framework development rules are in `.jitr/units/`, delivered by jitr when you hit a boundary; the rules in each module's `rules/` are for game repositories and don't apply here.
-- Verification: `python3 loom.py --root core/examples check`; end to end with `python3 loom.py init <temp-dir>`, then run `./loom check` and `./loom sync --check` inside.
-- Record one line under the version at the top of `CHANGELOG.md` for every change; remove an item from `ROADMAP.md` once implemented.
+- **Taking work means reading one ticket.** To do an item in `ROADMAP.md`, read the design sections and scenarios (`scenarios/*.sh`) it points to, and nothing else first. Fixing a small problem doesn't need an item.
+- **No need to memorize rules.** jitr puts each rule in front of you the moment you hit a boundary; do as it says.
+- **Accept against the scenarios.** It's done only when `scenarios/run` passes in full. Scenarios are acceptance criteria approved by humans; when they fail, change the code, not the scenarios.
+
+`README.md` is an introduction for humans; no need to read it before starting.

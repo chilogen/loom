@@ -9,6 +9,8 @@ git clone <this repository> loom && loom/install.sh      # install the loom comm
 loom init my-game && cd my-game                 # the framework goes into my-game/.loom/, the project scaffold is laid out, [upstream] points back to this repository
 ```
 
+Linux only; other platforms get no native support, left to the community.
+
 Then open an Agent in the game repository (say `/loom` in Claude Code; have other Agents run `./loom guide`). Running the global `loom` in a game repository hands off to the version locked in that project's `.loom/`; you can also use `./loom` directly in the project.
 
 ## Contents
@@ -19,7 +21,9 @@ core/               skeleton module: thread / task / build, two gates, roles, en
 modules/            optional capability modules (enabled in game repositories with ./loom enable)
 migrations/         project data format migrations
 VERSION  CHANGELOG.md
-ROADMAP.md          changes designed and settled, waiting to be implemented (delete the item once implemented and write it into CHANGELOG.md)
+design/             design documents: principles and the why of each (not in game repositories)
+ROADMAP.md          designs humans confirmed, waiting to be implemented: each item points to a design section and a scenario
+scenarios/          scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all (not in game repositories)
 .jitr/units/        framework development's own rules (not in game repositories)
 ```
 
@@ -28,7 +32,7 @@ Only the engine, `core/`, `modules/`, `migrations/`, `VERSION` and `CHANGELOG.md
 ## Two sets of rules
 
 - **Game development rules**: each module's `rules/`. In game repositories `./loom sync` assembles them into the `.jitr/loom/` rules pack, and `./loom setup` attaches it to the game repository's jitr profile. The framework repository doesn't load them.
-- **Framework development rules**: `.jitr/units/`, attached to this repository's profile `loom-dev`. Rules both sides need (`concept-names`, `rule-placement`) temporarily have a copy each; when changing one, sync the other.
+- **Framework development rules**: `.jitr/units/`, attached to this repository's profile `loom-dev`. See them with `jitr unit list`.
 
 ## Readers
 
@@ -37,11 +41,21 @@ Nobody reads the framework in a game repository: humans only talk with Agents an
 - Full picture `core/docs/00-overview.md`; module mechanism `core/docs/20-modules.md` (the single source of the format is `core/skills/extend/SKILL.md`); upgrades `core/docs/30-upgrade.md`; branches and the ledger `core/docs/40-branches.md`.
 - Snag: an issue a game project opens upstream, titled `[SNAG-xxxx]`; proven fixed by its own "Acceptance" section.
 
-## Rules for upstream maintainers
+## How framework development stays on track
 
-1. **Versions**: semantic versioning. Change `VERSION` and add an entry at the top of `CHANGELOG.md`.
-2. **Format changes must be migrated**: changing a template's `##` headings, field names, status names or directories → also provide `migrations/NNNN-*.py`. Not applicable before the first game is onboarded onto Loom (rule `loom-dev.from-scratch`).
-3. **Don't touch the project area**: the engine and modules may affect project files only through migration scripts or `scaffold/` (copied only when the file doesn't exist).
-4. **Engine-agnostic**: engine-specific things become module `[config]`, provided by the project.
-5. **New capabilities go into modules first**; core keeps only the skeleton. Constraints are written as rules first (`rules/`), then hooks, and only last AGENTS.snippet.md.
-6. Before release: `python3 loom.py --root core/examples check` must pass; after `loom init` into a temp directory, `./loom check` and `./loom sync --check` pass.
+A change goes from design to code with humans stepping in at only two places: confirming the design and approving the scenarios.
+
+```
+design/ draft ──human confirms──▶ ROADMAP.md item ──▶ scenarios (human approves) ──▶ implementation ──▶ scenarios/run passes ──▶ CHANGELOG.md
+```
+
+What you need to know while developing is placed by "when it's needed", one place each, without repetition:
+
+| When it's needed | Where it goes |
+|---|---|
+| The moment of doing some action (writing some kind of file, running some command) | rules in `.jitr/units/`, delivered by jitr on the spot |
+| At the end of a turn (things easy to miss) | rules at the `stop` moment in `.jitr/units/`, and the output when scenarios fail |
+| When taking on a piece of work | the design sections and scenarios this item points to |
+| Always, with no nameable trigger moment | `AGENTS.md`, only a few lines |
+
+The maintainer rules that used to be written here have all become the rules and scenarios above. The migration convention doesn't apply before the first game is onboarded (rule `loom-dev.from-scratch`) and returns then; how to write migration scripts is in `migrations/README.md`.

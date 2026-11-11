@@ -15,6 +15,27 @@ units:
             passed: 1
             failed: 0
             skipped: 7
+    loom-dev/loom-dev.delivered-sources:
+        hash: sha256:a7099bbc042cd7b4a26ea80c59b6b673fa93db514d8bc24254ae03963be65b78
+        enabled_at: 2026-11-11T09:46:46.357423411Z
+        tests:
+            passed: 2
+            failed: 0
+            skipped: 0
+    loom-dev/loom-dev.design-doc:
+        hash: sha256:5bc9c6e7f085005c7d8f9ede3a86903b0113452440f6bf5fab8ecce253a84d1f
+        enabled_at: 2026-11-11T09:46:46.813131098Z
+        tests:
+            passed: 3
+            failed: 0
+            skipped: 0
+    loom-dev/loom-dev.engine-neutral:
+        hash: sha256:7f47b39a14d233d575c95ae31041da784254fbb00085512f05bc4a0e77d13a83
+        enabled_at: 2026-11-11T09:46:46.585715184Z
+        tests:
+            passed: 4
+            failed: 0
+            skipped: 0
     loom-dev/loom-dev.from-scratch:
         hash: sha256:143302b1c048d5534edfa56b0e86fff0e98e4886c1e9e6269a05dbc346a9a98f
         enabled_at: 2026-11-06T13:44:04.750849696Z
@@ -36,13 +57,41 @@ units:
             passed: 1
             failed: 0
             skipped: 1
-    loom-dev/loom-dev.rule-placement:
-        hash: sha256:9d38bc2d8933ff5f1ddfa7c8450f4cd1e45603827cbdc867cbca7ed94b9e140a
-        enabled_at: 2026-11-06T13:44:04.952258545Z
+    loom-dev/loom-dev.module-first:
+        hash: sha256:c43839ae349908989766a3f0f04db73d04db63d483e05c7cc4c11527d538304f
+        enabled_at: 2026-11-11T09:46:46.698649271Z
         tests:
             passed: 3
             failed: 0
             skipped: 0
+    loom-dev/loom-dev.rule-placement:
+        hash: sha256:cd7783ef9874826ac2581e12bb9021b4f57dc09e1f00082954c9d06b57cc0593
+        enabled_at: 2026-11-11T09:46:46.013370019Z
+        tests:
+            passed: 3
+            failed: 0
+            skipped: 0
+    loom-dev/loom-dev.scenario-human:
+        hash: sha256:8b7be2c051de6d04aeaeaa3eb1b1db57d15a31a53a6f6f0cd40a80dfd1cd3084
+        enabled_at: 2026-11-11T09:50:33.140859158Z
+        tests:
+            passed: 3
+            failed: 0
+            skipped: 0
+    loom-dev/loom-dev.twin-rules:
+        hash: sha256:bcc0c29d02181d5febf267c3c7eac1710dba039a09cf08be18cd840b193bfea4
+        enabled_at: 2026-11-11T09:46:46.46965846Z
+        tests:
+            passed: 2
+            failed: 0
+            skipped: 0
+    loom-dev/loom-dev.wrap-up:
+        hash: sha256:021074de2d7e80aa99fd51ad3c2bd029ccd90612f978b0b7714bcb2585b011dd
+        enabled_at: 2026-11-11T09:46:46.241640512Z
+        tests:
+            passed: 1
+            failed: 0
+            skipped: 1
     loom-dev/python.max-500-lines:
         hash: sha256:36725c886704c3a7caf5b4ae864457091ca3bbc1e634c10ec0a35ba8f6479918
         enabled_at: 2026-11-06T10:05:35.373415191Z

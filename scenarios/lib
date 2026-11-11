@@ -1,0 +1,27 @@
+# Functions for building scenarios. At the start of a scenario: . "$LOOM/scenarios/lib"
+ex() { python3 "$LOOM/loom.py" --root "$EXAMPLE" "$@"; }          # run loom in the example project
+fail() { echo "$*"; exit 1; }
+# Get a key (a.b.c) from JSON on stdin; fail if missing
+jget() { python3 -c 'import json,sys
+v=json.load(sys.stdin)
+for k in sys.argv[1].split("."): v=v[int(k)] if isinstance(v,list) else v[k]
+print(v if isinstance(v,str) else json.dumps(v,ensure_ascii=False))' "$1"; }
+# Take THREAD-0002 to "spec awaiting finalization": only human approval missing
+thread_in_review() {
+  ex add THREAD-0002 fr text="flash cue 0.2 s before the parry" >/dev/null
+  ex add THREAD-0002 ac text="flash appears 0.2 s before the judgment window (automated test)" >/dev/null
+  ex set THREAD-0002 status=review >/dev/null
+}
+# A human makes a judgment by hand on Loom's page: by_hand <ID> <field>=<value> …
+by_hand() {
+  port=$(ex open --no-browser --port 0 --print-port) || fail "the page didn't start"
+  trap 'ex open --stop >/dev/null 2>&1' EXIT
+  id=$1; shift
+  python3 - "$port" "$id" "$@" <<'PY'
+import sys, json, urllib.request
+port, id, *fields = sys.argv[1:]
+body = json.dumps({"id": id, "set": dict(f.split("=", 1) for f in fields)}).encode()
+r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/judge", body, {"Content-Type": "application/json"}))
+sys.exit(0 if r.status == 200 else 1)
+PY
+}
