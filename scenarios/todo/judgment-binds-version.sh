@@ -1,6 +1,6 @@
 # Scenario: if the spec is changed after a human approved it, the approval no longer counts and the finalization card reappears
 # Checks: design/posting.md "Doing and judging each have their own entry" — a judgment only holds for the version seen at the time
-# Approved: awaiting human confirmation
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 thread_in_review
 by_hand THREAD-0002 status=production || fail "the human can't approve on the page"

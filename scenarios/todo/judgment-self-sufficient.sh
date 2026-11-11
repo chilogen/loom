@@ -1,6 +1,6 @@
 # Scenario: every judgment put before a human can be read in full and made in one place: what to judge, on what basis, what each option leads to
 # Checks: design/posting.md "Doing and judging each have their own entry", "./loom explains everything itself"
-# Approved: awaiting human confirmation
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 thread_in_review
 card=$(ex next human --json | jget judgments.0)

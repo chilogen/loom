@@ -1,6 +1,6 @@
 # Scenario: once an order has been taken over by someone else, the original executor can no longer post
 # Checks: design/posting.md "Order" — when the claim lapses, the identity lapses with it
-# Approved: awaiting human confirmation
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 old=$(ex order TASK-0004 --as implementer | jget token)
 new=$(LOOM_STALE_AFTER_HOURS=0 ex order TASK-0004 --as implementer --takeover | jget token) || fail "can't take over"

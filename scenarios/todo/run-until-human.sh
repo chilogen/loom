@@ -1,6 +1,6 @@
 # Scenario: with no conversation open, the driver still finishes what can be done; it stops by itself when only human work is left
 # Checks: design/posting.md "Driving is a program", "The harness is a swappable executor"
-# Approved: awaiting human confirmation
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 # A fake harness: given an order, it takes the task to "awaiting review"; given a review order, it passes it. Which harness is used is just a launch command.
 cat > "$EXAMPLE/fake-harness" <<'SH'

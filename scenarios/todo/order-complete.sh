@@ -1,6 +1,6 @@
 # Scenario: taking an order gives enough to start: role description, the context to use, where it may write, which model tier, the identity to post with
 # Checks: design/posting.md "Order: one role, one ID, one claim"
-# Approved: awaiting human confirmation
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 order=$(ex order TASK-0004 --as implementer) || fail "can't take the order"
 echo "$order" | jget role | grep -q . || fail "the order has no role description"

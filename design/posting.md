@@ -6,13 +6,19 @@ Status: confirmed by a human (quantuzo, 2026-11-11).
 
 What a project recognizes depends only on whether it was posted, and there's only one path for posting: `./loom`. Status in the ledger and products merged into main are posted; sessions, worktrees and tool output can produce anything, but until posted it's all just candidates. Loom's process is the rules of posting — entry conditions, gates and claims are checked at posting time, and are structure already. It still looks like "conventions written for the model to read" only because there are paths around posting: editing ledger files directly, self-reported identity, filling gate fields on a human's behalf.
 
-So making the process into structure isn't about encoding the process into how some harness is composed, but doing two things: block the paths around posting; and give every participant (Agents, humans, the program driving production) an entry within reach.
+So making the process into structure isn't about encoding the process into how some harness is composed, but doing two things: block the paths around posting (how far to block, see "Trust first"); and give every participant (Agents, humans, the program driving production) an entry within reach.
 
 A harness is something connected to `./loom`, not a platform Loom runs on. A harness's fidelity has only one measure: how many paths around posting remain inside it.
 
 ## Principles
 
 Each principle is followed by its why. Implementation, interfaces, file lists and how each harness connects all follow from the principles and aren't enumerated here.
+
+### Trust first
+
+Loom is a collaboration environment that runs on trust. Whether a rule should exist depends only on whether it makes it easier for participants doing serious work to get it right: they get what they need, and don't take a wrong turn by accident. Making it impossible for participants deliberately going around is not a cost to pay now. So entrances come first, blocking comes later; blocking goes only as far as "nobody walks into it by accident".
+
+Why: like a newly founded company, it shouldn't have too much process. The process is there to help AI do better, not to stop it doing wrong (quantuzo, 2026-11-11). Rules against mistakes help every time; rules against misconduct cost something at every step, buying a guarantee nobody needs at this stage.
 
 ### `./loom` explains everything itself
 
@@ -28,7 +34,7 @@ Why: "instructions give only an ID", "claiming is the only lock" and "the delive
 
 ### Doing and judging each have their own entry
 
-Agents do the work and post it through `./loom`, with identity. Humans judge through their own entry: a page generated from the schema, belonging to Loom, not to any harness, not going through a model. All an Agent can do is bring the judgment before the human; it can't post on the human's behalf. A judgment brought before a human is self-contained: what to judge, on what basis, what each option leads to — read in one place, made in one place. A judgment only holds for the version it saw at the time; if what it saw changes, it must be judged again. The ledger records how each judgment came about: made by the human by hand, or stated by an Agent by proxy; the project decides which judgments must be by hand.
+Agents do the work and post it through `./loom`, with identity. Humans judge through their own entry: a page generated from the schema, belonging to Loom, not to any harness, not going through a model. When a human states a decision in conversation, an Agent can also post it by proxy; both paths settle the same judgment. A judgment brought before a human is self-contained: what to judge, on what basis, what each option leads to — read in one place, made in one place. A judgment only holds for the version it saw at the time; if what it saw changes, it must be judged again. The ledger records how each judgment came about: made by the human by hand, or stated by an Agent by proxy; the project decides which judgments must be by hand.
 
 Why: previously every human action went through an Agent's hands, so "judgment belongs to humans" could only rely on declarations and blocks. Trust shouldn't be staked on the harness; it should be readable from the ledger: with a different teammate or a different harness, you can still find how reliable the judgment was at the time. "Humans don't read files" thus extends to "humans don't type commands", and it holds in any harness, because the entry is Loom's own.
 
@@ -85,7 +91,7 @@ dsh (DeepSeek Harness, `github.com/deepseek-ai/deepseek-harness`) is all plugins
 
 `./loom open` opens the human's conversation per project config, with Loom's page beside it: the top of the page is always "waiting on you", with the board computed from the ledger below. Whose window the outer layer is depends on the harness's interface capabilities (in dsh it's dsh's window, with the page docked in the sidebar); humans type the same command in any harness, because which harness is used is set by the project, not chosen by the human each time.
 
-The human states an idea, plays the prototype, talks about feel, says "this is it". An Agent can't approve it; it only says the finalization card is waiting for you; the human approves on the card. From then on production moves on its own: planning, several implementations in parallel each in its own worktree, review, integration, until a playable build appears on the board. The human plays, jots things down, and picks a destination for each item on the triage card.
+The human states an idea, plays the prototype, talks about feel, says "this is it". The finalization card waits for the human: the human approves on the card, or says so in conversation and an Agent posts it by proxy. From then on production moves on its own: planning, several implementations in parallel each in its own worktree, review, integration, until a playable build appears on the board. The human plays, jots things down, and picks a destination for each item on the triage card.
 
 The human closes the laptop and nothing is lost; a teammate's machine or a server carries on. Tomorrow, opening it in another harness, the board, cards and ledger are all the same; the only difference is that a few paths went from "absent" to "blocked", and the ledger says so.
 
