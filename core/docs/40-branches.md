@@ -25,11 +25,11 @@ How far a thread has got (prototype, finalized, production) is recorded by the l
 | Branch | From | Merges into | `./loom finish` checks |
 |---|---|---|---|
 | `thread/<thread>` | main | main, thread → `done` | thread finalized; tasks all `done` and merged; `verify` passes |
-| `task/<task>` | its thread's branch (if the thread is merged into main, or the task comes only from feedback: main) | same as left | task `done`; fix tasks have exactly one commit per FB |
+| `task/<task>` | its thread's branch (if the thread is merged into main, or the task comes only from feedback: main) | same as left | task `done`; squashed into one commit on merge |
 
 **Every commit has an ID, every task has a basis.** There are no branches without a deliverable: a task's basis is only a finalized thread or triaged feedback (`BUILD-x#FB-n`). Bugs, small changes a human asks for in passing, infrastructure needs, problems an Agent runs into — all are first recorded as feedback with `./loom report "<symptom>"`, and once triaged as to-fix, planning bundles them into tasks (framework upgrades, CI and the like use `lane=infra`). `./loom check` checks that every commit on main maps to a deliverable ID and every task has a basis.
 
-**Fix batches.** A task can bundle several to-fix items. One commit per FB (`[TASK-0007] FB-2 dash through wall`); after a review sends it back, rework with `git commit --fixup <that commit>`, and `./loom finish` first folds them in with `rebase --autosquash`, then checks each FB maps to exactly one commit — once merged into main, one FB is one commit. A review can pass partially: `./loom pluck TASK-0007 BUILD-0003#FB-2 --why "…"` removes that FB's commit and sends the FB back to to-fix; the rest merges as usual.
+**One task, one commit.** Commit as often as you like on a task branch; `./loom finish` squashes it into one commit `[TASK-0007] <title>` and merges it; tracing back from a line of code lands on this task. A task may bundle several to-fix items; if one fails review, the whole task is sent back.
 
 **Team conventions need human confirmation.** If a branch changed files in core config `conventions` (`project/AGENTS.project.md`, `project/tech-stack.md`, project extension rules), `finish` requires a human-filled `convention_by` on the deliverable.
 
@@ -37,7 +37,6 @@ How far a thread has got (prototype, finalized, production) is recorded by the l
 ./loom start THREAD-0001                              # ideation: switch to the thread's branch; prototypes go in prototypes/THREAD-0001-*/
 ./loom start TASK-0003 --as implementer-2 --worktree  # production: claim + branch + worktree (.worktrees/TASK-0003/) + prepared environment
 ./loom finish TASK-0003                               # merge into the thread after review passes
-./loom pluck TASK-0007 BUILD-0003#FB-2 --why "…"      # pull a failing item out of a fix batch
 ./loom finish THREAD-0001                             # close the thread: merge into main
 ./loom drop THREAD-0004                               # a thread the human dropped: archived as a tag, then the branch is deleted
 ./loom branches                                       # in-progress branches
@@ -53,7 +52,7 @@ Merge conflicts are always handled the same way: on **your** branch, `git merge 
 ## 3. The shared ledger
 
 - `./loom setup` creates/pulls the `ledger` branch and checks it out to `.ledger/` (already in .gitignore). All worktrees on the same machine share this one copy.
-- Every `./loom new / set / claim` is one commit on the ledger (who, when, what changed — a natural audit record), pushed automatically. Identity isn't self-reported: the author is the git user, and trailers record the harness (`Loom-Harness`, detected from the environment variables adapters declare, or `LOOM_HARNESS`), `LOOM_AGENT`, and `LOOM_GATE_BY` when passing a gate on a human's behalf.
+- Every `./loom new / set / claim` is one commit on the ledger (who, when, what changed — a natural audit record), pushed automatically. Identity isn't self-reported: the author is the git user, and trailers record the harness (`Loom-Harness`, detected from the environment variables adapters declare, or `LOOM_HARNESS`), the session ID (`Loom-Session`, used to find the original conversation when tracing back), `LOOM_AGENT`, and `LOOM_GATE_BY` when passing a gate on a human's behalf.
 - `./loom history <ID>` / `./loom history --since <date>` combine ledger commits and code commits into one timeline; `./loom checkpoint` at session wrap-up lists the deliverables written this time and the reconciliation list, and records a mark on the ledger.
 - **Claims across machines are atomic**: pull the latest before writing; a rejected push means someone changed it at the same time, and loom pulls again and replays the command (and then finds the task already claimed by someone else).
 - Editing the body in `.ledger/pipeline/...` directly is allowed; the next loom command (or `./loom ledger sync`) commits it.

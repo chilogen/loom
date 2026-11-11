@@ -215,7 +215,7 @@ def snag_handoff(reg: Registry, d: Doc) -> str:
     body = re.sub(r"[ \t]+$", "", body, flags=re.M)
     return (f"> Loom snag {d.id}: a place where an Agent in project `{reg.root.name}` couldn't proceed with only `./loom` and its hints, and needed to read `.loom/`."
             f"Loom version at the time {d.meta.get('loom_version') or '?'}, reported by {d.meta.get('reported_by') or '?'}.\n"
-            f"> Reading this alone should be enough to act; once fixed, write {d.id} in the CHANGELOG and prove it per the \"Acceptance\" section.\n\n{body}\n")
+            f"> Reading this alone should be enough to act; once fixed, write {d.id} in the commit message and prove it per the \"Acceptance\" section.\n\n{body}\n")
 
 
 def cmd_snag(reg: Registry, a):

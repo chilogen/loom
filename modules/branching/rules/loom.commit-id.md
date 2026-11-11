@@ -25,4 +25,4 @@ for _, branch, sub, _ in steps(EV):
         sys.exit(0)
 sys.exit(1)
 ```
-Commit messages start with the ID of the deliverable the branch belongs to, such as `[TASK-0003] implement dash displacement`, so every commit traces back to its basis. Fix tasks have one commit per FB, with the FB ID after the task ID: `[TASK-0007] FB-2 bounced bullets pass through walls`; after a review sends it back, rework with `git commit --fixup <that FB's commit>`, and `./loom finish` folds it back in.
+Commit messages start with the ID of the deliverable the branch belongs to, such as `[TASK-0003] implement dash displacement`, so every commit traces back to its basis. Commit as often as you like on a task branch; `./loom finish` squashes it into one commit on merge.

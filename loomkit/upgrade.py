@@ -27,19 +27,13 @@ from .assembly import *  # noqa: F401,F403
 
 
 # ====================================================================== upgrades
-def changelog_since(loom_dir: Path, old: str) -> str:
-    f = loom_dir / "CHANGELOG.md"
-    if not f.is_file():
+def commits_since(src: Path, old_commit: str) -> str:
+    """Upstream commit titles from the installed commit to now; empty string if it can't be computed (no commit recorded, or not found in upstream history)."""
+    if not old_commit:
         return ""
-    out, started = [], False
-    for line in f.read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
-            if re.match(rf"^##\s+\[?{re.escape(old)}\]?(\s|$)", line):
-                break
-            started = True
-        if started:
-            out.append(line)
-    return "\n".join(out).strip()
+    r = subprocess.run(["git", "log", "--format=- %s", f"{old_commit}..HEAD", "--", *FRAMEWORK_PAYLOAD],
+                       cwd=src, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def cmd_upgrade(reg: Registry, a):
@@ -60,7 +54,7 @@ def cmd_upgrade(reg: Registry, a):
         if Path(source).expanduser().is_dir():
             src = Path(source).expanduser().resolve()
         else:
-            cmd = ["git", "clone", "--depth", "1", "--quiet"] + (["--branch", ref] if ref else []) + [source, str(tmp / "src")]
+            cmd = ["git", "clone", "--quiet"] + (["--branch", ref] if ref else []) + [source, str(tmp / "src")]
             if subprocess.run(cmd).returncode != 0:
                 die("failed to pull upstream")
             src = tmp / "src"
@@ -77,7 +71,7 @@ def cmd_upgrade(reg: Registry, a):
             if (new / "migrations").is_dir() else []
 
         print(f"Loom {old_v} → {new_v} ({source}{'@' + commit if commit else ''})")
-        if log := changelog_since(new, old_v):
+        if log := commits_since(src, lock.get("commit", "")):
             print("\n" + log + "\n")
         if added := sorted(new_mods - old_mods):
             print("New modules available: " + ", ".join(added) + " (enable with loom enable <name>)")

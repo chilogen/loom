@@ -6,6 +6,7 @@ native format (Claude Code's .claude/agents, .claude/skills). Hook-type capabili
 
 Adapters are harnesses/<name>.py in modules, selected by harnesses = [...] in loom.toml, by convention:
     DETECT = ["CLAUDECODE"]          # optional: these environment variables present = running inside this harness (ledger commits record the harness from this)
+    SESSION = "CLAUDE_CODE_SESSION_ID"   # optional: which environment variable holds the current session's ID (ledger commits record it, used to find the original conversation when tracing back)
     def outputs(roles, flows) -> dict[str, bytes]   # path relative to the project root → content, written and managed by ./loom sync
 """
 from __future__ import annotations

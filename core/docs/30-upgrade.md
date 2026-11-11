@@ -22,7 +22,7 @@ Upgrading is an infrastructure change, a task with a basis like any other change
 ./loom report "Upgrade Loom" --said-by <human> --suggest to-fix      # the human wants an upgrade: triaged on the spot
 ./loom new task "Upgrade Loom" --from BUILD-x#FB-n --set lane=infra
 ./loom start TASK-x --as <you> --worktree                      # enter the worktree in the output
-./loom upgrade --dry-run    # see what's new: version, changelog, new modules, pending migrations
+./loom upgrade --dry-run    # see what's new: version, upstream commits in the meantime, new modules, pending migrations
 ./loom upgrade              # run: replace .loom/ → run migrations → sync → check
 ./loom modules              # see the newly added modules
 ./loom enable <name>        # enable as needed

@@ -45,7 +45,7 @@ from_prefixes = ["THREAD", "BUILD"]
 claimable = true
 enums = { lane = ["game", "tool", "asset", "infra"] }
 required = { doing = ["owner"], blocked = ["blocked_reason"] }
-required_sections = { review = ["@evidence"], done = ["@evidence"] }   # fix tasks also need one @fixes line per FB (built into core)
+required_sections = { review = ["@approach", "@evidence"], done = ["@approach", "@evidence"] }   # fix tasks also need one @fixes line per FB (built into core)
 
 # Build: a playable version; playtest logs and feedback are written in it. Problem reports from ./loom report also attach to builds (a build can sit at ready with to-fix items).
 [[kinds]]

@@ -28,9 +28,12 @@ updated: {{date}}
 ## Progress <!-- @progress -->
 <!-- Appended by the implementing Agent (./loom add <TASK> progress); when a session is interrupted, state how far it got and the next step. -->
 
+## Approach and trade-offs <!-- @approach -->
+<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. Required before review. Normally nobody reads it; it's read when tracing back this code. -->
+
 ## Fixes <!-- @fixes -->
 <!-- One line per FB for fix tasks (from feedback), required before review: ./loom add <TASK> fix fb=BUILD-x#FB-n repro="repro steps" cause="root cause" before="before the fix: failing test output" after="after the fix: the same test passing"
-     First write a test that reproduces the failure, then fix it. One commit per FB: [TASK-x] FB-n <description>; after a review sends it back, git commit --fixup <that commit>. -->
+     First write a test that reproduces the failure, then fix it. -->
 none
 
 ## Verification evidence <!-- @evidence -->

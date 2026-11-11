@@ -143,6 +143,35 @@ def merge(target: str, source: str, msg: str):
     print(f"  ✓ {source} → {target}")
 
 
+def merge_squash(target: str, source: str, msg: str) -> bool:
+    """Squash all changes on source into one commit on target and push; if the push is rejected, redo once on top of the remote. Returns False when there is nothing to merge.
+    Commit as often as you like during development; once merged, one task is one commit: tracing back from a line of code lands on this task."""
+    fetch()
+    fast_forward(target)
+    with Checkout(target) as wt:
+        if git("status", "--porcelain", "--untracked-files=no", cwd=wt):
+            die(f"the worktree {wt} of {target} has uncommitted changes; can't merge")
+        for attempt in range(2):
+            r = subprocess.run(["git", "merge", "--squash", "-q", source], cwd=wt, capture_output=True, text=True)
+            if r.returncode != 0:
+                git("reset", "-q", "--hard", "HEAD", cwd=wt)
+                die(f"merging {source} → {target} has conflicts; aborted.\n"
+                    f"  first run `git merge {target}` on {source}, resolve the conflicts and commit, then retry.")
+            if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode == 0:
+                print(f"  = {source}'s changes are already in {target}")
+                return False
+            git("commit", "-q", "-m", msg, cwd=wt)
+            if push(target):
+                break
+            if attempt == 1:
+                die(f"pushing {target} failed; try again later")
+            print(f"  {target} push rejected (new commits on the remote); redoing the merge on top of the remote…")
+            fetch()
+            git("reset", "-q", "--hard", f"{REMOTE}/{target}", cwd=wt)
+    print(f"  ✓ {source} → {target} (one commit)")
+    return True
+
+
 def delete_branch(b, fallback=MAIN):
     if git("rev-parse", "--abbrev-ref", "HEAD") == b and fallback not in worktrees():
         git("checkout", "-q", fallback)
@@ -176,11 +205,3 @@ def verify(branch):
 def current_branch(cwd) -> str:
     r = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd, capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else ""
-
-
-def force_push(b):
-    """Push a task branch whose history was rewritten (autosquash, pull-out) back to the remote; refuse if the remote has someone else's new commits."""
-    if online() and remote_ref(b):
-        r = subprocess.run(["git", "push", "-q", "--force-with-lease", REMOTE, b], cwd=ROOT, capture_output=True, text=True)
-        if r.returncode:
-            die(f"pushing {b} failed (someone else's new commits on the remote?):\n{r.stderr.strip()}")

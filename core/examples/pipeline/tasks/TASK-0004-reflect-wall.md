@@ -28,6 +28,8 @@ See THREAD-0001 Spec · Acceptance criteria.
 ## Progress <!-- @progress -->
 Not started.
 
+## Approach and trade-offs <!-- @approach -->
+
 ## Fixes <!-- @fixes -->
 none
 

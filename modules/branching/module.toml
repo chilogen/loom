@@ -22,17 +22,12 @@ description = "start a thread or a task: `./loom start <ID> [--as <role>] [--wor
 [[commands]]
 name = "finish"
 run = "{python} {module}/tools/flow.py finish"
-description = "merge: task → its thread (tasks only from feedback → main); thread → main, closing the thread. Fix tasks first fold in fixup commits and check each FB has exactly one commit; changing team-wide conventions needs human confirmation. If conditions aren't met it tells you what's missing"
+description = "merge: task → its thread (tasks only from feedback → main); thread → main, closing the thread. Commit as often as you like on a task branch; merging squashes it into one commit; changing team-wide conventions needs human confirmation. If conditions aren't met it tells you what's missing"
 
 [[commands]]
 name = "drop"
 run = "{python} {module}/tools/flow.py drop"
 description = "archive a thread the human dropped (dropped/parked) or a cancelled task: the branch is saved as a tag, then deleted"
-
-[[commands]]
-name = "pluck"
-run = "{python} {module}/tools/flow.py pluck"
-description = "`./loom pluck <TASK-ID> <BUILD-ID>#FB-n --why \"<review comment>\"`: during review, pull a failing FB out of a fix batch — remove its commit, send the FB back to to-fix, and merge the rest as usual"
 
 [[commands]]
 name = "branches"

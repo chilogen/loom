@@ -50,6 +50,18 @@ Which role uses which harness and which model is project config, decided by huma
 
 Why: the framework is game-engine-agnostic, and likewise model-agnostic and harness-agnostic. The review role can use another vendor's model, making "producing and judging are separate" more real. Mixing safety and judgment means loosening one loosens the other.
 
+### Loom doesn't touch models
+
+Loom has only two kinds of output: answers to questions, and a launch command that runs an order. It calls no model, and doesn't read the messages and tool calls in a session. Anything that needs to see inside a session isn't Loom's business: if an order gets stuck, Loom only knows its claim has expired, and dispatches it again.
+
+Why: Loom is orchestration, the harness is the model's loop, and that's the boundary. The harness's own orchestration (goals, task boards, sub-Agents) overlapping with Loom is intentional, because facts must outlive the harness. But once Loom looks inside sessions, it starts redoing the harness, and has to redo it for every harness.
+
+### The ledger records provenance
+
+Every piece of evidence and every judgment records how it came about when posted: produced by a program, self-reported by an Agent, reviewed by another order, made by a human by hand, stated by an Agent by proxy. Entry conditions can require provenance, not just content.
+
+Why: models don't follow every sentence written for them. Only two things are guaranteed: results a program can check at posting time, and actions that can be blocked at the moment of acting; the rest is merely said. If entry conditions only check "was it written", what was said and what was checked can't be told apart in the ledger. Human judgments recording "by hand or by proxy" is a special case of this principle.
+
 ### Two kinds of record, each recording one thing
 
 Session logs record "how it happened": private and disposable. The ledger records "what is true", shared by the team in git. When issuing an order, the harness can give `./loom` a session locator, which `./loom` only stores and never reads; it's only for that harness's interface to jump back to the session, and if it goes stale no fact is lost.
@@ -81,7 +93,11 @@ With no conversation open, the human's entry still works: judgments waiting on a
 
 ## What doesn't change
 
-The engine, the ledger, the deliverable format, rules, the three loops, the two gates, the six roles. The entry guide is just what the human's conversation looks like when it hasn't taken any order, not a seventh role. Claude Code usage is kept in full.
+The ledger, entry conditions, gates, claims, the rules engine. These are the ledger, and the engine knows only them.
+
+thread, loops, roles and how work is split are the practice, declared by modules, and the engine knows none of these words; the practice is in `design/weave.md`, and it can be replaced wholesale mid-project with the ledger still holding together. The two designs have only one point of contact: checks the practice declares are run at posting time.
+
+The entry guide is just what the human's conversation looks like when it hasn't taken any order; it isn't another role. Claude Code usage is kept in full.
 
 ## Not tested
 

@@ -20,14 +20,15 @@ loom.py  loomkit/   the engine (Python 3.11+ standard library)
 core/               skeleton module: thread / task / build, two gates, roles, entry guide, Claude adapter, rules, docs, examples; scaffold/ is the game repository scaffold
 modules/            optional capability modules (enabled in game repositories with ./loom enable)
 migrations/         project data format migrations
-VERSION  CHANGELOG.md
+VERSION
 design/             design documents: principles and the why of each (not in game repositories)
 ROADMAP.md          designs humans confirmed, waiting to be implemented: each item points to a design section and a scenario
 scenarios/          scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all (not in game repositories)
+sessions/           one record per piece of work: the human's asks, thoughts, changes, results, committed with it; not read normally, and when tracing back, find the commit via git blame and read the one it carries (not in game repositories)
 .jitr/units/        framework development's own rules (not in game repositories)
 ```
 
-Only the engine, `core/`, `modules/`, `migrations/`, `VERSION` and `CHANGELOG.md` are installed into a game repository's `.loom/` (`FRAMEWORK_PAYLOAD` in `loomkit/base.py`).
+Only the engine, `core/`, `modules/`, `migrations/` and `VERSION` are installed into a game repository's `.loom/` (`FRAMEWORK_PAYLOAD` in `loomkit/base.py`).
 
 ## Two sets of rules
 
@@ -46,7 +47,7 @@ Nobody reads the framework in a game repository: humans only talk with Agents an
 A change goes from design to code with humans stepping in at only two places: confirming the design and approving the scenarios.
 
 ```
-design/ draft ──human confirms──▶ ROADMAP.md item ──▶ scenarios (human approves) ──▶ implementation ──▶ scenarios/run passes ──▶ CHANGELOG.md
+design/ draft ──human confirms──▶ ROADMAP.md item ──▶ scenarios (human approves) ──▶ implementation ──▶ scenarios/run passes
 ```
 
 What you need to know while developing is placed by "when it's needed", one place each, without repetition:

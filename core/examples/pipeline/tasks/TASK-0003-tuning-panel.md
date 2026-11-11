@@ -28,6 +28,9 @@ See THREAD-0001 Spec · Acceptance criteria.
 ## Progress <!-- @progress -->
 Done.
 
+## Approach and trade-offs <!-- @approach -->
+The panel reads and writes the config object directly, without keeping a separate copy: the four parameters taking effect live is the acceptance criterion. Saving parameters wasn't done; the spec didn't require it.
+
 ## Fixes <!-- @fixes -->
 none
 

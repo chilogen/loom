@@ -2,7 +2,7 @@
 
 Branch                      From            Merges into            Merge conditions (checked by ./loom finish)
 thread/THREAD-xxxx-*      main              main             the thread is finalized (production), all its tasks passed review and are merged; verify passes
-task/TASK-xxxx-*          its thread's branch       its thread's branch       the task passed review (done); fix tasks have exactly one commit per FB
+task/TASK-xxxx-*          its thread's branch       its thread's branch       the task passed review (done); squashed into one commit [TASK-x] on merge
                           (the thread is merged into main, or the task comes only from feedback — fixes, infrastructure: main → main, verify passes)
 version                      —                 tag v<version>       the build is triaged, with no critical feedback
 
@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loom  # noqa: E402
 from gitops import *  # noqa: E402,F401,F403
-from batch import autosquash, check_fb_commits, check_conventions, cmd_pluck, hook_check  # noqa: E402
+from audit import check_conventions, hook_check  # noqa: E402
 
 
 # ------------------------------------------------------------------ deliverable ↔ branch
@@ -146,14 +146,13 @@ def cmd_finish(arg):
     elif doc.kind == "task":
         if doc.status != "done":
             die(f"{arg} hasn't passed review yet (currently {doc.status})")
-        autosquash(name, target)
-        check_fb_commits(pl, doc, name, target)
         if target == MAIN:
             verify(name)
     check_conventions(doc, name, target)
     if loom_cli("hook", "branch:finish", "--id", arg, check=False) != 0:
         die("branch:finish hook didn't pass")
-    merge(target, name, f"[{arg}] {doc.meta.get('title', '')}")
+    msg = f"[{arg}] {doc.meta.get('title', '')}"
+    merge_squash(target, name, msg) if doc.kind == "task" else merge(target, name, msg)
     sha = git("rev-parse", "--short", target)
     loom_cli("set", arg, f"merged={target}@{sha}", *(["status=done"] if doc.kind == "thread" else []))
     delete_branch(name, target if exists(target) else MAIN)
@@ -273,7 +272,7 @@ def main(argv):
     flags = {a for a in rest if a.startswith("--")}
     args = [a for a in rest if not a.startswith("--")]
     opts = {}
-    for key in ("--as", "--why", "--by"):
+    for key in ("--as",):
         if key in rest and rest.index(key) + 1 < len(rest):
             opts[key] = rest[rest.index(key) + 1]
             args.remove(opts[key])
@@ -290,8 +289,6 @@ def main(argv):
         cmd_branches()
     elif cmd == "release":
         cmd_release(args)
-    elif cmd == "pluck":
-        cmd_pluck(args, opts.get("--why", ""), opts.get("--by", ""))
     elif cmd == "hook-check":
         hook_check()
     elif cmd == "hook-build-ready":

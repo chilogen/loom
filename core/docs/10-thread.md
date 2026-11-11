@@ -59,8 +59,8 @@ Template: [templates/task.md](../templates/task.md). **Every task has a basis**,
 | `depends_on` | tasks depended on; can't be claimed while dependencies are unfinished |
 | `owner` | required when `doing` (written on claim) |
 | `blocked_reason` | required when `blocked`; the question itself is written in the thread's open questions |
-| entering `review` / `done` | `## Verification evidence` has real content; a fix task's `## Fixes` has one line per FB: repro, root cause, failing before the fix, passing after (`./loom add <TASK> fix fb=BUILD-x#FB-n …`) |
-| Commits | fix tasks have one commit per FB (`[TASK-x] FB-n …`), checked by `./loom finish` |
+| entering `review` / `done` | `## Approach and trade-offs` and `## Verification evidence` have real content; a fix task's `## Fixes` has one line per FB: repro, root cause, failing before the fix, passing after (`./loom add <TASK> fix fb=BUILD-x#FB-n …`) |
+| Commits | commit as often as you like on a task branch; `./loom finish` squashes it into one commit `[TASK-x] <title>` on merge |
 | Starting work | its thread must be finalized |
 
 ## Build BUILD

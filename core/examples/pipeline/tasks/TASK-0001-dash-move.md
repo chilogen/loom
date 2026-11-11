@@ -28,6 +28,9 @@ See THREAD-0001 Spec · Acceptance criteria.
 ## Progress <!-- @progress -->
 Done.
 
+## Approach and trade-offs <!-- @approach -->
+Displacement uses a fixed distance rather than a fixed duration: the spec's default is a distance, so the feel holds when the frame rate fluctuates. Tried a physics impulse; the distance was uncontrollable on hitting walls, so dropped.
+
 ## Fixes <!-- @fixes -->
 none
 

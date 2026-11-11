@@ -37,8 +37,8 @@ units:
             failed: 0
             skipped: 0
     loom-dev/loom-dev.from-scratch:
-        hash: sha256:143302b1c048d5534edfa56b0e86fff0e98e4886c1e9e6269a05dbc346a9a98f
-        enabled_at: 2026-11-06T13:44:04.750849696Z
+        hash: sha256:c2820cef7ab8069f1b95dd5579a715416c1fd154641ef5c01db86259943afb4b
+        enabled_at: 2026-11-11T12:42:49.483020003Z
         tests:
             passed: 5
             failed: 0
@@ -78,6 +78,13 @@ units:
             passed: 3
             failed: 0
             skipped: 0
+    loom-dev/loom-dev.session-record:
+        hash: sha256:9afbdbdd18a43c74ef20a3333d9f51a9e2692a8f8103c3d54fcd4b7c345892b5
+        enabled_at: 2026-11-11T12:47:27.980016098Z
+        tests:
+            passed: 1
+            failed: 0
+            skipped: 2
     loom-dev/loom-dev.twin-rules:
         hash: sha256:bcc0c29d02181d5febf267c3c7eac1710dba039a09cf08be18cd840b193bfea4
         enabled_at: 2026-11-11T09:46:46.46965846Z
@@ -86,8 +93,8 @@ units:
             failed: 0
             skipped: 0
     loom-dev/loom-dev.wrap-up:
-        hash: sha256:021074de2d7e80aa99fd51ad3c2bd029ccd90612f978b0b7714bcb2585b011dd
-        enabled_at: 2026-11-11T09:46:46.241640512Z
+        hash: sha256:ba67de09264ec26a989cf876499a2ce9708320fd12eb27bde1360a97805286db
+        enabled_at: 2026-11-11T12:42:49.363577251Z
         tests:
             passed: 1
             failed: 0

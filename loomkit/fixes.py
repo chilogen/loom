@@ -1,4 +1,4 @@
-"""Small fixes: ./loom report records change requests that don't come from the spec as feedback (FB); ownership view of fixes; pulling one FB out of a batch."""
+"""Small fixes: ./loom report records change requests that don't come from the spec as feedback (FB); ownership view of fixes."""
 from __future__ import annotations
 
 import argparse
@@ -113,32 +113,3 @@ def fixes_view(reg: Registry, pl: Pipeline, d: Doc) -> str:
         rows = [_fix_row(pl, t) for t in build_fixes(reg, pl, d)]
         return "# Fixes included in this release\n" + "\n".join(rows) if rows else ""
     return ""
-
-
-# ---------------------------------------------------------------- pull one FB out of a batch (called by branching's ./loom pluck)
-def unbundle(reg: Registry, task_id: str, ref: str, why: str, by: str):
-    """Ledger side: remove this task from the FB's destination and put it back to to-fix; the task's from no longer contains unrelated builds; log a line of progress."""
-    pl = Pipeline(reg)
-    t = pl.get(task_id)
-    fbs = task_fbs(pl, t)
-    hit = next(((b, it) for b, it in fbs if f"{b.id}#{it['fields']['id']}" == ref), None)
-    if hit is None:
-        have = ", ".join(f"{b.id}#{it['fields']['id']}" for b, it in fbs) or "none"
-        die(f"{task_id} doesn't include {ref} (it includes: {have})")
-    if len(fbs) == 1:
-        die(f"{task_id} has only {ref} left: send the whole task back to the implementer instead of pulling it out")
-    b, it = hit
-    parts = [p.strip() for p in it["fields"]["route"].split(",")]
-    gone = [p for p in parts if p.startswith(task_id)]
-    keep = [p for p in parts if not p.startswith(task_id)]
-    m = re.search(r"\(triaged by (.+?)\)", "".join(gone))
-    route = ", ".join(keep) or (f"to-fix ({m.group(1)})" if m else "to-fix")
-    entry_resolve(b, it["fields"]["id"], route, reg)
-    save_doc(b, {"updated": today()})
-    pl = Pipeline(reg)
-    t = pl.get(task_id)
-    still = {x.id for x, _ in task_fbs(pl, t)}
-    froms = [x for x in t.lst("from") if x != b.id or x in still]
-    entry_add(t, reg.entry("task", "progress"), {"by": by, "text": f"pulled out {ref}, sent back to to-fix: {why}"})
-    save_doc(t, {"from": froms, "updated": today()})
-    print(f"  ↳ {ref} → {route}; {task_id} from={format_value(froms)}")

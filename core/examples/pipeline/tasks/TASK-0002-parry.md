@@ -28,6 +28,9 @@ See THREAD-0001 Spec · Acceptance criteria.
 ## Progress <!-- @progress -->
 Done. Blocked once along the way by "hit while dashing", continued after the human answered.
 
+## Approach and trade-offs <!-- @approach -->
+The judgment window counts frames rather than seconds: consistent with the prototype, so values from the tuning log can be used directly. A bounced bullet changes owner rather than spawning a new one, saving a change to the object pool.
+
 ## Fixes <!-- @fixes -->
 none
 
