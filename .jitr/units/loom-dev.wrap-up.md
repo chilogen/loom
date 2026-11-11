@@ -1,5 +1,5 @@
 ---
-title: After changing the framework, wrap up — run the scenarios, clear the roadmap
+title: After changing the framework, wrap up — run the scenarios, leave no loose ends
 trigger:
   events: [stop]
 deliver:
@@ -15,6 +15,10 @@ examples:
 # Remind only inside the framework repository, when framework content has uncommitted changes
 r=$(git rev-parse --show-toplevel 2>/dev/null) || exit 1
 [ -f "$r/loom.py" ] && [ -d "$r/scenarios" ] || exit 1
-git -C "$r" status --porcelain -- loom.py loomkit core modules migrations scenarios | grep -q .
+git -C "$r" status --porcelain -- loom.py loomkit core modules migrations scenarios sessions | grep -q .
 ```
-Framework content has uncommitted changes. Before wrapping up, confirm two things, ignoring any already done: `scenarios/run` passes in full; if what you implemented is a `ROADMAP.md` item, delete it, write the result into the sources that get generated out, and sync `core/docs/`.
+Framework content has uncommitted changes. Before wrapping up, confirm three things, ignoring any already done:
+
+- `scenarios/run` passes in full.
+- Implemented a scenario from `scenarios/todo/`: move it to `scenarios/`, delete the corresponding file in `requirements/`, write the results into the sources that get generated out, and sync `core/docs/`.
+- Done only with no loose ends: what's left undone, undecided or uncertain doesn't stay in the session. What can be asked of a human on the spot is asked now; everything else becomes a file in `requirements/`, and the session's results only say where it went.

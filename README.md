@@ -22,8 +22,8 @@ modules/            optional capability modules (enabled in game repositories wi
 migrations/         project data format migrations
 VERSION
 design/             design documents: principles and the why of each (not in game repositories)
-ROADMAP.md          designs humans confirmed, waiting to be implemented: each item points to a design section and a scenario
-scenarios/          scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all (not in game repositories)
+requirements/       things wanted that aren't scenarios yet: one file each, the file name starting with the human-set priority; what's left undone or undecided goes here too (not in game repositories)
+scenarios/          scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all; todo/ holds the approved but not yet implemented (not in game repositories)
 sessions/           one record per piece of work: the human's asks, thoughts, changes, results, committed with it; not read normally, and when tracing back, find the commit via git blame and read the one it carries (not in game repositories)
 .jitr/units/        framework development's own rules (not in game repositories)
 ```
@@ -44,11 +44,15 @@ Nobody reads the framework in a game repository: humans only talk with Agents an
 
 ## How framework development stays on track
 
-A change goes from design to code with humans stepping in at only two places: confirming the design and approving the scenarios.
+Which directory a thing is in is how far it has got; humans step in at only two places: confirming the design and approving the scenarios.
 
 ```
-design/ draft ──human confirms──▶ ROADMAP.md item ──▶ scenarios (human approves) ──▶ implementation ──▶ scenarios/run passes
+requirements/ wanted ──▶ design/ principles (human confirms) ──▶ scenarios/todo/ scenarios (human approves) ──▶ implementation ──▶ scenarios/ (scenarios/run passes)
 ```
+
+Things that need no new principle skip `design/`. Finish a piece of work with no loose ends: what's left undone or undecided is asked of a human on the spot, or written as a file in `requirements/`.
+
+Things that keep piling up (rules, scenarios, requirements, sessions) never rely on reading through: each pile has an entry point reached from what's at hand.
 
 What you need to know while developing is placed by "when it's needed", one place each, without repetition:
 
@@ -57,6 +61,9 @@ What you need to know while developing is placed by "when it's needed", one plac
 | The moment of doing some action (writing some kind of file, running some command) | rules in `.jitr/units/`, delivered by jitr on the spot |
 | At the end of a turn (things easy to miss) | rules at the `stop` moment in `.jitr/units/`, and the output when scenarios fail |
 | When taking on a piece of work | the design sections and scenarios this item points to |
+| When taking the next thing or writing a new requirement, wanting to know if there are related requirements | those in `requirements/` whose `About:` names the same concept (`grep -l '^About:.*order' requirements/*.md`); no need to read the pile through |
+| Want to know what to do next | `scenarios/todo/`; when empty, the first one in `requirements/` (`1-high-`) |
+| Want to know why a line is the way it is | find the commit with `git blame`, and read the `sessions/` record it carries |
 | Always, with no nameable trigger moment | `AGENTS.md`, only a few lines |
 
 The maintainer rules that used to be written here have all become the rules and scenarios above. The migration convention doesn't apply before the first game is onboarded (rule `loom-dev.from-scratch`) and returns then; how to write migration scripts is in `migrations/README.md`.

@@ -64,7 +64,10 @@ Not verified: real harness launch commands (only run with the fake harness and `
 
 ## Left undone
 
-What's in the design but not done this time for lack of scenarios is all registered in `ROADMAP.md` "Design confirmed, scenarios still missing": judgments that must be by hand, `./loom open` opening the human's conversation, parallel dispatch, and the items listed under "won't do" in the plan. Parallel dispatch doesn't touch the structure: `cmd_run` re-reads the ledger every round, with no global lock.
+What's left undone or undecided doesn't stay here; each is a file in `requirements/`:
+
+- In the design but not done this time because there are no scenarios: `must-by-hand`, `open-beside-conversation`, `orders-in-parallel`, `ladder`, `where-evidence-came-from`, `session-locator`, `mcp`, `dsh`.
+- Raised during review and trial use: `order-claims-by-role`, `readable-page`, `engine-readable-in-parts`.
 
 ## What the human decided (quantuzo, after the 2026-11-11 review)
 
@@ -78,23 +81,3 @@ What's in the design but not done this time for lack of scenarios is all registe
 - The page's default port is 7420; the process ID file is named by a hash of the project root path and placed in the system temp directory.
 - If a module tool writes the ledger by calling the engine directly instead of through `./loom`, order tokens aren't checked. branching's `start` / `finish` change status through `./loom`, so they're unaffected.
 - Apart from scenarios there are no unit tests, and this repository never had any.
-
-## Handed over to the roadmap
-
-The three items below weren't touched; they're registered in `ROADMAP.md` "No design yet", and this is where they came from.
-
-### Taking an order claims regardless of role
-
-Running `./loom order TASK-x --as reviewer` on a task in `todo` claims it as `owner: reviewer` and sets it `doing`. `./loom run` doesn't dispatch like that; it only happens when someone takes the wrong order by hand. The engine doesn't know roles, so how to limit this needs thinking through first.
-
-### The page is too bare (quantuzo's feedback after seeing the page, 2026-11-11)
-
-The basis of judgment cards and the board are both raw text in `<pre>`, with Markdown unrendered (headings, lists, tables and anchor comments shown as-is). This time it was done per the plan's "just needs to be usable". Suggested direction: the backend only serves JSON, the page splits into hand-written static files, Markdown renders in the browser, with no frontend framework or build step.
-
-### The repository structure makes for too much reading before starting (quantuzo asked to record this, 2026-11-11)
-
-The implementer read about 3000 lines before starting. About a third of it was caused by structure:
-
-- Every file in `loomkit/` imports its upstream files wholesale with `from .x import *`. Seeing a name, you can't tell where it comes from without reading all the upstream files.
-- core's words are hard-coded in the engine. The design says the engine doesn't know words like thread and task, but `derived_next`, `entry_problems` and `check.py` check `doc.kind == "task"`, `"thread"`, `"build"` directly. Changing one practice means reading both `core/module.toml` and the engine.
-- `loomkit/deliverables.py` holds nine things: new, show, set, add, resolve, claim, next, board, snag handoff; using one or two of its functions still means paging through the whole file.

@@ -14,4 +14,4 @@ date: YYYY-MM-DD
 <!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. -->
 
 ## Results
-<!-- What was verified (commands and results); what's unfinished; what awaits human confirmation. -->
+<!-- What was verified (commands and results). What's left undone or undecided doesn't stay here: ask a human on the spot, or write it as a file in `requirements/`, and here only say where it went. -->
