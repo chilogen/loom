@@ -32,6 +32,7 @@ who = "production"
 title = "Assets to produce"
 kind = "asset"
 statuses = ["requested", "producing"]
+role = "asset-producer"
 
 [[hooks]]
 on = "asset:producing"

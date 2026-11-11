@@ -15,7 +15,7 @@ The human only says what they want and signs off on the result; you write the mo
 project/extensions/<name>/      enabled by existing; after changing, ./loom sync, then ./loom check
 ├── module.toml          required
 ├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better)
-├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description): output by ./loom role, then translated by adapters (Claude: .claude/agents/)
+├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human and ./loom run won't dispatch it): output by ./loom role, then translated by adapters (Claude: .claude/agents/)
 ├── skills/<name>/SKILL.md optional: guide loom-<name>: output by ./loom guide (other files in the directory via ./loom guide <name> <file>), then translated by adapters (Claude: .claude/skills/)
 ├── harnesses/<name>.py    optional: harness adapter, selected by loom.toml harnesses = [...]; DETECT = [env vars], outputs(roles, flows) -> {path: bytes}
 ├── rules/*.md           optional: jitr judgment units → rules pack .jitr/loom/ (format: jitr guide)
@@ -70,6 +70,10 @@ from = "review"               # in this status → appears in ./loom next human
 to = ["approved"]
 fields = ["approved_by"]      # must be filled by a human on entering to
 question = "One question for the human to answer"
+basis = ["@layout"]           # optional: the basis of the judgment (anchors). The card shows the original text; an approval only holds for the content at the time, and must be approved again if it changes
+options = [                   # optional: options on the judgment card (./loom next human --json, the ./loom open page); then says what happens after choosing
+  { name = "pass", set = { status = "approved" }, then = "the level becomes official content" },
+]
 
 [[inbox]]                     # to-dos for ./loom next
 who = "production"            # human | ideation | production | playtest
@@ -77,6 +81,11 @@ title = "Levels to make → loom-level-builder"
 kind = "level"
 statuses = ["draft"]
 show = ""                     # optional: fields shown after the entry
+role = "level-builder"        # optional: which role it goes to (./loom run dispatches orders by it); the → loom-… in the title is for humans
+
+[[writable]]                  # optional: the scope an order for this kind of deliverable should write (written into the order's writable; declared only, not enforced)
+kind = "level"
+paths = ["levels/{stem}/"]    # {id}, {stem} and keys from this module's [config] are available
 
 [[commands]]                  # ./loom <name> <args...>; ./loom <name> -h prints the description
 name = "levels"

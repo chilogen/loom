@@ -2,7 +2,10 @@
 """Loom — a human-AI game development framework where one thread runs through three loops (depends only on the Python 3.11+ standard library).
 
 Deliverables
-  loom next [human|ideation|production|playtest]   who should do what next
+  loom next [human|ideation|production|playtest]   who should do what next; next human --json: judgment cards waiting on a human (what to judge, basis, options)
+  loom run                              the driver: dispatches orders one by one per next to the launch command (loom.toml [run] command or LOOM_RUN, {order} = the order file),
+                                        Stops and lists what's left when only human work remains; it has no state of its own, doesn't live in any conversation, and anyone can run it
+  loom open [--port N] [--no-browser] [--stop]     the human's entry: a local page with what waits on you at the top; clicking an option posts it (the ledger records "by hand")
   loom new <kind> "<title>" [--from ID[#entry] ...] [--slug s] [--set k=v ...]
   loom show <ID>[#section|#entry]           the whole document + chains; #spec, #spec.ac, #AC-2 take just one block (tasks inline their thread's spec slice)
   loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks
@@ -14,6 +17,8 @@ Deliverables
   loom history <ID> | --since <date>    timeline: ledger commits + code commits (read-only)
   loom checkpoint                       session wrap-up: list the deliverables written this time and the reconciliation list, and record a mark on the ledger
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted (see ./loom next production)
+  loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
+                                        After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
   loom snag send <SNAG-ID>              hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)
   loom board [--write]
   loom check
@@ -72,6 +77,10 @@ from loomkit.check import *  # noqa: E402,F401,F403
 from loomkit.fixes import *  # noqa: E402,F401,F403
 from loomkit.session import *  # noqa: E402,F401,F403
 from loomkit.harness import cmd_role, cmd_guide  # noqa: E402
+from loomkit.orders import cmd_order, check_token  # noqa: E402
+from loomkit.judgments import cmd_next  # noqa: E402
+from loomkit.page import cmd_open  # noqa: E402
+from loomkit.run import cmd_run  # noqa: E402
 from loomkit.assembly import *  # noqa: E402,F401,F403
 from loomkit.upgrade import *  # noqa: E402,F401,F403
 from loomkit.init import *  # noqa: E402,F401,F403
@@ -134,8 +143,20 @@ def main(argv=None):
     s.add_argument("--as", dest="as_", required=True)
     s.add_argument("--takeover", action="store_true", help="take over a claim suspected interrupted (quiet for longer than stale_after_hours)")
     s.add_argument("--force", action="store_true")
+    s = sub.add_parser("order", help="take an order: one role, one ID, one claim")
+    s.add_argument("id")
+    s.add_argument("--as", dest="as_", required=True, metavar="role")
+    s.add_argument("--takeover", action="store_true", help="take over an order suspected interrupted; the old token lapses with it")
+    sub.add_parser("run", help="the driver: dispatch orders Agents can do one by one to the launch command, stopping when only human work is left")
     s = sub.add_parser("next", help="who should do what next")
     s.add_argument("who", nargs="?", default="", choices=["", "human", *LOOP_NAMES])
+    s.add_argument("--json", action="store_true", help="judgment cards waiting on a human (./loom next human --json)")
+    s = sub.add_parser("open", help="open the human's entry: a local page with the judgments waiting on you at the top")
+    s.add_argument("--port", type=int, default=7420, help="0 = random port")
+    s.add_argument("--no-browser", action="store_true")
+    s.add_argument("--print-port", action="store_true", help="only print the port (the server stays in the background)")
+    s.add_argument("--stop", action="store_true")
+    s.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
     s = sub.add_parser("board", help="global board")
     s.add_argument("--write", action="store_true")
     sub.add_parser("check", help="validate deliverables, gates, chains and module rules")
@@ -182,6 +203,7 @@ def main(argv=None):
         sys.exit(run_module_command(r, rest[0], rest[1:]))
     a = p.parse_args(argv)
     reg = Registry(Path(a.root).resolve())
+    reg.ledger.before_write = lambda: check_token(reg)
     fn = globals()[f"cmd_{a.cmd}"]
     sys.exit(fn(reg, a) or 0)
 

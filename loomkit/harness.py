@@ -27,6 +27,8 @@ class Role:
     body: str            # the body with frontmatter removed
     text: str            # original text (frontmatter name already changed to name)
     module: str
+    model: str = "balanced"    # default model tier (frontmatter model); projects change it in loom.toml [roles.<role>]
+    interactive: bool = False  # needs live interaction with a human (frontmatter interactive): the driver doesn't dispatch it
 
 
 @dataclass
@@ -50,7 +52,13 @@ def _front(text: str) -> tuple[dict, str]:
     return meta, body.lstrip("\n")
 
 
+LOOM_KEYS = ("model", "interactive")     # keys in role frontmatter only for ./loom: not written into each harness's generated files
+
+
 def _rename(text: str, name: str) -> str:
+    fm, body = split_front(text)
+    if fm is not None:
+        text = "---\n" + "".join(l + "\n" for l in fm if l.split(":", 1)[0].strip() not in LOOM_KEYS) + "---\n" + body
     return re.sub(r"^name:\s*\S+", f"name: {name}", text, count=1, flags=re.M)
 
 
@@ -63,7 +71,8 @@ def roles(reg) -> list[Role]:
                 die(f"role name conflict: {p.stem} (module {m.name})")
             text = p.read_text(encoding="utf-8")
             meta, body = _front(text)
-            out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name)
+            out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name,
+                             meta.get("model", "").strip() or "balanced", meta.get("interactive", "").strip() == "true")
     return list(out.values())
 
 

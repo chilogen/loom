@@ -21,6 +21,7 @@ try:
 except ModuleNotFoundError:  # pragma: no cover
     sys.exit("Loom needs Python 3.11+ (it uses the standard library's tomllib)")
 
+import hashlib
 import time as _time
 
 from .base import *  # noqa: F401,F403
@@ -106,6 +107,7 @@ class Pipeline:
     def transition(self, doc: Doc, updates: dict):
         """Change fields; if the status changes, check entry conditions first, then run the <kind>:<status> hook; refuse if either fails."""
         new_status = updates.get("status")
+        changed = new_status is not None and new_status != doc.status
         updates["updated"] = today()
         if new_status is not None and new_status != doc.status:
             if new_status not in self.reg.kinds[doc.kind]["statuses"]:
@@ -117,7 +119,55 @@ class Pipeline:
             fails = self.reg.run_hooks(f"{doc.kind}:{new_status}", doc)
             if fails:
                 die(f"{doc.id} → {new_status} refused by hooks (other fields saved):\n" + "\n".join("  " + f for f in fails))
+        target = new_status if new_status is not None else doc.status
+        for g in self.reg.gates:                         # passing a gate: record the digest of the basis seen then; the approval only holds for this version
+            if g["kind"] == doc.kind and g.get("basis") and target in g.get("to", []) \
+                    and (target != doc.status or any(f in updates for f in g.get("fields", []))):
+                updates["basis_digest"] = basis_digest(doc, g)
         save_doc(doc, updates)
+        if changed:                                      # status changed: all orders on this deliverable end
+            from .orders import close_orders
+            close_orders(self.reg, doc.id)
+
+
+def basis_digest(doc: Doc, gate: dict) -> str:
+    """Digest of the current content of the gate's basis ([[gates]] basis anchors)."""
+    text = "\n".join(l.rstrip() for a in gate["basis"] for l in doc.section(a).splitlines() if l.strip())
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def outdated(reg: Registry, doc: Doc) -> "dict | None":
+    """The basis changed after approval: return that gate. Computed, not written into status; deliverables without a digest don't count."""
+    seen = str(doc.meta.get("basis_digest") or "")
+    for g in reg.gates:
+        if seen and g["kind"] == doc.kind and g.get("basis") and doc.status in g.get("to", []) \
+                and seen != basis_digest(doc, g):
+            return g
+    return None
+
+
+def held(pl: "Pipeline") -> set[str]:
+    """Deliverables that must not move forward: those whose approval has expired, and those that have them in their basis (from)."""
+    out = {d.id for d in pl.docs.values() if outdated(pl.reg, d)}
+    grew = bool(out)
+    while grew:
+        more = {d.id for d in pl.docs.values() if d.id not in out and out & set(d.lst("from"))}
+        out, grew = out | more, bool(more)
+    return out
+
+
+@dataclass
+class Todo:
+    """A group of to-dos. items are (deliverable ID, one line for humans); role is the role it should go to (short name; empty = not an Agent's job)."""
+    title: str
+    items: list
+    role: str = ""
+    takeover: bool = False        # this group is claims suspected interrupted: take over when dispatching orders
+    gate: str = ""                # which gate this group comes from (gate ID): each of its items has a judgment card
+
+
+def row(d: Doc, extra: str = "") -> tuple[str, str]:
+    return d.id, fmt(d, extra)
 
 
 def fmt(d: Doc, extra: str = "") -> str:
@@ -235,8 +285,10 @@ def worktree_of(root: Path, branch: str) -> Path | None:
 
 
 def stale_after(reg: Registry) -> float:
-    """How long a claim may go quiet before it's suspected interrupted (seconds); core config stale_after_hours."""
-    return float(reg.module_config(reg.available["core"]).get("stale_after_hours", 2)) * 3600
+    """How long a claim may go quiet before it's suspected interrupted (seconds); core config stale_after_hours, overridden by env var LOOM_STALE_AFTER_HOURS."""
+    hours = os.environ.get("LOOM_STALE_AFTER_HOURS", "").strip() \
+        or reg.module_config(reg.available["core"]).get("stale_after_hours", 2)
+    return float(hours) * 3600
 
 
 def idle_text(seconds: float) -> str:
@@ -244,34 +296,37 @@ def idle_text(seconds: float) -> str:
     return f"{m} min" if m < 120 else f"{m // 60} h"
 
 
-def derived_next(pl: Pipeline, who: str):
+def derived_next(pl: Pipeline, who: str) -> list[Todo]:
     """core's derivation rules (dependencies, upstream/downstream), active only when the corresponding kind exists."""
     K = pl.reg.kinds
-    out = []
+    out: list[Todo] = []
     if who == "production" and {"thread", "task"} <= K.keys():
         threads = pl.of("thread", "production")
-        out.append(("Finalized, tasks not yet split → loom-planner", [fmt(t) for t in threads if not tasks_of(pl, t)]))
+        out.append(Todo("Finalized, tasks not yet split → loom-planner", [row(t) for t in threads if not tasks_of(pl, t)], "planner"))
         fixes = pending_fixes(pl)
-        out.append((f"{len(fixes)} to-fix items not bundled → loom-planner (bundle those from the same lane, with nearby code, doable in one session, into one task)",
-                    [fb_line(b, it) for b, it in fixes]))
+        out.append(Todo(f"{len(fixes)} to-fix items not bundled → loom-planner (bundle those from the same lane, with nearby code, doable in one session, into one task)",
+                        [(b.id, fb_line(b, it)) for b, it in fixes], "planner"))
         now, limit = _time.time(), stale_after(pl.reg)
         doing = [(d, now - last_activity(pl, d)) for d in pl.of("task", "doing")]
-        out.append(("In progress", [fmt(d, f"activity {idle_text(i)} ago") for d, i in doing if i < limit]))
-        out.append((f"Suspected interrupted (quiet for over {idle_text(limit)}) → hand to a new loom-implementer session to take over:"
-                    "./loom start TASK-x --as <new-name> --worktree --takeover",
-                    [fmt(d, f"quiet for {idle_text(i)}") for d, i in doing if i >= limit]))
+        out.append(Todo("In progress", [row(d, f"activity {idle_text(i)} ago") for d, i in doing if i < limit]))
+        out.append(Todo(f"Suspected interrupted (quiet for over {idle_text(limit)}) → hand to a new loom-implementer session to take over:"
+                        "./loom start TASK-x --as <new-name> --worktree --takeover",
+                        [row(d, f"quiet for {idle_text(i)}") for d, i in doing if i >= limit], "implementer", takeover=True))
         todo = pl.of("task", "todo")
-        out.append(("Claimable tasks → loom-implementer", [fmt(d, d.meta.get("lane", "")) for d in todo if not pl.pending_deps(d)]))
-        out.append(("Tasks waiting on dependencies", [fmt(d, "waiting on " + ", ".join(pl.pending_deps(d))) for d in todo if pl.pending_deps(d)]))
-        out.append(("All tasks done: the thread can be closed (./loom finish) → loom-integrator",
-                    [fmt(t) for t in threads if (ts := tasks_of(pl, t)) and all(x.status == "done" for x in ts)]))
+        out.append(Todo("Claimable tasks → loom-implementer",
+                        [row(d, d.meta.get("lane", "")) for d in todo if not pl.pending_deps(d)], "implementer"))
+        out.append(Todo("Tasks waiting on dependencies", [row(d, "waiting on " + ", ".join(pl.pending_deps(d))) for d in todo if pl.pending_deps(d)]))
+        out.append(Todo("All tasks done: the thread can be closed (./loom finish) → loom-integrator",
+                        [row(t) for t in threads if (ts := tasks_of(pl, t)) and all(x.status == "done" for x in ts)],
+                        "integrator"))
         if "build" in K:
             built = {x for b in pl.of("build") if b.status != "broken" for x in b.lst("from")}
-            out.append(("Thread closed, never in a build → loom-integrator",
-                        [fmt(t) for t in pl.of("thread", "done") if t.id not in built]))
+            out.append(Todo("Thread closed, never in a build → loom-integrator",
+                            [row(t) for t in pl.of("thread", "done") if t.id not in built], "integrator"))
     if who == "playtest" and "build" in K:
-        out.append(("Has playtest logs: summarize feedback → loom-playtest-analyst",
-                    [fmt(b) for b in pl.of("build", "ready") if has_content(b.section("@sessions"))]))
+        out.append(Todo("Has playtest logs: summarize feedback → loom-playtest-analyst",
+                        [row(b) for b in pl.of("build", "ready") if has_content(b.section("@sessions"))],
+                        "playtest-analyst"))
     return out
 
 
@@ -292,24 +347,30 @@ def unstarted(reg: Registry) -> list[str]:
     return out
 
 
-def next_groups(reg: Registry, pl: Pipeline, who: str):
-    groups = []
+def next_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
+    groups: list[Todo] = []
     if who == "human":
-        groups.append(("Getting off the ground: talk with the human per \"Getting off the ground\" in ./loom guide (/loom in Claude Code) — what game this is, what it should feel like, where it runs",
-                       unstarted(reg)))
+        groups.append(Todo("Getting off the ground: talk with the human per \"Getting off the ground\" in ./loom guide (/loom in Claude Code) — what game this is, what it should feel like, where it runs",
+                           [("", l) for l in unstarted(reg)]))
         for g in reg.gates:
-            groups.append((f"{g.get('name', g['id'])}: {g['question']}", [fmt(d) for d in pl.of(g["kind"], g["from"])]))
+            groups.append(Todo(f"{g.get('name', g['id'])}: {g['question']}", [row(d) for d in pl.of(g["kind"], g["from"])], gate=g["id"]))
+            groups.append(Todo(f"{g.get('name', g['id'])}: the basis changed after approval, waiting for you to approve again (an approval only holds for the version seen at the time)",
+                               [row(d) for d in pl.of(g["kind"], *g.get("to", [])) if outdated(reg, d) is g], gate=g["id"]))
     for i in reg.inbox:
         if i["who"] == who and i["kind"] in reg.kinds:
             extra = i.get("show", "")
-            groups.append((i["title"], [fmt(d, str(d.meta.get(extra, "")) if extra else "")
-                                        for d in pl.of(i["kind"], *i.get("statuses", []))]))
+            groups.append(Todo(i["title"], [row(d, str(d.meta.get(extra, "")) if extra else "")
+                                            for d in pl.of(i["kind"], *i.get("statuses", []))], i.get("role", "")))
     groups += derived_next(pl, who)
     if who == "human" and "build" in reg.kinds:
-        groups.append(("Problem reports awaiting your triage (found by Agents): decide each as to-fix / new thread / ignore",
-                       [fb_line(b, it) for b, it in untriaged_reports(pl)]))
+        groups.append(Todo("Problem reports awaiting your triage (found by Agents): decide each as to-fix / new thread / ignore",
+                           [(b.id, fb_line(b, it)) for b, it in untriaged_reports(pl)]))
     if who == "human":
-        qs = [f"  {d.id:<13} {q}" for d in pl.docs.values()
+        qs = [(d.id, f"  {d.id:<13} {q}") for d in pl.docs.values()
               if d.status not in reg.kinds[d.kind]["terminal"] for q in d.open_questions()]
-        groups.append(("Open questions", qs))
-    return [(t, items) for t, items in groups if items]
+        groups.append(Todo("Open questions", qs))
+    else:                                    # deliverables with expired approvals and those derived from them don't move forward until a human approves again
+        stop = held(pl)
+        for g in groups:
+            g.items = [it for it in g.items if it[0] not in stop]
+    return [g for g in groups if g.items]

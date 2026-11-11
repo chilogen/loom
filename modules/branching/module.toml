@@ -14,6 +14,11 @@ worktrees = ".worktrees"   # worktrees of parallel tasks live inside the main re
 verify = ""                # optional: project command run on the branch to be merged before merging into main (such as tests); non-zero refuses
 prepare = ""               # optional: the project command run in the worktree after ./loom start checks it out (dependency install, engine import, etc.); runs on every start, must be repeatable
 
+# The scope the executor of a task order should write: this task's worktree ({id}, {stem} and keys from this module's [config] are available). Declared only, not enforced.
+[[writable]]
+kind = "task"
+paths = ["{worktrees}/{id}/"]
+
 [[commands]]
 name = "start"
 run = "{python} {module}/tools/flow.py start"

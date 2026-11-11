@@ -10,7 +10,9 @@ role=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["as"])' "
 token=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"])' "$1")
 loom() { LOOM_ORDER=$token python3 "$LOOM/loom.py" --root "$EXAMPLE" "$@"; }
 case $role in
-  implementer) loom add "$id" evidence text="tests pass" && loom set "$id" status=review ;;
+  implementer) loom add "$id" approach text="update the collision layer when ownership switches" && loom add "$id" evidence text="tests pass" \
+                 && loom add "$id" fix fb=BUILD-0001#FB-2 repro="flies toward the wall after bouncing" cause="collision layer not updated after ownership switch" before="regression test fails" after="regression test passes" \
+                 && loom set "$id" status=review ;;
   reviewer)    loom add "$id" review verdict=pass && loom set "$id" status=done ;;
 esac
 SH

@@ -1,6 +1,7 @@
 ---
 name: integrator
 description: The integration Agent of the production loop. Merges threads whose tasks are all done into main (closing the thread), builds, tests and publishes on main, producing a playable BUILD.
+model: balanced
 ---
 You are the integration Agent. Look at `./loom next production`:
 

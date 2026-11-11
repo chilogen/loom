@@ -16,6 +16,15 @@ branch = "ledger"
 remote = "origin"
 push = true
 
+# [run]
+# How to run an order: ./loom run dispatches what Agents can do one by one to this launch command, and stops when only human work is left.
+# {order} is replaced with the path of the order file (JSON: id, as, role, context, writable, model, token); LOOM_ORDER (the token) is also in the environment.
+# command = "<your harness's headless launch command> {order}"
+
+# [roles.reviewer]            # per-role overrides: which model and which launch command each role uses (default tier: see model in ./loom order output)
+# model = "<model name or tier>"
+# run = "<another harness's launch command> {order}"
+
 [upstream]
 # Upstream Loom repository: a git URL or local path. ./loom upgrade pulls the new .loom/ from here
 source = ""

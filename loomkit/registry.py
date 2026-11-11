@@ -52,6 +52,7 @@ class Registry:
         self.inbox: list[dict] = []
         self.hooks: list[dict] = []
         self.commands: dict[str, dict] = {}
+        self.writable: list[dict] = []          # [[writable]]: where an order for some kind of deliverable may write (declared only, not enforced)
         for m in self.enabled:
             for c in m.data.get("commands", []):
                 if c["name"] in self.commands:
@@ -73,6 +74,7 @@ class Registry:
             self.gates += [dict(g, module=m.name) for g in m.data.get("gates", [])]
             self.inbox += [dict(i, module=m.name) for i in m.data.get("inbox", [])]
             self.hooks += [dict(h, module=m) for h in m.data.get("hooks", [])]
+            self.writable += [dict(w, module=m.name) for w in m.data.get("writable", [])]
         for g in self.gates:
             if g["kind"] not in self.kinds:
                 die(f"gate {g.get('name', g['id'])} references a kind that isn't enabled: {g['kind']}")

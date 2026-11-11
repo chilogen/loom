@@ -1,4 +1,4 @@
-"""Deliverable commands: new / show / set / add / resolve / claim / next / board / check."""
+"""Deliverable commands: new / show / set / add / resolve / claim / board."""
 from __future__ import annotations
 
 import argparse
@@ -275,6 +275,8 @@ def _add(reg: Registry, a):
     d = pl.get(a.id)
     e = reg.entry(d.kind, a.entry)
     vals = dict(parse_kv(x) for x in a.pairs)
+    if "by" in [f for f, _ in e.fields()] and not vals.get("by") and os.environ.get("LOOM_AGENT", "").strip():
+        vals["by"] = os.environ["LOOM_AGENT"].strip()      # with an order taken (LOOM_ORDER), this is the order's role
     blocked = pl.get(vals["from"]) if e.blocks and vals.get("from") else None
     if blocked and blocked.kind != "task":
         die(f"from={blocked.id}: only tasks get blocked by entries")
@@ -334,15 +336,25 @@ def _claim(reg: Registry, a):
     d = pl.get(a.id)
     if not reg.kinds[d.kind].get("claimable"):
         die(f"kind {d.kind} can't be claimed")
+    from .orders import order_of_token, order_file, read_order, active
+    token = os.environ.get("LOOM_ORDER", "").strip()
+    held = order_of_token(reg, token)
+    if held.get("id") == d.id:                    # holding this task's order: the claim already happened when the order was taken, and the identity is the order's role
+        a.as_ = held["as"]
     owner = d.meta.get("owner") or ""
+    theirs = read_order(reg, d.id, owner) if owner else {}
+    # The claimant is whoever took the order: a session not holding that order counts as someone else even under the same name (checked when the order was taken, not again)
+    ordered = active(theirs) and theirs.get("token") != token and not getattr(a, "by_order", False)
     took = ""
-    if d.status == "doing" and owner and owner != a.as_ and not a.force:
+    if d.status == "doing" and owner and (owner != a.as_ or ordered) and not a.force:
         idle, limit = time.time() - last_activity(pl, d), stale_after(reg)
         if not a.takeover:
             die(f"{d.id} is already claimed by {owner} (activity {idle_text(idle)} ago)")
         if idle < limit:
             die(f"{d.id}'s claimant {owner} had activity {idle_text(idle)} ago, less than {idle_text(limit)}; can't take over")
         took = f"took over from {owner} (quiet for {idle_text(idle)})"
+        if ordered:                               # the claim was taken over, so the predecessor's order is void: the old token can no longer post
+            order_file(reg, d.id, owner).unlink()
     if d.status not in ("todo", "doing") and not a.force:
         die(f"{d.id} has status {d.status}; it can't be claimed")
     pending = pl.pending_deps(d)
@@ -353,27 +365,6 @@ def _claim(reg: Registry, a):
         entry_add(d, reg.entry("task", "progress"), {"by": a.as_, "text": took})
         save_doc(d, {"updated": today()})
     print(f"{d.id} claimed by {a.as_}" + (f": {took}" if took else ""))
-
-def cmd_next(reg: Registry, a):
-    reg.ledger.refresh()
-    pl = Pipeline(reg)
-    whos = [a.who] if a.who else ["human", "ideation", "production", "playtest"]
-    shown = False
-    for who in whos:
-        groups = next_groups(reg, pl, who)
-        if not groups:
-            continue
-        if len(whos) > 1:
-            print(f"━━ {WHO_NAMES[who]}")
-        for title, items in groups:
-            shown = True
-            print(f"■ {title} ({len(items)})")
-            print("\n".join(items))
-    if not shown:
-        print("No to-dos" + ("" if pl.docs else ". Start from an idea: per \"An idea\" in ./loom guide (/loom <idea> in Claude Code)"))
-
-
-
 
 def cmd_board(reg: Registry, a):
     if a.write:

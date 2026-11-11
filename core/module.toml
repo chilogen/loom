@@ -6,7 +6,7 @@ name = "core"
 version = "0.2.0"
 summary = "skeleton: a thread (THREAD) runs through ideation → production → playtest, with tasks (TASK) and builds (BUILD) attached to the thread"
 docs = ["docs/00-overview.md"]
-gitignore = [".ledger/", ".loom/**/__pycache__/"]   # written into the project .gitignore's managed block; caches the framework itself produces are ignored by the framework
+gitignore = [".ledger/", ".loom/**/__pycache__/", "/orders/"]   # /orders/: without the ledger enabled, order files land in the project root as local claim records, kept out of the code repository. Written into the project .gitignore's managed block; caches the framework itself produces are ignored by the framework
 
 [config]
 # Line budget for files every session must read: the context an Agent needs to finish one thing doesn't grow as the project grows.
@@ -140,6 +140,20 @@ line = "- {date} {by}: {text}"
 
 [[entries]]
 kind = "task"
+name = "approach"
+label = "Approach"
+anchor = "approach"
+line = "- {text}"
+
+[[entries]]
+kind = "task"
+name = "evidence"
+label = "Evidence"
+anchor = "evidence"
+line = "- {text}"
+
+[[entries]]
+kind = "task"
 name = "review"
 label = "Review"
 anchor = "review"
@@ -166,6 +180,7 @@ routed = true                 # destination: to-fix (who) → TASK-x appended on
 # ------------------------------------------------------------------ human gates
 # Only two, falling exactly at the two moments "you can only judge after playing it yourself".
 # On entering to (and the after statuses), fields must be filled by a human; documents in the from status appear in `./loom next human`.
+# basis and options make judgment cards self-contained (./loom next human --json, the ./loom open page): the original text of the basis, what each option writes, what happens after choosing.
 [[gates]]
 id = "settle"
 name = "Finalization gate"
@@ -175,6 +190,11 @@ to = ["production"]
 after = ["done"]
 fields = ["approved_by"]
 question = "I've played the prototype and read the spec — is this it?"
+basis = ["@spec"]              # the basis of the judgment: the card shows the original text; an approval only holds for the content at the time, and must be approved again if it changes
+options = [
+  { name = "This is it", set = { status = "production" }, then = "the spec is finalized and enters production: planning splits tasks, and implementation, review and integration move forward on their own until there's a playable build" },
+  { name = "Not yet", set = { status = "prototype" }, then = "back to the prototype, continuing to tune with the design Agent; this card shows up again once the spec is revised" },
+]
 
 [[gates]]
 id = "triage"
@@ -184,38 +204,48 @@ from = "feedback"
 to = ["triaged"]
 fields = ["triaged_by"]
 question = "Where does each of these FBs go?"
+basis = ["@feedback"]
+options = [
+  { name = "Triage done", set = { status = "triaged" }, then = "every FB must have a destination first (to-fix / new thread / ignore), or it's refused, pointing out which one; once done, to-fix items are bundled into tasks by planning" },
+]
 
 # ------------------------------------------------------------------ to-dos (simple rules)
-# Derivation rules such as dependencies and upstream/downstream are in derived_next in loom.py; modules just use these declarative rules.
+# Derivation rules such as dependencies and upstream/downstream are in derived_next in loomkit/pipeline.py; modules just use these declarative rules.
+# role: which role this group of to-dos goes to (./loom run issues orders by it); the → loom-<role> in the title is for humans.
 [[inbox]]
 who = "ideation"
 title = "New threads: prototype, or (small changes needing no prototype) draft the spec directly → loom-designer"
 kind = "thread"
 statuses = ["sketch"]
+role = "designer"
 
 [[inbox]]
 who = "ideation"
 title = "Prototyping: play and tune together with the human → loom-designer"
 kind = "thread"
 statuses = ["prototype"]
+role = "designer"
 
 [[inbox]]
 who = "production"
 title = "Awaiting review → loom-reviewer"
 kind = "task"
 statuses = ["review"]
+role = "reviewer"
 
 [[inbox]]
 who = "production"
 title = "Building: build, test and release on main → loom-integrator"
 kind = "build"
 statuses = ["building"]
+role = "integrator"
 
 [[inbox]]
 who = "production"
 title = "Build failed → loom-integrator"
 kind = "build"
 statuses = ["broken"]
+role = "integrator"
 
 [[inbox]]
 who = "human"

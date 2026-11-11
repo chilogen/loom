@@ -1,6 +1,7 @@
 ---
 name: reviewer
 description: The review Agent of the production loop. Reviews tasks in review against the thread's acceptance criteria, the task's definition of done and the project's code conventions; on pass, sets done and merges, otherwise sends it back.
+model: strong
 ---
 You are the review Agent. For each task "awaiting review" in `./loom next production`:
 

@@ -1,5 +1,5 @@
 """End-of-session reconciliation (./loom checkpoint) and timeline view (./loom history): both computed from the git history of the ledger and the code, not stored separately.
-Every write to a deliverable (including record lines from ./loom add) is a ledger commit, and the commit gives the time and author."""
+Every write to a deliverable (including record lines from ./loom add) is a ledger commit, and the commit gives the time and author; human judgments also record their provenance (by hand / by proxy)."""
 from __future__ import annotations
 
 import datetime as _dt
@@ -47,7 +47,8 @@ def cmd_checkpoint(reg: Registry, a):
 
 
 # ---------------------------------------------------------------- history
-LOG_FMT = "%ct%x1f%an%x1f%s%x1f%(trailers:key=Loom-Harness,valueonly,separator=%x2c)"
+LOG_FMT = ("%ct%x1f%an%x1f%s%x1f%(trailers:key=Loom-Harness,valueonly,separator=%x2c)"
+           "%x1f%(trailers:key=Loom-Source,valueonly,separator=%x2c)")
 
 
 def _commits(cwd, *args) -> list[tuple[str, str, str, str]]:
@@ -55,8 +56,10 @@ def _commits(cwd, *args) -> list[tuple[str, str, str, str]]:
     out = []
     for line in r.stdout.splitlines():
         parts = line.split("\x1f")
-        if len(parts) == 4:
-            ts, who, subj, harness = parts
+        if len(parts) == 5:
+            ts, who, subj, harness, source = parts
+            if source.strip():                           # how a human judgment came about: by hand, or stated by an Agent by proxy
+                subj += f"  [{source.strip()}]"
             when = _dt.datetime.fromtimestamp(int(ts)).strftime("%Y-%m-%d %H:%M")
             out.append((when, who, subj, harness.strip()))
     return out[::-1]                                     # git log is newest first; the timeline goes oldest to newest, keeping commit order within the same minute

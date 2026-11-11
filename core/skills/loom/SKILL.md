@@ -4,7 +4,7 @@ description: The single entry to Loom — see where things stand and who should 
 ---
 First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
 
-"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session and have it run `./loom role <role>` first; failing both, hand it to a human.
+"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write and a token (taking an order is claiming); after that, each of its write commands carries `LOOM_ORDER=<token>`.
 
 ## Getting off the ground (`./loom next` has "getting off the ground")
 The human only says what game this is, what they want and where it runs; you write the files, and the human confirms.
@@ -15,7 +15,7 @@ The human only says what game this is, what they want and where it runs; you wri
 
 ## No arguments: report
 1. `./loom next` and `./loom check`.
-2. Report: **what waits on you** (gates, open questions, each with your suggestion) → a sentence or two of progress per loop → risks (blocked, check errors) → suggested next steps.
+2. Report: **what waits on you** (gates, open questions, each with your suggestion; `./loom next human --json` gives the original text of each judgment's basis and what each option leads to) → a sentence or two of progress per loop → risks (blocked, check errors) → suggested next steps.
 
 ## An idea: open a thread
 1. Read `project/vision.md`. `./loom new thread "<one sentence>"` (add `--from BUILD-xxxx#FB-n` when it comes from feedback).
@@ -30,12 +30,14 @@ The human reported a bug or asked in passing for a small change or infrastructur
 `./loom report "<symptom>" --said-by <human> --suggest to-fix|"new thread"|ignore [--build <the build the human was playing>]`. to-fix items are bundled into tasks by planning; for a new thread, ask the human to state the core experience in their own words. Don't change the code directly.
 
 ## An ID: move it forward
-- thread in `sketch` / `prototype` / `review`: done in the current session per `./loom role designer` (prototyping needs live interaction with the human, so it isn't handed to another session). When the human says "this is it", draft the spec; when the human approves at the finalization gate, ask the human to run it themselves, or, with the human's explicit authorization, `LOOM_GATE_BY=<human> ./loom set THREAD-xxxx status=production approved_by=<human>`.
+- thread in `sketch` / `prototype` / `review`: done in the current session per `./loom role designer` (prototyping needs live interaction with the human, so it isn't handed to another session). When the human says "this is it", draft the spec. The finalization gate has two paths settling the same judgment: the human clicks an option on the `./loom open` page (the ledger records "by hand"); or the human says "approved" in conversation and you post it by proxy with `LOOM_GATE_BY=<human> ./loom set THREAD-xxxx status=production approved_by=<human>` (the ledger records "by proxy"). An approval only holds for the spec at the time: if the spec changes later, this card reappears in `./loom next human`, and until approved again neither it nor its tasks move into production.
 - thread in `production`, tasks, builds: handled as "production".
 - A build in `ready` with playtest notes from a human: handled as "playtest notes"; in `feedback`: handled as "triage".
 
 ## Production: drive autonomously until a human is needed
-Loop until there's nothing to move forward:
+The project has a launch command configured (`[run] command` in `loom.toml`): `./loom run`. It's a program that dispatches orders one by one per `./loom next`, stopping and listing what's left when only human work remains; it doesn't live in this conversation, so it works the same if the human closes the conversation or runs it on another machine. Report what it lists to the human.
+
+No launch command configured: loop yourself until there's nothing to move forward:
 1. `./loom next production`.
 2. "Finalized, tasks not yet split" / "N to-fix items not bundled" → hand to `loom-planner` (give only the THREAD ID, or say "bundle to-fix").
 3. "Claimable tasks" → hand each task to one `loom-implementer` (independent and parallel, giving only the TASK ID and the implementer's name); "suspected interrupted" → likewise hand to one, with a new name, saying it's a takeover.
@@ -54,7 +56,7 @@ A build in `feedback`, or "Problem reports awaiting your triage" in `./loom next
    - To fix → `LOOM_GATE_BY=<human> ./loom resolve BUILD-xxxx#FB-n to-fix` (bundled into a task after planning);
    - New thread → `LOOM_GATE_BY=<human> ./loom new thread "<one sentence>" --from BUILD-xxxx#FB-n`, leaving the core experience for the human to write;
    - Won't handle → `LOOM_GATE_BY=<human> ./loom resolve BUILD-xxxx#FB-n "ignore: <the human's reason>"`.
-3. A build in `feedback` with everything handled: ask the human to run (or, with explicit authorization, run on their behalf) `./loom set BUILD-xxxx status=triaged triaged_by=<human>`. If the human thinks this build can be a release: `./loom release <version> BUILD-xxxx`.
+3. A build in `feedback` with everything handled: ask the human to click "Triage done" on the `./loom open` page, or after the human says so, post it by proxy with `LOOM_GATE_BY=<human> ./loom set BUILD-xxxx status=triaged triaged_by=<human>`. If the human thinks this build can be a release: `./loom release <version> BUILD-xxxx`.
 
 ## Wrapping up
 `./loom checkpoint`, and follow its list to write the decisions the human made in this conversation back into deliverables.

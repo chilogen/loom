@@ -173,6 +173,13 @@ def detect_session() -> str:
     return os.environ.get(key, "").strip() if key else ""
 
 
+def source_of_judgment() -> str:
+    """Where the human judgment in this write came from: made by hand on Loom's page, or said in conversation and stated by an Agent on their behalf."""
+    if os.environ.get("LOOM_BY_HAND", "").strip():
+        return "by hand"
+    return "by proxy" if os.environ.get("LOOM_GATE_BY", "").strip() else ""
+
+
 def identity_trailers() -> list[str]:
     """Identity carried automatically by ledger commits: the author is the git user; harness and session ID are detected, the Agent name comes from LOOM_AGENT (recorded if present). Never from the Agent's own claim."""
     out = [f"Loom-Harness: {detect_harness()}"]
@@ -182,6 +189,8 @@ def identity_trailers() -> list[str]:
         out.append(f"Loom-Agent: {agent}")
     if proxy := os.environ.get("LOOM_GATE_BY", "").strip():
         out.append(f"Loom-Gate-By: {proxy}")
+    if source := source_of_judgment():
+        out.append(f"Loom-Source: {source}")
     return out
 
 
@@ -200,6 +209,7 @@ class Ledger:
         self.push = cfg.get("push", True)
         self.enabled = bool(self.branch) and is_git(root)
         self.path = main_worktree(root) / ".ledger" if self.enabled else root
+        self.before_write = None        # called before every write (already pulled to the latest): checks the order token (loomkit/orders.py)
 
     def _online(self) -> bool:
         return self.push and git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
@@ -252,7 +262,9 @@ class Ledger:
 
     def write(self, fn, msg: str):
         """Run fn in a ledger transaction: save manual edits and pull the latest first, then commit and push; replay if the push is rejected."""
+        guard = self.before_write or (lambda: None)
         if not self.enabled:
+            guard()
             return fn()
         self.ensure()
         with self._lock():
@@ -261,6 +273,7 @@ class Ledger:
                 online = self._online()
                 if online:
                     self._pull()
+                guard()
                 result = fn()
                 committed = self._commit(f"[loom] {msg} ({actor()})")
                 if not (online and committed):
