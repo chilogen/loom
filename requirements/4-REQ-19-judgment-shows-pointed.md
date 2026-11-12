@@ -2,7 +2,7 @@
 id: REQ-19
 title: Humans interact with Loom on the page, not just look at a list
 status: wanted
-priority: mid
+priority:
 about: [page, judgment, scenario]
 owner:
 design_by:
