@@ -25,3 +25,18 @@ r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/judg
 sys.exit(0 if r.status == 200 else 1)
 PY
 }
+# A copy of the framework repository: the workspace source committed into a repository, lock says "use the latest version", the first commit tagged v0.1.0; this machine's cache is fresh.
+# framework [name]: use names to tell copies apart when a scenario needs several. Afterwards the current directory is that copy
+framework() {
+  fw="$GAME.framework${1:+.$1}" && mkdir "$fw"
+  (cd "$LOOM" && git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$fw")
+  cd "$fw" && echo ". latest" > loom.lock && rm -f VERSION && git init -q -b main && git add -A &&
+    git commit -q -m "framework" && git tag -a v0.1.0 -m "first version" || fail "the copy of the framework repository couldn't be set up"
+  export XDG_CACHE_HOME="$GAME.machine"
+  ./loom setup >/dev/null || fail "./loom setup didn't succeed in the framework repository"
+}
+# What to run for acceptance when a requirement is "done" (default scenarios/run): written into loom.toml and committed, keeping the workspace clean
+verify() {
+  sed -i '/^\[module.loom-dev\]/,$d' loom.toml && printf '\n[module.loom-dev]\nverify = "%s"\n' "$1" >> loom.toml &&
+    git commit -q -m "acceptance command: $1" -- loom.toml || fail "the acceptance command wasn't written in"
+}
