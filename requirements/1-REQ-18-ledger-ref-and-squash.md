@@ -50,6 +50,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 我又发现一个问题，现在换锁还需要一个专门的commit，因为不这么做的话提交完commit就变了，但是这样感觉还是不是很好，是不是可以加一个release分支，锁指向这个release分支 (quantuzo)
 - 2026-11-12 或者我们是不是可以打release tag，锁指向tag (quantuzo)
 - 2026-11-12 现在最后的问题就是，ledger放到ref/loom后，我从目录中也看不到了吧 (quantuzo)
+- 2026-11-12 保留只读快照，但是是每次都导出，还是说只有某些命令会导出 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
