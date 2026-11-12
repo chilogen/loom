@@ -40,6 +40,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 现在我觉得最乱的是有些AI经常容易创建出很多个commit让我觉得很乱，我都想给他们commit fixup squash 到一个commit，但是这个在多人协作的场景下就不合理了，而且当前是不是没有了git blame找到当时的session做回溯的能力 (quantuzo)
 - 2026-11-12 但是账本分支上的提交还是很乱，谁都直接往上提交而且没有特性分支的概念 (quantuzo)
 - 2026-11-12 也就是说你又恢复了session，你的看法是session和ledger都不可少，但是我觉得这样的话ledger的作用就降了不少，他只是一个公共的状态池了对吧，如果是这样还需要用代码分支来维护吗 (quantuzo)
+- 2026-11-12 好的，起草一个需求，优先级为高 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
