@@ -10,8 +10,8 @@ scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-12
-basis_design: 01f49da419145a39
-basis_scenarios: 3eddcf522fb9d70a
+basis_design: c4c39a115642241d
+basis_scenarios: b8a2d6b477986835
 depends_on: [REQ-20, REQ-21, REQ-22, REQ-14]
 ---
 
