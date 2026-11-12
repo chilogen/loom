@@ -1,10 +1,10 @@
 ---
 id: REQ-2
 title: The human's page should be comfortable to read
-status: wanted
+status: design
 priority: high
 about: [page]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
