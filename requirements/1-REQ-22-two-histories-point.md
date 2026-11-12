@@ -1,7 +1,7 @@
 ---
 id: REQ-22
 title: The two histories point at each other: the work record travels with the branch, and when done it is squashed into one commit on main that points back to the ledger
-status: design
+status: building
 priority: high
 about: [ledger, provenance, session]
 owner: developer
@@ -11,6 +11,8 @@ from: [REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
 depends_on: [REQ-21]
+basis_design: de115130133e7747
+basis_scenarios: 5f651fbb900cd5b4
 ---
 
 # REQ-22 The two histories point at each other: the work record travels with the branch, and when done it is squashed into one commit on main that points back to the ledger
