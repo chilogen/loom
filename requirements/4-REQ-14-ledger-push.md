@@ -7,9 +7,10 @@ about: [ledger, claim]
 owner: developer
 design_by:
 scenarios_by:
-from: [REQ-1]
+from: [REQ-1, REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
+depends_on: [REQ-21]
 ---
 
 # REQ-14 Push the ledger to the remote so other machines see claims
