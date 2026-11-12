@@ -10,8 +10,8 @@ scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-12
-basis_design: c4c39a115642241d
-basis_scenarios: b8a2d6b477986835
+basis_design: 5d5b9269ab79628a
+basis_scenarios: ffe55549308dfc91
 depends_on: [REQ-20, REQ-21, REQ-22, REQ-14]
 ---
 
@@ -75,7 +75,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 `design/two-histories.md` "What follows":
-- The existing ledger is migrated once: replay in the order of the old history, keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write; what remains keeps the original author, time and trailers, with missing `Loom-Id` and `Loom-Event` added per the command of the time. Work record entries move to their branch (finished ones to main); the old `ledger` branch, `.ledger/` worktree and `refs/original` are deleted.
+- The existing ledger is migrated once: replay in the order of the old history, keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write; what remains keeps the original author, time and trailers, with missing `Loom-Id` and `Loom-Event` added per the command of the time, and title and trailer values rewritten into English and identifiers (`Loom-Source: 代述` → `by-proxy`), so after replay the ledger's commit messages have no Chinese. Work record entries move to their branch (finished ones to main); the old `ledger` branch, `.ledger/` worktree and `refs/original` are deleted.
 - IDs not zero-padded: `REQ-18`, not `REQ-18`. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. No compatibility kept: `./loom` doesn't accept padded forms.
 - Once done, the repository has only main, version tags, the ledger under `refs/loom/` and in-progress branches.
 
@@ -84,7 +84,7 @@ The other principles were split into REQ-20 ("Versions are tags, the lock doesn'
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 `scenarios/todo/`:
-- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names.
+- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names; ledger commit messages have no Chinese characters.
 - `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; the padded `REQ-1` isn't accepted, with no compatibility kept.
 
 Rewrites of approved ones: zero-padded IDs in all scenarios (`REQ-1`, `THREAD-0002`, `TASK-0001` etc., about 30 files) changed to unpadded, only the notation changed.
