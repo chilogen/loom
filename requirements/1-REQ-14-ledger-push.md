@@ -1,16 +1,18 @@
 ---
 id: REQ-14
 title: Push the ledger to the remote so other machines see claims
-status: design
+status: building
 priority: high
 about: [ledger, claim]
 owner: developer
-design_by:
-scenarios_by:
+design_by: quantuzo
+scenarios_by: quantuzo
 from: [REQ-1, REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
 depends_on: [REQ-21]
+basis_design: 74a9c90a468dbc02
+basis_scenarios: b874638f8f1928cb
 ---
 
 # REQ-14 Push the ledger to the remote so other machines see claims
