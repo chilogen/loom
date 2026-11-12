@@ -122,7 +122,7 @@ def prepare_workspace(d: Path, id_: str):
 
 
 def cmd_finish(arg):
-    if not re.match(r"^[A-Z]+-\d{4}$", arg):
+    if not re.match(r"^[A-Z]+-\d+$", arg):
         die("usage: ./loom finish <THREAD/TASK ID>. There are no branches without a deliverable: infrastructure changes are tasks too (./loom report first)")
     pl = pipeline()
     doc = pl.get(arg)
@@ -248,7 +248,7 @@ def guard_code(ev) -> bool:
         if branch == MAIN and subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"], cwd=d,
                                              capture_output=True).returncode == 0:
             return True
-        m = re.match(r"^(thread|task)/([A-Z]+-\d{4})", branch)
+        m = re.match(r"^(thread|task)/([A-Z]+-\d+)", branch)
         if not m:
             continue
         pl = pl or pipeline()

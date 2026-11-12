@@ -1,8 +1,8 @@
 ---
-id: THREAD-0002
+id: THREAD-2
 title: Parry timing cue
 status: sketch
-from: [BUILD-0001]
+from: [BUILD-1]
 owner:
 approved_by:
 decided_by:
@@ -12,7 +12,7 @@ created: 2026-11-05
 updated: 2026-11-05
 ---
 
-# THREAD-0002 Parry timing cue
+# THREAD-2 Parry timing cue
 
 ## Core experience <!-- @experience -->
 New players can "read" the parry timing within their first few attempts, without lowering the challenge for skilled players.
@@ -59,4 +59,4 @@ none
 ## Log <!-- @log -->
 | Date | Event | Decided by / reason |
 |---|---|---|
-| 2026-11-05 | from BUILD-0001 FB-1: don't change the window value, prototype a cue | director (triage) |
+| 2026-11-05 | from BUILD-1 FB-1: don't change the window value, prototype a cue | director (triage) |

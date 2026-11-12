@@ -88,19 +88,19 @@ elif what == "check":
 T
 ./loom sync >/dev/null || fail "sync failed after adding the extension"
 
-./loom new chore "move house" >/dev/null && ./loom new chore "pack up" --from CHORE-0001 >/dev/null || fail "can't create chores"
+./loom new chore "move house" >/dev/null && ./loom new chore "pack up" --from CHORE-1 >/dev/null || fail "can't create chores"
 todo=$(./loom next production)
 echo "$todo" | grep -q "can be done directly" || fail "the to-dos computed by the extension don't appear in next"
-echo "$todo" | grep -q "CHORE-0002" || fail "the computed to-dos don't include the one that can be done directly"
-echo "$todo" | grep -q "CHORE-0001" && fail "a chore already split is still listed among those that can be done directly"
+echo "$todo" | grep -q "CHORE-2" || fail "the computed to-dos don't include the one that can be done directly"
+echo "$todo" | grep -q "CHORE-1" && fail "a chore already split is still listed among those that can be done directly"
 
-./loom show CHORE-0001 | grep -q "split off" || fail "show doesn't include the content the extension gives the next handler"
-./loom order CHORE-0001 --as implementer | grep -q "split off" || fail "the order's context doesn't include the content the extension gives the next handler"
+./loom show CHORE-1 | grep -q "split off" || fail "show doesn't include the content the extension gives the next handler"
+./loom order CHORE-1 --as implementer | grep -q "split off" || fail "the order's context doesn't include the content the extension gives the next handler"
 
-./loom set CHORE-0001 status=done 2>&1 | grep -q "not done yet: CHORE-0002" || fail "the entry condition computed by the extension didn't block it"
-./loom set CHORE-0002 status=done >/dev/null || fail "a chore with no split can't be done"
-./loom set CHORE-0001 status=done >/dev/null || fail "everything split off is done, yet it still can't enter done"
-./loom new chore "split another" --from CHORE-0001 2>&1 | grep -q "can't be split further" || fail "the creation condition computed by the extension didn't block it"
+./loom set CHORE-1 status=done 2>&1 | grep -q "not done yet: CHORE-2" || fail "the entry condition computed by the extension didn't block it"
+./loom set CHORE-2 status=done >/dev/null || fail "a chore with no split can't be done"
+./loom set CHORE-1 status=done >/dev/null || fail "everything split off is done, yet it still can't enter done"
+./loom new chore "split another" --from CHORE-1 2>&1 | grep -q "can't be split further" || fail "the creation condition computed by the extension didn't block it"
 
 ./loom check | grep -q "WARN.*2 chores in total" || fail "the warning the extension gives during check isn't listed"
 LOOM_RUN=true ./loom run >/dev/null || fail "the driver can't run when there are to-dos computed by the extension"

@@ -25,4 +25,4 @@ for _, branch, sub, _ in steps(EV):
         sys.exit(0)
 sys.exit(1)
 ```
-Commit messages start with the ID of the deliverable the branch belongs to, such as `[TASK-0003] implement dash displacement`, so every commit traces back to its basis. Commit as often as you like on a task branch; `./loom finish` squashes it into one commit on merge.
+Commit messages start with the ID of the deliverable the branch belongs to, such as `[TASK-3] implement dash displacement`, so every commit traces back to its basis. Commit as often as you like on a task branch; `./loom finish` squashes it into one commit on merge.

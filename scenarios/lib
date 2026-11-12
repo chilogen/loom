@@ -6,11 +6,11 @@ jget() { python3 -c 'import json,sys
 v=json.load(sys.stdin)
 for k in sys.argv[1].split("."): v=v[int(k)] if isinstance(v,list) else v[k]
 print(v if isinstance(v,str) else json.dumps(v,ensure_ascii=False))' "$1"; }
-# Take THREAD-0002 to "spec awaiting finalization": only human approval missing
+# Take THREAD-2 to "spec awaiting finalization": only human approval missing
 thread_in_review() {
-  ex add THREAD-0002 fr text="flash cue 0.2 s before the parry" >/dev/null
-  ex add THREAD-0002 ac text="flash appears 0.2 s before the judgment window (automated test)" >/dev/null
-  ex set THREAD-0002 status=review >/dev/null
+  ex add THREAD-2 fr text="flash cue 0.2 s before the parry" >/dev/null
+  ex add THREAD-2 ac text="flash appears 0.2 s before the judgment window (automated test)" >/dev/null
+  ex set THREAD-2 status=review >/dev/null
 }
 # A human makes a judgment by hand on Loom's page: by_hand <ID> <field>=<value> …
 by_hand() {
@@ -25,12 +25,12 @@ r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/judg
 sys.exit(0 if r.status == 200 else 1)
 PY
 }
-# A copy of the framework repository: the workspace source committed into a repository, lock says "use the latest version", the first commit tagged v0.1.0; this machine's cache is fresh.
+# A copy of the framework repository: the workspace source committed into a repository (without this repository's own work records records/), lock says "use the latest version", the first commit tagged v0.1.0; this machine's cache is fresh.
 # framework [name]: use names to tell copies apart when a scenario needs several. Afterwards the current directory is that copy
 framework() {
   fw="$GAME.framework${1:+.$1}" && mkdir "$fw"
   (cd "$LOOM" && git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$fw")
-  cd "$fw" && echo ". latest" > loom.lock && rm -f VERSION && git init -q -b main && git add -A &&
+  cd "$fw" && echo ". latest" > loom.lock && rm -rf VERSION records && git init -q -b main && git add -A &&
     git commit -q -m "framework" && git tag -a v0.1.0 -m "first version" || fail "the copy of the framework repository couldn't be set up"
   export XDG_CACHE_HOME="$GAME.machine"
   ./loom setup >/dev/null || fail "./loom setup didn't succeed in the framework repository"

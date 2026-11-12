@@ -102,36 +102,36 @@ updated: {{date}}
 PY
 ./loom sync >/dev/null || fail "sync failed after swapping the practice"
 
-./loom new piece "front page" | grep -q "PIECE-0001" || fail "can't create a manuscript"
-./loom new piece "supplement" --set depends_on=PIECE-0001 >/dev/null || fail "can't create a manuscript with a dependency"
+./loom new piece "front page" | grep -q "PIECE-1" || fail "can't create a manuscript"
+./loom new piece "supplement" --set depends_on=PIECE-1 >/dev/null || fail "can't create a manuscript with a dependency"
 ./loom next | grep -q "editorial desk" || fail "next didn't group by the loops the new practice declares"
-./loom next desk | grep -q "PIECE-0001" || fail "no manuscript waiting to be edited in the to-dos"
+./loom next desk | grep -q "PIECE-1" || fail "no manuscript waiting to be edited in the to-dos"
 ./loom next production >/dev/null 2>&1 && fail "next still knows the loops of the old practice"
 
-order=$(./loom order PIECE-0001 --as editor) || fail "can't take the manuscript's order"
+order=$(./loom order PIECE-1 --as editor) || fail "can't take the manuscript's order"
 token=$(echo "$order" | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
-./loom show PIECE-0001 | grep -q "status: editing" || fail "taking the order didn't claim the manuscript into the declared status"
-./loom claim PIECE-0002 --as amy 2>&1 | grep -q "dependencies unfinished" || fail "a manuscript with unfinished dependencies was claimed"
-LOOM_ORDER=$token ./loom add PIECE-0001 note text="reworked the lede" | grep -q "editor" || fail "the order's identity wasn't recorded in the note"
+./loom show PIECE-1 | grep -q "status: editing" || fail "taking the order didn't claim the manuscript into the declared status"
+./loom claim PIECE-2 --as amy 2>&1 | grep -q "dependencies unfinished" || fail "a manuscript with unfinished dependencies was claimed"
+LOOM_ORDER=$token ./loom add PIECE-1 note text="reworked the lede" | grep -q "editor" || fail "the order's identity wasn't recorded in the note"
 
-./loom add PIECE-0001 query text="are the numbers right" from=PIECE-0001 | grep -q "PIECE-0001 → draft" || fail "a query that blocks the manuscript didn't put it back to the declared status"
-./loom resolve PIECE-0001#QY-1 "yes" | grep -q "PIECE-0001 → editing" || fail "the manuscript didn't recover after the query was resolved"
+./loom add PIECE-1 query text="are the numbers right" from=PIECE-1 | grep -q "PIECE-1 → draft" || fail "a query that blocks the manuscript didn't put it back to the declared status"
+./loom resolve PIECE-1#QY-1 "yes" | grep -q "PIECE-1 → editing" || fail "the manuscript didn't recover after the query was resolved"
 
-./loom set PIECE-0001 status=proofed 2>&1 | grep -q "Body" || fail "a manuscript without a body was marked proofed"
-echo "No news today." | LOOM_ORDER=$token ./loom write PIECE-0001 text >/dev/null || fail "./loom write can't write the body"
-./loom set PIECE-0001 status=proofed >/dev/null || fail "a manuscript with a body can't be marked proofed"
+./loom set PIECE-1 status=proofed 2>&1 | grep -q "Body" || fail "a manuscript without a body was marked proofed"
+echo "No news today." | LOOM_ORDER=$token ./loom write PIECE-1 text >/dev/null || fail "./loom write can't write the body"
+./loom set PIECE-1 status=proofed >/dev/null || fail "a manuscript with a body can't be marked proofed"
 ./loom next human | grep -q "To press.*Ready to go to press" || fail "the to-press gate isn't in the list waiting on a human"
-./loom set PIECE-0001 status=printed 2>&1 | grep -q "signed_by" || fail "a manuscript nobody signed went to press"
-LOOM_GATE_BY=amy ./loom set PIECE-0001 status=printed signed_by=amy >/dev/null || fail "a manuscript a human signed can't go to press"
-./loom claim PIECE-0002 --as amy >/dev/null || fail "after its dependency went to press, the next manuscript still can't be claimed"
+./loom set PIECE-1 status=printed 2>&1 | grep -q "signed_by" || fail "a manuscript nobody signed went to press"
+LOOM_GATE_BY=amy ./loom set PIECE-1 status=printed signed_by=amy >/dev/null || fail "a manuscript a human signed can't go to press"
+./loom claim PIECE-2 --as amy >/dev/null || fail "after its dependency went to press, the next manuscript still can't be claimed"
 
 ./loom board | grep -q "PIECE" || fail "no manuscripts on the board"
-./loom history PIECE-0001 | grep -q "by proxy" || fail "the timeline didn't record the provenance of the to-press judgment"
-./loom checkpoint | grep -q "PIECE-0001" || fail "the wrap-up reconciliation didn't list the manuscript written"
+./loom history PIECE-1 | grep -q "by proxy" || fail "the timeline didn't record the provenance of the to-press judgment"
+./loom checkpoint | grep -q "PIECE-1" || fail "the wrap-up reconciliation didn't list the manuscript written"
 ./loom check >/dev/null || { ./loom check; fail "check fails after swapping the practice"; }
 ./loom new piece "editorial" >/dev/null
-LOOM_RUN=true ./loom run | grep -q "PIECE-0003 handed to editor" || fail "the driver didn't dispatch the manuscript waiting to be edited"
-for c in "-h" "next" "next human" "board" "checkpoint" "add PIECE-0002" "show PIECE-0002"; do
+LOOM_RUN=true ./loom run | grep -q "PIECE-3 handed to editor" || fail "the driver didn't dispatch the manuscript waiting to be edited"
+for c in "-h" "next" "next human" "board" "checkpoint" "add PIECE-2" "show PIECE-2"; do
   ./loom $c 2>&1 | grep -E "$words" && fail "the output of ./loom $c contains words from the game-making practice"
 done
 exit 0

@@ -14,23 +14,23 @@ base=$(git --git-dir="$remote" rev-parse refs/loom/ledger)
 
 # Both offline: change the remote to an unreachable address
 git remote set-url origin "$GAME.nowhere" && (cd "$b" && git remote set-url origin "$GAME.nowhere")
-./loom claim REQ-0001 --as alice >/dev/null || fail "A can't claim offline"
-./loom add REQ-0001 said text="recorded by A while offline" by=quantuzo >/dev/null || fail "A can't write offline"
-./loom claim REQ-0003 --as alice >/dev/null || fail "A can't race for REQ-0003 offline"
-B claim REQ-0002 --as bob >/dev/null || fail "B can't claim offline"
+./loom claim REQ-1 --as alice >/dev/null || fail "A can't claim offline"
+./loom add REQ-1 said text="recorded by A while offline" by=quantuzo >/dev/null || fail "A can't write offline"
+./loom claim REQ-3 --as alice >/dev/null || fail "A can't race for REQ-3 offline"
+B claim REQ-2 --as bob >/dev/null || fail "B can't claim offline"
 when=$(cd "$b" && git log -1 --format=%ad --date=iso-strict refs/loom/ledger)
-B claim REQ-0003 --as bob >/dev/null || fail "B can't race for REQ-0003 offline"
+B claim REQ-3 --as bob >/dev/null || fail "B can't race for REQ-3 offline"
 git log -1 --format=%B refs/loom/ledger | grep -q "^Loom-Command: " || fail "the ledger commit didn't record the command that produced it: $(git log -1 --format=%B refs/loom/ledger)"
 
 # Network restored: A syncs first, B second
 git remote set-url origin "$remote" && (cd "$b" && git remote set-url origin "$remote")
 ./loom ledger sync >/dev/null || fail "A failed to sync"
 out=$(B ledger sync 2>&1)
-echo "$out" | grep -q "REQ-0003" || fail "B wasn't told about the claim it lost: $out"
+echo "$out" | grep -q "REQ-3" || fail "B wasn't told about the claim it lost: $out"
 [ -z "$(git --git-dir="$remote" log --merges --format=%h refs/loom/ledger)" ] || fail "the remote ledger has merge commits"
 [ "$(git --git-dir="$remote" rev-list --first-parent --count "$base"..refs/loom/ledger)" = "$(git --git-dir="$remote" rev-list --count "$base"..refs/loom/ledger)" ] || fail "the remote ledger isn't a straight line"
-B show REQ-0001 | grep -q "alice" && B show REQ-0002 | grep -q "bob" || fail "the different requirements done on each side weren't both kept"
-B show REQ-0001 | grep -q "recorded by A while offline" || fail "the said entry A recorded offline was lost"
-B show REQ-0003 | grep -q "alice" && ! B show REQ-0003 | grep -q "owner: bob" || fail "racing for the same claim, both sides counted"
-git --git-dir="$remote" log --format=%ad --date=iso-strict --grep="REQ-0002" refs/loom/ledger | grep -qxF "$when" || fail "after re-running, the time of B's write changed"
+B show REQ-1 | grep -q "alice" && B show REQ-2 | grep -q "bob" || fail "the different requirements done on each side weren't both kept"
+B show REQ-1 | grep -q "recorded by A while offline" || fail "the said entry A recorded offline was lost"
+B show REQ-3 | grep -q "alice" && ! B show REQ-3 | grep -q "owner: bob" || fail "racing for the same claim, both sides counted"
+git --git-dir="$remote" log --format=%ad --date=iso-strict --grep="REQ-2" refs/loom/ledger | grep -qxF "$when" || fail "after re-running, the time of B's write changed"
 exit 0

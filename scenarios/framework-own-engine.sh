@@ -11,13 +11,13 @@ framework
 [ -e .loom ] && fail "the framework repository has a copy of the engine"
 [ -e requirements ] || [ -e sessions ] || [ -e .jitr/units ] && fail "the hand-maintained requirements/, sessions/ and .jitr/units/ are still there"
 ./loom new thread "parry" >/dev/null 2>&1 && fail "the game-making practice is enabled in the framework repository"
-./loom new requirement "readable page" | grep -q "REQ-0001" || fail "can't create requirements in the framework repository"
+./loom new requirement "readable page" | grep -q "REQ-1" || fail "can't create requirements in the framework repository"
 
 # Break the engine in the workspace: the development flow is unaffected
 echo 'raise SystemExit("engine broken")' >> loomkit/__init__.py
 python3 loom.py --root . next >/dev/null 2>&1 && fail "(the scenario itself is set up wrong: the workspace's engine isn't really broken)"
-./loom next | grep -q "REQ-0001" || fail "the workspace's engine is broken, and ./loom broke with it"
-./loom add REQ-0001 said text="it has to be understandable" >/dev/null || fail "the workspace's engine is broken and posting fails"
+./loom next | grep -q "REQ-1" || fail "the workspace's engine is broken, and ./loom broke with it"
+./loom add REQ-1 said text="it has to be understandable" >/dev/null || fail "the workspace's engine is broken and posting fails"
 git checkout -q loomkit/__init__.py
 
 # Workspace changes aren't used until a new version is cut; they're used after

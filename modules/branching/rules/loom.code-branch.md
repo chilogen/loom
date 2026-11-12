@@ -11,7 +11,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [game/combat/dash.gd], content: "extends Node"}
   - expect: miss
-    event: {kind: tool, tool: write, effect: write, paths: [prototypes/THREAD-0001-dash/main.js], content: "let x = 1"}
+    event: {kind: tool, tool: write, effect: write, paths: [prototypes/THREAD-1-dash/main.js], content: "let x = 1"}
 ---
 ```sh jitr-judge
 # Needs to read the ledger / asset cache, so loom judges it. Not a git repository: not applicable; loom not found or judgment error: exit code 2 (delivered anyway, not blocked)

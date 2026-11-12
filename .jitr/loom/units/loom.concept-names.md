@@ -15,7 +15,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [docs/ROADMAP.md], content: "- **A1 End-of-session reconciliation**: write back into deliverables at session wrap-up."}
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-0001-dash.md], content: "1. Do the generic copy first (C1, C3)"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-1-dash.md], content: "1. Do the generic copy first (C1, C3)"}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [design/combat.md], content: "The creative validation loop validates gameplay; the production loop implements approved specs."}
   - expect: miss
@@ -46,4 +46,4 @@ What you just wrote contains letter-plus-number codes (such as `A1`, `L2`, `G3`)
 
 These forms are violations too, not exceptions: entry IDs (`**A1 End-of-session reconciliation**`, even followed by a name), cross-references ("see B3"), IDs in parentheses ("(C1, C3)"), section letters (`## A.`).
 
-Exempt: deliverable IDs and entry IDs (`TASK-0001`, `AC-2`, `FB-3`), commands, paths, source identifiers, and technical terms in backticks (`MP3`, `UTF8`).
+Exempt: deliverable IDs and entry IDs (`TASK-1`, `AC-2`, `FB-3`), commands, paths, source identifiers, and technical terms in backticks (`MP3`, `UTF8`).

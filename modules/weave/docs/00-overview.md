@@ -29,8 +29,8 @@ There's also `ADR-` (decision), recording long-lived decisions across features. 
 Chain example:
 
 ```
-THREAD-0001 ─▶ TASK-0001..0003 ─▶ BUILD-0001 ─┬─ FB-1 (feel) ──▶ THREAD-0002
-                                              └─ FB-2 (bug) ───▶ TASK-0004
+THREAD-1 ─▶ TASK-1..0003 ─▶ BUILD-1 ─┬─ FB-1 (feel) ──▶ THREAD-2
+                                              └─ FB-2 (bug) ───▶ TASK-4
 ```
 
 ## 3. Statuses
@@ -66,7 +66,7 @@ Human judgments have two entries, settling the same judgment, and the ledger rec
 Question format:
 
 ```markdown
-- [ ] **Hit while dashing** (from TASK-0002, implementer-1): does getting hit during a dash interrupt the dash?
+- [ ] **Hit while dashing** (from TASK-2, implementer-1): does getting hit during a dash interrupt the dash?
   - Option A: interrupt (consistent with the prototype, "the dash has to be risky")
   - Option B: don't interrupt, only lose health
   - Suggestion: A

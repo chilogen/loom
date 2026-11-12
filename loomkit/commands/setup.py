@@ -9,7 +9,7 @@ from ..assembly.sync import sync
 def cmd_setup(reg: Registry, a):
     if reg.ledger.enabled:
         reg.ledger.ensure()
-    elif reg.config.get("ledger", {}).get("ref") or reg.config.get("ledger", {}).get("branch"):
+    elif reg.config.get("ledger", {}).get("ref"):
         print("Not a git repository: the shared ledger isn't enabled, and deliverables will be written directly in pipeline/ in the workspace")
     sync(reg)
     jitr_setup(reg.root)

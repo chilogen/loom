@@ -9,7 +9,7 @@ deliver:
 topic: loom-dev.scenario-human
 examples:
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [scenarios/gate-by-hand.sh], content: "# Scenario: finalization can only be approved by a human by hand\n./loom set THREAD-0001 status=production && exit 1\n"}
+    event: {kind: tool, tool: write, effect: write, paths: [scenarios/gate-by-hand.sh], content: "# Scenario: finalization can only be approved by a human by hand\n./loom set THREAD-1 status=production && exit 1\n"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [scenarios/fresh-game.sh], content: "./loom check || true"}
   - expect: miss

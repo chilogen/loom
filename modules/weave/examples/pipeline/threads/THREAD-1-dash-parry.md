@@ -1,18 +1,18 @@
 ---
-id: THREAD-0001
+id: THREAD-1
 title: Dash parry: dash through the bullet curtain and bounce bullets back
 status: done
 from: []
 owner: designer
 approved_by: director
 decided_by:
-branch: thread/THREAD-0001-dash-parry
+branch: thread/THREAD-1-dash-parry
 merged: main@abc1234
 created: 2026-11-05
 updated: 2026-11-05
 ---
 
-# THREAD-0001 Dash parry: dash through the bullet curtain and bounce bullets back
+# THREAD-1 Dash parry: dash through the bullet curtain and bounce bullets back
 
 ## Core experience <!-- @experience -->
 The player dashes through the bullet curtain at the last moment, and the bullets bounce back at the enemy — the thrill of "victory from danger".
@@ -25,7 +25,7 @@ The player dashes through the bullet curtain at the last moment, and the bullets
 A web Canvas greybox, one enemy firing a fan-shaped bullet curtain every 1.5s. No art, synthesized sounds. Unrelated to the production engine.
 
 ### How to run <!-- @proto.run -->
-`cd prototypes/THREAD-0001-dash-parry && python3 -m http.server`, open index.html, F1 opens the debug panel.
+`cd prototypes/THREAD-1-dash-parry && python3 -m http.server`, open index.html, F1 opens the debug panel.
 
 ### Tunable parameters <!-- @proto.params -->
 | Parameter | Current value | Range | How to adjust |
@@ -92,7 +92,7 @@ hitstop must not affect UI animation or the audio clock.
 none (only the parameters carry over)
 
 ## Open questions <!-- @questions -->
-- [x] Q-1 **Hit while dashing** (implementer-1, from TASK-0002): does getting hit during a dash interrupt the dash? → **interrupts**, consistent with the prototype (director, 2026-11-05)
+- [x] Q-1 **Hit while dashing** (implementer-1, from TASK-2): does getting hit during a dash interrupt the dash? → **interrupts**, consistent with the prototype (director, 2026-11-05)
 
 ## Log <!-- @log -->
 | Date | Event | Decided by / reason |

@@ -121,11 +121,11 @@ def plain(s: str) -> str:
 
 
 class Ledger:
-    """Shared ledger. When [ledger] (ref, formerly branch) is not configured or this is not a git repository, deliverables are read and written directly in the workspace."""
+    """Shared ledger. When [ledger] ref is not configured or this is not a git repository, deliverables are read and written directly in the workspace."""
 
     def __init__(self, root: Path, cfg: dict):
         self.root = root
-        self.name = str(cfg.get("ref") or cfg.get("branch") or "")
+        self.name = str(cfg.get("ref") or "")
         self.remote = cfg.get("remote", "origin")
         self.push = cfg.get("push", True)
         self.enabled = bool(self.name) and is_git(root)

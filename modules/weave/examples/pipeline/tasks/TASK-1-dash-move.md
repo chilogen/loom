@@ -1,20 +1,20 @@
 ---
-id: TASK-0001
+id: TASK-1
 title: Dash movement
 status: done
-from: [THREAD-0001]
+from: [THREAD-1]
 lane: game
 covers: [AC-1]
 depends_on: []
 owner: implementer-1
 blocked_reason:
-branch: task/TASK-0001-dash-move
-merged: thread/THREAD-0001-dash-parry@1a2b3c4
+branch: task/TASK-1-dash-move
+merged: thread/THREAD-1-dash-parry@1a2b3c4
 created: 2026-11-05
 updated: 2026-11-05
 ---
 
-# TASK-0001 Dash movement
+# TASK-1 Dash movement
 
 ## Description <!-- @desc -->
 Implement FR-1.
@@ -23,7 +23,7 @@ Implement FR-1.
 - [x] Implement and pass verification of the corresponding ACs
 
 ## How to verify <!-- @verify -->
-See THREAD-0001 Spec · Acceptance criteria.
+See THREAD-1 Spec · Acceptance criteria.
 
 ## Progress <!-- @progress -->
 Done.

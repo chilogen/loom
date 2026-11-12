@@ -8,22 +8,22 @@ Each deliverable = **one Markdown file** in the ledger: it starts with flat fron
 
 | Command | Purpose |
 |---|---|
-| `./loom add THREAD-0001 question title="Hit while dashing" by=implementer-1 from=TASK-0002 text="…"` | appends `- [ ] Q-n **Hit while dashing** (implementer-1, from TASK-0002): …` and sets TASK-0002 to blocked |
-| `./loom resolve THREAD-0001#Q-1 "interrupts (director)"` | check it and write `→ answer`; TASK-0002 goes back to todo when it has no other open questions |
+| `./loom add THREAD-1 question title="Hit while dashing" by=implementer-1 from=TASK-2 text="…"` | appends `- [ ] Q-n **Hit while dashing** (implementer-1, from TASK-2): …` and sets TASK-2 to blocked |
+| `./loom resolve THREAD-1#Q-1 "interrupts (director)"` | check it and write `→ answer`; TASK-2 goes back to todo when it has no other open questions |
 | `./loom report "bounced bullets pass through walls" --by implementer-1 --why "…"` | record a problem as feedback, attached to the latest build (creating one for main if there's no build yet) |
-| `./loom new task "…" --from BUILD-0001#FB-2 BUILD-0001#FB-5 THREAD-0001` | bundle to-fix items into a task, appending `TASK-xxxx` after each FB's destination |
-| `LOOM_GATE_BY=director ./loom resolve BUILD-0001#FB-3 "ignore: ……"` | triage: write the destination (a human's decision, stating who) |
+| `./loom new task "…" --from BUILD-1#FB-2 BUILD-1#FB-5 THREAD-1` | bundle to-fix items into a task, appending `TASK-xxxx` after each FB's destination |
+| `LOOM_GATE_BY=director ./loom resolve BUILD-1#FB-3 "ignore: ……"` | triage: write the destination (a human's decision, stating who) |
 | `./loom export [ID…]` / `./loom export --schema` | a deliverable's block tree JSON (anchors, tables, parsed entries, chains) / kinds and format notes. The UI reads only this and never parses Markdown itself |
 
-`<ID>#<entry>` (such as `BUILD-0001#FB-2`) is also a deep link: for humans and the UI alike it points to the same line.
+`<ID>#<entry>` (such as `BUILD-1#FB-2`) is also a deep link: for humans and the UI alike it points to the same line.
 
 | Common field | Notes |
 |---|---|
-| `id` `title` `status` `created` `updated` | required; IDs increment with four digits, assigned by `./loom new`, never reused |
+| `id` `title` `status` `created` `updated` | required; IDs increment (no zero-padding), assigned by `./loom new`, never reused |
 | `from` | list of upstream IDs, forming the chain |
 | `owner` | the human or Agent currently responsible |
 
-File names `pipeline/<dir>/<ID>-<short-name>.md`. Refer to other deliverables by ID directly (`THREAD-0003 AC-2`). Numbering inside a thread uses `FR-n` `AC-n` `PQ-n`; feedback inside a build uses `FB-n`.
+File names `pipeline/<dir>/<ID>-<short-name>.md`. Refer to other deliverables by ID directly (`THREAD-3 AC-2`). Numbering inside a thread uses `FR-n` `AC-n` `PQ-n`; feedback inside a build uses `FB-n`.
 
 ## thread THREAD
 

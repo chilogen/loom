@@ -9,11 +9,11 @@ deliver:
 topic: loom.ledger
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/builds/BUILD-0003-v0-3-0.md], content: "- FB-4 [major] Cooldown isn't visible | suggestion: to-fix — FR-1"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/builds/BUILD-3-v0-3-0.md], content: "- FB-4 [major] Cooldown isn't visible | suggestion: to-fix — FR-1"}
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-0002-x.md], content: "- [ ] **Cue type** (from TASK-0004, implementer-1): flash or sound?"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-2-x.md], content: "- [ ] **Cue type** (from TASK-4, implementer-1): flash or sound?"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-0002-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-2-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [game/feedback.gd], content: "- FB-4 [major] x"}
 ---
@@ -37,8 +37,8 @@ sys.exit(1)
 ```
 FR / AC / PQ, open questions Q-n and feedback FB-n get their numbering and format from the script, so programs and the UI can read them back:
 
-- Append: `./loom add <ID> <entry> k=v …` (`./loom add <ID>` lists the available entries and formats), e.g. `./loom add BUILD-0003 fb severity=major text="…" suggest=to-fix why="…"`, `./loom add THREAD-0002 question title="…" by=<you> from=TASK-0004 text="…"`.
-- Check / write destination: `./loom resolve <ID>#Q-1 "answer"`; deriving a task or thread from feedback uses `--from BUILD-0003#FB-2`, and the destination is written back automatically.
+- Append: `./loom add <ID> <entry> k=v …` (`./loom add <ID>` lists the available entries and formats), e.g. `./loom add BUILD-3 fb severity=major text="…" suggest=to-fix why="…"`, `./loom add THREAD-2 question title="…" by=<you> from=TASK-4 text="…"`.
+- Check / write destination: `./loom resolve <ID>#Q-1 "answer"`; deriving a task or thread from feedback uses `--from BUILD-3#FB-2`, and the destination is written back automatically.
 - Problems you run into, small changes a human asks for in passing: `./loom report "<symptom>"`, which picks the build, numbers it and writes the source for you.
 
 Without a ledger (deliverables in the workspace's `pipeline/`), rewording an existing entry can be edited directly, keeping its ID; with a ledger, `.ledger/` is a read-only snapshot, and a section is changed with `./loom write <ID> <section>`.

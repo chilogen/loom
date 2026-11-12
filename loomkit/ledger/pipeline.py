@@ -70,7 +70,7 @@ class Pipeline:
             m = re.fullmatch(rf"{re.escape(k['prefix'])}-(\d+)", doc.id)
             if m:
                 n = max(n, int(m.group(1)))
-        return f"{k['prefix']}-{n + 1:04d}"
+        return f"{k['prefix']}-{n + 1}"            # no zero-padding: REQ-18, not REQ-0018
 
     def rel(self, p: Path) -> str:
         """Path for humans: a deliverable in the ledger points to its copy in the .ledger/ snapshot (the private checkout commands read and write isn't shown to humans)."""

@@ -8,7 +8,7 @@ words='thread|THREAD|TASK|BUILD|\bprototype\b|\bplaytest'
 grep -Eq '^modules = \[.*"weave"' loom.toml || fail "a project created by default doesn't enable the game-making practice weave"
 [ -d game ] && [ -f project/vision.md ] || fail "a project created by default doesn't have the game repository scaffold"
 grep -q "thread" AGENTS.md || fail "in a project created by default, AGENTS.md doesn't introduce thread"
-./loom new thread "parry" | grep -q "THREAD-0001" || fail "can't create a thread in a project created by default"
+./loom new thread "parry" | grep -q "THREAD-1" || fail "can't create a thread in a project created by default"
 
 # Choose another practice: a module directory (manuscripts, editorial desk), with its own scaffold and project introduction
 p="$GAME.practice/desk"
@@ -43,7 +43,7 @@ cd "$paper"
 grep -q "This is a newspaper" AGENTS.md || fail "AGENTS.md doesn't use that practice's introduction to the project"
 grep -E "$words" AGENTS.md && fail "another practice was chosen, yet AGENTS.md still has words from the game-making practice"
 [ -f project/extensions/desk/module.toml ] || fail "that practice didn't become this project's own extension"
-./loom new piece "front page" | grep -q "PIECE-0001" || fail "can't create the deliverable that practice declares"
+./loom new piece "front page" | grep -q "PIECE-1" || fail "can't create the deliverable that practice declares"
 ./loom new thread "parry" >/dev/null 2>&1 && fail "another practice was chosen, yet a thread can still be created"
 ./loom check >/dev/null || { ./loom check; fail "check fails for a new project with another practice chosen"; }
 ./loom sync --check >/dev/null || fail "in a new project with another practice chosen, the generated files aren't up to date"

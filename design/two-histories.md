@@ -76,7 +76,7 @@ IDs not zero-padded: `REQ-18`, not `REQ-0018`. Zero-padding only existed so file
 
 The ledger's history can still be viewed like code: it's an ordinary commit history, viewable with tools like `git log --graph refs/loom/ledger`, tig or gitk given the ref name; it isn't visible on GitHub's web UI, but is on Loom's page. The timeline by deliverable is `./loom history`, with ledger and code commits side by side; filtering across deliverables by event and by person is also done there.
 
-Whether a session ID can be recorded depends on whether the harness puts it where `./loom` can see it: in Claude Code it's detectable; REQ-0002's ledger commits don't have one because that session's environment had no Claude Code environment variables. Pointers faithfully gather what's in the ledger; if it's not there, it's not there.
+Whether a session ID can be recorded depends on whether the harness puts it where `./loom` can see it: in Claude Code it's detectable; REQ-2's ledger commits don't have one because that session's environment had no Claude Code environment variables. Pointers faithfully gather what's in the ledger; if it's not there, it's not there.
 
 ## What doesn't change
 

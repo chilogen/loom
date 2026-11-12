@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loom  # noqa: E402
 from gitops import *  # noqa: E402,F401,F403
 
-ID_SUBJECT = re.compile(r"^\[([A-Z]+-\d{4})\]")
+ID_SUBJECT = re.compile(r"^\[([A-Z]+-\d+)\]")
 
 
 def check_conventions(doc, branch, target):

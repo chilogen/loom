@@ -9,9 +9,9 @@ deliver:
 topic: loom.ledger
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/tasks/TASK-0003-dash.md], content: "status: review"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/tasks/TASK-3-dash.md], content: "status: review"}
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/threads/THREAD-0009-x.md], content: "---\nid: THREAD-0009\nstatus: sketch\n---\n"}
+    event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/threads/THREAD-9-x.md], content: "---\nid: THREAD-9\nstatus: sketch\n---\n"}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [game/player.gd], content: "status: review"}
 ---

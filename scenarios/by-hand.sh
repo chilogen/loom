@@ -3,9 +3,9 @@
 # Approved: quantuzo
 . "$LOOM/scenarios/lib"
 thread_in_review
-ex next human | grep -q "THREAD-0002" || fail "this finalization card isn't in the list waiting on a human"
-by_hand THREAD-0002 status=production || fail "the human can't approve on the page"
-ex show THREAD-0002 | grep -q "status: production" || fail "after approval, the thread didn't enter production"
-ex history THREAD-0002 | grep -q "by hand" || fail "the ledger didn't record that this judgment was made by the human by hand"
-ex next human | grep -q "THREAD-0002" && fail "the finalization card is still there after approval"
+ex next human | grep -q "THREAD-2" || fail "this finalization card isn't in the list waiting on a human"
+by_hand THREAD-2 status=production || fail "the human can't approve on the page"
+ex show THREAD-2 | grep -q "status: production" || fail "after approval, the thread didn't enter production"
+ex history THREAD-2 | grep -q "by hand" || fail "the ledger didn't record that this judgment was made by the human by hand"
+ex next human | grep -q "THREAD-2" && fail "the finalization card is still there after approval"
 exit 0

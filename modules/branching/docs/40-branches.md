@@ -13,10 +13,10 @@ In one sentence: **state belongs to the ledger, output goes through branches, la
 ## 2. Branches: one per thread
 
 ```
-main ◀──────── thread/THREAD-0001-dash-parry ◀── task/TASK-0001-…  task/TASK-0002-…   (in parallel, one worktree each)
+main ◀──────── thread/THREAD-1-dash-parry ◀── task/TASK-1-…  task/TASK-2-…   (in parallel, one worktree each)
  │  ./loom finish     prototype + design/ values + production code      ./loom finish (after review passes)
  │
- ├── task/TASK-0004-…    tasks only from feedback (a batch of to-fix, infrastructure): from main, back to main
+ ├── task/TASK-4-…    tasks only from feedback (a batch of to-fix, infrastructure): from main, back to main
  └── tag v0.1            a build that's been playtested, fully triaged, with no critical feedback
 ```
 
@@ -29,18 +29,18 @@ How far a thread has got (prototype, finalized, production) is recorded by the l
 
 **Every commit has an ID, every task has a basis.** There are no branches without a deliverable: a task's basis is only a finalized thread or triaged feedback (`BUILD-x#FB-n`). Bugs, small changes a human asks for in passing, infrastructure needs, problems an Agent runs into — all are first recorded as feedback with `./loom report "<symptom>"`, and once triaged as to-fix, planning bundles them into tasks (framework upgrades, CI and the like use `lane=infra`). `./loom check` checks that every commit on main maps to a deliverable ID and every task has a basis.
 
-**One task, one commit.** Commit as often as you like on a task branch; `./loom finish` squashes it into one commit `[TASK-0007] <title>` and merges it; tracing back from a line of code lands on this task. A task may bundle several to-fix items; if one fails review, the whole task is sent back.
+**One task, one commit.** Commit as often as you like on a task branch; `./loom finish` squashes it into one commit `[TASK-7] <title>` and merges it; tracing back from a line of code lands on this task. A task may bundle several to-fix items; if one fails review, the whole task is sent back.
 
 **Team conventions need human confirmation.** If a branch changed files in core config `conventions` (`project/AGENTS.project.md`, `project/tech-stack.md`, project extension rules), `finish` requires a human-filled `convention_by` on the deliverable.
 
 ```bash
-./loom start THREAD-0001                              # ideation: switch to the thread's branch; prototypes go in prototypes/THREAD-0001-*/
-./loom start TASK-0003 --as implementer-2 --worktree  # production: claim + branch + worktree (.worktrees/TASK-0003/) + prepared environment
-./loom finish TASK-0003                               # merge into the thread after review passes
-./loom finish THREAD-0001                             # close the thread: merge into main
-./loom drop THREAD-0004                               # a thread the human dropped: archived as a tag, then the branch is deleted
+./loom start THREAD-1                              # ideation: switch to the thread's branch; prototypes go in prototypes/THREAD-1-*/
+./loom start TASK-3 --as implementer-2 --worktree  # production: claim + branch + worktree (.worktrees/TASK-3/) + prepared environment
+./loom finish TASK-3                               # merge into the thread after review passes
+./loom finish THREAD-1                             # close the thread: merge into main
+./loom drop THREAD-4                               # a thread the human dropped: archived as a tag, then the branch is deleted
 ./loom branches                                       # in-progress branches
-./loom release 0.1 BUILD-0002                         # build → version
+./loom release 0.1 BUILD-2                         # build → version
 ```
 
 **Claims expire but are never released automatically.** If the claimant's traces — the task's last write in the ledger, the last commit on the task branch, uncommitted changes in the worktree — haven't updated for longer than `stale_after_hours` (core config, default 2), `./loom next production` lists the task as "suspected interrupted". It might just be running a slow build, so it isn't reclaimed automatically; the dispatcher sends a new implementer with `./loom start TASK-x --as <new-name> --worktree --takeover` to take over: it reuses the original worktree, logs a line "taken over from whom" in `## Progress`, and lists the predecessor's progress, commits and uncommitted changes. Claims that haven't timed out refuse takeover.
@@ -78,7 +78,7 @@ In git: assets.manifest          In GitHub Releases (asset repository):
   ./loom assets pull          # pull per the current branch's manifest (runs automatically after switching branches)
   ```
 - Which files count as assets is decided by `[module.release-assets] track / keep` in `loom.toml`; they're written into `.gitignore`, and `./loom check` blocks large files committed to git by mistake.
-- **Build artifacts** also go to a Release: `./loom assets publish --build BUILD-0007 game.zip` creates a prerelease `build-<version>` in the game repository for playtesters to download directly; the link is written back into the BUILD document.
+- **Build artifacts** also go to a Release: `./loom assets publish --build BUILD-7 game.zip` creates a prerelease `build-<version>` in the game repository for playtesters to download directly; the link is written back into the BUILD document.
 - Suggest creating a separate empty repository as the asset repository (`repo = "you/my-game-assets"`), so the game repository's Releases page isn't flooded with storage shards.
 - Without GitHub, `backend = "dir"` can point to a NAS or a cloud-synced directory.
 

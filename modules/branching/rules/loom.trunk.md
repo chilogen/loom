@@ -9,9 +9,9 @@ deliver:
 topic: loom.trunk
 examples:
   - expect: hit
-    event: {kind: tool, tool: shell, shell: 'git commit -m "[TASK-0003] dash"'}
+    event: {kind: tool, tool: shell, shell: 'git commit -m "[TASK-3] dash"'}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: 'git checkout main && git merge task/TASK-0003-dash'}
+    event: {kind: tool, tool: shell, shell: 'git checkout main && git merge task/TASK-3-dash'}
   - expect: miss
     event: {kind: tool, tool: shell, shell: 'git status'}
 ---

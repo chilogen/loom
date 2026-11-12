@@ -11,7 +11,7 @@ token=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["token"]
 loom() { LOOM_ORDER=$token python3 "$LOOM/loom.py" --root "$EXAMPLE" "$@"; }
 case $role in
   implementer) loom add "$id" approach text="update the collision layer when ownership switches" && loom add "$id" evidence text="tests pass" \
-                 && loom add "$id" fix fb=BUILD-0001#FB-2 repro="flies toward the wall after bouncing" cause="collision layer not updated after ownership switch" before="regression test fails" after="regression test passes" \
+                 && loom add "$id" fix fb=BUILD-1#FB-2 repro="flies toward the wall after bouncing" cause="collision layer not updated after ownership switch" before="regression test fails" after="regression test passes" \
                  && loom set "$id" status=review ;;
   reviewer)    if [ -f "$EXAMPLE/.rejected-once" ]; then loom add "$id" review verdict=pass && loom set "$id" status=done
                else touch "$EXAMPLE/.rejected-once"
@@ -20,6 +20,6 @@ esac
 SH
 chmod +x "$EXAMPLE/fake-harness"
 out=$(LOOM_RUN="$EXAMPLE/fake-harness {order}" ex run) || fail "the driver didn't stop normally"
-ex show TASK-0004 | grep -q "reject" || fail "the review never sent it back, so this scenario checked nothing"
-ex show TASK-0004 | grep -q "status: done" || fail "after one review send-back, the task wasn't carried on to done"
+ex show TASK-4 | grep -q "reject" || fail "the review never sent it back, so this scenario checked nothing"
+ex show TASK-4 | grep -q "status: done" || fail "after one review send-back, the task wasn't carried on to done"
 echo "$out" | grep -q "only things waiting on a human remain" || fail "when stopping, it doesn't say it's waiting on a human"

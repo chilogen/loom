@@ -62,7 +62,7 @@ merge = { at = "done", into = "main" }   # optional: on entering at, the executo
 
 [[entries]]                   # one-per-line content in blocks: written by ./loom add, read by check / export
 kind = "level"
-name = "note"                 # ./loom add LEVEL-0001 note text=…
+name = "note"                 # ./loom add LEVEL-1 note text=…
 label = "Remarks"
 anchor = "notes"
 prefix = ""                   # if non-empty, {id} is numbered <prefix>-n and can be resolved with ./loom resolve

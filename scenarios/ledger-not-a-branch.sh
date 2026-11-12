@@ -18,12 +18,12 @@ git remote add origin "$remote" && git push -q origin main --tags || fail "can't
 git --git-dir="$remote" show-ref --verify -q refs/loom/ledger || fail "the remote has no ledger"
 a=$PWD && b="$GAME.second" && git clone -q "$remote" "$b"
 (cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom setup >/dev/null) || fail "setup failed on the second machine"
-(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom show REQ-0001 | grep -q "status: wanted") || fail "the second machine can't see the ledger after cloning"
+(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom show REQ-1 | grep -q "status: wanted") || fail "the second machine can't see the ledger after cloning"
 
 # Both see wanted; A claims first and pushes, B claims without pulling again: push rejected, re-run on the latest ledger, claim fails
-./loom claim REQ-0001 --as alice >/dev/null || fail "the first machine can't claim"
-out=$(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom claim REQ-0001 --as bob 2>&1) && fail "both machines claimed successfully: $out"
-(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom show REQ-0001 | grep -q "alice") || fail "after re-running, the second machine doesn't see alice's claim"
+./loom claim REQ-1 --as alice >/dev/null || fail "the first machine can't claim"
+out=$(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom claim REQ-1 --as bob 2>&1) && fail "both machines claimed successfully: $out"
+(cd "$b" && XDG_CACHE_HOME="$GAME.machine2" ./loom show REQ-1 | grep -q "alice") || fail "after re-running, the second machine doesn't see alice's claim"
 [ -z "$(git --git-dir="$remote" log --merges --format=%h refs/loom/ledger)" ] || fail "the ledger's history has merge commits"
 git --git-dir="$remote" log --format=%s refs/loom/ledger | grep -q "manual edit" && fail "the ledger has \"manual edit\" commits"
 exit 0

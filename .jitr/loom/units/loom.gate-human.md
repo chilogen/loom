@@ -9,17 +9,17 @@ deliver:
 topic: loom.gate
 examples:
   - expect: hit
-    event: {kind: tool, tool: shell, shell: './loom set THREAD-0001 status=production approved_by=director'}
+    event: {kind: tool, tool: shell, shell: './loom set THREAD-1 status=production approved_by=director'}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: './loom snag send SNAG-0001'}
+    event: {kind: tool, tool: shell, shell: './loom snag send SNAG-1'}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: 'cd game && ./loom set THREAD-0002 status=parked decided_by=director'}
+    event: {kind: tool, tool: shell, shell: 'cd game && ./loom set THREAD-2 status=parked decided_by=director'}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: './loom set TASK-0003 status=review'}
+    event: {kind: tool, tool: shell, shell: './loom set TASK-3 status=review'}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, finalize with `./loom set THREAD-1 approved_by=x`\nEOF"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: './loom new snag "start doesn''t say where task branches grow from" --from TASK-0003'}
+    event: {kind: tool, tool: shell, shell: './loom new snag "start doesn''t say where task branches grow from" --from TASK-3'}
 ---
 ```python3 jitr-judge
 import json, re, sys

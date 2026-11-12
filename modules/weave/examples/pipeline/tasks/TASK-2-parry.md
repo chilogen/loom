@@ -1,20 +1,20 @@
 ---
-id: TASK-0002
+id: TASK-2
 title: Parry detection and bounce-back
 status: done
-from: [THREAD-0001]
+from: [THREAD-1]
 lane: game
 covers: [AC-2, AC-3]
-depends_on: [TASK-0001]
+depends_on: [TASK-1]
 owner: implementer-1
 blocked_reason:
-branch: task/TASK-0002-parry
-merged: thread/THREAD-0001-dash-parry@2b3c4d5
+branch: task/TASK-2-parry
+merged: thread/THREAD-1-dash-parry@2b3c4d5
 created: 2026-11-05
 updated: 2026-11-05
 ---
 
-# TASK-0002 Parry detection and bounce-back
+# TASK-2 Parry detection and bounce-back
 
 ## Description <!-- @desc -->
 Implement FR-2/3/4.
@@ -23,7 +23,7 @@ Implement FR-2/3/4.
 - [x] Implement and pass verification of the corresponding ACs
 
 ## How to verify <!-- @verify -->
-See THREAD-0001 Spec · Acceptance criteria.
+See THREAD-1 Spec · Acceptance criteria.
 
 ## Progress <!-- @progress -->
 Done. Blocked once along the way by "hit while dashing", continued after the human answered.
