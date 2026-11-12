@@ -1,10 +1,10 @@
 ---
 id: REQ-20
 title: Versions are tags, the lock doesn't write itself: changing the lock needs no commit
-status: wanted
+status: design
 priority:
 about: [lock]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: [REQ-18]
