@@ -1,7 +1,7 @@
 ---
 id: REQ-22
 title: The two histories point at each other: the work record travels with the branch, and when done it is squashed into one commit on main that points back to the ledger
-status: building
+status: done
 priority: high
 about: [ledger, provenance, session]
 owner: developer
