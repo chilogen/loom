@@ -45,6 +45,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 也就是说你又恢复了session，你的看法是session和ledger都不可少，但是我觉得这样的话ledger的作用就降了不少，他只是一个公共的状态池了对吧，如果是这样还需要用代码分支来维护吗 (quantuzo)
 - 2026-11-12 好的，起草一个需求，优先级为高 (quantuzo)
 - 2026-11-12 为什么不都放在REQ18里做，都是分支管理，而且18我理解还要包含最后的分支清理，最后交付的是一个干净的状态。而且我在18的需求文档里，没有看到你刚刚做的github测试结果，他会不会在自己做一遍或者想个别的方案 (quantuzo)
+- 2026-11-12 你试试github会不会拒绝 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
