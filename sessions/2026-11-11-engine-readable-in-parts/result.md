@@ -27,3 +27,8 @@ Decided by me first as delegated, then confirmed by quantuzo after I explained e
 
 - core is still always enabled, containing both what every project needs and the game-making practice; the engine reads core's `[config]` by name (how long until a claim counts as interrupted, AGENTS.md line budget). Belongs to "Loom builds Loom": that requirement file was updated to the current facts (the engine no longer knows practice words; core holds two kinds of things), without saying how to split, left for that work to decide.
 - Claims visible only on this branch: quantuzo decided to solve it in "Loom builds Loom".
+
+## Addendum (2026-11-12)
+
+- `scenarios/run`: all fourteen scenarios pass; `jitr unit test loom-dev.requirement --offline`: all three pass.
+- Didn't claim "Loom builds Loom"; it's still in `requirements/`, to be moved into a session when a new session starts work.

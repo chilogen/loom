@@ -21,7 +21,7 @@ examples:
 
 - After `# ` on the first line, one sentence saying what's wanted (what humans can see, not how it's done).
 - `Raised by: <who>, <date>`
-- `Design: <which section of which design>`; if there's no design yet, write "none yet".
+- `Design: <which section of which design>`; if there's no design yet, write "none yet". Point to the section: giving only the file name means whoever takes over reads the whole thing; the sections it points to are all that needs reading when writing the design and implementing.
 - `About:` which concepts it's about, using words already in the design and deliverables (order, page, gate, warp), separated by 、. No file paths: files get reorganized, concept names don't. Before writing a new one, look up by concept whether the same thing exists, and when taking the next thing, look for related ones the same way: `grep -l '^About:.*page' requirements/*.md`.
 
 A few sentences of body on the current state and what's wanted, self-contained, understandable without other files.

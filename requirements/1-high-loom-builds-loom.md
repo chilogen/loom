@@ -1,7 +1,7 @@
 # Loom builds Loom: the framework repository and game repositories share one ledger, only the practice differs
 
 Raised by: quantuzo, 2026-11-11
-Design: none yet (related: `design/posting.md` "What doesn't change", `design/weave.md`, `design/engine-words.md`)
+Design: none yet (related: `design/engine-words.md` "Ledger words belong to the engine", "core has no private channel", `design/posting.md` "What doesn't change")
 About: practice, module, framework development, rule
 
 Currently developing Loom and developing games with Loom are two separate things. Game repositories have the ledger, deliverables, gates, claims, `./loom next`; the framework repository has hand-maintained files: `requirements/`, `design/`, `scenarios/todo/`, `sessions/`, plus a set of rules that only apply here (`.jitr/units/`). Both say the same thing — humans inject judgment, Agents do the work, what isn't posted doesn't count — but each did it separately:

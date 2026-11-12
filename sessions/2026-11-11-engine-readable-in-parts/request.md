@@ -12,3 +12,8 @@ quantuzo, 2026-11-11:
 - (after I explained the review items one by one) "其它的我都没有问题，主要是这个core，它的定位是什么？你总是在说的启用是什么"
 - "那我明白了，那core的改造确实应该在loom build loom解决，你觉得需要记到那个需求里吗，还是说其实他能自己发现的，写进去反而限制了它的发挥"
 - "改一下loom build on loom的需求，然后收尾这个session，上面那些需要我确认的内容我确认了，和你的看法一致，你帮我修改具体文件同步状态即可"
+
+quantuzo, 2026-11-12 (after selecting the title of `requirements/1-high-loom-builds-loom.md` and starting to read it):
+
+- "这里有一个问题，为什么你要读那三个设计文档，难道之后每一次实现都要读所有的设计文档吗？这是不是上一个需求实现的不完美"
+- "先修改并进这一份session，然后我开一个新的会话尝试落地"
