@@ -54,6 +54,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 保留只读快照，但是是每次都导出，还是说只有某些命令会导出 (quantuzo)
 - 2026-11-12 这个设计落地后，会直接把ledger的分支直接移入 /ref/loom吗，这样的话是不是还是很乱，要不要先整理一遍 (quantuzo)
 - 2026-11-12 我认为可以整理一遍，现在这些中间过程我看了没有那么重要，以及后面我们是不是没有一个地方能像看git tree一样看到这个视图了 (quantuzo)
+- 2026-11-12 设计对，开始写场景吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
@@ -70,6 +71,20 @@ Draft: `design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+New (`scenarios/todo/`, on branch `feat/REQ-18-two-histories`):
+- `ledger-not-a-branch.sh`: the ledger is at `refs/loom/ledger`, not in the branch list, with no checked-out worktree; when two machines claim the same requirement at once, the later one re-runs on the latest ledger and the claim fails; the ledger history has no merge commits and no "manual edits".
+- `ledger-snapshot.sh`: `.ledger/` is a read-only snapshot, not in git, stating which commit it was exported from; edits aren't posted, ./loom doesn't read it, and the next run overwrites them; when the ledger changes only changed files are rewritten; if deleted, re-export with `./loom ledger snapshot`.
+- `work-record-on-branch.sh`: said and design go into the ledger; thoughts and changes go into the work record on the executor's branch (one file per requirement), invisible from other branches; `./loom show` shows both; a section's content is written via `./loom write`.
+- `done-one-commit.sh`: when a requirement is done, its branch is squashed into one `[REQ-1]` commit on main, carrying `Loom-Id`, `Loom-Ledger` (reaching the design at the time), `Loom-Session` (both sessions present); the diff has the work record, and blame reaches it in one step; the branch is deleted, leaving only main; the ledger records the commit on main.
+- `lock-latest-version.sh`: the framework repository's lock says "the latest version", with no `VERSION`; no tag is cut when the scenarios don't all pass or the generated files weren't assembled by this version; upgrading cuts an annotated tag (who, when, basis), with no extra commit on main and the lock unchanged; another machine uses it once it gets the tag; rolling back is cutting a new version pointing to an old commit.
+- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, and the author, time and provenance of judgments are intact; thoughts and changes move to the requirement's branch.
+
+Rewrites of approved ones (same names in `scenarios/todo/`, replacing the originals when implemented):
+- `framework-own-engine.sh`: the lock goes from "one of its own commits" to "the latest version", and changing the lock becomes cutting a new version.
+- `engine-by-lock.sh`: a game repository's lock also records the version; new versions come from tags, not `VERSION`; added: if upstream moves a version to another commit, fetching reports an error.
+- `requirement-to-done.sh`: a section's content is written via `./loom write`, not by editing ledger files; after starting, work happens on the requirement's branch.
+- `one-task-one-commit.sh`: approach and evidence are written via `./loom add` in the task's workspace; added: the task's commit carries `Loom-Id` and `Loom-Ledger`.
+- `practice-swapped.sh`: the body is written via `./loom write`, not by editing ledger files.
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
