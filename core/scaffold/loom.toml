@@ -1,9 +1,8 @@
 # Loom project config (owned by the project, edit freely). Run ./loom sync after editing
-# Docs: .loom/core/docs/20-modules.md, .loom/core/docs/30-upgrade.md
 
 # Enabled upstream modules (core is always enabled; project extensions under project/extensions/ are enabled automatically)
 # Run ./loom modules to see available modules; manage them with ./loom enable / disable
-modules = ["branching", "release-assets"]
+modules = []
 
 # Which harnesses' native formats roles and guides are also generated in (adapters, written by ./loom sync).
 # Harnesses not here read AGENTS.md directly and get the same content via ./loom role / ./loom guide; hook-type capabilities go to jitr (jitr install <harness>).
@@ -25,18 +24,6 @@ push = true
 # model = "<model name or tier>"
 # run = "<another harness's launch command> {order}"
 
-[upstream]
-# Upstream Loom repository: a git URL or local path. ./loom upgrade pulls the new .loom/ from here
-source = ""
-ref = "main"
-
-[module.release-assets]
-backend = "github"
-repo = ""          # suggested: a separate asset repository, e.g. "yourname/my-game-assets"
-
-# [module.branching]
-# verify = "<test command>"     # run by ./loom finish before merging into main
-# prepare = "<install dependencies command>" # run in the worktree after ./loom start checks it out (runs on every start, must be repeatable)
-
-# [module.perf-budget]
-# command = "python3 tools/perf/run_benchmark.py"
+# [settings]
+# stale_after_hours = 2      # how long a claim may go quiet before it's suspected interrupted and can be taken over
+# agents_md_budget = 120     # line budget for the generated AGENTS.md

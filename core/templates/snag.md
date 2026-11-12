@@ -13,7 +13,7 @@ updated: {{date}}
 # {{id}} {{title}}
 
 <!-- Snag = a gap in the framework: an Agent can't proceed with only ./loom commands and their hints, AGENTS.md, role definitions and the rules delivered to it,
-     had to read the framework source .loom/ to learn the truth. This document is a complete handoff to upstream Loom:
+     had to read the engine's source to learn the truth. This document is a complete handoff to upstream Loom:
      Upstream Agents must be able to act on it alone, so describe the situation clearly and don't write guessed implementations. -->
 
 ## What I was doing <!-- @doing -->
@@ -26,13 +26,13 @@ updated: {{date}}
 <!-- One by one: the command run or file read → what came of it (key output excerpted verbatim). -->
 
 ## Gap <!-- @gap -->
-<!-- Why the entry points above aren't enough: no command / a command but -h doesn't say / the error doesn't point the way / the hint says A but it's actually B / the docs are only in .loom/. -->
+<!-- Why the entry points above aren't enough: no command / a command but -h doesn't say / the error doesn't point the way / the hint says A but it's actually B / the docs are only in the engine's repository. -->
 
 ## How the framework should fill it <!-- @proposal -->
 <!-- Described from the user's side: the expected command, arguments, hint text, place in the rules or deliverables. Not the implementation. -->
 
 ## Acceptance <!-- @accept -->
-<!-- After the framework is fixed and this project runs ./loom upgrade, how to prove the same scenario no longer needs reading .loom/. -->
+<!-- After the framework is fixed and this project runs ./loom upgrade, how to prove the same scenario no longer needs reading the engine's source. -->
 
 ## How I got past it at the time <!-- @workaround -->
 <!-- The answer or workaround the human gave; if you didn't get past it, write "still blocked". -->

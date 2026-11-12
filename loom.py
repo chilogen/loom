@@ -10,7 +10,8 @@ Deliverables
   loom open [--port N] [--no-browser] [--stop]     the human's entry: a local page with what waits on you at the top; clicking an option posts it (the ledger records "by hand")
   loom new <kind> "<title>" [--from ID[#entry] ...] [--slug s] [--set k=v ...]
   loom show <ID>[#section|#entry]           the whole document + what's needed to take it over + chains; #<anchor>, #<entry-id> take just one block
-  loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks
+  loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks; before a terminal status, entries must be resolved or have a destination;
+                                        priority=high|mid|low (what goes first) is set only by humans; next sorts by it
   loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
   loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
@@ -19,6 +20,7 @@ Deliverables
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
                                         After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
+  loom about [concept]                     look up by concept: which deliverables are about it (state it with --set about=concept,concept when creating); omitted = which concepts are in use
   loom board [--write]
   loom check
 
@@ -34,12 +36,12 @@ Capability modules
   loom modules                          list available/enabled modules
   loom enable <module> / disable <module>
   loom hook <point> [--id ID]           fire a hook point by hand
-  loom sync [--check]                   assemble AGENTS.md, the rules pack, and the generated files of the adapters chosen in loom.toml harnesses
+  loom sync [--check]                   assemble AGENTS.md, the rules pack, ./loom, and the generated files of the adapters chosen in loom.toml harnesses
 
 Creating and upgrading
-  loom init <dir>                      generate a game repository (run by the installed loom command)
-  loom upgrade [--source URL|PATH] [--ref REF] [--dry-run] [--force]
-  loom version
+  loom init <dir> [--practice <practice>]  generate a project (run by the installed loom command); the practice defaults to weave for making games, or give another module's name or directory
+  loom upgrade [--source URL|PATH] [--ref REF] [--dry-run]   change the lock: make the project use another engine commit (default: the source's latest commit)
+  loom version                          which engine version is in use (loom.lock: source, commit) and which modules are enabled
 """
 from __future__ import annotations
 
@@ -51,6 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Implementation of each built-in command: main finds it by cmd_<command-name>, all in loomkit/commands/
+from loomkit.commands.about import cmd_about  # noqa: E402,F401
 from loomkit.commands.board import cmd_board  # noqa: E402,F401
 from loomkit.commands.check import cmd_check  # noqa: E402,F401
 from loomkit.commands.checkpoint import cmd_checkpoint  # noqa: E402,F401
@@ -79,7 +82,7 @@ from loomkit.ledger.orders import check_token  # noqa: E402
 # The only names module code (hooks, commands, script judgments of rules) can use after `import loom` are these and project() below
 from loomkit.assembly.guard import guard_main  # noqa: E402,F401
 from loomkit.commands.new import create  # noqa: E402,F401
-from loomkit.ledger.base import die, git, is_git, today, write_gitignore_block  # noqa: E402,F401
+from loomkit.ledger.base import die, git, is_git, read_lock, today, write_gitignore_block  # noqa: E402,F401
 from loomkit.ledger.branch import actor  # noqa: E402,F401
 from loomkit.ledger.claim import idle_text, last_activity, stale_after  # noqa: E402,F401
 from loomkit.ledger.document import has_content, load_doc, parse_blocks, save_doc, strip_comments  # noqa: E402,F401
@@ -149,6 +152,8 @@ def main(argv=None):
     s = sub.add_parser("next", help="who should do what next")
     s.add_argument("who", nargs="?", default="", metavar="who", help="human, or a loop a module declares; omitted = all")
     s.add_argument("--json", action="store_true", help="judgment cards waiting on a human (./loom next human --json)")
+    s = sub.add_parser("about", help="find deliverables by concept")
+    s.add_argument("concept", nargs="?", metavar="concept", help="omitted = list the concepts in use")
     s = sub.add_parser("open", help="open the human's entry: a local page with the judgments waiting on you at the top")
     s.add_argument("--port", type=int, default=7420, help="0 = random port")
     s.add_argument("--no-browser", action="store_true")
@@ -170,13 +175,13 @@ def main(argv=None):
     s = sub.add_parser("sync", help="assemble generated files")
     s.add_argument("--check", action="store_true")
 
-    s = sub.add_parser("init", help="generate a game repository")
+    s = sub.add_parser("init", help="generate a project")
     s.add_argument("dir")
-    s = sub.add_parser("upgrade", help="upgrade .loom/ from the upstream framework repository")
-    s.add_argument("--source")
-    s.add_argument("--ref")
+    s.add_argument("--practice", default="weave", metavar="practice", help="an upstream module's name, or a module directory (becomes the new project's own extension); defaults to weave, the game-making practice")
+    s = sub.add_parser("upgrade", help="change the lock: use another engine commit")
+    s.add_argument("--source", help="where the engine comes from (default: what the lock records)")
+    s.add_argument("--ref", help="branch, tag or commit (default: the source's HEAD)")
     s.add_argument("--dry-run", action="store_true")
-    s.add_argument("--force", action="store_true")
     sub.add_parser("version", help="version info")
     sub.add_parser("setup", help="initialize the local environment (ledger + module setup hooks)")
     s = sub.add_parser("ledger", help="shared ledger")

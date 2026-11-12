@@ -1,0 +1,29 @@
+---
+name: loom
+description: The single entry to Loom — see where things stand and who should do what next, then move it forward. The argument can be empty (report and give next steps), a capability need (grow a new capability for the project), an ID (move it forward), or whatever this project's practice adds after these. Framework development — something you want done (open a requirement), a requirement's ID (move it forward).
+---
+First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
+
+"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write and a token (taking an order is claiming); after that, each of its write commands carries `LOOM_ORDER=<token>`.
+
+## No arguments: report
+1. `./loom next` and `./loom check`.
+2. Report: **what waits on you** (gates, open questions, each with your suggestion; `./loom next human --json` gives the original text of each judgment's basis and what each option leads to) → a sentence or two of progress per loop → risks (blocked, check errors) → suggested next steps.
+
+## A capability need: grow a new capability
+What the human wants is a way of working ("I want to manage levels", "I want an art review step", "run performance tests on every build"), not a product feature: follow `./loom guide extend` (`/loom-extend` in Claude Code), and when done show the human how to use it and the result of its first run.
+
+## An ID: move it forward
+`./loom show <ID>` to see how far it has got. If it's waiting on a human judgment (it's in `./loom next human`): explain the judgment card to the human; the human clicks an option on the `./loom open` page (the ledger records "by hand"), or says it in conversation and you post it by proxy with `LOOM_GATE_BY=<human> ./loom set <ID> …` (the ledger records "by proxy"). An approval only holds for the content seen at the time; if it changes later, this card reappears. Everything else goes to the role written for its group in `./loom next`.
+
+## Wrapping up
+`./loom checkpoint`, and follow its list to write the decisions the human made in this conversation back into deliverables.
+
+## Priority and duplicate checks
+What goes first is set by humans: once a human says so, `LOOM_GATE_BY=<human> ./loom set <ID> priority=high|mid|low`, and `./loom next` sorts by it. Before writing a new deliverable, `./loom about <concept>` to see if the same thing exists; when creating, state what it's about with `--set about=<concept>,<concept>`.
+
+## Something you want done: open a requirement
+First `./loom about <concept>` to see if the same thing exists. If not, `./loom new requirement "<one sentence: what's wanted>" --set about=<concept>,<concept>`, write the current state and what's wanted into "Wanted", and record the human's own words with `./loom add <ID> said text="…" by=<human>`. What goes first is set by humans; don't fill it in for them.
+
+## A requirement's ID: move it forward
+Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it can reach done only when all scenarios pass.

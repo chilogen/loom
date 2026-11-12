@@ -19,4 +19,4 @@ examples:
 ---
 You're writing personal harness memory, which teammates, other machines and other harnesses can't see. First ask: would this still hold for a different teammate, a different machine, a different harness?
 
-If so, it's a project fact and goes into the project, not memory: a long-lived decision → `./loom new decision "<title>"`; a standing convention → `project/tech-stack.md` or `project/AGENTS.project.md` (a team convention, needs human confirmation); a lesson useful only at some moment → a jitr rule (`project/extensions/<name>/rules/`, per `./loom guide extend`). Only personal preferences that don't hold stay in memory.
+If so, it's a project fact and goes into the project, not memory: something wanted but not done, a long-lived decision → a deliverable (`./loom new`; see `./loom -h` for this project's kinds); a standing convention → `project/AGENTS.project.md` (a team convention, needs human confirmation); a lesson useful only at some moment → a jitr rule (`project/extensions/<name>/rules/`, per `./loom guide extend`). Only personal preferences that don't hold stay in memory.

@@ -133,9 +133,9 @@ In scripts, after `import loom`, only these can be used:
 - Entries: `reg.entries_of(kind)` `reg.entry(kind, name)`; `loom.entry_items(doc, entry)` `loom.entry_add` `loom.entry_resolve` `loom.ID_LIKE_RE`.
 - Writing: `reg.ledger.write(function, "commit message")` opens a ledger transaction; `loom.create(reg, kind, title, from_=…, sets=…, gate_by=…)` creates a deliverable (called inside the transaction).
 - A to-do line: `loom.row(doc, note)` `loom.fmt(doc, note)`; claim activity: `loom.last_activity(pl, doc)` `loom.stale_after(reg)` `loom.idle_text(seconds)`.
-- Others: `loom.die` `loom.git` `loom.is_git` `loom.today` `loom.actor` `loom.write_gitignore_block` `loom.guard_main`.
+- Others: `loom.die` `loom.git` `loom.is_git` `loom.read_lock` `loom.today` `loom.actor` `loom.write_gitignore_block` `loom.guard_main`.
 
-Relations within core's practice (which thread a task belongs to, where feedback went) live on core's own side: `from core.tools.thread_links import thread_of, tasks_of, task_fbs`.
+Relations within the game-making practice (which thread a task belongs to, where feedback went) live on the weave module's side (if you depend on it, write `requires = ["core", "weave"]`): `from modules.weave.tools.thread_links import thread_of, tasks_of, task_fbs`.
 
 ## Rules
 Before writing, run `jitr guide` and follow it. Rule files can use assembly-time placeholders: `{{cfg.<key>}}`, `{{gate_fields}}`, `{{include:<path under rules/>}}`, with filters `|py` (Python literal) and `|alt` (regex alternation). When a judgment must read runtime state such as the ledger, call out to a `hidden` command implemented with `loom.guard_main({"name": function}, "name")` (exceptions and die become exit code 2: delivered anyway, not blocked).

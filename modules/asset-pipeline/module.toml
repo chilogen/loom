@@ -1,7 +1,7 @@
 name = "asset-pipeline"
 version = "0.2.0"
 summary = "asset production line: asset requests, origin and license tracking, the art direction gate"
-requires = ["core"]
+requires = ["core", "weave"]
 docs = ["README.md"]
 setup = "fill in project/art-direction.md; asset production can only start after a human confirms it (status: confirmed)"
 

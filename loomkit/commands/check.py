@@ -7,6 +7,7 @@ from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.gates import outdated
 from ..ledger.pipeline import Pipeline
+from ..ledger.standing import filename_number
 from ..assembly.sync import build_agents_md, sync
 
 
@@ -24,8 +25,9 @@ def cmd_check(reg: Registry, a) -> int:
         for f in ("id", "title", "status", "created", "updated"):
             if not d.meta.get(f):
                 E(f"missing field {f}")
-        if not d.path.name.startswith(d.id):
-            E(f"file name should start with {d.id}")
+        expected = f"{filename_number(d.meta.get('priority'), d.status)}-{d.id}"
+        if d.path.stem != expected and not d.path.stem.startswith(expected + "-"):
+            E(f"file name should start with {expected}")
         if d.status not in k["statuses"]:
             E(f"invalid status {d.status!r}; valid values: {' '.join(k['statuses'])}")
         for f, allowed in k["enums"].items():
@@ -70,7 +72,7 @@ def cmd_check(reg: Registry, a) -> int:
     # ---- are generated files up to date (real projects only)
     if (reg.root / "loom.toml").is_file() and sync(reg, dry=True):
         warns.append("generated files (AGENTS.md / .claude/ etc.) aren't up to date; run ./loom sync")
-    budget = int(reg.setting("agents_md_budget", 0))
+    budget = int(reg.setting("agents_md_budget"))
     if (reg.root / "loom.toml").is_file() and budget and (n := len(build_agents_md(reg).splitlines())) > budget:
         warns.append(f"AGENTS.md has {n} lines, over the budget of {budget} (every session reads it): trim project/AGENTS.project.md, "
                      "Turn constraints whose trigger moment can be named into rules, or disable modules not in use")

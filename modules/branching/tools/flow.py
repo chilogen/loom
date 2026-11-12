@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loom  # noqa: E402
-from core.tools.thread_links import tasks_of, thread_of  # noqa: E402
+from modules.weave.tools.thread_links import tasks_of, thread_of  # noqa: E402
 from gitops import *  # noqa: E402,F401,F403
 from audit import check_conventions, hook_check  # noqa: E402
 
@@ -110,8 +110,8 @@ def handoff(pl, doc, name: str, wt: Path):
 
 def prepare_workspace(d: Path, id_: str):
     """Deterministic preparation done on every start: each module's workspace:ready hook (such as pulling assets), then the project's prepare command.
-    Runs under the worktree's own .loom, and the LOOM_ROOT hooks see is this worktree. Repeating start redoes it, so after a failure, fix it and start again."""
-    r = subprocess.run([sys.executable, str(d / ".loom" / "loom.py"), "--root", str(d), "hook", "workspace:ready", "--id", id_],
+    Runs with the worktree's own ./loom, and the LOOM_ROOT hooks see is this worktree. Repeating start redoes it, so after a failure, fix it and start again."""
+    r = subprocess.run([str(d / "loom"), "hook", "workspace:ready", "--id", id_],
                        cwd=d)
     if r.returncode != 0:
         die(f"{d} is checked out but not prepared (see the hook output above); fix it and run ./loom start {id_} again")

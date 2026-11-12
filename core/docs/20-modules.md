@@ -1,16 +1,16 @@
 # 20 · Capability modules
 
-All of Loom's capabilities are organized as **modules**. core defines the skeleton (thread, task, build, two gates) and the mount points; new tools, roles, deliverables, gates and rules all mount on as modules.
+All of Loom's capabilities are organized as **modules**. core is the ledger's module: the rules that still hold when the practice is swapped; the practice (which deliverables, gates, roles, loops) is a module the project enables, and the one for making games is called weave; new tools, roles, deliverables, gates and rules all mount on as modules.
 
 ## Where modules come from
 
 | Location | Source | How enabled | Maintained by |
 |---|---|---|---|
-| `.loom/core/` | upstream | always enabled | upstream |
-| `.loom/modules/<name>/` | upstream | `./loom enable <name>` (written into `loom.toml`) | upstream, updated with `./loom upgrade` |
+| `core/` in the engine | upstream | always enabled | upstream |
+| `modules/<name>/` in the engine | upstream | `./loom enable <name>` (written into `loom.toml`) | upstream, updated as `./loom upgrade` changes the lock |
 | `project/extensions/<name>/` | this project | enabled by existing | this project |
 
-Project extensions are **exactly the same format** as upstream modules: a useful capability grown in this project becomes a general module when its directory is committed to upstream `.loom/modules/` (contributing back upstream).
+Project extensions are **exactly the same format** as upstream modules: a useful capability grown in this project becomes a general module when its directory is committed to upstream `modules/` (contributing back upstream).
 
 ## core has no private channel
 
@@ -20,7 +20,7 @@ The names module code can use after `import loom` are listed in a block at the t
 
 ## Format
 
-The single source for a module's directory structure, the keys of `module.toml`, hook points and the runtime environment is the skill [`core/skills/extend/SKILL.md`](../skills/extend/SKILL.md). In game projects it's output by `./loom guide extend` (the Claude adapter also generates it into `.claude/skills/loom-extend/`): extensions are written by Agents, which can't read `.loom/`, so the format must be where they can read it. When changing the format, change only that one place.
+The single source for a module's directory structure, the keys of `module.toml`, hook points and the runtime environment is the skill [`core/skills/extend/SKILL.md`](../skills/extend/SKILL.md). In game projects it's output by `./loom guide extend` (the Claude adapter also generates it into `.claude/skills/loom-extend/`): extensions are written by Agents, and the engine isn't in the project so they can't read it, so the format must be where they can read it. When changing the format, change only that one place.
 
 Modules may also carry a `README.md` and `docs = [...]` in `module.toml`: for framework developers, not going into AGENTS.md, with no readers in game projects.
 

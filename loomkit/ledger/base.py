@@ -1,10 +1,8 @@
-"""Basics: constants, error exit, project config and lock, installing framework files, git."""
+"""Basics: constants, error exit, project config and lock, git."""
 from __future__ import annotations
 
 import datetime as _dt
-import json
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -15,18 +13,11 @@ except ModuleNotFoundError:  # pragma: no cover
     sys.exit("Loom needs Python 3.11+ (it uses the standard library's tomllib)")
 
 
+# Where the engine itself is: the copy the project fetched by its lock (in the cache), or the framework repository's workspace. The engine doesn't live in the project; the project root is given by --root.
 LOOM_DIR = Path(__file__).resolve().parent.parent.parent
 
 
-# In a game project the framework is installed under .loom/ and the project root is its parent; the framework repository itself is not a game project
-IN_PROJECT = LOOM_DIR.name == ".loom"
-
-
-DEFAULT_ROOT = LOOM_DIR.parent if IN_PROJECT else Path.cwd()
-
-
-# The part installed into a game project's .loom/ (loom init / upgrade); the other files in the framework repository (README, design/, requirements/, .jitr/ etc.) belong only to framework development
-FRAMEWORK_PAYLOAD = ("loom.py", "loomkit", "core", "modules", "migrations", "VERSION")
+DEFAULT_ROOT = Path.cwd()
 
 
 QUESTIONS_ANCHOR = "questions"
@@ -49,26 +40,22 @@ def load_config(root: Path) -> dict:
     return tomllib.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
 
 
-def load_lock(root: Path) -> dict:
-    f = root / "loom.lock"
-    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+LOCK = "loom.lock"              # one line: <where the engine comes from> <commit>. The source is a git URL or path; "." is this repository itself
 
 
-def save_lock(root: Path, lock: dict):
-    (root / "loom.lock").write_text(json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+GENERATED_LIST = "loom.generated"   # list of files ./loom sync wrote: the next sync uses it to delete those no longer needed
 
 
-def install_framework(src: Path, dst: Path):
-    """Copy FRAMEWORK_PAYLOAD from the framework repository src to dst (the game project's .loom/), overwriting what's there."""
-    if dst.exists():
-        shutil.rmtree(dst)
-    dst.mkdir(parents=True)
-    for name in FRAMEWORK_PAYLOAD:
-        s = src / name
-        if s.is_dir():
-            shutil.copytree(s, dst / name, ignore=shutil.ignore_patterns("__pycache__"))
-        elif s.is_file():
-            shutil.copy2(s, dst / name)
+def read_lock(root: Path) -> tuple[str, str]:
+    """Which engine version the project uses: (source, commit). Two empty strings if there is no lock."""
+    f = root / LOCK
+    text = f.read_text(encoding="utf-8").strip() if f.is_file() else ""
+    source, _, commit = text.rpartition(" ")
+    return source.strip(), commit.strip()
+
+
+def write_lock(root: Path, source: str, commit: str):
+    (root / LOCK).write_text(f"{source} {commit}\n", encoding="utf-8")
 
 
 def is_framework(d: Path) -> bool:

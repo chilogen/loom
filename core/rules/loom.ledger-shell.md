@@ -24,7 +24,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: shell, shell: "python3 - <<'EOF'\np='.ledger/pipeline/threads/THREAD-0001-a.md'; s=open(p).read(); open(p,'w').write(s.replace('[ ]','[x]'))\nEOF"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=next(Path('pipeline/builds').glob('BUILD-0001*')); p.write_text(p.read_text() + 'x')\nPY"}
+    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=next(Path('pipeline/builds').glob('*-BUILD-0001*')); p.write_text(p.read_text() + 'x')\nPY"}
   - expect: hit
     event: {kind: tool, tool: shell, shell: "rm /repo/.ledger/pipeline/tasks/TASK-0004-x.md"}
   - expect: miss
@@ -44,10 +44,10 @@ examples:
   - expect: miss
     event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\np='rules/x.md'; s=open(p).read(); s=s.replace('a', 'cp .ledger/pipeline/builds/B.md /tmp'); open(p,'w').write(s)\nPY"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' .loom/core/examples/pipeline/threads/THREAD-0001-dash-parry.md"}
+    event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' docs/examples/pipeline/threads/THREAD-0001-dash-parry.md"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=Path('docs/20-modules.md'); t=p.read_text()\nt=t.replace('a', 'dir = \"pipeline/assets\"'); p.write_text(t)\nPY"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "sed -i 's#dir = \"project/decisions\"#dir = \"pipeline/decisions\"#' .loom/core/module.toml"}
+    event: {kind: tool, tool: shell, shell: "sed -i 's#dir = \"project/decisions\"#dir = \"pipeline/decisions\"#' project/extensions/levels/module.toml"}
 ---
 Deliverables in the ledger (`.ledger/pipeline/`) aren't changed with the shell. Status, creation and gate fields go through `./loom set` / `./loom new`; numbered entries through `./loom add` / `./loom resolve`; the body is changed with an editing tool.

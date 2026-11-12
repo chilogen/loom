@@ -1,0 +1,40 @@
+# Loom project config (owned by the project, edit freely). Run ./loom sync after editing
+
+# Enabled upstream modules (core is always enabled; project extensions under project/extensions/ are enabled automatically). weave is the practice for making games
+# Run ./loom modules to see available modules; manage them with ./loom enable / disable
+modules = ["weave", "branching", "release-assets"]
+
+# Which harnesses' native formats roles and guides are also generated in (adapters, written by ./loom sync).
+# Harnesses not here read AGENTS.md directly and get the same content via ./loom role / ./loom guide; hook-type capabilities go to jitr (jitr install <harness>).
+harnesses = ["claude"]
+
+[ledger]
+# Shared ledger: all deliverables (pipeline/) are stored on this separate branch, checked out to .ledger/, one copy shared by all branches and Agents.
+# If left empty, deliverables live directly in pipeline/ in the workspace (not recommended for multiple people/Agents)
+branch = "ledger"
+remote = "origin"
+push = true
+
+# [run]
+# How to run an order: ./loom run dispatches what Agents can do one by one to this launch command, and stops when only human work is left.
+# {order} is replaced with the path of the order file (JSON: id, as, role, context, writable, model, token); LOOM_ORDER (the token) is also in the environment.
+# command = "<your harness's headless launch command> {order}"
+
+# [roles.reviewer]            # per-role overrides: which model and which launch command each role uses (default tier: see model in ./loom order output)
+# model = "<model name or tier>"
+# run = "<another harness's launch command> {order}"
+
+[module.release-assets]
+backend = "github"
+repo = ""          # suggested: a separate asset repository, e.g. "yourname/my-game-assets"
+
+# [module.branching]
+# verify = "<test command>"     # run by ./loom finish before merging into main
+# prepare = "<install dependencies command>" # run in the worktree after ./loom start checks it out (runs on every start, must be repeatable)
+
+# [module.perf-budget]
+# command = "python3 tools/perf/run_benchmark.py"
+
+[module.core]
+# Team-wide conventions: changing them needs human confirmation
+conventions = ["project/AGENTS.project.md", "project/tech-stack.md", "project/extensions/*/rules/**"]

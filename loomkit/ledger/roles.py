@@ -32,6 +32,9 @@ class Flow:
     module: str
 
 
+ENTRY = "loom"           # the entry guide: core gives the half that holds for any practice, and the practice's module continues it with skills/loom/ of the same name
+
+
 def flow_name(name: str) -> str:
     """Guides (skills) all get the loom- prefix; the entry guide named loom stays loom."""
     return name if name == "loom" else f"loom-{name}"
@@ -72,12 +75,19 @@ def flows(reg) -> list[Flow]:
     for m in reg.enabled:
         for d in m.skills():
             name = flow_name(d.name)
-            if name in out:
-                die(f"guide name conflict: {d.name} (module {m.name})")
             text = (d / "SKILL.md").read_text(encoding="utf-8")
             meta, body = _front(text)
             files = {str(f.relative_to(d)): f.read_bytes() for f in sorted(d.rglob("*"))
                      if f.is_file() and f.name != "SKILL.md"}
+            if name == ENTRY and name in out:         # the entry guide: the practice's module continues after the general half
+                o = out[name]
+                o.description = f"{o.description.rstrip('.')}. {meta.get('description', '')}"
+                o.body = f"{o.body.rstrip()}\n\n{body}"
+                o.text = f"---\nname: {name}\ndescription: {o.description}\n---\n{o.body}"
+                o.files.update(files)
+                continue
+            if name in out:
+                die(f"guide name conflict: {d.name} (module {m.name})")
             out[name] = Flow(name, meta.get("description", ""), body, _rename(text, name), files, m.name)
     return list(out.values())
 

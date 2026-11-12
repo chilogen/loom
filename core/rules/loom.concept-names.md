@@ -13,7 +13,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [project/vision.md], content: "The creative director passes G1, G2 and G3."}
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [.loom/ROADMAP.md], content: "- **A1 End-of-session reconciliation**: write back into deliverables at session wrap-up."}
+    event: {kind: tool, tool: write, effect: write, paths: [docs/ROADMAP.md], content: "- **A1 End-of-session reconciliation**: write back into deliverables at session wrap-up."}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-0001-dash.md], content: "1. Do the generic copy first (C1, C3)"}
   - expect: miss

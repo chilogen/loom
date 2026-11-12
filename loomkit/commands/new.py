@@ -9,7 +9,8 @@ from ..ledger.base import die, loom_version, today
 from ..ledger.document import Doc, format_value, load_doc, save_doc
 from ..ledger.entries import entry_items, entry_resolve
 from ..ledger.registry import Registry
-from ..ledger.pipeline import Pipeline, parse_kv, slugify
+from ..ledger.pipeline import Pipeline, artifact_stem, parse_kv, slugify
+from ..ledger.standing import about_of, check_standing
 
 
 def cmd_new(reg: Registry, a):
@@ -24,8 +25,11 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         die(f"unknown kind {a.kind!r}; available: {' '.join(reg.kinds)}")
     k = reg.kinds[a.kind]
     id_ = pl.next_id(a.kind)
+    sets = dict(parse_kv(x) for x in a.set or [])
+    check_standing(id_, sets)
     slug = a.slug if a.slug is not None else slugify(a.title)
-    stem = f"{id_}-{slug}" if slug else id_
+    stable_stem = f"{id_}-{slug}" if slug else id_
+    stem = artifact_stem(id_, slug, sets.get("priority"))
     froms, routes = [], []            # --from <ID>#<entry>: the source is that deliverable, and the new ID is written back into that entry's "→ destination"
     for f in a.from_ or []:
         doc_id, _, entry_id = f.partition("#")
@@ -54,7 +58,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         die(f"{a.kind} needs a basis: --from {' / '.join(p + '-x' for p in k['from_prefixes'])}")
     code = ""
     if k.get("code_dir"):
-        code_dir = reg.root / k["code_dir"] / stem
+        code_dir = reg.root / k["code_dir"] / stable_stem
         code = pl.rel(code_dir) + "/"
     text = reg.template(a.kind).read_text(encoding="utf-8")
     subst = {"id": id_, "title": a.title, "date": today(), "from": format_value(froms), "code": code,
@@ -82,8 +86,11 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         save_doc(src, {"updated": today()})
         print(f"  ↳ {doc_id}#{entry_id}: {line}")
     reg.run_hooks(f"{a.kind}:{doc.status}", doc, quiet=quiet_hooks)
-    if a.set:
-        pl.transition(doc, dict(parse_kv(x) for x in a.set))
+    if sets:
+        pl.transition(doc, sets)
+    for c in about_of(doc):                           # check for duplicates before writing something new: list existing ones with the same concept on the spot
+        if same := [d for d in pl.docs.values() if d.id != id_ and c in about_of(d)]:
+            print(f"  ↳ also about \"{c}\": " + "; ".join(f"{d.id} [{d.status}] {d.meta.get('title', '')}" for d in same))
     return doc
 
 

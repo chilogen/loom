@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from ..ledger.base import GENERATED_HEADER, LOOM_DIR, die, load_lock, loom_version, save_lock, write_gitignore_block
+from ..ledger.base import GENERATED_HEADER, GENERATED_LIST, die, write_gitignore_block
 from ..ledger.registry import Registry
 from ..ledger.roles import flow_name
 from .adapters import harness_outputs
@@ -11,18 +11,55 @@ from .rules import RULES_PACK, jitr_refresh, rules_pack
 
 
 # ---------------------------------------------------------------- sync
+# The only code in the project that doesn't follow the lock: find the engine by the lock and run it. It does only this, so it almost never changes.
 WRAPPER = """#!/bin/sh
 # {header}
-exec python3 "$(dirname "$0")/.loom/loom.py" "$@"
+# Find the engine by loom.lock (where the engine comes from, which commit) and run it. The engine doesn't live in the project: each machine fetches it by the lock once and refetches if lost.
+root=$(cd "$(dirname "$0")" && pwd -P)
+lock=$(cat "$root/loom.lock" 2>/dev/null)
+commit=${{lock##* }}
+src=${{lock% *}}
+if [ -z "$commit" ] || [ "$src" = "$lock" ]; then
+  echo "loom: $root/loom.lock should be one line: <where the engine comes from> <commit>" >&2
+  exit 1
+fi
+home="${{XDG_CACHE_HOME:-$HOME/.cache}}/loom"
+engine="$home/$commit"
+if [ ! -f "$engine/loom.py" ]; then
+  case "$src" in .|./*|../*) from="$root/$src" ;; *) from="$src" ;; esac
+  tmp="$home/.fetch.$$"
+  mkdir -p "$home" && rm -rf "$tmp"
+  if git clone -q --no-checkout "$from" "$tmp" 2>/dev/null && git -C "$tmp" checkout -q "$commit" 2>/dev/null; then
+    rm -rf "$tmp/.git"
+    [ -d "$engine" ] || mv "$tmp" "$engine"
+    rm -rf "$tmp"
+  else
+    rm -rf "$tmp"
+    echo "loom: can't fetch the engine: commit $commit of $src (see loom.lock). Can this machine reach that source?" >&2
+    exit 1
+  fi
+fi
+exec python3 "$engine/loom.py" --root "$root" "$@"
 """
+
+
+WRAPPER_FILE = "loom"
+
+
+def wrapper() -> bytes:
+    return WRAPPER.format(header=GENERATED_HEADER).encode()
 
 
 def build_agents_md(reg: Registry) -> str:
     root = reg.root
-    parts = [f"<!-- {GENERATED_HEADER}. General rules come from .loom/; project rules go in project/AGENTS.project.md, then run ./loom sync -->\n",
-             (LOOM_DIR / "core" / "AGENTS.base.md").read_text(encoding="utf-8").rstrip(), "",
+    bases = [m for m in reg.enabled if (m.dir / "AGENTS.base.md").is_file()]
+    if len(own := [m for m in bases if m.origin != "core"]) > 1:
+        die("more than one module gave AGENTS.base.md (the introduction to this project): " + ", ".join(m.name for m in own) + ". One practice per project")
+    base = (own or bases)[-1]            # use the practice's if it gives one; core's when only core is enabled
+    parts = [f"<!-- {GENERATED_HEADER}. General rules come from enabled modules; project rules go in project/AGENTS.project.md, then run ./loom sync -->\n",
+             (base.dir / "AGENTS.base.md").read_text(encoding="utf-8").rstrip(), "",
              "## Enabled capability modules", "",
-             "The following capabilities are provided by modules in `.loom/` and project extensions in `project/extensions/`. Run `./loom modules` to see all available modules.", ""]
+             "The following capabilities are provided by enabled modules and project extensions in `project/extensions/`. Run `./loom modules` to see all available modules.", ""]
     for m in reg.enabled:
         parts.append(f"### {m.name} — {m.summary}")
         lines = []
@@ -56,7 +93,7 @@ def desired_outputs(reg: Registry) -> dict[str, bytes]:
     """Harness-independent generated files (AGENTS.md, ./loom, rules pack), plus the translations of the adapters chosen in loom.toml harnesses."""
     out: dict[str, bytes] = {
         "AGENTS.md": build_agents_md(reg).encode(),
-        "loom": WRAPPER.format(header=GENERATED_HEADER).encode(),
+        WRAPPER_FILE: wrapper(),
     }
     out.update(rules_pack(reg))
     for path, data in harness_outputs(reg).items():
@@ -69,8 +106,9 @@ def desired_outputs(reg: Registry) -> dict[str, bytes]:
 def sync(reg: Registry, dry=False) -> list[str]:
     """Assemble generated files; returns the paths that changed (or would change)."""
     root = reg.root
-    lock = load_lock(root)
     want = desired_outputs(reg)
+    listed = root / GENERATED_LIST
+    before = listed.read_text(encoding="utf-8").split("\n") if listed.is_file() else []
     changed = []
     for rel_, data in want.items():
         p = root / rel_
@@ -79,9 +117,9 @@ def sync(reg: Registry, dry=False) -> list[str]:
             if not dry:
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(data)
-                if rel_ == "loom":
+                if rel_ == WRAPPER_FILE:
                     p.chmod(0o755)
-    for rel_ in lock.get("generated", []):
+    for rel_ in filter(None, before):
         if rel_ not in want and (root / rel_).exists():
             changed.append(f"{rel_} (deleted)")
             if not dry:
@@ -100,9 +138,9 @@ def sync(reg: Registry, dry=False) -> list[str]:
             changed.append(f".gitignore (delete loom:{name})")
     if not dry and any(c.startswith(RULES_PACK) for c in changed):
         jitr_refresh(root)
-    if not dry:
-        lock["version"] = loom_version()
-        lock["generated"] = sorted(want)
-        lock.setdefault("migrations", sorted(p.stem for p in (LOOM_DIR / "migrations").glob("*.py")))
-        save_lock(root, lock)
+    now = "\n".join(sorted(want)) + "\n"
+    if now != "\n".join(before):
+        changed.append(GENERATED_LIST)
+        if not dry:
+            listed.write_text(now, encoding="utf-8")
     return changed

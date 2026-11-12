@@ -1,7 +1,7 @@
 name = "playtest-kit"
 version = "0.2.0"
 summary = "playtest toolkit: playtest facilitation guide, organizing scattered notes into a build's playtest log, playtest completeness checks"
-requires = ["core"]
+requires = ["core", "weave"]
 docs = ["README.md"]
 
 [[hooks]]

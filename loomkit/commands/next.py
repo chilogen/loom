@@ -33,4 +33,4 @@ def cmd_next(reg: Registry, a):
             print(f"■ {g.title} ({len(g.items)})")
             print("\n".join(text for _, text in g.items))
     if not shown:
-        print("No to-dos" + ("" if pl.docs else ". Start from an idea: per \"An idea\" in ./loom guide (/loom <idea> in Claude Code)"))
+        print("No to-dos" + ("" if pl.docs else ". How to start: ./loom guide (/loom in Claude Code)"))

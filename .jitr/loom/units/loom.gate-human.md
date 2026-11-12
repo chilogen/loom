@@ -1,0 +1,34 @@
+---
+title: Gate fields and snag handoffs only with a human's explicit go-ahead, naming who
+trigger:
+  events: [tool]
+  tools: [shell]
+  shell: ['(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+set\b[^;&|]*\b(convention_by|design_by|scenarios_by)=\S', '(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+snag\s+send\b']
+deliver:
+  as: block
+topic: loom.gate
+examples:
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: './loom set THREAD-0001 status=production approved_by=director'}
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: './loom snag send SNAG-0001'}
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: 'cd game && ./loom set THREAD-0002 status=parked decided_by=director'}
+  - expect: miss
+    event: {kind: tool, tool: shell, shell: './loom set TASK-0003 status=review'}
+  - expect: miss
+    event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, finalize with `./loom set THREAD-1 approved_by=x`\nEOF"}
+  - expect: miss
+    event: {kind: tool, tool: shell, shell: './loom new snag "start doesn''t say where task branches grow from" --from TASK-0003'}
+---
+```python3 jitr-judge
+import json, re, sys
+ev = json.load(sys.stdin)
+cmd = ev.get("event", ev).get("shell") or ""
+FIELDS = ['convention_by', 'design_by', 'scenarios_by']
+CMD = r"(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+"                     # only loom in command position counts, not text in heredocs or quotes
+hit = "LOOM_GATE_BY=" not in cmd and (re.search(CMD + r"snag\s+send\b", cmd) or any(
+    re.search(CMD + r"set\b[^;&|]*\b" + re.escape(f) + r"=\S", cmd) for f in FIELDS))
+sys.exit(0 if hit else 1)
+```
+Finalizing, triaging, dropping a thread and confirming a team-wide convention (`convention_by`) are human judgments; so is handing a snag upstream (`./loom snag send`, which opens an issue upstream under the human's GitHub identity). Only if the human said explicitly in this conversation "pass it for me" may you fill it in on their behalf, stating who authorized it before the command: `LOOM_GATE_BY=<human-name> ./loom …`. Without authorization, stop and tell the human the options and your suggestion.

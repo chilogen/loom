@@ -1,6 +1,6 @@
 # release-assets — large files stay out of git
 
-The asset manifest `assets.manifest` goes into git, and asset files are stored by content hash in GitHub Releases (or a shared directory). Full description in section 5 of `.loom/core/docs/40-branches.md`.
+The asset manifest `assets.manifest` goes into git, and asset files are stored by content hash in GitHub Releases (or a shared directory). Full description in section 5 of `modules/branching/docs/40-branches.md`.
 
 | Capability | Content |
 |---|---|

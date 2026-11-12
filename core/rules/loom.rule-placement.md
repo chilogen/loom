@@ -9,7 +9,7 @@ deliver:
 topic: loom.rule-placement
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.loom/core/agents/implementer.md], content: "Don't: commit on main"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [project/extensions/levels/agents/level-designer.md], content: "Don't: commit on main"}
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [project/extensions/levels/rules/levels.naming.md], content: "---\ntitle: Level naming\n---"}
   - expect: hit

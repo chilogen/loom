@@ -12,7 +12,7 @@ GITHUB_RE = re.compile(r"^(?:https?://github\.com/|git@github\.com:|ssh://git@gi
 
 def upstream_github(reg):
     """owner/name of the GitHub repository upstream Loom lives in; when upstream is a local path, look at its origin. Returns an empty string if not found."""
-    src = str(reg.config.get("upstream", {}).get("source", "")).strip()
+    src = loom.read_lock(reg.root)[0]                               # where the engine comes from, recorded in the lock
     local = reg.root / Path(src).expanduser() if src else None      # with an absolute path, the / operator takes the right side
     if local and not GITHUB_RE.match(src) and local.is_dir():
         src = loom.git("remote", "get-url", "origin", cwd=local, check=False).stdout.strip()
@@ -23,7 +23,7 @@ def upstream_github(reg):
 def handoff(reg, d):
     body = re.sub(r"^# .*\n", "", loom.strip_comments(d.body), count=1).strip()
     body = re.sub(r"[ \t]+$", "", body, flags=re.M)
-    return (f"> Loom snag {d.id}: a place where an Agent in project `{reg.root.name}` couldn't proceed with only `./loom` and its hints, and needed to read `.loom/`."
+    return (f"> Loom snag {d.id}: a place where an Agent in project `{reg.root.name}` couldn't proceed with only `./loom` and its hints."
             f"Loom version at the time {d.meta.get('loom_version') or '?'}, reported by {d.meta.get('reported_by') or '?'}.\n"
             f"> Reading this alone should be enough to act; once fixed, write {d.id} in the commit message and prove it per the \"Acceptance\" section.\n\n{body}\n")
 
@@ -40,7 +40,7 @@ def send(reg, id_):
         loom.die(f"{d.id} can't be handed upstream yet:\n" + "\n".join("  - " + p for p in problems))
     repo = upstream_github(reg)
     if not repo:
-        loom.die("can't find upstream Loom's GitHub repository ([upstream] source in loom.toml is empty, isn't a GitHub URL, or the local path has no GitHub origin)."
+        loom.die("can't find upstream Loom's GitHub repository (the source in loom.lock isn't a GitHub URL, or the local path has no GitHub origin)."
                  f"\nhand the content of ./loom show {d.id} to the upstream maintainers, then ./loom set {d.id} status=sent sent_to=<where it went>")
     if not shutil.which("gh"):
         loom.die("needs the GitHub CLI (gh), logged in with gh auth login")

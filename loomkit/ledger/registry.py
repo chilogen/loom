@@ -14,6 +14,12 @@ from .document import Doc
 from .entries import Entry
 
 
+# The ledger's own settings: present whatever the ledger is about.
+#   stale_after_hours  how long a claim may go quiet (ledger writes, branch commits, workspace changes all count) before it's listed as "suspected interrupted" and can be taken over with --takeover
+#   agents_md_budget   line budget for the generated AGENTS.md (every session reads it), checked by ./loom check
+SETTINGS = {"stale_after_hours": 2, "agents_md_budget": 120}
+
+
 # ====================================================================== registry
 class Registry:
     """Merge core + enabled modules + project extensions into one runtime view."""
@@ -100,9 +106,9 @@ class Registry:
         cfg.update(self.config.get("module", {}).get(m.name, {}))
         return cfg
 
-    def setting(self, key: str, default=None):
-        """The ledger's own config (how long until a claim counts as interrupted, the line budget of AGENTS.md): written in the [config] of the always-enabled core; projects may override."""
-        return self.module_config(self.available["core"]).get(key, default)
+    def setting(self, key: str):
+        """The ledger's own settings (SETTINGS): the engine provides defaults, the project overrides them in [settings] in loom.toml."""
+        return self.config.get("settings", {}).get(key, SETTINGS[key])
 
     def kind_of(self, id_: str) -> str:
         return self.prefix_to_kind.get(id_.rsplit("-", 1)[0], "")

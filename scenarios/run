@@ -1,18 +1,26 @@
 #!/bin/sh
 # Run all scenarios (or only those given as arguments). Each scenario gets a brand-new game repository:
-#   $LOOM  framework repository root    $GAME  the game repository just created by loom init (current directory)
-#   $EXAMPLE  a project built from core/examples: a finalized thread, tasks waiting to be claimed, a triaged build;
+#   $LOOM  framework repository (a temporary upstream committed from the workspace source, see below)    $GAME  the game repository just created by loom init (current directory)
+#   $EXAMPLE  a project built from modules/weave/examples: a finalized thread, tasks waiting to be claimed, a triaged build;
 #             is a git repository, deliverables are in the shared ledger (not pushed), so every write is a ledger commit visible in ./loom history
+# What's accepted is the workspace source: first commit the workspace into a temporary upstream repository, point $GAME's lock at it, and ./loom runs by the lock as usual.
+# The fetched engine and the registered jitr profile live in this run's own directories (XDG_CACHE_HOME, JITR_HOME), never touching the machine's.
 # scenarios/lib provides a few functions for building scenarios. scenarios/todo/ holds approved scenarios not yet implemented; they don't run by default and move up once implemented.
 # Scenarios run with bash: they pass JSON with echo "$json", and dash's echo expands \n in the string into newlines, breaking the JSON.
 # A scenario fails if it exits non-zero; on failure, print its "Scenario" and "Checks" header lines to tell the reader what was violated.
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT
 [ $# -gt 0 ] || set -- "$root"/scenarios/*.sh
-# Build core/examples into a project with a ledger: git repository + loom.toml (ledger enabled, no push) + deliverables put into the ledger
+upstream="$tmp/upstream" && mkdir "$upstream"
+(cd "$root" && git ls-files -co --exclude-standard -z | xargs -0 -I{} sh -c 'if [ -f "$1" ]; then cp --parents "$1" "$0"; fi' "$upstream" {}) &&
+  git -C "$upstream" init -q -b main && git -C "$upstream" add -A && git -C "$upstream" commit -q -m "workspace source" ||
+  { echo "the workspace source wasn't committed into a temporary upstream"; exit 1; }
+export XDG_CACHE_HOME="$tmp/cache"
+export JITR_HOME="$tmp/jitr"          # ./loom setup in scenarios registers a jitr profile: register it in this run's own place, never touching the machine's
+# Build modules/weave/examples into a project with a ledger: git repository + loom.toml (ledger enabled, no push) + deliverables put into the ledger
 example() {
-  cp -r "$root/core/examples" "$1" && cd "$1" && git init -q -b main &&
-  printf 'modules = ["branching"]\n\n[ledger]\nbranch = "ledger"\npush = false\n' > loom.toml &&
+  cp -r "$root/modules/weave/examples" "$1" && cd "$1" && git init -q -b main &&
+  printf 'modules = ["weave", "branching"]\n\n[ledger]\nbranch = "ledger"\npush = false\n' > loom.toml &&
   printf '.ledger/\n.worktrees/\n' > .gitignore && mv pipeline "$tmp/pipeline.$$" &&
   git add -A && git commit -q -m "example project" &&
   python3 "$root/loom.py" --root "$1" ledger init && mv "$tmp/pipeline.$$" .ledger/pipeline &&
@@ -23,13 +31,13 @@ for s in "$@"; do
   s=$(cd "$(dirname "$s")" && pwd -P)/$(basename "$s")
   name=$(basename "$s" .sh)
   game="$tmp/$name"
-  if ! python3 "$root/loom.py" init "$game" >"$tmp/$name.init" 2>&1; then
+  if ! python3 "$upstream/loom.py" init "$game" >"$tmp/$name.init" 2>&1; then
     echo "FAIL $name: loom init didn't succeed"; cat "$tmp/$name.init"; failed=1; continue
   fi
   if ! example "$tmp/$name.example" >"$tmp/$name.init" 2>&1; then
     echo "FAIL $name: the example project couldn't be set up"; cat "$tmp/$name.init"; failed=1; continue
   fi
-  if (cd "$game" && LOOM="$root" GAME="$game" EXAMPLE="$tmp/$name.example" bash "$s") >"$tmp/$name.out" 2>&1; then
+  if (cd "$game" && LOOM="$upstream" GAME="$game" EXAMPLE="$tmp/$name.example" bash "$s") >"$tmp/$name.out" 2>&1; then
     echo "PASS $name"
   else
     echo "FAIL $name"; grep -E '^# (Scenario|Checks): ' "$s"; sed 's/^/    /' "$tmp/$name.out"; failed=1

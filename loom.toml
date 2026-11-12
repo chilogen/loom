@@ -1,0 +1,14 @@
+# Project config of the Loom framework repository itself: it is a Loom project using the "framework development" practice. Run ./loom sync after editing
+
+# Enabled upstream modules: none. The game-making practice (weave) is a product of this repository, not its own practice;
+# Its practice is the project extension project/extensions/loom-dev/ (enabled by existing).
+modules = []
+
+harnesses = ["claude"]
+
+[ledger]
+# Shared ledger: requirements (REQ-) are stored on this separate branch, checked out to .ledger/; all branches see the same copy (so claims are visible across branches).
+# With push = true, every posting is pushed to remote, so other machines can see it.
+branch = "ledger"
+remote = "origin"
+push = false

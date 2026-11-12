@@ -12,7 +12,7 @@ q new task "dash displacement" --from THREAD-0001
 q start TASK-0001 --as dev --worktree
 (cd .worktrees/TASK-0001 && mkdir -p game && for i in 1 2 3; do
    echo "line $i" >> game/dash.txt && git add game && git commit -q -m "[TASK-0001] commit $i during development"; done) || fail "can't commit on the task branch"
-python3 - .ledger/pipeline/tasks/TASK-0001*.md <<'PY'
+python3 - .ledger/pipeline/tasks/*-TASK-0001*.md <<'PY'
 import sys
 p = sys.argv[1]; s = open(p, encoding="utf-8").read()
 for anchor, text in (("@approach", "Move the position directly, no physics."), ("@evidence", "dash_test → 3 passed")):

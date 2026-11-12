@@ -1,7 +1,7 @@
 name = "branching"
 version = "0.2.0"
 summary = "one branch per thread: thread/* and task/* grow from main and merge back into main when the thread closes; state belongs to the ledger, branches only carry output"
-requires = ["core"]
+requires = ["core", "weave"]
 docs = ["README.md"]
 setup = "suggest protecting main on GitHub (taking only merges from ./loom finish)"
 gitignore = [".worktrees/"]

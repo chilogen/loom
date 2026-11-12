@@ -6,7 +6,7 @@ import os
 from .branch import actor
 from .document import Doc
 from .registry import Registry
-from .gates import outdated
+from .gates import judged_again, waiting_for
 from .pipeline import Pipeline
 from .todo import next_groups
 
@@ -28,8 +28,9 @@ def card(reg: Registry, d: Doc, gate: dict, changed=False) -> dict:
     for o in gate.get("options") or [{"name": "pass", "set": {"status": gate["to"][0]}, "then": ""}]:
         sets = dict(o.get("set", {}))
         fills = [f for f, _ in reg.gate_fields(d.kind, sets.get("status", d.status)) if f not in sets]
+        fills += [k for k, v in sets.items() if v == ""]          # fields written as empty values: fill in the name of the person judging
         options.append({"name": o["name"], "set": sets, "fills": fills, "then": o.get("then", ""),
-                        "writes": " ".join([f"{k}={v}" for k, v in sets.items()] + [f"{f}=<your-name>" for f in fills])})
+                        "writes": " ".join([f"{k}={v}" for k, v in sets.items() if v != ""] + [f"{f}=<your-name>" for f in fills])})
     return {"id": d.id, "gate": gate["id"],
             "what": f"{name}: {gate['question']} — {d.id} {d.meta.get('title', '')}" + (f" ({CHANGED})" if changed else ""),
             "basis": basis_text(d, gate), "options": options}
@@ -38,8 +39,8 @@ def card(reg: Registry, d: Doc, gate: dict, changed=False) -> dict:
 def cards(reg: Registry, pl: Pipeline) -> list[dict]:
     out = []
     for g in reg.gates:
-        out += [card(reg, d, g) for d in pl.of(g["kind"], g["from"])]
-        out += [card(reg, d, g, changed=True) for d in pl.of(g["kind"], *g.get("to", [])) if outdated(reg, d) is g]
+        out += [card(reg, d, g) for d in waiting_for(pl, g)]
+        out += [card(reg, d, g, changed=True) for d in judged_again(pl, g)]
     return out
 
 
@@ -61,11 +62,11 @@ def judge(reg: Registry, id_: str, sets: dict) -> str:
     def fn():
         pl = Pipeline(reg)
         d = pl.get(id_)
-        updates = {str(k): str(v) for k, v in sets.items()}
+        updates = {str(k): str(v) or human for k, v in sets.items()}      # fields written as empty values in the option: fill in the person judging
         for f, _ in reg.gate_fields(d.kind, updates.get("status", d.status)):
             updates.setdefault(f, human)
         done.update(updates)
         pl.transition(d, updates)
     told = " ".join(f"{k}={v}" for k, v in sets.items())
     reg.ledger.write(fn, f"{id_} {told} ({human}, by hand)")
-    return f"{id_} " + " ".join(f"{k}={v}" for k, v in done.items() if k not in ("updated", "basis_digest"))
+    return f"{id_} " + " ".join(f"{k}={v}" for k, v in done.items() if k != "updated" and not k.startswith("basis_"))

@@ -1,6 +1,0 @@
-Game projects use the Loom framework as a black box and don't read the source or docs under `.loom/`. What you can rely on: the output and hints of `./loom` commands (`./loom -h`, `./loom <command> -h`, `./loom show <ID>[#section]`, `./loom next`), AGENTS.md, your role definition, the rules delivered to you, and `project/`.
-
-If you can't get the information you need from these, that's a gap in the framework (a snag); don't go around it:
-1. `./loom new snag "<the gap in one sentence>" --from <the ID at hand> --set reported_by=<you>`, and fill in per the template what you were doing, what you need to know, the entry points tried and their output, the gap, how the framework should fill it, and how to accept it. This is the handoff document for upstream Loom; upstream must be able to act on it alone.
-2. Stop at this step, tell the human what's missing and the snag ID, and ask the human for the answer; once you have it, write it into the snag's "How I got past it at the time", then continue.
-3. Whether to hand it upstream with `./loom snag send` is the human's decision.

@@ -50,9 +50,9 @@ def worktree_of(root: Path, branch: str) -> Path | None:
 
 
 def stale_after(reg: Registry) -> float:
-    """How long a claim may go quiet before it's suspected interrupted (seconds); config stale_after_hours, overridden by env var LOOM_STALE_AFTER_HOURS."""
+    """How long a claim may go quiet before it's suspected interrupted (seconds); setting stale_after_hours (loom.toml [settings]), overridden by env var LOOM_STALE_AFTER_HOURS."""
     hours = os.environ.get("LOOM_STALE_AFTER_HOURS", "").strip() \
-        or reg.setting("stale_after_hours", 2)
+        or reg.setting("stale_after_hours")
     return float(hours) * 3600
 
 

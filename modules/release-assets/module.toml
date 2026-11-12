@@ -1,7 +1,7 @@
 name = "release-assets"
 version = "0.2.0"
 summary = "large files stay out of git: the asset manifest goes into git, asset files are stored by content hash in GitHub Releases; build artifacts are published as Releases"
-requires = ["core"]
+requires = ["core", "weave"]
 docs = ["README.md"]
 setup = "needs the GitHub CLI installed and logged in (gh auth login). Suggest creating an empty asset repository and filling it in as repo under [module.release-assets] in loom.toml"
 

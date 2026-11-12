@@ -11,8 +11,9 @@ from dataclasses import dataclass
 from .base import die
 from .document import Doc
 from .registry import Registry
-from .gates import held, outdated
+from .gates import held, judged_again, waiting_for
 from .pipeline import Pipeline
+from .standing import rank
 
 
 @dataclass
@@ -31,7 +32,8 @@ def row(d: Doc, extra: str = "") -> tuple[str, str]:
 
 def fmt(d: Doc, extra: str = "") -> str:
     owner = f" @{d.meta['owner']}" if d.meta.get("owner") else ""
-    return f"  {d.id:<13} [{d.status}] {d.meta.get('title', '')}{owner}{('  — ' + extra) if extra else ''}"
+    first = f" ‹{d.meta['priority']}›" if d.meta.get("priority") else ""
+    return f"  {d.id:<13} [{d.status}]{first} {d.meta.get('title', '')}{owner}{('  — ' + extra) if extra else ''}"
 
 
 def asked_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
@@ -52,9 +54,9 @@ def next_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
     groups: list[Todo] = []
     if who == "human":
         for g in reg.gates:
-            groups.append(Todo(f"{g.get('name', g['id'])}: {g['question']}", [row(d) for d in pl.of(g["kind"], g["from"])], gate=g["id"]))
+            groups.append(Todo(f"{g.get('name', g['id'])}: {g['question']}", [row(d) for d in waiting_for(pl, g)], gate=g["id"]))
             groups.append(Todo(f"{g.get('name', g['id'])}: the basis changed after approval, waiting for you to approve again (an approval only holds for the version seen at the time)",
-                               [row(d) for d in pl.of(g["kind"], *g.get("to", [])) if outdated(reg, d) is g], gate=g["id"]))
+                               [row(d) for d in judged_again(pl, g)], gate=g["id"]))
     for i in reg.inbox:
         if i["who"] == who and i["kind"] in reg.kinds:
             extra = i.get("show", "")
@@ -69,4 +71,6 @@ def next_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
         stop = held(pl)
         for g in groups:
             g.items = [it for it in g.items if it[0] not in stop]
+    for g in groups:                         # what goes first is set by humans: within each group sort by priority, unset ones after, same tier keeps the original order
+        g.items = sorted(g.items, key=lambda it: rank(pl.docs.get(it[0])))
     return [g for g in groups if g.items]

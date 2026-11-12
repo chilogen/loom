@@ -1,18 +1,34 @@
-# Scenario: swap the practice core declares for an entirely different vocabulary (manuscripts, editorial desk, to press; no thread, task or build), and every ./loom command works as usual
-# Checks: design/engine-words.md "Ledger words belong to the engine; practice words belong to the module that declares them"
+# Scenario: a project with only core enabled has no practice, and commands work as usual; then enable another practice (manuscripts, editorial desk, to press, written as a project extension), every ./loom command works as usual, and there are no threads, tasks or builds anywhere
+# Checks: design/project.md "core is the ledger's module; the practice is a module the project enables"; design/engine-words.md "Ledger words belong to the engine; practice words belong to the module that declares them"
 # Approved: quantuzo
 fail() { echo "$*"; exit 1; }
-# Replace core's declarations: [config] stays as is (the ledger's own config and core rules need it); kinds, entries, gates, to-dos, hooks and commands are all replaced
+words='thread|THREAD|\btask\b|TASK|\bbuild\b|BUILD|\bfeedback\b'
+# Start with no practice enabled: only core
 python3 - <<'PY'
 import re
 from pathlib import Path
-f = Path(".loom/core/module.toml")
-config = re.search(r"^\[config\]\n.*?(?=^\[)", f.read_text(encoding="utf-8"), re.S | re.M).group(0)
-f.write_text('''name = "core"
+t = Path("loom.toml")
+t.write_text(re.sub(r"^modules\s*=.*$", "modules = []", t.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+PY
+./loom sync >/dev/null || fail "sync failed with only core enabled"
+./loom check >/dev/null || { ./loom check; fail "check fails with only core enabled"; }
+./loom new thread "parry" >/dev/null 2>&1 && fail "no practice enabled, yet a thread can still be created"
+for c in "-h" "next" "next human" "board" "modules" "checkpoint"; do
+  ./loom $c >/dev/null 2>&1 || fail "with only core enabled, ./loom $c fails to run"
+done
+for c in "-h" "next" "next human" "board" "checkpoint"; do
+  ./loom $c 2>&1 | grep -E "$words" && fail "with only core enabled, the output of ./loom $c contains words from the game-making practice"
+done
+
+# Then write another practice as a project extension: kinds, entries, gates, to-dos are all its own words
+mkdir -p project/extensions/desk/templates project/extensions/desk/agents
+python3 - <<'PY'
+from pathlib import Path
+m = Path("project/extensions/desk")
+(m / "module.toml").write_text('''name = "desk"
 version = "0.0.1"
 summary = "another practice: manuscripts go through editing, proofreading and press"
 
-''' + config + '''
 [who]
 desk = "editorial desk"
 
@@ -62,7 +78,7 @@ kind = "piece"
 statuses = ["draft"]
 role = "editor"
 ''', encoding="utf-8")
-Path(".loom/core/templates/piece.md").write_text('''---
+(m / "templates/piece.md").write_text('''---
 id: {{id}}
 title: {{title}}
 status: draft
@@ -82,9 +98,7 @@ updated: {{date}}
 
 ## Questions <!-- @questions -->
 ''', encoding="utf-8")
-Path(".loom/core/agents/editor.md").write_text("---\nname: loom-editor\ndescription: Edit manuscripts\n---\nGet manuscripts ready for proofreading.\n", encoding="utf-8")
-t = Path("loom.toml")
-t.write_text(re.sub(r"^modules\s*=.*$", "modules = []", t.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")   # modules written for the thread practice don't come along
+(m / "agents/editor.md").write_text("---\nname: loom-editor\ndescription: Edit manuscripts\n---\nGet manuscripts ready for proofreading.\n", encoding="utf-8")
 PY
 ./loom sync >/dev/null || fail "sync failed after swapping the practice"
 
@@ -106,7 +120,7 @@ LOOM_ORDER=$token ./loom add PIECE-0001 note text="reworked the lede" | grep -q 
 ./loom set PIECE-0001 status=proofed 2>&1 | grep -q "Body" || fail "a manuscript without a body was marked proofed"
 python3 - <<'PY'
 from pathlib import Path
-f = next(Path(".ledger/desk/pieces").glob("PIECE-0001*.md"))
+f = next(Path(".ledger/desk/pieces").glob("*-PIECE-0001*.md"))
 f.write_text(f.read_text(encoding="utf-8").replace("<!-- @text -->\n", "<!-- @text -->\nNo news today.\n"), encoding="utf-8")
 PY
 ./loom set PIECE-0001 status=proofed >/dev/null || fail "a manuscript with a body can't be marked proofed"
@@ -121,8 +135,7 @@ LOOM_GATE_BY=amy ./loom set PIECE-0001 status=printed signed_by=amy >/dev/null |
 ./loom check >/dev/null || { ./loom check; fail "check fails after swapping the practice"; }
 ./loom new piece "editorial" >/dev/null
 LOOM_RUN=true ./loom run | grep -q "PIECE-0003 handed to editor" || fail "the driver didn't dispatch the manuscript waiting to be edited"
-words='thread|THREAD|\btask\b|TASK|\bbuild\b|BUILD|\bfeedback\b|\bsnag\b'
 for c in "-h" "next" "next human" "board" "checkpoint" "add PIECE-0002" "show PIECE-0002"; do
-  ./loom $c 2>&1 | grep -E "$words" && fail "the output of ./loom $c still contains words from the old practice"
+  ./loom $c 2>&1 | grep -E "$words" && fail "the output of ./loom $c contains words from the game-making practice"
 done
 exit 0

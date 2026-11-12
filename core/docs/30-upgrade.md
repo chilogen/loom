@@ -1,47 +1,39 @@
-# 30 · Upgrades and collaboration
+# 30 · Engine, lock and upgrades
+
+## The engine doesn't live in the project
+
+A project's repository has only a one-line lock `loom.lock`: where the engine comes from and which commit.
+
+```
+<source: git URL or path; "." is this repository itself> <commit>
+```
+
+`./loom` is the only code in the project that doesn't follow the lock: it finds the engine by the lock and runs it. Each machine fetches by the lock once on first use, into `$XDG_CACHE_HOME/loom/<commit>/` (default `~/.cache/loom/`), one copy per commit, refetched if lost. New machines, teammates and servers that get the repository use the same version. If the source is gone, machines that already fetched work as usual, and new machines can't fetch.
+
+For principles and their why, see the framework repository's `design/project.md` "The engine doesn't live in the project; the project only records which version it uses".
 
 ## Ownership
 
 | Area | Owner | Rules |
 |---|---|---|
-| `.loom/` | upstream framework | **read-only** inside the project. Replaced wholesale on upgrade |
-| `loom.toml` | project | which modules are enabled, module config, upstream address |
-| `loom.lock` | generated | installed version, migrations run, list of generated files. Committed to the repository |
-| `AGENTS.md` `CLAUDE.md` `loom` `.claude/agents/loom-*` `.claude/skills/loom*` `.jitr/loom/` | generated | assembled by `./loom sync`, not edited by hand |
-| `.jitr/profile.yaml` `.jitr/units/` | project | this project's jitr profile and its own rules; `./loom setup` creates them only when missing, and attaches the rules pack `loom` |
-| `project/` `pipeline/` `prototypes/` `design/` `game/` `tools/` `assets/` | project | never rewritten by the framework (except migration scripts, see below) |
+| `loom.lock` | project | which engine version is used. Changed only by `./loom upgrade` |
+| `loom.toml` | project | which modules are enabled, module config, the ledger's settings |
+| `AGENTS.md` `CLAUDE.md` `loom` `loom.generated` `.claude/agents/loom-*` `.claude/skills/loom*` `.jitr/loom/` | generated | assembled by `./loom sync`, not edited by hand; `loom.generated` lists these files |
+| `.jitr/profile.yaml` | project | this project's jitr profile; `./loom setup` creates it only when missing, and attaches the rules pack `loom` |
 | `project/extensions/` | project | the project's own modules |
+| Everything else | project | the scaffold the practice laid out and the project's own content, never rewritten by the engine |
 
-Because the boundaries are clear, upgrades never conflict with game content.
-
-## Upgrades
-
-Upgrading is an infrastructure change, a task with a basis like any other change (`lane=infra`):
+## Upgrading is changing the lock
 
 ```bash
-./loom report "Upgrade Loom" --said-by <human> --suggest to-fix      # the human wants an upgrade: triaged on the spot
-./loom new task "Upgrade Loom" --from BUILD-x#FB-n --set lane=infra
-./loom start TASK-x --as <you> --worktree                      # enter the worktree in the output
-./loom upgrade --dry-run    # see what's new: version, upstream commits in the meantime, new modules, pending migrations
-./loom upgrade              # run: replace .loom/ → run migrations → sync → check
-./loom modules              # see the newly added modules
-./loom enable <name>        # enable as needed
-git commit -am "[TASK-x] FB-n upgrade Loom"                     # after review passes, ./loom finish TASK-x
+./loom upgrade --dry-run    # which commit the source is at now
+./loom upgrade              # change the lock → reassemble generated files with the new version → check
+./loom upgrade --ref <commit, branch or tag>      # switch to the given version; --source changes the source
 ```
 
-The upstream address is configured in `[upstream]` in `loom.toml` (a git URL or local path), or given temporarily with `--source` / `--ref`.
+In the project's history, an upgrade is a one-line change to the lock, plus generated files reassembled by the new engine. It's a thing with a basis, posted: give it a deliverable per the project's practice before doing it.
 
-If `.loom/` has local changes, the upgrade refuses:
-- Project customizations → move to `project/extensions/`;
-- General improvements → commit upstream first, then upgrade to get them back;
-- Sure you want to discard → `--force`.
-
-## Migration (evolution of the deliverable format)
-
-When upstream changes **the format of project data** (new template sections, renamed fields, renamed statuses, directory changes), it must also provide a migration script `migrations/NNNN-<description>.py` upstream (at `.loom/migrations/` once installed in a project):
-- Run as `python3 -I <script> <project-root>`; exit code 0 means success;
-- Must be **idempotent** (running it repeatedly has no side effects);
-- Migrations already run are recorded in `loom.lock` and won't run again.
+The framework repository is itself a project, and its lock points to one of its own commits (source `.`), moving only to commits where all scenarios pass. If the engine in the workspace breaks, `./loom` works as usual; the new one is used only after the lock changes.
 
 ## Collaboration: upstream ⇄ project
 
@@ -51,10 +43,10 @@ When upstream changes **the format of project data** (new template sections, ren
           │  ▲
  init /   │  │  contribute back: commit project/extensions/<x> upstream as modules/<x>
  upgrade  ▼  │
-   Game A repository         Game B repository ...
+   Project A's repository        Project B's repository ...
    project/extensions/x
 ```
 
-- New game: clone the framework repository, install the `loom` command, `loom init <dir>`: the framework goes into `.loom/`, the project scaffold is laid out, and `[upstream]` points back to the framework repository. The framework repository itself isn't a game project, and its own development rules don't go into game repositories.
-- New needs that come up in the game are first made into modules in `project/extensions/` and validated in this project; once proven general, they're contributed back upstream.
-- Rules for upstream maintainers are in the framework repository's `README.md`.
+- New project: clone the framework repository, install the `loom` command, `loom init <dir> [--practice <practice>]`: lays out the scaffold the practice gives and writes the lock. The practice defaults to weave for making games; you can also give another module's name, or a module directory (which becomes the new project's own extension).
+- New needs that come up in the project are first made into modules in `project/extensions/` and validated in this project; once proven general, they're contributed back upstream.
+- The engine is missing a piece (you can't proceed with `./loom` alone): open a snag (SNAG), and a human decides whether to hand it upstream.

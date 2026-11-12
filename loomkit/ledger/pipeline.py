@@ -7,10 +7,23 @@ from pathlib import Path
 
 from .base import die, today
 from .document import Doc, has_content, load_doc, parse_value, save_doc
-from .entries import template_blocks
+from .entries import entry_items, template_blocks
 from .registry import Registry
-from .gates import basis_digest
+from .gates import basis_digest, digest_key
 from .orders import close_orders
+from .standing import check_standing, filename_number
+
+
+def artifact_stem(id_: str, slug: str, priority="", status="") -> str:
+    """Deliverable file names: a numeric prefix sorts to-dos by priority; done/dropped sink to the bottom."""
+    stable = f"{id_}-{slug}" if slug else id_
+    return f"{filename_number(priority, status)}-{stable}"
+
+
+def artifact_slug(doc: Doc) -> str:
+    """Keep an explicit --slug from the existing file name; both the old format and the priority-prefixed format are readable."""
+    _, found, tail = doc.path.stem.partition(doc.id)
+    return tail.lstrip("-") if found else slugify(str(doc.meta.get("title", "")))
 
 
 class Pipeline:
@@ -24,10 +37,14 @@ class Pipeline:
             d = self.root / k["dir"]
             if not d.is_dir():
                 continue
-            for p in sorted(d.glob(f"{k['prefix']}-*.md")):
+            for p in sorted(d.glob("*.md")):
+                if not re.search(rf"(?:^|-){re.escape(k['prefix'])}-\d+", p.stem):
+                    continue
                 doc = load_doc(p, kind)
                 if not doc.meta:
                     self.bad.append((p, "missing frontmatter"))
+                elif not doc.id.startswith(k["prefix"] + "-"):
+                    self.bad.append((p, f"ID should start with {k['prefix']}-"))
                 elif doc.id in self.docs:
                     self.bad.append((p, f"duplicate ID: {doc.id}"))
                 else:
@@ -48,16 +65,26 @@ class Pipeline:
     def next_id(self, kind: str) -> str:
         k = self.reg.kinds[kind]
         n = 0
-        d = self.root / k["dir"]
-        if d.is_dir():
-            for p in d.glob(f"{k['prefix']}-*"):
-                m = re.match(rf"{k['prefix']}-(\d{{4}})", p.name)
-                if m:
-                    n = max(n, int(m.group(1)))
+        for doc in self.of(kind):
+            m = re.fullmatch(rf"{re.escape(k['prefix'])}-(\d+)", doc.id)
+            if m:
+                n = max(n, int(m.group(1)))
         return f"{k['prefix']}-{n + 1:04d}"
 
     def rel(self, p: Path) -> str:
         return os.path.relpath(p, self.work)
+
+    def sync_filename(self, doc: Doc):
+        """Sync the numeric prefix after priority or status changes."""
+        target = doc.path.with_name(
+            artifact_stem(doc.id, artifact_slug(doc), doc.meta.get("priority"), doc.status) + ".md"
+        )
+        if target == doc.path:
+            return
+        if target.exists():
+            die(f"can't rename {self.rel(doc.path)} to {self.rel(target)}: the target already exists")
+        doc.path.rename(target)
+        doc.path = target
 
     def pending_deps(self, d: Doc) -> list[str]:
         return [x for x in d.lst("depends_on")
@@ -83,7 +110,17 @@ class Pipeline:
                 if not has_content(doc.section(s))]
         if status in k["no_open_questions"] and doc.open_questions():
             out.append(f"{len(doc.open_questions())} open questions still unanswered")
+        if status in k["terminal"] and (loose := self.loose_ends(doc)):      # done only with no loose ends
+            out.append(f"there are still unresolved entries: {', '.join(loose)}. Resolve them (./loom resolve {doc.id}#<entry>), "
+                       f"or write a destination — another deliverable (./loom resolve {doc.id}#<entry> \"<ID>\")")
         return out
+
+    def loose_ends(self, doc: Doc) -> list[str]:
+        """Unresolved entries: checkable ones not checked, ones with a destination without it written (with both, either one counts as resolved)."""
+        return [it["fields"].get("id") or it["line"][:24]
+                for e in self.reg.entries_of(doc.kind) if e.checkbox or e.routed
+                for it in entry_items(doc, e)
+                if not it.get("loose") and not it["fields"].get("done") and not it["fields"].get("route")]
 
     def title_of(self, kind: str, name: str) -> str:
         """"@spec" → the heading in the template ("Spec"), for hints; returned unchanged if not an anchor."""
@@ -91,8 +128,18 @@ class Pipeline:
             return name
         return next((b.title for b in template_blocks(self.reg, kind) if b.anchor == name[1:]), name)
 
+    def gates_of(self, doc: Doc) -> list[dict]:
+        """Gates with a basis on this kind of deliverable."""
+        return [g for g in self.reg.gates if g["kind"] == doc.kind and g.get("basis")]
+
+    @staticmethod
+    def judged_now(gate: dict, updates: dict) -> bool:
+        """A human made this gate's judgment in this write: filled its fields."""
+        return any(f in updates for f in gate.get("fields", []))
+
     def transition(self, doc: Doc, updates: dict):
         """Change fields; if the status changes, check entry conditions and run the <kind>:<status> hook; refuse if anything fails, listing everything at once."""
+        check_standing(doc.id, updates, doc.meta)
         new_status = updates.get("status")
         changed = new_status is not None and new_status != doc.status
         updates["updated"] = today()
@@ -101,16 +148,23 @@ class Pipeline:
                 die(f"valid statuses of {doc.kind}: {' '.join(self.reg.kinds[doc.kind]['statuses'])}")
             # Write the other fields first so checks and hooks see the full proposed state; on refusal only the status stays unchanged
             save_doc(doc, {k: v for k, v in updates.items() if k != "status"})
+            self.sync_filename(doc)
             problems = ["  - " + p for p in self.entry_problems(doc, new_status)]      # declarable conditions
+            problems += [f"  - {g.get('name', g['id'])}: the basis changed after the judgment, waiting for a human to judge again (./loom next human)"
+                         for g in self.gates_of(doc) if new_status in g.get("to", []) and not self.judged_now(g, updates)
+                         and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
             problems += ["  " + f for f in self.reg.run_hooks(f"{doc.kind}:{new_status}", doc)]   # what needs computing: modules answer
             if problems:
                 die(f"{doc.id} → {new_status} refused (other fields saved):\n" + "\n".join(problems))
+            fresh = load_doc(doc.path, doc.kind)         # hooks may write into this deliverable (evidence produced by a program): carry on from what it wrote
+            doc.meta, doc.body, doc.raw_meta_lines = fresh.meta, fresh.body, fresh.raw_meta_lines
         target = new_status if new_status is not None else doc.status
-        for g in self.reg.gates:                         # passing a gate: record the digest of the basis seen then; the approval only holds for this version
-            if g["kind"] == doc.kind and g.get("basis") and target in g.get("to", []) \
-                    and (target != doc.status or any(f in updates for f in g.get("fields", []))):
-                updates["basis_digest"] = basis_digest(doc, g)
+        for g in self.gates_of(doc):                     # a human made this judgment: record the digest of the basis seen then; the judgment only holds for this version
+            if self.judged_now(g, updates) and target in [g["from"], *g.get("to", [])] \
+                    or changed and target in g.get("to", []) and not doc.meta.get(digest_key(g)):
+                updates[digest_key(g)] = basis_digest(doc, g)
         save_doc(doc, updates)
+        self.sync_filename(doc)
         if changed:                                      # status changed: all orders on this deliverable end
             close_orders(self.reg, doc.id)
 
