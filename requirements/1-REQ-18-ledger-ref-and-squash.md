@@ -5,11 +5,12 @@ status: design
 priority: high
 about: [ledger, session, claim, provenance, lock]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-12
+basis_design: 2a6dd1c76fd2a51a
 ---
 
 # REQ-18 Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
