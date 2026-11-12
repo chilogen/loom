@@ -12,6 +12,7 @@ created: 2026-11-12
 updated: 2026-11-12
 basis_design: 35df9961a036de5e
 basis_scenarios: 986584276304f4f2
+merged: main@92d474bb8cb8
 ---
 
 # REQ-20 Versions are tags, the lock doesn't write itself: changing the lock needs no commit
