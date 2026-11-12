@@ -34,6 +34,7 @@ What's wanted:
 - The ledger is no longer a branch: it lives at `refs/loom/ledger`, invisible in `git branch`, with no checked-out worktree, written only by `./loom`; when a push is rejected, the command re-runs on the latest state, so history is always a straight line.
 - When a requirement is done, `./loom` squashes the feature branch into one commit `[REQ-xxxx] <title>` on main, carrying `Loom-Req`, `Loom-Ledger` (the ledger's commit at the moment it was done) and `Loom-Session` (every session the requirement went through, gathered from the ledger). Commit as often as you like on the branch; nobody's history gets rewritten. Blame a line of code, and you get the requirement text of the time, the work record of the time, and every session.
 - Changing the lock needs no commit: the framework repository's lock says "the latest release tag", written once; upgrading is `./loom upgrade` cutting a new annotated tag on a commit where all scenarios pass (date, who and basis are all on the tag). Game repositories still lock a specific version.
+- Humans can still browse the ledger in a directory: `.ledger/` is a read-only snapshot of the ledger (not in git), which can be opened in an editor, grepped and compared as usual; edits aren't posted and get overwritten on the next export. At the end of every `./loom` command, the ledger's commit is compared with the one the snapshot recorded, exporting only if it changed and rewriting only changed files; `./loom ledger snapshot` refreshes by hand. The snapshot states which commit it was exported from and when, and that changes go through `./loom set` / `./loom add`.
 - What's delivered is a clean state: the old `ledger` branch, `.ledger/` worktree and `refs/original` are cleaned up after being moved; feature branches merged into main are deleted; the `VERSION` file and tags are two copies of the same thing, so only tags stay. When done, the repository has only main, tags and the ledger under `refs/loom/`.
 
 Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-17 (remove checkpoint).
@@ -48,6 +49,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 你试试github会不会拒绝 (quantuzo)
 - 2026-11-12 我又发现一个问题，现在换锁还需要一个专门的commit，因为不这么做的话提交完commit就变了，但是这样感觉还是不是很好，是不是可以加一个release分支，锁指向这个release分支 (quantuzo)
 - 2026-11-12 或者我们是不是可以打release tag，锁指向tag (quantuzo)
+- 2026-11-12 现在最后的问题就是，ledger放到ref/loom后，我从目录中也看不到了吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
