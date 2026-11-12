@@ -90,9 +90,11 @@ from loomkit.ledger.branch import actor  # noqa: E402,F401
 from loomkit.ledger.claim import idle_text, last_activity, stale_after  # noqa: E402,F401
 from loomkit.ledger.document import has_content, load_doc, parse_blocks, save_doc, strip_comments  # noqa: E402,F401
 from loomkit.ledger.entries import ID_LIKE_RE, entry_add, entry_items, entry_resolve, template_blocks  # noqa: E402,F401
+from loomkit.ledger.merge import pointers  # noqa: E402,F401
 from loomkit.ledger.pipeline import Pipeline  # noqa: E402,F401
 from loomkit.ledger.registry import Registry  # noqa: E402
 from loomkit.ledger.todo import fmt, row  # noqa: E402,F401
+from loomkit.ledger.work import record  # noqa: E402,F401
 
 
 def project(root=None) -> Registry:

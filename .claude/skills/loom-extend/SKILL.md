@@ -58,6 +58,7 @@ no_open_questions = ["review"]
 claim = { from = "draft", to = "review", log = "note" }   # optional: claimable (./loom claim, taking an order). Claimed from from to to; log is the entry name logged when taken over (optional)
 done = "approved"             # optional, default "done": those depending on it (depends_on) wait for it to enter this status
 parts = "task"                # optional: which kind of deliverable composes it (those with it in from). Timelines and {{from.list}} include them
+merge = { at = "done", into = "main" }   # optional: on entering at, the executor's branch is squashed into one commit on into with pointers (Loom-Id/Loom-Ledger/Loom-Session), the branch is deleted, and the ledger records it
 
 [[entries]]                   # one-per-line content in blocks: written by ./loom add, read by check / export
 kind = "level"
@@ -70,6 +71,7 @@ enums = {}
 routed = false                # the line may end with "→ destination"
 blocks = { status = "blocked", restore = "todo" }   # optional: the deliverable {from} points to is set to status when appending, and restored to restore when the last one is resolved
 human = false                 # true: the destination is a human's judgment. ./loom resolve and new --from <ID>#<entry> need a human present (LOOM_GATE_BY), and the destination records who
+record = "ledger"             # ledger (default): what others need to see right away goes into the ledger; work: how it was made goes into the work record in the executor's workspace (records/<ID>.md, travelling with the branch)
 # Template placeholders: {{id}} {{title}} {{date}} {{from}} {{version}}, {{from.list}}, {{from.<entry-name>}}
 
 [[gates]]                     # human gates

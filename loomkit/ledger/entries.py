@@ -41,6 +41,7 @@ class Entry:
     module: str = ""
     blocks: dict = field(default_factory=dict)   # {status, restore}: the deliverable the entry's from field points to is set to status on append, and restored to restore when the last one is resolved
     human: bool = False     # the destination is a human's judgment: resolving it needs a human present (by hand, or LOOM_GATE_BY stating who decided)
+    work: bool = False      # record = "work": how it was made, recorded in the work record in the executor's workspace, not the ledger (ledger/work.py)
 
     @property
     def checkbox(self) -> bool:

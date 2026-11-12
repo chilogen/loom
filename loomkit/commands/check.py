@@ -6,6 +6,7 @@ import subprocess
 from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.gates import outdated
+from ..ledger.merge import stray_pointers
 from ..ledger.pipeline import Pipeline
 from ..ledger.standing import filename_number
 from ..assembly.sync import build_agents_md, sync
@@ -62,6 +63,8 @@ def cmd_check(reg: Registry, a) -> int:
         if k.get("code_dir") and d.meta.get("code") and not reg.ledger.enabled \
                 and not (reg.root / str(d.meta["code"])).is_dir():
             E(f"code directory doesn't exist: {d.meta['code']}")
+    # ---- every pointer on main is in the ledger's history
+    errors += stray_pointers(reg)
     # ---- module hooks
     for m, h, cmd, env in reg.hooks_at("check", None, None):       # lines in the output starting with WARN are warnings; the rest are errors when the exit code is non-zero
         r = subprocess.run(cmd, shell=True, cwd=reg.root, env=env, capture_output=True, text=True)

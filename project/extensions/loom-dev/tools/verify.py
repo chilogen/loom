@@ -16,5 +16,9 @@ if not os.environ.get("LOOM_ID"):          # cutting a new version: just pass
     sys.exit(0)
 reg = loom.project()
 d = loom.Pipeline(reg).get(os.environ["LOOM_ID"])
-loom.entry_add(d, reg.entry("requirement", "result"), {"text": f"All scenarios pass (`{cmd}`, run by the program on entering done)"})
-loom.save_doc(d, {})
+text = f"All scenarios pass (`{cmd}`, run by the program on entering done)"
+if hasattr(loom, "record"):                # "Results" is a work record: write it where it belongs (ledger/work.py)
+    loom.record(reg, d, "result", {"text": text})
+else:                                      # the old engine this repository locks has no work records yet (delete this branch after the lock changes)
+    loom.entry_add(d, reg.entry("requirement", "result"), {"text": text})
+    loom.save_doc(d, {})

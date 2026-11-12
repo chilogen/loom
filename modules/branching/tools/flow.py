@@ -152,7 +152,7 @@ def cmd_finish(arg):
     check_conventions(doc, name, target)
     if loom_cli("hook", "branch:finish", "--id", arg, check=False) != 0:
         die("branch:finish hook didn't pass")
-    msg = f"[{arg}] {doc.meta.get('title', '')}"
+    msg = f"[{arg}] {doc.meta.get('title', '')}\n\n" + "\n".join(loom.pointers(loom.Registry(ROOT), arg))   # points back to the ledger (given by the engine)
     merge_squash(target, name, msg) if doc.kind == "task" else merge(target, name, msg)
     sha = git("rev-parse", "--short", target)
     loom_cli("set", arg, f"merged={target}@{sha}", *(["status=done"] if doc.kind == "thread" else []))

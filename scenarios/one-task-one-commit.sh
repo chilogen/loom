@@ -1,5 +1,5 @@
-# Scenario: a task may be committed any number of times during development; once merged into main only one commit with the task ID remains, and every line it changed traces back to that commit
-# Checks: one piece of work has only one commit when merged (decided by the human in conversation on 2026-11-11, not written into a design document)
+# Scenario: a task may be committed any number of times during development; once merged into main only one commit with the task ID remains, carrying pointers back to the ledger, and every line it changed traces back to that commit
+# Checks: one piece of work has only one commit when merged (decided by the human in conversation on 2026-11-11), design/two-histories.md "When merging into main, the two histories point at each other"
 # Approved: quantuzo
 . "$LOOM/scenarios/lib"
 q() { ./loom "$@" >/dev/null || fail "./loom $* failed"; }
@@ -24,5 +24,8 @@ subjects=$(git log main --no-merges --format=%s -- game/dash.txt)
 [ "$(echo "$subjects" | wc -l)" = 1 ] || fail "this task has more than one commit on main:
 $subjects"
 echo "$subjects" | grep -q '^\[TASK-0001\]' || fail "that commit doesn't carry the task ID: $subjects"
+c=$(git log main --no-merges --format=%H -- game/dash.txt)
+[ "$(git log -1 --format='%(trailers:key=Loom-Id,valueonly)' "$c")" = "TASK-0001" ] || fail "the task's commit doesn't point back to the task: $(git log -1 --format=%B "$c")"
+git merge-base --is-ancestor "$(git log -1 --format='%(trailers:key=Loom-Ledger,valueonly)' "$c")" refs/loom/ledger || fail "the task's commit doesn't point back to the ledger at the moment of merging"
 [ "$(git blame -s main -- game/dash.txt | cut -d' ' -f1 | sort -u | wc -l)" = 1 ] || fail "the three lines don't trace back to the same commit"
 [ "$(wc -l < game/dash.txt)" = 3 ] || fail "content incomplete after merging"

@@ -6,14 +6,13 @@ from __future__ import annotations
 
 import os
 import time
-from pathlib import Path
 
-from .base import die, git, is_git, today
-from .document import Doc, save_doc
-from .entries import entry_add
+from .base import die, git, is_git, worktree_of
+from .document import Doc
 from .registry import Registry
 from .pipeline import Pipeline
 from .orders import active, order_file, order_of_token, read_order
+from .work import record
 
 
 # ---------------------------------------------------------------- claim activity
@@ -38,16 +37,6 @@ def last_activity(pl: Pipeline, d: Doc) -> float:
                 if p.exists():
                     ts.append(p.stat().st_mtime)
     return max(ts, default=0.0)
-
-
-def worktree_of(root: Path, branch: str) -> Path | None:
-    path = None
-    for line in git("worktree", "list", "--porcelain", cwd=root, check=False).stdout.splitlines():
-        if line.startswith("worktree "):
-            path = Path(line[9:])
-        elif line == f"branch refs/heads/{branch}":
-            return path
-    return None
 
 
 def stale_after(reg: Registry) -> float:
@@ -93,6 +82,5 @@ def claim(reg: Registry, a):
         die(f"{d.id}: dependencies unfinished: {', '.join(pending)}")
     pl.transition(d, {"status": c["to"], "owner": a.as_})
     if took and c.get("log"):                     # a takeover is logged in the kind of entry the kind declares
-        entry_add(d, reg.entry(d.kind, c["log"]), {"by": a.as_, "text": took})
-        save_doc(d, {"updated": today()})
+        record(reg, d, c["log"], {"by": a.as_, "text": took})
     print(f"{d.id} claimed by {a.as_}" + (f": {took}" if took else ""))

@@ -105,6 +105,17 @@ def is_git(root: Path) -> bool:
     return git("rev-parse", "--git-dir", cwd=root, check=False).returncode == 0
 
 
+def worktree_of(root: Path, branch: str) -> Path | None:
+    """branch's worktree; None if not checked out."""
+    path = None
+    for line in git("worktree", "list", "--porcelain", cwd=root, check=False).stdout.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line[9:])
+        elif line == f"branch refs/heads/{branch}":
+            return path
+    return None
+
+
 def main_worktree(root: Path) -> Path:
     common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root).stdout.strip())
     return common.parent

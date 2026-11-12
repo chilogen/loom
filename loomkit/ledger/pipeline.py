@@ -12,6 +12,7 @@ from .registry import Registry
 from .gates import basis_digest, digest_key
 from .orders import close_orders
 from .standing import check_standing, filename_number
+from .work import entry_docs
 
 
 def artifact_stem(id_: str, slug: str, priority="", status="") -> str:
@@ -111,7 +112,7 @@ class Pipeline:
         out += [f"{g}: a human must fill in {f} (with the human's explicit authorization: LOOM_GATE_BY=<human> ./loom set {doc.id} {f}=<human> …)"
                 for f, g in self.reg.gate_fields(doc.kind, status) if not doc.meta.get(f)]
         out += [f"needs '## {self.title_of(doc.kind, s)}' written first" for s in k["required_sections"].get(status, [])
-                if not has_content(doc.section(s))]
+                if not any(has_content(x.section(s)) for x in self.section_docs(doc, s))]
         if status in k["no_open_questions"] and doc.open_questions():
             out.append(f"{len(doc.open_questions())} open questions still unanswered")
         if status in k["terminal"] and (loose := self.loose_ends(doc)):      # done only with no loose ends
@@ -119,11 +120,16 @@ class Pipeline:
                        f"or write a destination — another deliverable (./loom resolve {doc.id}#<entry> \"<ID>\")")
         return out
 
+    def section_docs(self, doc: Doc, anchor: str) -> list[Doc]:
+        """Where a section's content lives: the deliverable itself; if the section is written by work-record entries, the work record too."""
+        e = next((e for e in self.reg.entries_of(doc.kind) if "@" + e.anchor == anchor), None)
+        return entry_docs(self.reg, doc, e) if e else [doc]
+
     def loose_ends(self, doc: Doc) -> list[str]:
         """Unresolved entries: checkable ones not checked, ones with a destination without it written (with both, either one counts as resolved)."""
         return [it["fields"].get("id") or it["line"][:24]
                 for e in self.reg.entries_of(doc.kind) if e.checkbox or e.routed
-                for it in entry_items(doc, e)
+                for x in entry_docs(self.reg, doc, e) for it in entry_items(x, e)
                 if not it.get("loose") and not it["fields"].get("done") and not it["fields"].get("route")]
 
     def title_of(self, kind: str, name: str) -> str:

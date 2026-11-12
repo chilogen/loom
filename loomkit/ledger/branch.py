@@ -312,6 +312,31 @@ class Ledger:
             self.export()
         return True
 
+    def published(self) -> str:
+        """The ledger's latest commit, confirmed fetchable by everyone: when pushing is on, catch up with the remote and push local first; stop if the push fails.
+        The pointer on main back to the ledger (Loom-Ledger) may only point to such a commit (design/two-histories.md "When merging into main, the two histories point at each other")."""
+        if not self.enabled:
+            return ""
+        with self._lock():
+            if self._online():
+                remote = self._catch_up()
+                if self.head() and remote != self.head() and not self._push(self.head()):
+                    die("the ledger can't be pushed to the remote: pointers on main must point to ledger commits everyone can fetch. Make the ledger pushable first (./loom ledger sync), then merge")
+        return self.head()
+
+    def sessions(self, id_: str) -> list[str]:
+        """All sessions in the ledger that handled id_, in order: the Loom-Session recorded on the commits that wrote to it (Loom-Id)."""
+        if not self.head():
+            return []
+        out = git("log", "--reverse", "--format=%(trailers:key=Loom-Id,valueonly,separator=%x1f)%x1d"
+                  "%(trailers:key=Loom-Session,valueonly,separator=%x1f)%x1e", self.ref, cwd=self.root).stdout
+        found: list[str] = []
+        for rec in out.split("\x1e"):
+            ids, _, sessions = rec.strip("\n").partition("\x1d")
+            if id_ in ids.split("\x1f"):
+                found += [s for s in sessions.split("\x1f") if s and s not in found]
+        return found
+
     def refresh(self):
         """Before reading: try to get the remote's latest ledger (silently skipped when offline); if local is ahead, push it; the snapshot follows."""
         if not self.enabled:

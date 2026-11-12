@@ -6,13 +6,30 @@ import sys
 
 from ..ledger.base import die, today
 from ..ledger.document import Doc, format_value, save_doc
-from ..ledger.entries import entry_add, entry_items, entry_resolve
+from ..ledger.entries import entry_add, entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
+from ..ledger.merge import due, land, precheck
+from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc
 
 
 def cmd_set(reg: Registry, a):
+    status = dict(parse_kv(x) for x in a.pairs).get("status")
+    reg.ledger.refresh()
+    before = Pipeline(reg).get(a.id)
+    branch, into = due(reg, before, status) if status and status != before.status else ("", "")
+    if branch:                                       # this step merges: go ahead only if it merges cleanly (design/two-histories.md)
+        precheck(reg, before, status)
     reg.ledger.write(lambda: _set(reg, a))           # what was done (fields, status, gates) is recorded by transition
+    if branch:                                       # status posted: squash into one commit on main, and the ledger records it
+        sha = land(reg, Pipeline(reg).get(a.id), branch, into)
+        reg.ledger.write(lambda: _merged(reg, a.id, f"{into}@{sha[:12]}"), event="merge", id_=a.id, what="merge", Commit=sha)
+
+
+def _merged(reg: Registry, id_: str, where: str):
+    pl = Pipeline(reg)
+    pl.transition(pl.get(id_), {"merged": where})
+    print(f"{id_} merged={where}")
 
 
 def _set(reg: Registry, a):
@@ -60,8 +77,9 @@ def _add(reg: Registry, a):
         blocked = pl.get(vals["from"]) if e.blocks and vals.get("from") else None
         if blocked and e.blocks["status"] not in reg.kinds[blocked.kind]["statuses"]:
             die(f"from={blocked.id}: {blocked.kind} has no status {e.blocks['status']}, so it won't be blocked by entries")
-        ref, line = entry_add(d, e, vals)
-        save_doc(d, {"updated": today()})
+        target = entry_doc(reg, d, e)               # the deliverable in the ledger, or the work record in the executor's workspace (declared by the practice)
+        ref, line = entry_add(target, e, vals)
+        save_entry_doc(reg, d, target)
         print(f"{d.id}#{ref}  {line}" if e.prefix else f"{d.id} @{e.anchor}  {line}")
         if blocked and blocked.status not in reg.kinds[blocked.kind]["terminal"]:
             pl.transition(blocked, {"status": e.blocks["status"], "blocked_reason": f"waiting on {d.id}#{ref} {vals.get('title', '')}".rstrip()})
@@ -73,7 +91,7 @@ def unblock_after(reg: Registry, pl: "Pipeline", d: Doc, entry_id: str):
     for e in reg.entries_of(d.kind):
         if not e.blocks:
             continue
-        items = [it for it in entry_items(d, e) if not it.get("loose")]
+        items = [it for x in entry_docs(reg, d, e) for it in entry_items(x, e) if not it.get("loose")]
         hit = next((it for it in items if it["fields"].get("id") == entry_id), None)
         held_id = hit["fields"].get("from") if hit else ""
         if not held_id or held_id not in pl.docs or pl.docs[held_id].status != e.blocks["status"]:
@@ -104,8 +122,7 @@ def _resolve(reg: Registry, a):
         if route and by not in route:
             route = f"{route} ({by})"
     reg.ledger.note("entry", d.id, f"resolve {entry_id}", rank=3, Entry=e.name if e else "")
-    line = entry_resolve(d, entry_id, route, reg)
-    save_doc(d, {"updated": today()})
+    line = resolve(reg, d, entry_id, route)
     print(f"{doc_id}#{entry_id}  {line}")
     unblock_after(reg, pl, d, entry_id)
 

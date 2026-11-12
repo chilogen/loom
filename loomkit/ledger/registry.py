@@ -17,7 +17,8 @@ from .entries import Entry
 # The ledger's own settings: present whatever the ledger is about.
 #   stale_after_hours  how long a claim may go quiet (ledger writes, branch commits, workspace changes all count) before it's listed as "suspected interrupted" and can be taken over with --takeover
 #   agents_md_budget   line budget for the generated AGENTS.md (every session reads it), checked by ./loom check
-SETTINGS = {"stale_after_hours": 2, "agents_md_budget": 120}
+#   work_records       which directory of the code tree holds work records (entries with record = "work"): one file per deliverable <dir>/<ID>.md
+SETTINGS = {"stale_after_hours": 2, "agents_md_budget": 120, "work_records": "records"}
 
 
 # ====================================================================== registry
@@ -86,9 +87,11 @@ class Registry:
                     continue                      # kinds declared for modules not enabled are ignored
                 if any(x.kind == e["kind"] and x.name == e["name"] for x in self.entries):
                     die(f"entry name conflict: {e['kind']}.{e['name']} (module {m.name})")
+                if e.get("record", "ledger") not in ("ledger", "work"):
+                    die(f"entry {e['kind']}.{e['name']} (module {m.name}): record can only be ledger or work (work record)")
                 self.entries.append(Entry(e["kind"], e["name"], e["anchor"], e["line"], e.get("label", ""),
                                           e.get("prefix", ""), e.get("enums", {}), e.get("routed", False), m.name,
-                                          e.get("blocks") or {}, e.get("human", False)))
+                                          e.get("blocks") or {}, e.get("human", False), e.get("record") == "work"))
         self.prefix_to_kind = {k["prefix"]: n for n, k in self.kinds.items()}
         self.ledger = Ledger(root, self.config.get("ledger", {}))
         self.ledger_root = self.ledger.path

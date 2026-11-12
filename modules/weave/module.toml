@@ -143,6 +143,7 @@ line = "- {date} {by}: {text}"
 [[entries]]
 kind = "task"
 name = "approach"
+record = "work"                # how it was made: goes into the work record on the task branch, merged with the task's commit
 label = "Approach"
 anchor = "approach"
 line = "- {text}"
@@ -150,6 +151,7 @@ line = "- {text}"
 [[entries]]
 kind = "task"
 name = "evidence"
+record = "work"                # how it was made: goes into the work record on the task branch, merged with the task's commit
 label = "Evidence"
 anchor = "evidence"
 line = "- {text}"

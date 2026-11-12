@@ -131,8 +131,9 @@ def split_front(text: str):
     return None, text
 
 
-def load_doc(path: Path, kind: str) -> Doc:
-    fm, body = split_front(path.read_text(encoding="utf-8"))
+def load_doc(path: Path, kind: str, text: str | None = None) -> Doc:
+    """Read a deliverable; if text is given, use it (for example the copy already committed on a branch); path is only its location."""
+    fm, body = split_front(path.read_text(encoding="utf-8") if text is None else text)
     meta = {}
     for line in fm or []:
         if line.strip() and not line.lstrip().startswith("#") and ":" in line:

@@ -27,6 +27,7 @@ loop = "dev"
 statuses = ["wanted", "design", "building", "done", "dropped"]
 terminal = ["done", "dropped"]
 claim = { from = "wanted", to = "design", log = "thought" }     # starting is claiming
+merge = { at = "done", into = "main" }      # when done, the requirement's branch is squashed into one commit with pointers on main, and the branch is deleted (design/two-histories.md)
 no_open_questions = ["building", "done"]
 required_sections = { building = ["@design", "@scenarios"] }
 
@@ -49,6 +50,7 @@ routed = true
 [[entries]]
 kind = "requirement"
 name = "thought"
+record = "work"                # how it was made: goes into the work record on the executor's branch, not the ledger
 label = "Thoughts"
 anchor = "thoughts"
 line = "- {date} {by}: {text}"
@@ -56,6 +58,7 @@ line = "- {date} {by}: {text}"
 [[entries]]
 kind = "requirement"
 name = "change"
+record = "work"                # how it was made: goes into the work record on the executor's branch, not the ledger
 label = "Changes"
 anchor = "changes"
 line = "- {text}"
@@ -63,6 +66,7 @@ line = "- {text}"
 [[entries]]
 kind = "requirement"
 name = "result"
+record = "work"                # how it was made: goes into the work record on the executor's branch, not the ledger
 label = "Results"
 anchor = "results"
 line = "- {date} {text}"
@@ -70,6 +74,7 @@ line = "- {date} {text}"
 [[entries]]
 kind = "requirement"
 name = "left"
+record = "work"                # how it was made: goes into the work record on the executor's branch, not the ledger
 label = "Left undone"
 anchor = "left"
 prefix = "L"

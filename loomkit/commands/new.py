@@ -6,11 +6,12 @@ import os
 import re
 
 from ..ledger.base import die, loom_version, today
-from ..ledger.document import Doc, format_value, load_doc, save_doc
-from ..ledger.entries import entry_items, entry_resolve
+from ..ledger.document import Doc, format_value, load_doc
+from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, artifact_stem, parse_kv, slugify
 from ..ledger.standing import about_of, check_standing
+from ..ledger.work import entry_docs, resolve
 
 
 def cmd_new(reg: Registry, a):
@@ -43,7 +44,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     judged_now = set()                # entries whose destination is decided by humans and not yet decided: this creation is the human's judgment, and the destination records who
     for doc_id, entry_id in routes:   # first make sure the entries exist and can be derived from, then create
         src = pl.docs[doc_id]
-        e, it = next(((e, it) for e in reg.entries_of(src.kind) for it in entry_items(src, e)
+        e, it = next(((e, it) for e in reg.entries_of(src.kind) for x in entry_docs(reg, src, e) for it in entry_items(x, e)
                       if it["fields"].get("id") == entry_id and not it.get("loose")), (None, None))
         if it is None:
             die(f"{doc_id} has no well-formed {entry_id}")
@@ -83,8 +84,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     for doc_id, entry_id in routes:
         src = pl.docs[doc_id]
         val = f"{id_} ({gate_by})" if (doc_id, entry_id) in judged_now else id_
-        line = entry_resolve(src, entry_id, val, reg, append_ids=True)
-        save_doc(src, {"updated": today()})
+        line = resolve(reg, src, entry_id, val, append_ids=True)
         print(f"  ↳ {doc_id}#{entry_id}: {line}")
     reg.run_hooks(f"{a.kind}:{doc.status}", doc, quiet=quiet_hooks)
     if sets:
@@ -106,5 +106,5 @@ def collect_from(reg: Registry, pl: "Pipeline", froms: list[str], what: str) -> 
         elif any(e.name == what for e in reg.entries_of(d.kind)):
             e = reg.entry(d.kind, what)
             out += [f"- {d.id} " + re.sub(r"^-\s*(\[[ xX]\]\s*)?", "", it["line"])
-                    for it in entry_items(d, e) if not it.get("loose")]
+                    for x in entry_docs(reg, d, e) for it in entry_items(x, e) if not it.get("loose")]
     return "".join(l + "\n" for l in out)

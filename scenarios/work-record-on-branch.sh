@@ -19,13 +19,13 @@ LOOM_ORDER=$token ./loom add REQ-0001 change text="the basis switched from pre t
 git grep -q "render with marked" refs/loom/ledger && fail "the thought went into the ledger"
 git grep -q "the basis switched from pre to" refs/loom/ledger && fail "the change went into the ledger"
 [ -n "$(git status --porcelain)" ] || fail "no work record changes in the workspace"
-w=$(grep -rl --exclude-dir=.git --exclude-dir=.ledger "render with marked" .) || fail "can't find the work record containing the thought in the workspace"
+w=$(grep -rl --exclude-dir=.git --exclude-dir=.ledger --exclude-dir=scenarios "render with marked" .) || fail "can't find the work record containing the thought in the workspace"
 [ "$(echo "$w" | wc -l)" = 1 ] && grep -q "the basis switched from pre to" $w || fail "one requirement's work record is more than one file: $w"
 ./loom show REQ-0001 | grep -q "render with marked" || fail "./loom show can't see the work record on this branch"
 
 # The work record travels with the branch
 git add -A && git commit -q -m "[REQ-0001] work record" || fail "can't commit"
 git switch -q main
-grep -rq --exclude-dir=.git --exclude-dir=.ledger "render with marked" . && fail "this thought is visible on main too"
+grep -rq --exclude-dir=.git --exclude-dir=.ledger --exclude-dir=scenarios "render with marked" . && fail "this thought is visible on main too"
 ./loom show REQ-0001 | grep -q "the basis as Markdown" || fail "the design in the ledger isn't visible on main"
 exit 0
