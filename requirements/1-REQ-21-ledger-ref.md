@@ -1,15 +1,17 @@
 ---
 id: REQ-21
 title: The ledger is nobody's branch: it lives at refs/loom/ledger, is written only by ./loom, and every commit can say what it did
-status: design
+status: building
 priority: high
 about: [ledger, claim]
 owner: developer
-design_by:
-scenarios_by:
+design_by: quantuzo
+scenarios_by: quantuzo
 from: [REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
+basis_design: 0fe7fa9679b0bd01
+basis_scenarios: 3cacee82ef1d0b05
 ---
 
 # REQ-21 The ledger is nobody's branch: it lives at refs/loom/ledger, is written only by ./loom, and every commit can say what it did
