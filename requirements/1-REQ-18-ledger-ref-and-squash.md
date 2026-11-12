@@ -10,8 +10,8 @@ scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-12
-basis_design: 998c7e0f17b2b358
-basis_scenarios: 29cfc5b3c3a93aac
+basis_design: 01f49da419145a39
+basis_scenarios: 3eddcf522fb9d70a
 depends_on: [REQ-20, REQ-21, REQ-22]
 ---
 
@@ -68,6 +68,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 首先主干的提交现在还不不稳定，我们是可以覆盖的，这次req18中就有整理分支的需求，顺便整理main也是可以接受的，我觉得可以去掉前导前导零，要么把前导零的位数扩大一些 (quantuzo)
 - 2026-11-12 现在req18是不是太大了，需不需要拆分需求实现呢？还是你有信心能在一个需求中做完 (quantuzo)
 - 2026-11-12 拆吧，听你的，另外各个需求的设计确认和场景批准我现在直接同意，你不要问我了 (quantuzo)
+- 2026-11-12 是误删，另外你刚刚在设计需求的时候，考虑了兼容性，比如要兼容REQ0001，这次不需要保留任何兼容性，目标是彻底干净，main我都允许你重建了你还怕什么，刚刚新建的这几个需求优先级都是高，要先做，包括18，但你不要认领，如果已经认领恢复一下，我将在另一个干净的会话中开始实现。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
@@ -75,7 +76,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 `design/two-histories.md` "What follows":
 - The existing ledger is migrated once: replay in the order of the old history, keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write; what remains keeps the original author, time and trailers, with missing `Loom-Id` and `Loom-Event` added per the command of the time. Work record entries move to their branch (finished ones to main); the old `ledger` branch, `.ledger/` worktree and `refs/original` are deleted.
-- IDs not zero-padded: `REQ-18`, not `REQ-18`. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. `./loom` normalizes padded forms it reads into unpadded ones; normalization happens only at the entrance and never enters history.
+- IDs not zero-padded: `REQ-18`, not `REQ-18`. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. No compatibility kept: `./loom` doesn't accept padded forms.
 - Once done, the repository has only main, version tags, the ledger under `refs/loom/` and in-progress branches.
 
 The other principles were split into REQ-20 ("Versions are tags, the lock doesn't write itself"), REQ-21 ("The ledger is nobody's branch", "A ledger commit can say what it did"), REQ-22 ("The ledger records only facts others need to see right away", "When merging into main, the two histories point at each other"), and REQ-14 (offline replay).
@@ -84,7 +85,7 @@ The other principles were split into REQ-20 ("Versions are tags, the lock doesn'
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 `scenarios/todo/`:
 - `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names.
-- `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; a hand-typed padded `REQ-1` is still recognized and normalized to `REQ-1`, and the padded form doesn't enter the ledger.
+- `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; the padded `REQ-1` isn't accepted, with no compatibility kept.
 
 Rewrites of approved ones: zero-padded IDs in all scenarios (`REQ-1`, `THREAD-0002`, `TASK-0001` etc., about 30 files) changed to unpadded, only the notation changed.
 
