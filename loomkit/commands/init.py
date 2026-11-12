@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from ..ledger.base import LOCK, LOOM_DIR, die, git, is_git, load_config, loom_version, write_lock
+from ..ledger.base import LOCK, LOOM_DIR, die, engine_identity, git, is_git, load_config, loom_version, write_lock
 from ..ledger.module import Module, read_module
 from ..ledger.registry import Registry
 from ..assembly.scaffold import copy_scaffold
@@ -67,15 +67,16 @@ def cmd_init(reg: Registry, a):
 
     if not is_git(root):
         git("init", "-q", "-b", "main", cwd=root)
-    # Lock: this checkout's current commit. First fetch the engine once from this checkout (it surely has this commit), then record the source as an address other machines can reach
-    commit = git("rev-parse", "HEAD", cwd=LOOM_DIR).stdout.strip()
-    write_lock(root, str(LOOM_DIR), commit)
+    # Lock: this checkout's current version and commit (only the commit if there's no version tag on it).
+    # First fetch the engine once from this checkout (it surely has this commit), then record the source as an address other machines can reach
+    version, commit = engine_identity(LOOM_DIR)
+    write_lock(root, str(LOOM_DIR), version, commit)
     loom = root / WRAPPER_FILE
     loom.write_bytes(wrapper())
     loom.chmod(0o755)
     subprocess.run([str(loom), "sync"], check=True, stdout=subprocess.DEVNULL)
     origin = git("remote", "get-url", "origin", cwd=LOOM_DIR, check=False).stdout.strip()
-    write_lock(root, origin or str(LOOM_DIR), commit)
+    write_lock(root, origin or str(LOOM_DIR), version, commit)
 
     git("add", "-A", cwd=root)
     if subprocess.run(["git", "commit", "-q", "-m", "Initialize Loom project"], cwd=root).returncode != 0:

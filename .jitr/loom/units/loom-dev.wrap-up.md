@@ -22,4 +22,4 @@ Framework content has uncommitted changes. Before wrapping up, confirm, ignoring
 - `scenarios/run` passes in full (it also runs when the requirement enters done, and only that run is recorded in the ledger).
 - Implemented a scenario from `scenarios/todo/`: move it to `scenarios/`; write the results into the sources that get generated out (the practice's `AGENTS.base.md`, roles, guides, rules), and sync the module's `docs/`.
 - This time's said words, thoughts, changes and results were recorded in this work's requirement (`./loom add <REQ> said|thought|change|result …`); what's left undone or undecided was recorded as its "Left undone", each with a destination — another requirement.
-- The engine changed, all scenarios pass, and it's committed: for this repository itself to use the new version, `./loom upgrade` changes the lock (changed only at a moment the human knows about).
+- The engine changed, all scenarios pass, and it's committed: for this repository itself to use the new version, `./loom upgrade` cuts a new version on this commit (cut only at a moment the human knows about).

@@ -40,8 +40,9 @@ Capability modules
 
 Creating and upgrading
   loom init <dir> [--practice <practice>]  generate a project (run by the installed loom command); the practice defaults to weave for making games, or give another module's name or directory
-  loom upgrade [--source URL|PATH] [--ref REF] [--dry-run]   change the lock: make the project use another engine commit (default: the source's latest commit)
-  loom version                          which engine version is in use (loom.lock: source, commit) and which modules are enabled
+  loom upgrade [--source URL|PATH] [--ref REF] [--dry-run]   change the lock: make the project use another engine version (default: the source's newest version)
+  loom upgrade [--ref version] [--name version]    when the lock says latest (the framework repository itself): cut a new version on the current commit; --ref with an existing version = rollback
+  loom version                          which engine version is in use (loom.lock: source, version, commit) and which modules are enabled
 """
 from __future__ import annotations
 
@@ -178,9 +179,10 @@ def main(argv=None):
     s = sub.add_parser("init", help="generate a project")
     s.add_argument("dir")
     s.add_argument("--practice", default="weave", metavar="practice", help="an upstream module's name, or a module directory (becomes the new project's own extension); defaults to weave, the game-making practice")
-    s = sub.add_parser("upgrade", help="change the lock: use another engine commit")
+    s = sub.add_parser("upgrade", help="switch engine version: change the lock, or (when the lock says latest) cut a new version")
     s.add_argument("--source", help="where the engine comes from (default: what the lock records)")
-    s.add_argument("--ref", help="branch, tag or commit (default: the source's HEAD)")
+    s.add_argument("--ref", help="version, branch or commit (default: the source's newest version); when the lock says latest, giving an existing version = rolling back to it")
+    s.add_argument("--name", help="when the lock says latest: the new version's name (default: the latest version with its last number plus one)")
     s.add_argument("--dry-run", action="store_true")
     sub.add_parser("version", help="version info")
     sub.add_parser("setup", help="initialize the local environment (ledger + module setup hooks)")

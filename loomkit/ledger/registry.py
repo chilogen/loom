@@ -144,6 +144,9 @@ class Registry:
             env = self.env(m, point)  # hook scripts can import loom directly
             if doc:
                 env.update(LOOM_ID=doc.id, LOOM_DOC=str(doc.path))
+            else:                         # moments not targeting a deliverable: LOOM_ID left by an outer hook doesn't count
+                env.pop("LOOM_ID", None)
+                env.pop("LOOM_DOC", None)
             env.update(extra or {})
             yield m, h, h["run"].replace("{module}", str(m.dir)).replace("{python}", sys.executable), env
 

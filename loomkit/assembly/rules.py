@@ -1,13 +1,14 @@
 """Rules pack: render the jit-rules judgment units in each module's rules/, assemble them into .jitr/loom, and attach it to the project's jitr profile."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
 import subprocess
 from pathlib import Path
 
-from ..ledger.base import GENERATED_HEADER, die, loom_version
+from ..ledger.base import GENERATED_HEADER, die
 from ..ledger.module import Module
 from ..ledger.registry import Registry
 from ..ledger.pipeline import slugify
@@ -68,8 +69,10 @@ def rules_pack(reg: Registry) -> dict[str, bytes]:
                 die(f"rule name conflict: {r.name} (module {m.name})")
             out[key] = render_rule(reg, m, r).encode()
     if out:
+        # The pack's version comes from the content of the rules: generated files are determined only by their sources and carry no engine version (versions are tags on assembled commits, see ./loom upgrade)
+        digest = hashlib.sha256(b"".join(k.encode() + b"\0" + v for k, v in sorted(out.items()))).hexdigest()[:12]
         out[f"{RULES_PACK}/pack.yaml"] = (
-            f"# {GENERATED_HEADER}\nname: loom\nversion: {loom_version()}\n"
+            f"# {GENERATED_HEADER}\nname: loom\nversion: {digest}\n"
             "description: Loom's process rules — remind or stop at the moment a boundary is crossed, instead of asking you to read the manual first\n").encode()
     return out
 

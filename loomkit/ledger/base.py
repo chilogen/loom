@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as _dt
+import os
 import re
 import subprocess
 import sys
@@ -40,31 +41,56 @@ def load_config(root: Path) -> dict:
     return tomllib.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
 
 
-LOCK = "loom.lock"              # one line: <where the engine comes from> <commit>. The source is a git URL or path; "." is this repository itself
+LOCK = "loom.lock"
+# One line, three forms. The source is a git URL or a path; "." is this repository itself.
+#   <source> latest           use the newest version in the source (the framework repository writes this, once)
+#   <source> <version> <commit>     a specific upstream version and its commit (game repositories write this); error if what's fetched doesn't match
+#   <source> <commit>           a commit without a version
+LATEST = "latest"
+
+
+VERSION_TAGS = "v[0-9]*"        # an engine version is an annotated tag named with the version number
 
 
 GENERATED_LIST = "loom.generated"   # list of files ./loom sync wrote: the next sync uses it to delete those no longer needed
 
 
-def read_lock(root: Path) -> tuple[str, str]:
-    """Which engine version the project uses: (source, commit). Two empty strings if there is no lock."""
+def read_lock(root: Path) -> tuple[str, str, str]:
+    """Which engine version the project uses: (source, version, commit). The commit for latest is empty (decided at run time); version is empty when there is none; all three empty if there is no lock."""
     f = root / LOCK
-    text = f.read_text(encoding="utf-8").strip() if f.is_file() else ""
-    source, _, commit = text.rpartition(" ")
-    return source.strip(), commit.strip()
+    parts = f.read_text(encoding="utf-8").split() if f.is_file() else []
+    if len(parts) == 2 and parts[1] == LATEST:
+        return parts[0], LATEST, ""
+    if len(parts) == 2:
+        return parts[0], "", parts[1]
+    if len(parts) == 3:
+        return parts[0], parts[1], parts[2]
+    return "", "", ""
 
 
-def write_lock(root: Path, source: str, commit: str):
-    (root / LOCK).write_text(f"{source} {commit}\n", encoding="utf-8")
+def write_lock(root: Path, source: str, version: str, commit: str = ""):
+    (root / LOCK).write_text(" ".join(x for x in (source, version, commit) if x) + "\n", encoding="utf-8")
 
 
 def is_framework(d: Path) -> bool:
     return (d / "loom.py").is_file() and (d / "core" / "module.toml").is_file()
 
 
+def engine_identity(loom_dir: Path = LOOM_DIR) -> tuple[str, str]:
+    """Which version and which commit this engine is. The version number is the name of the tag it was fetched by; the repository doesn't store another copy:
+    ./loom passes it in when it fetches the engine by the lock (it counts only when LOOM_ENGINE points to this engine); when run directly from a framework repository checkout, look for a version tag on the checked-out commit."""
+    eng = os.environ.get("LOOM_ENGINE")
+    if eng and Path(eng).resolve() == loom_dir.resolve():
+        return os.environ.get("LOOM_VERSION", ""), os.environ.get("LOOM_COMMIT", "")
+    if (loom_dir / ".git").exists():
+        commit = git("rev-parse", "HEAD", cwd=loom_dir, check=False).stdout.strip()
+        tags = git("tag", "--points-at", "HEAD", "-l", VERSION_TAGS, "--sort=-v:refname", cwd=loom_dir, check=False)
+        return next(iter(tags.stdout.split()), ""), commit
+    return "", ""
+
+
 def loom_version(loom_dir: Path = LOOM_DIR) -> str:
-    f = loom_dir / "VERSION"
-    return f.read_text().strip() if f.is_file() else "0.0.0"
+    return engine_identity(loom_dir)[0] or "unreleased"
 
 
 # ====================================================================== git and the shared ledger

@@ -133,3 +133,10 @@ on = "requirement:done"
 run = "{python} {module}/tools/verify.py"
 description = "all scenarios pass"
 quiet = true
+
+# Before cutting a new version (./loom upgrade when the lock says latest): cut only if all scenarios pass
+[[hooks]]
+on = "release"
+run = "{python} {module}/tools/verify.py"
+description = "all scenarios pass"
+quiet = true

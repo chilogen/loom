@@ -17,6 +17,7 @@ upstream="$tmp/upstream" && mkdir "$upstream"
   { echo "the workspace source wasn't committed into a temporary upstream"; exit 1; }
 export XDG_CACHE_HOME="$tmp/cache"
 export JITR_HOME="$tmp/jitr"          # ./loom setup in scenarios registers a jitr profile: register it in this run's own place, never touching the machine's
+unset LOOM_ORDER LOOM_ID LOOM_DOC LOOM_ENGINE LOOM_VERSION LOOM_COMMIT   # the order, deliverable and engine of whoever runs the scenarios aren't carried into them: each project in a scenario takes its own
 # Build modules/weave/examples into a project with a ledger: git repository + loom.toml (ledger enabled, no push) + deliverables put into the ledger
 example() {
   cp -r "$root/modules/weave/examples" "$1" && cd "$1" && git init -q -b main &&

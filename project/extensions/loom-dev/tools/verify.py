@@ -1,4 +1,4 @@
-"""Condition for a requirement entering "done": all scenarios pass. When they pass, record this evidence in the requirement's "Results" — it is produced by a program, not reported by anyone."""
+"""Condition for a requirement entering "done" and for cutting a new version: all scenarios pass. When a requirement enters done and they pass, record this evidence in the requirement's "Results" — it is produced by a program, not reported by anyone."""
 import os
 import subprocess
 import sys
@@ -12,6 +12,8 @@ r = subprocess.run(cmd, shell=True, cwd=os.environ["LOOM_ROOT"], capture_output=
 if r.returncode != 0:
     tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-30:])
     sys.exit(f"scenarios didn't all pass ({cmd}):\n{tail}")
+if not os.environ.get("LOOM_ID"):          # cutting a new version: just pass
+    sys.exit(0)
 reg = loom.project()
 d = loom.Pipeline(reg).get(os.environ["LOOM_ID"])
 loom.entry_add(d, reg.entry("requirement", "result"), {"text": f"All scenarios pass (`{cmd}`, run by the program on entering done)"})

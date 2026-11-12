@@ -120,6 +120,7 @@ What declarations can express uses the declarations above; what needs computing 
 | `context` | `./loom show <ID>`, and when issuing an order. `LOOM_ID` is that deliverable | stdout: what someone taking it over needs to see besides the deliverable itself (no output for unrelated kinds) |
 | `check` | `./loom check` | lines starting with `WARN ` count as warnings; with a non-zero exit, the rest of the output counts as errors |
 | `setup` | `./loom setup` | non-zero = report failure |
+| `release` | `./loom upgrade` when the lock says latest: before cutting a new version on the current commit | non-zero = don't cut, with the output as the reason; `description` is recorded in the version's basis |
 | `workspace:ready` | after `./loom start` checks out, inside that worktree | non-zero = start fails |
 | `branch:finish` | before `./loom finish` merges | non-zero = refuse the merge |
 | custom name | `./loom hook <name> [--id ID]` | returns non-zero |

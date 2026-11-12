@@ -8,7 +8,7 @@ This is the **Loom framework repository**, and it's a Loom project itself. The e
 - **Judgment belongs to humans.** The design needs human confirmation and the scenarios human approval before building can start; which goes first is also decided by humans. No design or scenarios yet: write them into that section of the requirement and stop to show a human.
 - **No need to memorize rules.** jitr puts each rule in front of you the moment you hit a boundary; do as it says.
 - **Accept against the scenarios.** It can reach done only when `scenarios/run` passes in full. Scenarios are acceptance criteria approved by humans; when they fail, change the code, not the scenarios.
-- **Changing the engine isn't the same as using it.** Scenarios accept the workspace source; which version this repository itself uses is decided by the lock, and the lock is changed with `./loom upgrade` only after all scenarios pass and you commit.
+- **Changing the engine isn't the same as using it.** Scenarios accept the workspace source; this repository's lock says "use the latest version", so the new engine is used only after all scenarios pass, you commit, and `./loom upgrade` cuts a new version (tag) on that commit.
 
 `README.md` is an introduction for humans; no need to read it before starting.
 
@@ -30,3 +30,4 @@ The following capabilities are provided by enabled modules and project extension
 - **Confirm design** (human gate): requirement `design → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `design → building` — Accept against these scenarios — right?
 - Hook `requirement:done`: all scenarios pass
+- Hook `release`: all scenarios pass
