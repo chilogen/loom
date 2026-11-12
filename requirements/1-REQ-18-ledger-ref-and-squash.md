@@ -46,6 +46,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 好的，起草一个需求，优先级为高 (quantuzo)
 - 2026-11-12 为什么不都放在REQ18里做，都是分支管理，而且18我理解还要包含最后的分支清理，最后交付的是一个干净的状态。而且我在18的需求文档里，没有看到你刚刚做的github测试结果，他会不会在自己做一遍或者想个别的方案 (quantuzo)
 - 2026-11-12 你试试github会不会拒绝 (quantuzo)
+- 2026-11-12 我又发现一个问题，现在换锁还需要一个专门的commit，因为不这么做的话提交完commit就变了，但是这样感觉还是不是很好，是不是可以加一个release分支，锁指向这个release分支 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
