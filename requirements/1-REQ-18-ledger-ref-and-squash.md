@@ -2,7 +2,7 @@
 id: REQ-18
 title: The ledger records only shared facts, the work process travels with the code, one commit per requirement on main
 status: wanted
-priority:
+priority: high
 about: [ledger, session, claim, provenance]
 owner:
 design_by:
