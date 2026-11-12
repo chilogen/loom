@@ -1,15 +1,17 @@
 ---
 id: REQ-20
 title: Versions are tags, the lock doesn't write itself: changing the lock needs no commit
-status: design
+status: building
 priority: high
 about: [lock]
 owner: developer
-design_by:
-scenarios_by:
+design_by: quantuzo
+scenarios_by: quantuzo
 from: [REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
+basis_design: 35df9961a036de5e
+basis_scenarios: 986584276304f4f2
 ---
 
 # REQ-20 Versions are tags, the lock doesn't write itself: changing the lock needs no commit
