@@ -12,7 +12,7 @@ created: 2026-11-12
 updated: 2026-11-12
 ---
 
-# REQ-19 Judgment cards show the design text and scenario content the basis points to
+# REQ-19 Humans interact with Loom on the page, not just look at a list
 
 <!-- One requirement = the full record of one thing from wanted to done.
      wanted → design (in design) ⟨Confirm design⟩⟨Approve scenarios⟩ → building → done; dropped.
@@ -22,17 +22,19 @@ updated: 2026-11-12
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by: quantuzo, 2026-11-12
 
-Current state: on the `./loom open` page, the basis of the "Confirm design" and "Approve scenarios" cards is only the original text of the requirement's "Design" and "Scenarios" sections, which usually contain only pointers (a section of `design/xxx.md`, `scenarios/todo/xxx.sh`). The human can't see the design text or scenario scripts on the page, only hear paraphrases in the AI chat, violating `design/posting.md` "a judgment brought before a human is self-contained: read in one place, made in one place". REQ-18's two gates went through that way.
+Current state: the `./loom open` page is just a list: judgment cards waiting on a human plus the board, and all a human can do is click an option. A judgment card's basis is only the original text of that section of the requirement, usually pointers to design files and scenario scripts, with the content not visible. So in practice the human listens to paraphrases in the AI chat, asks questions, follows up, changes their mind, and then has the AI post it by proxy; REQ-18's design and scenarios went through that way, and the page played no part.
 
-What's wanted: the judgment card directly expands what the basis points to: the original text of the design sections it points to, and the "Scenario" and "Checks" header lines of each scenario file (with the script expandable); the content is taken from the branch the requirement is on. Without opening any file or asking an AI, the human can make both judgments on the page.
-
-Related: REQ-2 (page renders Markdown).
+Wanted: humans can interact with Loom on the page, not just look at a list and click buttons. What kind of interaction exactly hasn't been thought through — that itself needs thinking through first; don't go straight to "expanding the design text and scenario content on the card" (that's only one symptom, not the whole).
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-12 但是当前这些场景，审批啥的，都是看不到的，只能在AI聊天里说是吧 (quantuzo)
+- 2026-11-12 这个需求19还是不对，我需要的是一种交互，页面现在太简单了，只是一个列表，但是怎样我确实没有想好 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 What does a human need to do on the page: only look and judge, or also ask, follow up, annotate, change their mind, raise new things?
+- [ ] Q-2 How does interaction on the page relate to the AI chat: replace it, sit beside it, or hand a question from the page to the AI?
+- [ ] Q-3 What needs to be visible when judging: the design, scenarios and code changes the basis points to — expanded how far?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
