@@ -10,7 +10,7 @@ scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-12
-basis_design: 2a6dd1c76fd2a51a
+basis_design: ea557709774d7a3e
 ---
 
 # REQ-18 Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
@@ -55,17 +55,18 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 这个设计落地后，会直接把ledger的分支直接移入 /ref/loom吗，这样的话是不是还是很乱，要不要先整理一遍 (quantuzo)
 - 2026-11-12 我认为可以整理一遍，现在这些中间过程我看了没有那么重要，以及后面我们是不是没有一个地方能像看git tree一样看到这个视图了 (quantuzo)
 - 2026-11-12 设计对，开始写场景吧 (quantuzo)
+- 2026-11-12 在问一下，现在main中的commit msg还会带ledger锚点吗？如果会是怎么保证是一定合法的，如果不会后面怎么追溯。另外你觉得不会有分叉的情况合理吗，比如两个人同时在做两个需求，但是没来得及拉远端同步。以及当前跑loom board能看到仓库的账本状态吧，如果我想让它监听在0.0.0.0是什么命令，看完了要停是什么命令 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Draft: `design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
+`design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
 
 - "Essence": each fact lives in only one history — what everyone needs to see right away is in the ledger, what only makes sense alongside the code is in the code; the two point at each other when merging into main and when the engine releases.
 - "The ledger records only facts others need to see right away": thoughts, changes, results and left undone are the work record, written into the code tree and travelling with the branch; where entries are recorded is declared by the practice.
-- "The ledger is nobody's branch, written only by `./loom`": `refs/loom/ledger`, re-running commands on the latest state; `.ledger/` is a read-only snapshot that `./loom` doesn't read.
-- "When merging into main, the two histories point at each other": on merge, squash into one commit and delete the branch, carrying the ID, ledger commit and sessions; when to merge is decided by the practice, pointers are computed by the engine.
+- "The ledger is nobody's branch, written only by `./loom`": `refs/loom/ledger`, re-running commands on the latest state; `.ledger/` is a read-only snapshot that `./loom` doesn't read; every ledger commit records the command that produced it, and when local runs ahead of the remote it replays by command on the latest state, telling the person about failures.
+- "When merging into main, the two histories point at each other": on merge, squash into one commit and delete the branch, carrying the ID, ledger commit and sessions; when to merge is decided by the practice, pointers are computed by the engine; pointers only take ledger commits already pushed to the remote, and `./loom check` verifies every pointer on main.
 - "Versions are tags, the lock doesn't write itself": the framework repository locks "the latest version", and upgrading = cutting an annotated tag on a commit where scenarios pass and generated files are assembled; game repositories lock a specific version plus commit; no `VERSION` kept.
 - "What follows": once done, the repository has only main, version tags, the ledger and in-progress branches; the existing ledger is migrated once, replaying the old history under the new rules: keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write, keeping the original author, time and trailers on what remains. The ledger's history can still be viewed with tools like `git log --graph refs/loom/ledger`; by deliverable, use `./loom history`.
 
@@ -75,8 +76,9 @@ New (`scenarios/todo/`, on branch `feat/REQ-18-two-histories`):
 - `ledger-not-a-branch.sh`: the ledger is at `refs/loom/ledger`, not in the branch list, with no checked-out worktree; when two machines claim the same requirement at once, the later one re-runs on the latest ledger and the claim fails; the ledger history has no merge commits and no "manual edits".
 - `ledger-snapshot.sh`: `.ledger/` is a read-only snapshot, not in git, stating which commit it was exported from; edits aren't posted, ./loom doesn't read it, and the next run overwrites them; when the ledger changes only changed files are rewritten; if deleted, re-export with `./loom ledger snapshot`.
 - `work-record-on-branch.sh`: said and design go into the ledger; thoughts and changes go into the work record on the executor's branch (one file per requirement), invisible from other branches; `./loom show` shows both; a section's content is written via `./loom write`.
-- `done-one-commit.sh`: when a requirement is done, its branch is squashed into one `[REQ-1]` commit on main, carrying `Loom-Id`, `Loom-Ledger` (reaching the design at the time), `Loom-Session` (both sessions present); the diff has the work record, and blame reaches it in one step; the branch is deleted, leaving only main; the ledger records the commit on main.
+- `done-one-commit.sh`: when a requirement is done, its branch is squashed into one `[REQ-1]` commit on main, carrying `Loom-Id`, `Loom-Ledger` (reaching the design at the time), `Loom-Session` (both sessions present); the diff has the work record, and blame reaches it in one step; the branch is deleted, leaving only main; the ledger records the commit on main; forge a pointer outside the ledger, and `./loom check` calls it out.
 - `lock-latest-version.sh`: the framework repository's lock says "the latest version", with no `VERSION`; no tag is cut when the scenarios don't all pass or the generated files weren't assembled by this version; upgrading cuts an annotated tag (who, when, basis), with no extra commit on main and the lock unchanged; another machine uses it once it gets the tag; rolling back is cutting a new version pointing to an old commit.
+- `ledger-offline-replay.sh`: two machines each write several times offline, once racing for the same claim; after sync the remote is a straight line, the different requirements from both sides are there with authors and times unchanged, and the losing claim isn't posted and the person is told; ledger commits record `Loom-Command`.
 - `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, and the author, time and provenance of judgments are intact; thoughts and changes move to the requirement's branch.
 
 Rewrites of approved ones (same names in `scenarios/todo/`, replacing the originals when implemented):
