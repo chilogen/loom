@@ -22,7 +22,8 @@ def last_activity(pl: Pipeline, d: Doc) -> float:
     uncommitted changes in a worktree that has it checked out, taking the latest of the three. No separate heartbeat — these are traces naturally left by doing the work."""
     reg, ts = pl.reg, []
     if reg.ledger.enabled:
-        out = git("log", "-1", "--format=%ct", "--", str(d.path), cwd=reg.ledger_root, check=False).stdout.strip()
+        out = git("log", "-1", "--format=%ct", reg.ledger.ref, "--", d.path.relative_to(reg.ledger.path).as_posix(),
+                  cwd=reg.root, check=False).stdout.strip()
         ts += [int(out)] if out else []
     else:
         ts.append(d.path.stat().st_mtime)

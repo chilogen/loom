@@ -41,4 +41,4 @@ FR / AC / PQ, open questions Q-n and feedback FB-n get their numbering and forma
 - Check / write destination: `./loom resolve <ID>#Q-1 "answer"`; deriving a task or thread from feedback uses `--from BUILD-0003#FB-2`, and the destination is written back automatically.
 - Problems you run into, small changes a human asks for in passing: `./loom report "<symptom>"`, which picks the build, numbers it and writes the source for you.
 
-Rewording an existing entry can be edited directly, keeping its ID.
+Without a ledger (deliverables in the workspace's `pipeline/`), rewording an existing entry can be edited directly, keeping its ID; with a ledger, `.ledger/` is a read-only snapshot, and a section is changed with `./loom write <ID> <section>`.

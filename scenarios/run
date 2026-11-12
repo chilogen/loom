@@ -2,7 +2,7 @@
 # Run all scenarios (or only those given as arguments). Each scenario gets a brand-new game repository:
 #   $LOOM  framework repository (a temporary upstream committed from the workspace source, see below)    $GAME  the game repository just created by loom init (current directory)
 #   $EXAMPLE  a project built from modules/weave/examples: a finalized thread, tasks waiting to be claimed, a triaged build;
-#             is a git repository, deliverables are in the shared ledger (not pushed), so every write is a ledger commit visible in ./loom history
+#             is a git repository, deliverables are in the shared ledger (refs/loom/ledger) (not pushed), so every write is a ledger commit visible in ./loom history
 # What's accepted is the workspace source: first commit the workspace into a temporary upstream repository, point $GAME's lock at it, and ./loom runs by the lock as usual.
 # The fetched engine and the registered jitr profile live in this run's own directories (XDG_CACHE_HOME, JITR_HOME), never touching the machine's.
 # scenarios/lib provides a few functions for building scenarios. scenarios/todo/ holds approved scenarios not yet implemented; they don't run by default and move up once implemented.
@@ -21,11 +21,12 @@ unset LOOM_ORDER LOOM_ID LOOM_DOC LOOM_ENGINE LOOM_VERSION LOOM_COMMIT   # the o
 # Build modules/weave/examples into a project with a ledger: git repository + loom.toml (ledger enabled, no push) + deliverables put into the ledger
 example() {
   cp -r "$root/modules/weave/examples" "$1" && cd "$1" && git init -q -b main &&
-  printf 'modules = ["weave", "branching"]\n\n[ledger]\nbranch = "ledger"\npush = false\n' > loom.toml &&
-  printf '.ledger/\n.worktrees/\n' > .gitignore && mv pipeline "$tmp/pipeline.$$" &&
+  printf 'modules = ["weave", "branching"]\n\n[ledger]\nref = "ledger"\npush = false\n' > loom.toml &&
+  printf '.ledger/\n.worktrees/\n' > .gitignore && mkdir "$1.ledger" && mv pipeline "$1.ledger/pipeline" &&
   git add -A && git commit -q -m "example project" &&
-  python3 "$root/loom.py" --root "$1" ledger init && mv "$tmp/pipeline.$$" .ledger/pipeline &&
-  git -C .ledger add -A && git -C .ledger commit -q -m "example deliverables" && cd "$root"
+  GIT_INDEX_FILE="$1.ledger.index" git --work-tree="$1.ledger" add -A &&
+  c=$(git commit-tree "$(GIT_INDEX_FILE="$1.ledger.index" git write-tree)" -m "example ledger" -m "Loom-Event: init") &&
+  git update-ref refs/loom/ledger "$c" && python3 "$root/loom.py" --root "$1" ledger init >/dev/null && cd "$root"
 }
 failed=0
 for s in "$@"; do

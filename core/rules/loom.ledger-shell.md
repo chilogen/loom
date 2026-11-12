@@ -1,5 +1,5 @@
 ---
-title: Don't edit ledger deliverables with the shell; use loom commands or an editor
+title: Don't edit deliverables in the ledger directly with the shell; use loom commands
 trigger:
   events: [tool]
   tools: [shell]
@@ -50,4 +50,4 @@ examples:
   - expect: miss
     event: {kind: tool, tool: shell, shell: "sed -i 's#dir = \"project/decisions\"#dir = \"pipeline/decisions\"#' project/extensions/levels/module.toml"}
 ---
-Deliverables in the ledger (`.ledger/pipeline/`) aren't changed with the shell. Status, creation and gate fields go through `./loom set` / `./loom new`; numbered entries through `./loom add` / `./loom resolve`; the body is changed with an editing tool.
+Deliverables in the ledger (`.ledger/pipeline/`) aren't changed with the shell. Status, creation and gate fields go through `./loom set` / `./loom new`; numbered entries through `./loom add` / `./loom resolve`; a section of free text (body) through `./loom write <ID> <section>` (content from stdin, replacing the whole section). `.ledger/` is only a read-only snapshot: edits aren't posted, and the next `./loom` overwrites them.

@@ -17,7 +17,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-from ..ledger.base import git
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 from ..ledger.todo import next_groups
@@ -59,8 +58,8 @@ def ledger_state(root: Path) -> str:
     """What the ledger looks like right now: its commit if there is a ledger, otherwise the content of deliverable and order files."""
     reg = Registry(root)
     reg.ledger.refresh()
-    if reg.ledger.enabled and (reg.ledger.path / ".git").exists():
-        return git("rev-parse", "HEAD", cwd=reg.ledger.path).stdout.strip()
+    if reg.ledger.enabled:
+        return reg.ledger.head()
     h = hashlib.sha256()
     for d in sorted({k["dir"] for k in reg.kinds.values()} | {ORDERS_DIR}):
         for f in sorted((reg.ledger_root / d).glob("*")) if (reg.ledger_root / d).is_dir() else []:
@@ -102,7 +101,7 @@ def cmd_run(reg: Registry, a) -> int:
             break
         try:
             with contextlib.redirect_stdout(sys.stderr):
-                order = reg.ledger.write(lambda: issue(reg, id_, role, takeover), f"{id_} order as {role}")  # noqa: B023
+                order = reg.ledger.write(lambda: issue(reg, id_, role, takeover), "order", id_, f"order {short(role)}")  # noqa: B023
         except SystemExit as x:                   # can't take it: another driver or session already took it; claiming is the only lock
             busy[(id_, role)] = str(x.code).removeprefix("loom: ")
             continue

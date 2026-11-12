@@ -8,7 +8,7 @@ from ..ledger.pipeline import Pipeline
 
 def cmd_board(reg: Registry, a):
     if a.write:
-        return reg.ledger.write(lambda: board(reg, a), "board")
+        return reg.ledger.write(lambda: board(reg, a), "board", what="board")
     reg.ledger.refresh()
     board(reg, a)
 
@@ -29,7 +29,7 @@ def board(reg: Registry, a):
             out.append("")
     text = "\n".join(out)
     if a.write:
-        p = pl.root / ("README.md" if reg.ledger.enabled else "pipeline/BOARD.md")  # on GitHub the ledger branch's home page is the board
+        p = pl.root / ("BOARD.md" if reg.ledger.enabled else "pipeline/BOARD.md")
         p.write_text(text + "\n", encoding="utf-8")
         print(f"wrote {pl.rel(p)}")
     else:

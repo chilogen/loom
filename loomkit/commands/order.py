@@ -83,5 +83,5 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
 
 def cmd_order(reg: Registry, a):
     with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from claiming and hooks go to stderr
-        order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), f"{a.id} order as {short(a.as_)}")
+        order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), "order", a.id, f"order {short(a.as_)}")
     print(json.dumps(order, ensure_ascii=False, indent=2))

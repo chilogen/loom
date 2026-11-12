@@ -13,9 +13,11 @@ Deliverables
   loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks; before a terminal status, entries must be resolved or have a destination;
                                         priority=high|mid|low (what goes first) is set only by humans; next sorts by it
   loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
+  loom write <ID> <section> < content           replace a whole section of free text (design, scenarios, body) with what stdin gives; the section is an anchor or heading
   loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
-  loom history <ID> | --since <date>    timeline: ledger commits + code commits (read-only)
+  loom history <ID> | --since <date> | --event <event> | --by <person>
+                                        timeline: ledger commits + code commits (read-only); filter across deliverables by event and by person; consecutive entries of the same kind folded into one line
   loom checkpoint                       session wrap-up: list the deliverables written this time and the reconciliation list, and record a mark on the ledger
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
@@ -24,9 +26,9 @@ Deliverables
   loom board [--write]
   loom check
 
-shared ledger (a separate branch holding the deliverables)
+shared ledger (a history under refs/loom/ in git, written only by ./loom; .ledger/ is a read-only snapshot for humans to browse)
   loom setup                            initialize the local environment: ledger + each module's setup hook
-  loom ledger init|sync|status|path
+  loom ledger init|sync|status|path|snapshot    snapshot: re-export the .ledger/ snapshot
 
 Roles and guides (usable by any harness; Claude Code also has .claude/agents and /loom)
   loom role [name]                      role description: handing to a role = opening a new Agent session with only the role description and ID
@@ -59,7 +61,7 @@ from loomkit.commands.board import cmd_board  # noqa: E402,F401
 from loomkit.commands.check import cmd_check  # noqa: E402,F401
 from loomkit.commands.checkpoint import cmd_checkpoint  # noqa: E402,F401
 from loomkit.commands.claim import cmd_claim  # noqa: E402,F401
-from loomkit.commands.edit import cmd_add, cmd_resolve, cmd_set  # noqa: E402,F401
+from loomkit.commands.edit import cmd_add, cmd_resolve, cmd_set, cmd_write  # noqa: E402,F401
 from loomkit.commands.export import cmd_export  # noqa: E402,F401
 from loomkit.commands.history import cmd_history  # noqa: E402,F401
 from loomkit.commands.init import cmd_init, delegate_to_project  # noqa: E402,F401
@@ -123,6 +125,9 @@ def main(argv=None):
     s.add_argument("id")
     s.add_argument("entry", nargs="?", help="entry name; omitted lists the entries available for this deliverable")
     s.add_argument("pairs", nargs="*", metavar="K=V")
+    s = sub.add_parser("write", help="write a whole section of free text (design, scenarios, body): content from stdin")
+    s.add_argument("id")
+    s.add_argument("section", metavar="section", help="anchor (design) or heading (Design)")
     s = sub.add_parser("resolve", help="resolve an entry: check it, or write → destination")
     s.add_argument("ref", metavar="ID#entry")
     s.add_argument("route", nargs="?", help="destination / answer")
@@ -133,6 +138,8 @@ def main(argv=None):
     s = sub.add_parser("history", help="timeline (read-only)")
     s.add_argument("id", nargs="?")
     s.add_argument("--since", metavar="YYYY-MM-DD")
+    s.add_argument("--event", metavar="event", help="only this kind of ledger event: new status claim order gate entry section field merge …")
+    s.add_argument("--by", metavar="person", help="only ledger writes this person made or judged")
     sub.add_parser("checkpoint", help="end-of-session reconciliation")
     s = sub.add_parser("role", help="role descriptions")
     s.add_argument("name", nargs="?")
@@ -187,7 +194,7 @@ def main(argv=None):
     sub.add_parser("version", help="version info")
     sub.add_parser("setup", help="initialize the local environment (ledger + module setup hooks)")
     s = sub.add_parser("ledger", help="shared ledger")
-    s.add_argument("action", choices=["init", "sync", "status", "path"])
+    s.add_argument("action", choices=["init", "sync", "status", "path", "snapshot"])
 
     # Commands provided by modules: loom <name> ...
     argv = sys.argv[1:] if argv is None else argv

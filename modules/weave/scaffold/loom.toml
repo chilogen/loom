@@ -9,9 +9,10 @@ modules = ["weave", "branching", "release-assets"]
 harnesses = ["claude"]
 
 [ledger]
-# Shared ledger: all deliverables (pipeline/) are stored on this separate branch, checked out to .ledger/, one copy shared by all branches and Agents.
+# Shared ledger: all deliverables (pipeline/) are stored on the git history refs/loom/<ref> (not a branch, written only by ./loom),
+# One copy shared by all branches, all worktrees and Agents; .ledger/ is a read-only snapshot for humans to browse.
 # If left empty, deliverables live directly in pipeline/ in the workspace (not recommended for multiple people/Agents)
-branch = "ledger"
+ref = "ledger"
 remote = "origin"
 push = true
 

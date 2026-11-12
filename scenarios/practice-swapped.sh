@@ -118,11 +118,7 @@ LOOM_ORDER=$token ./loom add PIECE-0001 note text="reworked the lede" | grep -q 
 ./loom resolve PIECE-0001#QY-1 "yes" | grep -q "PIECE-0001 → editing" || fail "the manuscript didn't recover after the query was resolved"
 
 ./loom set PIECE-0001 status=proofed 2>&1 | grep -q "Body" || fail "a manuscript without a body was marked proofed"
-python3 - <<'PY'
-from pathlib import Path
-f = next(Path(".ledger/desk/pieces").glob("*-PIECE-0001*.md"))
-f.write_text(f.read_text(encoding="utf-8").replace("<!-- @text -->\n", "<!-- @text -->\nNo news today.\n"), encoding="utf-8")
-PY
+echo "No news today." | LOOM_ORDER=$token ./loom write PIECE-0001 text >/dev/null || fail "./loom write can't write the body"
 ./loom set PIECE-0001 status=proofed >/dev/null || fail "a manuscript with a body can't be marked proofed"
 ./loom next human | grep -q "To press.*Ready to go to press" || fail "the to-press gate isn't in the list waiting on a human"
 ./loom set PIECE-0001 status=printed 2>&1 | grep -q "signed_by" || fail "a manuscript nobody signed went to press"

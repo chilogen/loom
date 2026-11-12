@@ -12,14 +12,9 @@ q new task "dash displacement" --from THREAD-0001
 q start TASK-0001 --as dev --worktree
 (cd .worktrees/TASK-0001 && mkdir -p game && for i in 1 2 3; do
    echo "line $i" >> game/dash.txt && git add game && git commit -q -m "[TASK-0001] commit $i during development"; done) || fail "can't commit on the task branch"
-python3 - .ledger/pipeline/tasks/*-TASK-0001*.md <<'PY'
-import sys
-p = sys.argv[1]; s = open(p, encoding="utf-8").read()
-for anchor, text in (("@approach", "Move the position directly, no physics."), ("@evidence", "dash_test → 3 passed")):
-    head, rest = s.split(f"<!-- {anchor} -->", 1)
-    s = head + f"<!-- {anchor} -->\n{text}" + rest
-open(p, "w", encoding="utf-8").write(s)
-PY
+(cd .worktrees/TASK-0001 && ./loom add TASK-0001 approach text="Move the position directly, no physics." >/dev/null &&
+   ./loom add TASK-0001 evidence text="dash_test → 3 passed" >/dev/null && git add -A &&
+   { git diff --cached --quiet || git commit -q -m "[TASK-0001] work record"; }) || fail "can't record approach and evidence in the task's workspace"
 q set TASK-0001 status=review
 q add TASK-0001 review by=rev verdict=pass
 q set TASK-0001 status=done

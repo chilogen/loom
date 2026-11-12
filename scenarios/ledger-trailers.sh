@@ -1,6 +1,6 @@
 # Scenario: every ledger commit says what it did with trailers (which deliverable it wrote, which kind of event, who judged); gate judgments can be listed from trailers alone; ./loom history can filter across deliverables by event and by person; commit messages hold only English and identifiers; one command writing several entries is one commit, and history folds consecutive entries of the same kind into one line
 # Checks: design/two-histories.md "A ledger commit can say what it did"
-# Approved: (awaiting approval by quantuzo)
+# Approved: quantuzo
 . "$LOOM/scenarios/lib"
 framework
 ./loom new requirement "readable page" >/dev/null && ./loom new requirement "opens offline" >/dev/null || fail "can't create requirements"
@@ -10,7 +10,7 @@ LOOM_ORDER=$token LOOM_GATE_BY=quantuzo ./loom set REQ-0001 design_by=quantuzo >
 LOOM_GATE_BY=quantuzo ./loom set REQ-0002 priority=high >/dev/null || fail "a human can't set the priority"
 
 # Every ledger commit carries Loom-Id and Loom-Event
-log() { git log refs/loom/ledger --format="%H%x1f%(trailers:key=Loom-Id,valueonly,separator=%x2c)%x1f%(trailers:key=Loom-Event,valueonly)%x1f%(trailers:key=Loom-Gate-By,valueonly)" "$@"; }
+log() { git log refs/loom/ledger --format="%H%x1f%(trailers:key=Loom-Id,valueonly,separator=%x2c)%x1f%(trailers:key=Loom-Event,valueonly,separator=%x2c)%x1f%(trailers:key=Loom-Gate-By,valueonly,separator=%x2c)" "$@"; }
 first=$(git rev-list --max-parents=0 refs/loom/ledger)
 log "$first..refs/loom/ledger" | awk -F'\x1f' '$2=="" || $3=="" {print; bad=1} END {exit bad}' ||
   fail "some ledger commits don't state the deliverable or event: $(git log --format='%h %s' refs/loom/ledger)"

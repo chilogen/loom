@@ -24,7 +24,7 @@ This is the first, and almost the only, document to read. Details are in [10-thr
 | **Task** `TASK-` | The smallest unit that can be claimed in parallel. Its basis is a finalized thread or triaged feedback (bugs and small changes bundled into fix tasks) | The planning Agent splits and bundles, the implementation Agent does it, the review Agent reviews |
 | **Build** `BUILD-` | A playable version, with its playtest logs, feedback (including everyday problem reports from `./loom report`) and conclusion | The integration Agent makes it; humans play; the playtest analysis Agent summarizes |
 
-There's also `ADR-` (decision), recording long-lived decisions across features. Deliverables all live in the shared ledger (`.ledger/pipeline/`), and every branch and Agent sees the same copy.
+There's also `ADR-` (decision), recording long-lived decisions across features. Deliverables all live in the shared ledger (`refs/loom/ledger`, read-only snapshot at `.ledger/pipeline/`), and every branch and Agent sees the same copy.
 
 Chain example:
 

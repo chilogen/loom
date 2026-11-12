@@ -1,14 +1,38 @@
-"""Shared ledger: a separate branch holding the deliverables; every write is a commit with an identity."""
+"""Shared ledger: one history under refs/loom/ in git, nobody's branch, written only by ./loom.
+
+A write means running this command on the ledger's latest state to produce a commit; both local and remote accept only commits whose parent is the latest state,
+A rejection means someone wrote first, so re-run on the new latest state. Hence history is a straight line, with no merge commits.
+Every commit says what it did with trailers (Loom-Id, Loom-Event and the details of that kind of event), and commit messages hold only English and identifiers.
+
+Commands read and write a private checkout of the ledger inside the git directory (<git dir>/loom/<name>/), reset to the ledger's latest state before every write;
+What humans browse is .ledger/ in the main worktree: a read-only snapshot, with the commit it was exported from written in its README.md; ./loom never reads it.
+"""
 from __future__ import annotations
 
 import contextlib
 import fcntl
+import hashlib
 import os
+import re
+import shutil
+import stat
 import subprocess
 from pathlib import Path
 
 from .base import LOOM_DIR, die, git, is_git, main_worktree
 from .harness import adapter_files, load_adapter
+
+
+REF_PREFIX = "refs/loom/"
+
+
+SNAPSHOT_README = "README.md"     # the snapshot's own notes: which ledger commit it was exported from; a file of the same name at the ledger root isn't exported
+
+
+# The event vocabulary belongs to the engine (design/two-histories.md "A ledger commit can say what it did").
+# One write may touch several kinds of events (creating also writes back the source entry, claiming also changes status); the trailers record only one kind:
+# The human's judgment (gate) matters most; next, the thing the command itself did; when a command only changes fields, record the status if it changed.
+RANK = {"gate": 4, "command": 3, "status": 2}
 
 
 def actor() -> str:
@@ -35,11 +59,16 @@ def detect_session() -> str:
     return os.environ.get(key, "").strip() if key else ""
 
 
+def judged_by() -> str:
+    """Who made the judgment in this write: by hand on Loom's page, or said in conversation and stated by an Agent on their behalf (LOOM_GATE_BY)."""
+    return os.environ.get("LOOM_BY_HAND", "").strip() or os.environ.get("LOOM_GATE_BY", "").strip()
+
+
 def source_of_judgment() -> str:
-    """Where the human judgment in this write came from: made by hand on Loom's page, or said in conversation and stated by an Agent on their behalf."""
+    """Where a human judgment came from: by-hand (the human made it on Loom's page), by-proxy (the human said it in conversation and an Agent stated it on their behalf)."""
     if os.environ.get("LOOM_BY_HAND", "").strip():
-        return "by hand"
-    return "by proxy" if os.environ.get("LOOM_GATE_BY", "").strip() else ""
+        return "by-hand"
+    return "by-proxy" if os.environ.get("LOOM_GATE_BY", "").strip() else ""
 
 
 def identity_trailers() -> list[str]:
@@ -49,125 +78,311 @@ def identity_trailers() -> list[str]:
         out.append(f"Loom-Session: {session}")
     if agent := os.environ.get("LOOM_AGENT", "").strip():
         out.append(f"Loom-Agent: {agent}")
-    if proxy := os.environ.get("LOOM_GATE_BY", "").strip():
-        out.append(f"Loom-Gate-By: {proxy}")
+    if by := judged_by():
+        out.append(f"Loom-Gate-By: {by}")
     if source := source_of_judgment():
         out.append(f"Loom-Source: {source}")
     return out
 
 
-class Ledger:
-    """Shared ledger: pipeline/ deliverables are stored on a separate orphan branch, checked out to .ledger/ in the main worktree.
+def blob_sha(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
-    every code branch, every worktree and every Agent share the same ledger; every write is a commit (an audit record),
-    With a remote configured it pulls --rebase / pushes automatically; a rejected push means someone changed it at the same time, so the command is replayed and retried —
-    So `loom claim` is atomic across machines too. Without [ledger] branch configured, it falls back to reading and writing the workspace directly.
-    """
+
+def plain(s: str) -> str:
+    """Commit messages hold only English and identifiers: other characters are replaced (the values are in this commit's diff)."""
+    s = re.sub(r"[^\x20-\x7e]+", "?", str(s)).strip()
+    return s or "?"
+
+
+class Ledger:
+    """Shared ledger. When [ledger] (ref, formerly branch) is not configured or this is not a git repository, deliverables are read and written directly in the workspace."""
 
     def __init__(self, root: Path, cfg: dict):
         self.root = root
-        self.branch = cfg.get("branch", "")
+        self.name = str(cfg.get("ref") or cfg.get("branch") or "")
         self.remote = cfg.get("remote", "origin")
         self.push = cfg.get("push", True)
-        self.enabled = bool(self.branch) and is_git(root)
-        self.path = main_worktree(root) / ".ledger" if self.enabled else root
-        self.before_write = None        # called before every write (already pulled to the latest): checks the order token (ledger/orders.py)
-
-    def _online(self) -> bool:
-        return self.push and git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
-
-    def _remote_has_branch(self) -> bool:
-        r = git("ls-remote", "--heads", self.remote, self.branch, cwd=self.root, check=False)
-        return r.returncode == 0 and bool(r.stdout.strip())
-
-    def ensure(self):
-        if not self.enabled or (self.path / ".git").exists():
+        self.enabled = bool(self.name) and is_git(root)
+        self.ref = REF_PREFIX + self.name
+        self.before_write = None        # called before every write (already on the latest state): checks the order token (ledger/orders.py)
+        self.notes: list[dict] = []     # what this write did: the command and the deliverables it touched are recorded, written as the commit's title and trailers
+        if not self.enabled:
+            self.path = root
             return
-        local = git("rev-parse", "--verify", "-q", f"refs/heads/{self.branch}", cwd=self.root, check=False).returncode == 0
-        created = False
-        if not local and self._online() and self._remote_has_branch():
-            git("fetch", "-q", self.remote, f"{self.branch}:{self.branch}", cwd=self.root)
-        elif not local:
-            tree = subprocess.run(["git", "hash-object", "-t", "tree", "-w", "--stdin"], cwd=self.root,
-                                  input="", capture_output=True, text=True).stdout.strip()
-            sha = git("commit-tree", tree, "-m", "loom: initialize the shared ledger", cwd=self.root).stdout.strip()
-            git("branch", self.branch, sha, cwd=self.root)
-            created = True
-        git("worktree", "add", "-q", str(self.path), self.branch, cwd=self.root)
-        if created and self._online():
-            git("push", "-q", "-u", self.remote, self.branch, cwd=self.path, check=False)
-        print(f"shared ledger ready: {self.path} (branch {self.branch})")
+        common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=root).stdout.strip())
+        self.common = common
+        self.state = common / "loom"
+        self.path = self.state / self.name                      # private checkout: commands read and write here
+        self.index = self.state / f"{self.name}.index"
+        self.marker = self.state / f"{self.name}.head"          # which ledger commit the private checkout corresponds to
+        self.snapshot = main_worktree(root) / ".ledger"          # read-only snapshot for humans to browse
+        if self._expanded() != self.head():                      # the ledger moved (written by another worktree, pulled down): the checkout catches up
+            with self._lock():
+                if self._expanded() != self.head():
+                    self._expand(self.head())
+
+    # ---------------------------------------------------------------- git
+    def _env(self) -> dict:
+        return dict(os.environ, GIT_DIR=str(self.common), GIT_WORK_TREE=str(self.path), GIT_INDEX_FILE=str(self.index))
+
+    def _git(self, *args, check=True, input_=None, env=None) -> subprocess.CompletedProcess:
+        r = subprocess.run(["git", *args], cwd=self.path if self.path.is_dir() else self.root,
+                           env=env or self._env(), capture_output=True, text=input_ is None or isinstance(input_, str),
+                           input=input_)
+        if check and r.returncode != 0:
+            die(f"git {' '.join(args)} failed:\n{(r.stderr or r.stdout).strip()}")
+        return r
+
+    def head(self) -> str:
+        """The ledger's latest commit; empty string if there is no ledger yet."""
+        if not self.enabled:
+            return ""
+        r = git("rev-parse", "-q", "--verify", f"{self.ref}^{{commit}}", cwd=self.root, check=False)
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    def _expanded(self) -> str:
+        return self.marker.read_text().strip() if self.marker.is_file() and self.path.is_dir() else "-"
+
+    def _expand(self, commit: str):
+        """Reset the private checkout to how commit looks (empty if there is no commit): changes left by a command that failed midway are discarded too."""
+        self.path.mkdir(parents=True, exist_ok=True)
+        if commit:
+            self._git("read-tree", "--reset", "-u", commit)
+            self._git("checkout-index", "-a", "-f")
+        else:
+            self._git("read-tree", "--empty")
+        self._git("clean", "-fdxq")
+        self.marker.write_text(commit + "\n")
 
     @contextlib.contextmanager
     def _lock(self):
-        common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=self.root).stdout.strip())
-        with open(common / "loom-ledger.lock", "w") as f:
+        self.state.mkdir(parents=True, exist_ok=True)
+        with open(self.common / "loom-ledger.lock", "w") as f:
             fcntl.flock(f, fcntl.LOCK_EX)
             try:
                 yield
             finally:
                 fcntl.flock(f, fcntl.LOCK_UN)
 
-    def _commit(self, msg: str, allow_empty=False) -> bool:
-        git("add", "-A", cwd=self.path)
-        if not allow_empty and git("diff", "--cached", "--quiet", cwd=self.path, check=False).returncode == 0:
-            return False
-        git("commit", "-q", *(["--allow-empty"] if allow_empty else []), "-m", msg,
-            "-m", "\n".join(identity_trailers()), cwd=self.path)
-        return True
+    def _online(self) -> bool:
+        return bool(self.push) and git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
 
-    def _pull(self):
-        if self._remote_has_branch():
-            r = git("pull", "-q", "--rebase", self.remote, self.branch, cwd=self.path, check=False)
-            if r.returncode != 0:
-                die(f"ledger sync conflict; resolve it in {self.path} (git status) and try again:\n{r.stderr.strip()}")
+    def _remote_head(self) -> str:
+        r = git("ls-remote", self.remote, self.ref, cwd=self.root, check=False)
+        return r.stdout.split()[0] if r.returncode == 0 and r.stdout.strip() else ""
 
-    def write(self, fn, msg: str):
-        """Run fn in a ledger transaction: save manual edits and pull the latest first, then commit and push; replay if the push is rejected."""
+    def _ancestor(self, a: str, b: str) -> bool:
+        return git("merge-base", "--is-ancestor", a, b, cwd=self.root, check=False).returncode == 0
+
+    def _catch_up(self) -> str:
+        """Fetch the remote ledger: if the remote is ahead, fast-forward to it. Returns the remote commit (empty string if the remote has no ledger)."""
+        remote = self._remote_head()
+        local = self.head()
+        if not remote or remote == local:
+            return remote
+        if git("fetch", "-q", self.remote, self.ref, cwd=self.root, check=False).returncode != 0:
+            return ""
+        if not local or self._ancestor(local, remote):
+            git("update-ref", self.ref, remote, *([local] if local else []), cwd=self.root)
+        elif not self._ancestor(remote, local):
+            die(f"the local ledger ({local[:12]}) and the remote's ({remote[:12]}) have diverged: there are local unpushed writes and others' writes on the remote; "
+                "Replaying the recorded commands on the remote's latest state hasn't been done yet; stop writing and tell a human")
+        return remote
+
+    def _push(self, commit: str) -> bool:
+        return git("push", "-q", self.remote, f"{commit}:{self.ref}", cwd=self.root, check=False).returncode == 0
+
+    # ---------------------------------------------------------------- create
+    def ensure(self, quiet=False):
+        """No ledger here yet: fetch it if the remote has one, otherwise create an empty one (the first commit)."""
+        if not self.enabled:
+            return
+        if self.head():
+            if not self.snapshot.is_dir():
+                self.export()
+            return
+        with self._lock():
+            if self._online() and self._catch_up():
+                pass
+            elif not self.head():
+                tree = subprocess.run(["git", "hash-object", "-t", "tree", "-w", "--stdin"], cwd=self.root, input="",
+                                      capture_output=True, text=True).stdout.strip()
+                sha = git("commit-tree", tree, "-m", "init ledger", "-m", "Loom-Event: init", cwd=self.root).stdout.strip()
+                git("update-ref", self.ref, sha, "", cwd=self.root)
+                if self._online():
+                    self._push(sha)
+            self._expand(self.head())
+            self.export()
+        if not quiet:
+            print(f"shared ledger ready: {self.ref} (read-only snapshot at {self.snapshot})")
+
+    # ---------------------------------------------------------------- write
+    def note(self, event: str, id_: str = "", what: str = "", rank: int = 1, **details):
+        """Record what this write did: the event (an engine word), the deliverable written, the few words in the title, details in trailers (Entry=said → Loom-Entry: said)."""
+        self.notes.append({"event": event, "id": id_, "what": what, "rank": rank, "details": details})
+
+    def message(self) -> str:
+        notes = self.notes or [{"event": "write", "id": "", "what": "write", "rank": 0, "details": {}}]
+        top = max(notes, key=lambda n: n["rank"])                 # at the same rank, take the one recorded first
+        ids = list(dict.fromkeys([top["id"]] + [n["id"] for n in notes]))
+        ids = [i for i in ids if i]
+        by, source = judged_by(), source_of_judgment()
+        who = by or actor()
+        subject = " ".join(x for x in (top["id"], top["what"] or top["event"]) if x)
+        subject = f"{plain(subject)} ({plain(who)}{', ' + source if source else ''})"
+        trailers = [f"Loom-Id: {plain(i)}" for i in ids] + [f"Loom-Event: {top['event']}"]
+        trailers += [f"Loom-{k}: {plain(v)}" for k, v in top["details"].items() if v not in ("", None)]
+        trailers += identity_trailers()
+        return subject + "\n\n" + "\n".join(trailers) + "\n"
+
+    def _commit(self, parent: str, allow_empty=False) -> str:
+        """If the private checkout changed, commit it on parent and move the ledger (only while it is still at parent); returns the new commit, empty string if nothing changed."""
+        self._git("add", "-A")
+        tree = self._git("write-tree").stdout.strip()
+        if not allow_empty and parent and tree == git("rev-parse", f"{parent}^{{tree}}", cwd=self.root).stdout.strip():
+            return ""
+        sha = subprocess.run(["git", "commit-tree", tree, *(["-p", parent] if parent else []), "-F", "-"],
+                             cwd=self.root, input=self.message(), capture_output=True, text=True)
+        if sha.returncode != 0:
+            die(f"ledger commit failed:\n{sha.stderr.strip()}")
+        new = sha.stdout.strip()
+        git("update-ref", self.ref, new, parent, cwd=self.root)
+        self.marker.write_text(new + "\n")
+        return new
+
+    def write(self, fn, event: str = "", id_: str = "", what: str = "", **details):
+        """Run fn on the ledger's latest state to produce a commit; if the push is rejected, run it again on the new latest state.
+        event/id_/what/details: what this command did (see note); statuses and gates touched in fn are recorded separately.
+        When fn fails midway (die), the changes it already saved are still posted ("other fields saved"), then it exits with failure."""
         guard = self.before_write or (lambda: None)
+        self.notes = []
         if not self.enabled:
             guard()
             return fn()
-        self.ensure()
+        self.ensure(quiet=True)
         with self._lock():
-            self._commit(f"[loom] manual edit ({actor()})")
-            for _ in range(3):
-                online = self._online()
-                if online:
-                    self._pull()
-                guard()
-                result = fn()
-                committed = self._commit(f"[loom] {msg} ({actor()})")
-                if not (online and committed):
+            try:
+                for _ in range(5):
+                    online = self._online()
+                    if online:
+                        self._catch_up()
+                    parent = self.head()
+                    self._expand(parent)
+                    self.notes = []
+                    if event:
+                        self.note(event, id_, what, rank=RANK["command"], **details)
+                    failed = None
+                    os.environ["LOOM_LEDGER_WRITING"] = str(self.common)
+                    try:
+                        guard()
+                        result = fn()
+                    except SystemExit as x:
+                        failed, result = x, None
+                    finally:
+                        os.environ.pop("LOOM_LEDGER_WRITING", None)
+                    new = self._commit(parent)
+                    if new and online and not self._push(new):
+                        print("Ledger push rejected (someone wrote first); re-running on the latest ledger…")
+                        git("update-ref", self.ref, parent, new, cwd=self.root)
+                        continue
+                    if failed:
+                        raise failed
                     return result
-                if git("push", "-q", self.remote, f"HEAD:{self.branch}", cwd=self.path, check=False).returncode == 0:
-                    return result
-                print("Ledger push rejected (someone changed it at the same time); pulling again and replaying…")
-                git("reset", "-q", "--hard", "HEAD~1", cwd=self.path)
-            die("the ledger failed to push several times; try again later")
+                die("the ledger failed to push several times; try again later")
+            finally:
+                if self._expanded() != self.head():
+                    self._expand(self.head())
+                self.export()
 
-    def mark(self, msg: str) -> bool:
+    def mark(self, event: str) -> bool:
         """Record an empty commit on the ledger (such as the end-of-session checkpoint) as a time anchor for later queries."""
-        if not self.enabled or not (self.path / ".git").exists():
+        if not self.enabled or not self.head():
             return False
         with self._lock():
-            self._commit(f"[loom] manual edit ({actor()})")
-            self._commit(f"[loom] {msg} ({actor()})", allow_empty=True)
-            if self._online():
-                git("push", "-q", self.remote, f"HEAD:{self.branch}", cwd=self.path, check=False)
+            online = self._online()
+            if online:
+                self._catch_up()
+            self._expand(self.head())
+            self.notes = []
+            self.note(event, what=event, rank=RANK["command"])
+            new = self._commit(self.head(), allow_empty=True)
+            if online:
+                self._push(new)
+            self.export()
         return True
 
     def refresh(self):
-        """Before reading: save manual edits and try to pull the latest (silently skipped when offline)."""
+        """Before reading: try to get the remote's latest ledger (silently skipped when offline); if local is ahead, push it; the snapshot follows."""
         if not self.enabled:
             return
-        if not (self.path / ".git").exists():
-            local = git("rev-parse", "--verify", "-q", f"refs/heads/{self.branch}", cwd=self.root, check=False)
-            if local.returncode != 0 and not (self._online() and self._remote_has_branch()):
-                return  # no ledger yet: reads don't create it; the first write does
-            self.ensure()
+        if not self.head() and not (self._online() and self._remote_head()):
+            return  # no ledger yet: reads don't create it; the first write does
+        if os.environ.get("LOOM_LEDGER_WRITING") == str(self.common):
+            return  # inside a write transaction (hooks, module commands): what's read is the copy being written
         with self._lock():
-            self._commit(f"[loom] manual edit ({actor()})")
-            if self._online() and self._remote_has_branch():
-                if git("pull", "-q", "--rebase", self.remote, self.branch, cwd=self.path, check=False).returncode == 0:
-                    git("push", "-q", self.remote, f"HEAD:{self.branch}", cwd=self.path, check=False)
+            if self._online():
+                remote = self._catch_up()
+                if self.head() and remote != self.head():
+                    self._push(self.head())
+            if self._expanded() != self.head():
+                self._expand(self.head())
+            self.export()
+
+    # ---------------------------------------------------------------- snapshot
+    def export(self):
+        """Export the ledger as a read-only snapshot under .ledger/: rewrite only files that differ from the ledger, delete extras, and README says which commit it was exported from."""
+        if not self.enabled:
+            return
+        head = self.head()
+        snap = self.snapshot
+        want: dict[str, str] = {}
+        if head:
+            out = git("ls-tree", "-r", "-z", head, cwd=self.root).stdout
+            for item in filter(None, out.split("\0")):
+                meta, path = item.split("\t", 1)
+                if path != SNAPSHOT_README:
+                    want[path] = meta.split()[2]
+        snap.mkdir(exist_ok=True)
+        have = {p.relative_to(snap).as_posix(): p for p in snap.rglob("*") if p.is_file() or p.is_symlink()}
+        stale = [path for path, sha in want.items()
+                 if path not in have or have[path].is_symlink() or blob_sha(have[path].read_bytes()) != sha]
+        if stale:
+            data = subprocess.run(["git", "cat-file", "--batch"], cwd=self.root, capture_output=True,
+                                  input="".join(want[p] + "\n" for p in stale).encode()).stdout
+            pos = 0
+            for path in stale:
+                header_end = data.index(b"\n", pos)
+                size = int(data[pos:header_end].split()[2])
+                body = data[header_end + 1:header_end + 1 + size]
+                pos = header_end + 1 + size + 1
+                self._put(snap / path, body)
+        for path, p in have.items():
+            if path not in want and path != SNAPSHOT_README:
+                p.unlink()
+        for d in sorted((d for d in snap.rglob("*") if d.is_dir()), key=lambda d: -len(d.parts)):
+            if not any(d.iterdir()):
+                d.rmdir()
+        when = git("log", "-1", "--format=%ci", head, cwd=self.root).stdout.strip() if head else ""
+        readme = (f"# Read-only snapshot of the shared ledger\n\n"
+                  f"Exported from commit `{head or '(no commit yet)'}` of ledger `{self.ref}`" + (f" ({when})" if when else "") + ".\n\n"
+                  "This is only for humans to browse: `./loom` never reads it, edits here are not posted, and the next run of `./loom` overwrites them."
+                  "To change deliverables use `./loom` (set / add / write …); the board is `./loom board`. If deleted, re-export with `./loom ledger snapshot`.\n")
+        r = snap / SNAPSHOT_README
+        if not r.is_file() or r.read_text(encoding="utf-8") != readme:
+            self._put(r, readme.encode())
+
+    @staticmethod
+    def _put(p: Path, data: bytes):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists() or p.is_symlink():
+            p.unlink()
+        p.write_bytes(data)
+        p.chmod(stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+
+    def drop_snapshot(self):
+        if self.enabled and self.snapshot.exists():
+            for p in self.snapshot.rglob("*"):
+                if p.is_file():
+                    p.chmod(stat.S_IRUSR | stat.S_IWUSR)
+            shutil.rmtree(self.snapshot)

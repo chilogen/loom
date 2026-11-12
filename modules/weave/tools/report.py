@@ -46,6 +46,7 @@ def report(reg, a):
         pl = loom.Pipeline(reg)
         b = pl.get(b.id)
     source = f"raised by {a.said_by}" if a.said_by else f"found by {by}"
+    reg.ledger.note("entry", b.id, f"add {e.name}", rank=3, Entry=e.name)
     ref, line = loom.entry_add(b, e, {"severity": a.severity, "text": f"{a.text} ({source})", "suggest": suggest,
                                       "why": why, "at": a.at or ""})
     loom.save_doc(b, {"updated": loom.today()})
@@ -79,4 +80,4 @@ if __name__ == "__main__":
     if a.said_by and not a.suggest:
         loom.die("what a human asks for in person is triaged on the spot: write the destination with --suggest.\n" + CRITERIA)
     reg = loom.project()
-    reg.ledger.write(lambda: report(reg, a), f"report {a.text[:40]}")
+    reg.ledger.write(lambda: report(reg, a))

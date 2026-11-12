@@ -14,7 +14,7 @@ from ..ledger.standing import about_of, check_standing
 
 
 def cmd_new(reg: Registry, a):
-    reg.ledger.write(lambda: create(reg, a.kind, a.title, a.from_, a.slug, a.set), f"new {a.kind} {a.title}")
+    reg.ledger.write(lambda: create(reg, a.kind, a.title, a.from_, a.slug, a.set))
 
 
 def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=None, gate_by: str = "", quiet_hooks=False) -> Doc:
@@ -74,6 +74,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         if k.get("code_template"):
             t = (k["module"].dir / k["code_template"]).read_text(encoding="utf-8")
             (code_dir / "README.md").write_text(t.replace("{{id}}", id_).replace("{{title}}", a.title), encoding="utf-8")
+    reg.ledger.note("new", id_, f"new {a.kind}", rank=3)
     print(f"{id_}  {pl.rel(out)}")
     if code:
         print(f"code  {code}")

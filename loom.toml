@@ -7,7 +7,8 @@ modules = []
 harnesses = ["claude"]
 
 [ledger]
-# Shared ledger: requirements (REQ-) are stored on this separate branch, checked out to .ledger/; all branches see the same copy (so claims are visible across branches).
+# Shared ledger: requirements (REQ-) are stored on the history refs/loom/ledger (not a branch, written only by ./loom); all branches see the same copy
+# (so claims are visible across branches); .ledger/ is a read-only snapshot for humans to browse. branch is the old form (new form ref), changed along with the ledger migration.
 # With push = true, every posting is pushed to remote, so other machines can see it.
 branch = "ledger"
 remote = "origin"

@@ -6,7 +6,7 @@ In one sentence: **state belongs to the ledger, output goes through branches, la
 
 | Thing | Examples | Stored in | Why |
 |---|---|---|---|
-| **Shared state** | thread, task, build, decision | the `ledger` branch (checked out at `.ledger/`) | everyone, every Agent and every branch sees **the same copy**; you never see a different state because of which branch you're on |
+| **Shared state** | thread, task, build, decision | the shared ledger `refs/loom/ledger` (not a branch; read-only snapshot at `.ledger/`) | everyone, every Agent and every branch sees **the same copy**; you never see a different state because of which branch you're on |
 | **Output** | Prototype code, design data, game code, tools, asset manifest | One branch per thread, into main when the thread closes | Output travels with the thread, entering the trunk only once the thread is woven |
 | **Large files** | textures, audio, models, video, build packages | GitHub Releases (or a shared directory) | git isn't suited to them, and LFS costs money |
 
@@ -51,14 +51,15 @@ Merge conflicts are always handled the same way: on **your** branch, `git merge 
 
 ## 3. The shared ledger
 
-- `./loom setup` creates/pulls the `ledger` branch and checks it out to `.ledger/` (already in .gitignore). All worktrees on the same machine share this one copy.
-- Every `./loom new / set / claim` is one commit on the ledger (who, when, what changed — a natural audit record), pushed automatically. Identity isn't self-reported: the author is the git user, and trailers record the harness (`Loom-Harness`, detected from the environment variables adapters declare, or `LOOM_HARNESS`), the session ID (`Loom-Session`, used to find the original conversation when tracing back), `LOOM_AGENT` (the order's role when an order was taken), `LOOM_GATE_BY` when passing a gate on a human's behalf, and the provenance of human judgments `Loom-Source` (by hand / by proxy). Order tokens are also in the ledger (`orders/<ID>.<role>.json`, one file per order), so taking the same order across machines is atomic too.
-- `./loom history <ID>` / `./loom history --since <date>` combine ledger commits and code commits into one timeline; `./loom checkpoint` at session wrap-up lists the deliverables written this time and the reconciliation list, and records a mark on the ledger.
-- **Claims across machines are atomic**: pull the latest before writing; a rejected push means someone changed it at the same time, and loom pulls again and replays the command (and then finds the task already claimed by someone else).
-- Editing the body in `.ledger/pipeline/...` directly is allowed; the next loom command (or `./loom ledger sync`) commits it.
-- Open the `ledger` branch on GitHub, and the home README is the board (updated by `./loom board --write`).
-- `pipeline/` mentioned in the docs always means `.ledger/pipeline/`.
-- Deliverable status, creation and human gate fields go through `./loom` commands (rule `loom.ledger-cli`); the body can be edited directly.
+- The ledger is the history `refs/loom/ledger` in git, not a branch: invisible in the branch list, with no checked-out worktree, written only by `./loom`. `./loom setup` creates it or fetches it from the remote. All worktrees on the same machine share this one copy.
+- `.ledger/` (already in .gitignore) is a read-only snapshot for humans to browse, with a README stating which ledger commit it was exported from; `./loom` never reads it, edits aren't posted, and the next run overwrites them. If deleted, re-export with `./loom ledger snapshot`.
+- Every `./loom new / set / claim / add / write` is one commit on the ledger (who, when, what changed — a natural audit record), pushed automatically. Commit messages hold only English and identifiers (such as `TASK-3 add approach (alice)`), and trailers state what it did: which deliverable it wrote (`Loom-Id`), which kind of event (`Loom-Event`: new, status, claim, order, gate, entry, section, field…) and details (`Loom-Entry`, `Loom-Gate`, `Loom-Basis`, `Loom-Status`). Identity isn't self-reported: the author is the git user, and trailers record the harness (`Loom-Harness`, detected from the environment variables adapters declare, or `LOOM_HARNESS`), the session ID (`Loom-Session`, used to find the original conversation when tracing back), `LOOM_AGENT` (the order's role when an order was taken), `LOOM_GATE_BY` when passing a gate on a human's behalf, and the provenance of human judgments `Loom-Source` (by-hand / by-proxy). Order tokens are also in the ledger (`orders/<ID>.<role>.json`, one file per order), so taking the same order across machines is atomic too.
+- `./loom history <ID>` / `./loom history --since <date>` combine ledger commits and code commits into one timeline, folding consecutive entries of the same kind into one line; `--event gate` and `--by <person>` filter the ledger across deliverables; `./loom checkpoint` at session wrap-up lists the deliverables written this time and the reconciliation list, and records a mark on the ledger.
+- **Claims across machines are atomic**: a write means running this command on the ledger's latest state; a rejected push means someone wrote first, and loom re-runs it on the new latest state (and then finds the task already claimed by someone else). The ledger's history is a straight line, with no merge commits.
+- A section of free text (body) is written with `./loom write <ID> <section>`, content from stdin, replacing the whole section.
+- The board is `./loom board` (`--write` writes BOARD.md at the ledger root).
+- `pipeline/` mentioned in the docs always means `pipeline/` in the ledger (the snapshot is at `.ledger/pipeline/`).
+- Deliverables change only through `./loom` (rule `loom.ledger-cli`).
 
 ## 4. Assets (not in git, no LFS either)
 

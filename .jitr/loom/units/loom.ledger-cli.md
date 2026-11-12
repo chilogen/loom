@@ -36,4 +36,4 @@ for raw in ev.get("paths") or []:
             sys.exit(0)                                     # changed the status, or filled in a human gate field on someone's behalf
 sys.exit(1)
 ```
-Deliverable status transitions, creation and human gate fields (approved_by, triaged_by, decided_by) go through commands: `./loom set <ID> status=…`, `./loom new <kind> "<title>"`, which check entry conditions and run hooks. The body can be edited directly, leaving these frontmatter items as they are.
+Deliverable status transitions, creation and human gate fields (approved_by, triaged_by, decided_by) go through commands: `./loom set <ID> status=…`, `./loom new <kind> "<title>"`, which check entry conditions and run hooks. With a ledger, `.ledger/` is a read-only snapshot: editing it directly isn't posted, and the next `./loom` overwrites it; write the body with `./loom write <ID> <section>` (content from stdin, replacing the whole section). Without a ledger (deliverables in the workspace's `pipeline/`), the body can be edited directly, leaving these frontmatter items as they are.

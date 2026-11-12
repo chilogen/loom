@@ -2,22 +2,9 @@
 # Checks: design/project.md "The framework development practice is the framework repository's own extension"
 # Approved: quantuzo
 . "$LOOM/scenarios/lib"
-fw="$GAME.framework" && mkdir "$fw"
-(cd "$LOOM" && git ls-files -co --exclude-standard -z | xargs -0 cp --parents -t "$fw")
-cd "$fw" && git init -q -b main && git add -A && git commit -q -m "framework" || fail "the copy of the framework repository couldn't be set up"
-echo ". $(git rev-parse HEAD)" > loom.lock && git commit -q -am "lock to one of its own commits"
-export XDG_CACHE_HOME="$GAME.machine"
-./loom setup >/dev/null || fail "./loom setup didn't succeed in the framework repository"
-# Write content into a section of a requirement (Agents normally write it with an editor)
-write() { python3 - "$1" "$2" "$3" <<'PY'
-import sys
-from pathlib import Path
-id_, anchor, text = sys.argv[1:]
-f = next(Path(".ledger").rglob(f"*-{id_}*.md"))
-f.write_text(f.read_text(encoding="utf-8").replace(f"<!-- @{anchor} -->\n", f"<!-- @{anchor} -->\n{text}\n", 1), encoding="utf-8")
-PY
-}
-verify() { sed -i '/^\[module.loom-dev\]/,$d' loom.toml; printf '\n[module.loom-dev]\nverify = "%s"\n' "$1" >> loom.toml; }   # what to run for acceptance at "done": defaults to scenarios/run
+framework
+# Write a section of a requirement (replacing the whole section with the given content): only via ./loom write, never by editing the file
+write() { echo "$3" | LOOM_ORDER=$token ./loom write "$1" "$2" >/dev/null || fail "./loom write can't write $2"; }
 
 # Wanted: anyone can raise it, and it shows up in the to-dos
 ./loom new requirement "readable page" >/dev/null || fail "can't create requirements"
@@ -33,6 +20,7 @@ git checkout -q -b elsewhere
 ./loom show REQ-0001 | grep -q "status: design" || fail "on another branch you can't see that this requirement has been claimed"
 ./loom claim REQ-0001 --as other >/dev/null 2>&1 && fail "a requirement already claimed was claimed again on another branch"
 git checkout -q main
+git switch -q -c feat/REQ-0001-page                     # after starting, work on the requirement's branch
 
 # First gate: a human confirms the design
 LOOM_ORDER=$token ./loom set REQ-0001 status=building 2>&1 | grep -q "Design" || fail "a requirement without a design went to \"building\""
@@ -43,7 +31,7 @@ LOOM_ORDER=$token LOOM_GATE_BY=quantuzo ./loom set REQ-0001 design_by=quantuzo >
 ./loom show REQ-0001 | grep -q "status: design" || fail "after the design is confirmed and before the scenarios are approved, the requirement isn't \"in design\""
 
 # A confirmation only holds for the design seen at the time
-write REQ-0001 design "Also: the page must open offline."
+write REQ-0001 design "Every judgment card on the page is self-contained; the page must open offline."
 ./loom next human | grep -q "again" || fail "the design changed after confirmation, but it isn't waiting for reconfirmation"
 LOOM_GATE_BY=quantuzo ./loom set REQ-0001 design_by=quantuzo >/dev/null || fail "a human can't reconfirm the changed design"
 ./loom next human | grep -q "again" && fail "still waiting for reconfirmation after it was reconfirmed"

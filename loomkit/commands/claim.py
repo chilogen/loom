@@ -7,4 +7,4 @@ from ..ledger.claim import claim
 
 # ---------------------------------------------------------------- claim
 def cmd_claim(reg: Registry, a):
-    reg.ledger.write(lambda: claim(reg, a), f"{a.id} claim by {a.as_}")
+    reg.ledger.write(lambda: claim(reg, a), "claim", a.id, f"claim {a.as_}")

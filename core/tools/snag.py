@@ -54,7 +54,7 @@ def send(reg, id_):
     def mark_sent():
         p2 = loom.Pipeline(reg)
         p2.transition(p2.get(d.id), {"status": "sent", "sent_to": url})
-    reg.ledger.write(mark_sent, f"{d.id} handed upstream {url}")
+    reg.ledger.write(mark_sent)
     print(f"{d.id} → {url}")
 
 

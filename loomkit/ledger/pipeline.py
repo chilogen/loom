@@ -72,6 +72,10 @@ class Pipeline:
         return f"{k['prefix']}-{n + 1:04d}"
 
     def rel(self, p: Path) -> str:
+        """Path for humans: a deliverable in the ledger points to its copy in the .ledger/ snapshot (the private checkout commands read and write isn't shown to humans)."""
+        led = self.reg.ledger
+        if led.enabled and Path(p).is_relative_to(led.path):
+            p = led.snapshot / Path(p).relative_to(led.path)
         return os.path.relpath(p, self.work)
 
     def sync_filename(self, doc: Doc):
@@ -141,7 +145,14 @@ class Pipeline:
         """Change fields; if the status changes, check entry conditions and run the <kind>:<status> hook; refuse if anything fails, listing everything at once."""
         check_standing(doc.id, updates, doc.meta)
         new_status = updates.get("status")
+        old_status = doc.status
         changed = new_status is not None and new_status != doc.status
+        fields = [k for k in updates if k != "status"]
+        if changed:                                      # a ledger commit can say what it did: status, fields (gates below)
+            self.reg.ledger.note("status", doc.id, f"status {old_status} -> {new_status}", rank=2,
+                                 Status=f"{old_status} -> {new_status}")
+        elif fields:
+            self.reg.ledger.note("field", doc.id, "set " + ",".join(fields), rank=1, Field=",".join(fields))
         updates["updated"] = today()
         if new_status is not None and new_status != doc.status:
             if new_status not in self.reg.kinds[doc.kind]["statuses"]:
@@ -163,6 +174,10 @@ class Pipeline:
             if self.judged_now(g, updates) and target in [g["from"], *g.get("to", [])] \
                     or changed and target in g.get("to", []) and not doc.meta.get(digest_key(g)):
                 updates[digest_key(g)] = basis_digest(doc, g)
+        for g in self.reg.gates:                         # a human judgment is recorded as a gate event: which gate, its basis at the time
+            if g["kind"] == doc.kind and self.judged_now(g, updates):
+                self.reg.ledger.note("gate", doc.id, f"gate {g['id']}", rank=4, Gate=g["id"],
+                                     Basis=updates.get(digest_key(g), ""))
         save_doc(doc, updates)
         self.sync_filename(doc)
         if changed:                                      # status changed: all orders on this deliverable end

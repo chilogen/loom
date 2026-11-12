@@ -67,6 +67,5 @@ def judge(reg: Registry, id_: str, sets: dict) -> str:
             updates.setdefault(f, human)
         done.update(updates)
         pl.transition(d, updates)
-    told = " ".join(f"{k}={v}" for k, v in sets.items())
-    reg.ledger.write(fn, f"{id_} {told} ({human}, by hand)")
+    reg.ledger.write(fn)                                       # gates and status are recorded by transition; provenance by-hand goes into the trailers
     return f"{id_} " + " ".join(f"{k}={v}" for k, v in done.items() if k != "updated" and not k.startswith("basis_"))
