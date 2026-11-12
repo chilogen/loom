@@ -1,6 +1,6 @@
 ---
 id: REQ-18
-title: The ledger records only shared facts, the work process travels with the code, one commit per requirement on main
+title: Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
 status: wanted
 priority: high
 about: [ledger, session, claim, provenance]
