@@ -13,6 +13,7 @@ updated: 2026-11-12
 depends_on: [REQ-21]
 basis_design: de115130133e7747
 basis_scenarios: 5f651fbb900cd5b4
+merged: main@68899c861a51
 ---
 
 # REQ-22 The two histories point at each other: the work record travels with the branch, and when done it is squashed into one commit on main that points back to the ledger
