@@ -1,7 +1,7 @@
 ---
 id: REQ-20
 title: Versions are tags, the lock doesn't write itself: changing the lock needs no commit
-status: building
+status: done
 priority: high
 about: [lock]
 owner: developer
