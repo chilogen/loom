@@ -20,6 +20,13 @@ updated: 2026-11-12
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-12 (offline replay folded in here when REQ-18 was split)
+
+Pushing the ledger to the remote, and the later one failing when two machines claim the same thing at once, are done by REQ-21. What's wanted here is what happens after being offline:
+
+Current state: when the local machine writes the ledger a few times offline (or before syncing), the two sides diverge on sync; merging with git would bring in both claims of the same thing.
+
+What's wanted: the local ledger may temporarily run ahead of the remote, and the remote doesn't diverge. Every ledger commit records the command that produced it (`Loom-Command`); on sync, local commits not yet pushed are re-run in order by their recorded commands on the remote's latest state, keeping the original author and time. Those that fail to re-run (the claim already taken by someone else, the basis of a judgment already changed) aren't posted, and the person who made that write is told.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
@@ -28,9 +35,12 @@ updated: 2026-11-12
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+`design/two-histories.md` (on branch `feat/REQ-18-two-histories`): in "The ledger is nobody's branch, written only by `./loom`", the paragraph "the local ledger may temporarily run ahead of the remote", and in the last paragraph of its why, "re-run the command on the latest state, rather than applying a patch or merging with git".
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+`scenarios/todo/` (on branch `feat/REQ-18-two-histories`):
+- `ledger-offline-replay.sh`: two machines each write several times offline, once racing for the same claim; after sync the remote is a straight line, the different requirements from both sides are there with authors and times unchanged, and the losing claim isn't posted and the person is told; ledger commits record `Loom-Command`.
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->

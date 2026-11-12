@@ -1,6 +1,6 @@
 ---
 id: REQ-18
-title: Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
+title: Clean up branch management: migrate the old ledger once, rewrite main, drop zero-padding from IDs
 status: building
 priority: high
 about: [ledger, session, claim, provenance, lock]
@@ -12,6 +12,7 @@ created: 2026-11-12
 updated: 2026-11-12
 basis_design: f3bebc910538042b
 basis_scenarios: c3b134d5022e6ae6
+depends_on: [REQ-20, REQ-21, REQ-22]
 ---
 
 # REQ-18 Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
@@ -22,6 +23,8 @@ basis_scenarios: c3b134d5022e6ae6
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Split on 2026-11-12 (agreed by quantuzo): doing it all at once was too big, and the previous implementation was withdrawn entirely. Split into REQ-20 (versions are tags, the lock doesn't write itself), REQ-21 (the ledger is nobody's branch, commits carry trailers), REQ-22 (the two histories point at each other), with offline replay folded into REQ-14. Only the last step stays here: once they're all done, clean the repository into a tidy state — migrate the old ledger once under the new rules, rewrite main, drop zero-padding from IDs. Below is the full description from before the split; for each part, the split-out requirement governs.
+
 Raised by: quantuzo, 2026-11-12
 
 Current state:
@@ -66,35 +69,20 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-`design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
+`design/two-histories.md` "What follows":
+- The existing ledger is migrated once: replay in the order of the old history, keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write; what remains keeps the original author, time and trailers, with missing `Loom-Id` and `Loom-Event` added per the command of the time. Work record entries move to their branch (finished ones to main); the old `ledger` branch, `.ledger/` worktree and `refs/original` are deleted.
+- IDs not zero-padded: `REQ-18`, not `REQ-18`. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. `./loom` normalizes padded forms it reads into unpadded ones; normalization happens only at the entrance and never enters history.
+- Once done, the repository has only main, version tags, the ledger under `refs/loom/` and in-progress branches.
 
-- "Essence": each fact lives in only one history — what everyone needs to see right away is in the ledger, what only makes sense alongside the code is in the code; the two point at each other when merging into main and when the engine releases.
-- "The ledger records only facts others need to see right away": thoughts, changes, results and left undone are the work record, written into the code tree and travelling with the branch; where entries are recorded is declared by the practice.
-- "The ledger is nobody's branch, written only by `./loom`": `refs/loom/ledger`, re-running commands on the latest state; `.ledger/` is a read-only snapshot that `./loom` doesn't read; every ledger commit records the command that produced it, and when local runs ahead of the remote it replays by command on the latest state, telling the person about failures.
-- "A ledger commit can say what it did" (added 2026-11-12, awaiting reconfirmation): every ledger commit carries `Loom-Id`, `Loom-Event` (the ledger's own words: new, status, claim, release, order, gate, entry, field, merge) and event details, with the existing trailers as before; queries look only at trailers, and `./loom history` can filter across deliverables by event and by person; the migration replay fills in old commits.
-- "When merging into main, the two histories point at each other": on merge, squash into one commit and delete the branch, carrying the ID, ledger commit and sessions; when to merge is decided by the practice, pointers are computed by the engine; pointers only take ledger commits already pushed to the remote, and `./loom check` verifies every pointer on main.
-- "Versions are tags, the lock doesn't write itself": the framework repository locks "the latest version", and upgrading = cutting an annotated tag on a commit where scenarios pass and generated files are assembled; game repositories lock a specific version plus commit; no `VERSION` kept.
-- "What follows": once done, the repository has only main, version tags, the ledger and in-progress branches; the existing ledger is migrated once, replaying the old history under the new rules: keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write, keeping the original author, time and trailers on what remains. The ledger's history can still be viewed with tools like `git log --graph refs/loom/ledger`; by deliverable, use `./loom history`.
+The other principles were split into REQ-20 ("Versions are tags, the lock doesn't write itself"), REQ-21 ("The ledger is nobody's branch", "A ledger commit can say what it did"), REQ-22 ("The ledger records only facts others need to see right away", "When merging into main, the two histories point at each other"), and REQ-14 (offline replay).
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-New (`scenarios/todo/`, on branch `feat/REQ-18-two-histories`):
-- `ledger-not-a-branch.sh`: the ledger is at `refs/loom/ledger`, not in the branch list, with no checked-out worktree; when two machines claim the same requirement at once, the later one re-runs on the latest ledger and the claim fails; the ledger history has no merge commits and no "manual edits".
-- `ledger-snapshot.sh`: `.ledger/` is a read-only snapshot, not in git, stating which commit it was exported from; edits aren't posted, ./loom doesn't read it, and the next run overwrites them; when the ledger changes only changed files are rewritten; if deleted, re-export with `./loom ledger snapshot`.
-- `work-record-on-branch.sh`: said and design go into the ledger; thoughts and changes go into the work record on the executor's branch (one file per requirement), invisible from other branches; `./loom show` shows both; a section's content is written via `./loom write`.
-- `done-one-commit.sh`: when a requirement is done, its branch is squashed into one `[REQ-1]` commit on main, carrying `Loom-Id`, `Loom-Ledger` (reaching the design at the time), `Loom-Session` (both sessions present); the diff has the work record, and blame reaches it in one step; the branch is deleted, leaving only main; the ledger records the commit on main; forge a pointer outside the ledger, and `./loom check` calls it out.
-- `lock-latest-version.sh`: the framework repository's lock says "the latest version", with no `VERSION`; no tag is cut when the scenarios don't all pass or the generated files weren't assembled by this version; upgrading cuts an annotated tag (who, when, basis), with no extra commit on main and the lock unchanged; another machine uses it once it gets the tag; rolling back is cutting a new version pointing to an old commit.
-- `ledger-offline-replay.sh`: two machines each write several times offline, once racing for the same claim; after sync the remote is a straight line, the different requirements from both sides are there with authors and times unchanged, and the losing claim isn't posted and the person is told; ledger commits record `Loom-Command`.
-- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, and the author, time and provenance of judgments are intact; thoughts and changes move to the requirement's branch.
-- `ledger-trailers.sh` (added 2026-11-12, awaiting approval): every ledger commit carries `Loom-Id` and `Loom-Event`; gate judgments can be listed from trailers alone (which deliverable, who, with basis), and setting priority doesn't count as a gate; `./loom history --event` and `--by` can filter across deliverables.
-- `ledger-migrate.sh` gains one item (awaiting re-approval): during replay old commits get `Loom-Id` and `Loom-Event` added.
+`scenarios/todo/`:
+- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names.
+- `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; a hand-typed padded `REQ-1` is still recognized and normalized to `REQ-1`, and the padded form doesn't enter the ledger.
 
-Rewrites of approved ones (same names in `scenarios/todo/`, replacing the originals when implemented):
-- `framework-own-engine.sh`: the lock goes from "one of its own commits" to "the latest version", and changing the lock becomes cutting a new version.
-- `engine-by-lock.sh`: a game repository's lock also records the version; new versions come from tags, not `VERSION`; added: if upstream moves a version to another commit, fetching reports an error.
-- `requirement-to-done.sh`: a section's content is written via `./loom write`, not by editing ledger files; after starting, work happens on the requirement's branch.
-- `one-task-one-commit.sh`: approach and evidence are written via `./loom add` in the task's workspace; added: the task's commit carries `Loom-Id` and `Loom-Ledger`.
-- `practice-swapped.sh`: the body is written via `./loom write`, not by editing ledger files.
+Rewrites of approved ones: zero-padded IDs in all scenarios (`REQ-1`, `THREAD-0002`, `TASK-0001` etc., about 30 files) changed to unpadded, only the notation changed.
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
