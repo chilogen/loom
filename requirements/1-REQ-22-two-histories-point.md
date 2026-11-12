@@ -5,8 +5,8 @@ status: wanted
 priority: high
 about: [ledger, provenance, session]
 owner:
-design_by:
-scenarios_by:
+design_by: quantuzo
+scenarios_by: quantuzo
 from: [REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
