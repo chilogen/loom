@@ -1,7 +1,7 @@
 ---
 id: REQ-18
 title: Clean up branch management: migrate the old ledger once, rewrite main, drop zero-padding from IDs
-status: building
+status: done
 priority: high
 about: [ledger, session, claim, provenance, lock]
 owner: developer
