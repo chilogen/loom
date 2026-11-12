@@ -1,10 +1,10 @@
 ---
 id: REQ-14
 title: Push the ledger to the remote so other machines see claims
-status: wanted
+status: design
 priority:
 about: [ledger, claim]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: [REQ-1]
