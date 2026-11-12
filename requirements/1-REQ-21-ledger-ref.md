@@ -40,6 +40,7 @@ Running ahead of the remote while offline and replaying by command on sync is in
 - 2026-11-12 现在req18是不是太大了，需不需要拆分需求实现呢？还是你有信心能在一个需求中做完 (quantuzo)
 - 2026-11-12 拆吧，听你的，另外各个需求的设计确认和场景批准我现在直接同意，你不要问我了 (quantuzo)
 - 2026-11-12 现在我还能看到ledge分支，比如经常有好几个add 原话，后面实现完会变成add said英文吗；另外如果连续几个一样的，是不是可以合并commit，要不要加到需求和设计中 (quantuzo)
+- 2026-11-12 加到REQ 0021中，另外我希望ledger记录都是英文，以后也不要出现中文 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
