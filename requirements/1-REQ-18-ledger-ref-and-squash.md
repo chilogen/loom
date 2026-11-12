@@ -52,6 +52,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 现在最后的问题就是，ledger放到ref/loom后，我从目录中也看不到了吧 (quantuzo)
 - 2026-11-12 保留只读快照，但是是每次都导出，还是说只有某些命令会导出 (quantuzo)
 - 2026-11-12 这个设计落地后，会直接把ledger的分支直接移入 /ref/loom吗，这样的话是不是还是很乱，要不要先整理一遍 (quantuzo)
+- 2026-11-12 我认为可以整理一遍，现在这些中间过程我看了没有那么重要，以及后面我们是不是没有一个地方能像看git tree一样看到这个视图了 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
@@ -64,7 +65,7 @@ Draft: `design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
 - "The ledger is nobody's branch, written only by `./loom`": `refs/loom/ledger`, re-running commands on the latest state; `.ledger/` is a read-only snapshot that `./loom` doesn't read.
 - "When merging into main, the two histories point at each other": on merge, squash into one commit and delete the branch, carrying the ID, ledger commit and sessions; when to merge is decided by the practice, pointers are computed by the engine.
 - "Versions are tags, the lock doesn't write itself": the framework repository locks "the latest version", and upgrading = cutting an annotated tag on a commit where scenarios pass and generated files are assembled; game repositories lock a specific version plus commit; no `VERSION` kept.
-- "What follows": once done, the repository has only main, version tags, the ledger and in-progress branches; the existing ledger is migrated once without rewriting: the new ledger starts from the current state and points back to the old history, which moves unchanged to `refs/loom/archive/ledger`.
+- "What follows": once done, the repository has only main, version tags, the ledger and in-progress branches; the existing ledger is migrated once, replaying the old history under the new rules: keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write, keeping the original author, time and trailers on what remains. The ledger's history can still be viewed with tools like `git log --graph refs/loom/ledger`; by deliverable, use `./loom history`.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
