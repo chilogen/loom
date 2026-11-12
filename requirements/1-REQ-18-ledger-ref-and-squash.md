@@ -51,11 +51,20 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 - 2026-11-12 或者我们是不是可以打release tag，锁指向tag (quantuzo)
 - 2026-11-12 现在最后的问题就是，ledger放到ref/loom后，我从目录中也看不到了吧 (quantuzo)
 - 2026-11-12 保留只读快照，但是是每次都导出，还是说只有某些命令会导出 (quantuzo)
+- 2026-11-12 这个设计落地后，会直接把ledger的分支直接移入 /ref/loom吗，这样的话是不是还是很乱，要不要先整理一遍 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Draft: `design/two-histories.md` (on branch `feat/REQ-18-two-histories`).
+
+- "Essence": each fact lives in only one history — what everyone needs to see right away is in the ledger, what only makes sense alongside the code is in the code; the two point at each other when merging into main and when the engine releases.
+- "The ledger records only facts others need to see right away": thoughts, changes, results and left undone are the work record, written into the code tree and travelling with the branch; where entries are recorded is declared by the practice.
+- "The ledger is nobody's branch, written only by `./loom`": `refs/loom/ledger`, re-running commands on the latest state; `.ledger/` is a read-only snapshot that `./loom` doesn't read.
+- "When merging into main, the two histories point at each other": on merge, squash into one commit and delete the branch, carrying the ID, ledger commit and sessions; when to merge is decided by the practice, pointers are computed by the engine.
+- "Versions are tags, the lock doesn't write itself": the framework repository locks "the latest version", and upgrading = cutting an annotated tag on a commit where scenarios pass and generated files are assembled; game repositories lock a specific version plus commit; no `VERSION` kept.
+- "What follows": once done, the repository has only main, version tags, the ledger and in-progress branches; the existing ledger is migrated once without rewriting: the new ledger starts from the current state and points back to the old history, which moves unchanged to `refs/loom/archive/ledger`.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
