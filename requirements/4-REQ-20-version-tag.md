@@ -36,11 +36,11 @@ What's wanted:
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-`design/two-histories.md` (on branch `feat/REQ-18-two-histories`): "Versions are tags, the lock doesn't write itself".
+`design/two-histories.md`: "Versions are tags, the lock doesn't write itself".
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-`scenarios/todo/` (on branch `feat/REQ-18-two-histories`):
+`scenarios/todo/`:
 - `lock-latest-version.sh`: the framework repository's lock says "the latest version", with no `VERSION`; no tag is cut when the scenarios don't all pass or the generated files weren't assembled by this version; upgrading cuts an annotated tag (who, when, basis), with no extra commit on main and the lock unchanged; another machine uses it once it gets the tag; rolling back is cutting a new version pointing to an old commit.
 
 Rewrites of approved ones (same names in `scenarios/todo/`, replacing the originals when implemented):

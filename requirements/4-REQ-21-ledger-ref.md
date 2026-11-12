@@ -38,13 +38,13 @@ Running ahead of the remote while offline and replaying by command on sync is in
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-`design/two-histories.md` (on branch `feat/REQ-18-two-histories`):
+`design/two-histories.md`:
 - "The ledger is nobody's branch, written only by `./loom`": the first and second paragraphs and the snapshot paragraph; the paragraph on replay when local runs ahead of the remote belongs to REQ-14.
 - "A ledger commit can say what it did".
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-`scenarios/todo/` (on branch `feat/REQ-18-two-histories`):
+`scenarios/todo/`:
 - `ledger-not-a-branch.sh`: the ledger is at `refs/loom/ledger`, not in the branch list, with no checked-out worktree; when two machines claim the same requirement at once, the later one re-runs on the latest ledger and the claim fails; the ledger history has no merge commits and no "manual edits".
 - `ledger-snapshot.sh`: `.ledger/` is a read-only snapshot, not in git, stating which commit it was exported from; edits aren't posted, ./loom doesn't read it, and the next run overwrites them; when the ledger changes only changed files are rewritten; if deleted, re-export with `./loom ledger snapshot`.
 - `ledger-trailers.sh`: every ledger commit carries `Loom-Id` and `Loom-Event`; gate judgments can be listed from trailers alone (which deliverable, who, with basis), and setting priority doesn't count as a gate; `./loom history --event` and `--by` can filter across deliverables.

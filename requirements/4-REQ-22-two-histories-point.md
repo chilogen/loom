@@ -38,14 +38,14 @@ What's wanted:
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-`design/two-histories.md` (on branch `feat/REQ-18-two-histories`):
+`design/two-histories.md`:
 - "The ledger records only facts others need to see right away".
 - "When merging into main, the two histories point at each other".
 - "What follows", second paragraph (in the game-making practice, tasks merging into the thread).
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-`scenarios/todo/` (on branch `feat/REQ-18-two-histories`):
+`scenarios/todo/`:
 - `work-record-on-branch.sh`: said and design go into the ledger; thoughts and changes go into the work record on the executor's branch (one file per requirement), invisible from other branches; `./loom show` shows both; a section's content is written via `./loom write`.
 - `done-one-commit.sh`: when a requirement is done, its branch is squashed into one `[REQ-1]` commit on main, carrying `Loom-Id`, `Loom-Ledger` (reaching the design at the time), `Loom-Session` (both sessions present); the diff has the work record, and blame reaches it in one step; the branch is deleted, leaving only main; the ledger records the commit on main; forge a pointer outside the ledger, and `./loom check` calls it out.
 

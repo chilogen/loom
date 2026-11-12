@@ -36,11 +36,11 @@ What's wanted: the local ledger may temporarily run ahead of the remote, and the
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-`design/two-histories.md` (on branch `feat/REQ-18-two-histories`): in "The ledger is nobody's branch, written only by `./loom`", the paragraph "the local ledger may temporarily run ahead of the remote", and in the last paragraph of its why, "re-run the command on the latest state, rather than applying a patch or merging with git".
+`design/two-histories.md`: in "The ledger is nobody's branch, written only by `./loom`", the paragraph "the local ledger may temporarily run ahead of the remote", and in the last paragraph of its why, "re-run the command on the latest state, rather than applying a patch or merging with git".
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-`scenarios/todo/` (on branch `feat/REQ-18-two-histories`):
+`scenarios/todo/`:
 - `ledger-offline-replay.sh`: two machines each write several times offline, once racing for the same claim; after sync the remote is a straight line, the different requirements from both sides are there with authors and times unchanged, and the losing claim isn't posted and the person is told; ledger commits record `Loom-Command`.
 
 ## Thoughts <!-- @thoughts -->
