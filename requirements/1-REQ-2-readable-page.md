@@ -1,7 +1,7 @@
 ---
 id: REQ-2
 title: The human's page should be comfortable to read
-status: building
+status: wanted
 priority: high
 about: [page]
 owner: developer
