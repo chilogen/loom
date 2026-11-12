@@ -1,10 +1,10 @@
 ---
 id: REQ-18
 title: Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
-status: wanted
+status: design
 priority: high
 about: [ledger, session, claim, provenance, lock]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
