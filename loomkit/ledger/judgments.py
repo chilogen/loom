@@ -66,6 +66,8 @@ def judge(reg: Registry, id_: str, sets: dict) -> str:
         for f, _ in reg.gate_fields(d.kind, updates.get("status", d.status)):
             updates.setdefault(f, human)
         done.update(updates)
+        # A judgment made by hand on the page replays as this set carrying LOOM_BY_HAND (Loom-Source: by-hand restores it)
+        reg.ledger.command = {"argv": ["set", id_, *(f"{k}={v}" for k, v in updates.items())]}
         pl.transition(d, updates)
     reg.ledger.write(fn)                                       # gates and status are recorded by transition; provenance by-hand goes into the trailers
     return f"{id_} " + " ".join(f"{k}={v}" for k, v in done.items() if k != "updated" and not k.startswith("basis_"))

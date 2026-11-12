@@ -129,6 +129,8 @@ def _resolve(reg: Registry, a):
 
 def cmd_write(reg: Registry, a):
     text = sys.stdin.read()
+    if reg.ledger.command:
+        reg.ledger.command["stdin"] = text      # the content comes from stdin: record it too, and give it again on replay
     reg.ledger.write(lambda: _write(reg, a, text))
 
 

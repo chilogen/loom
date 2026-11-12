@@ -64,8 +64,10 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
     if c and d.status in (c["from"], c["to"]):         # taking an order is claiming
         claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True))
         d = Pipeline(reg).get(id_)
-    token = secrets.token_hex(8)
     f = order_file(reg, id_, name)
+    # Replaying an order taken while offline: the token is the same as before, and the executor holding it keeps writing (ledger/branch.py Ledger._replay)
+    replayed = reg.ledger.original(f.relative_to(reg.ledger_root).as_posix())
+    token = json.loads(replayed).get("token") if replayed else secrets.token_hex(8)
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps({"id": d.id, "as": name, "token": token, "issued": time.time()},
                             ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

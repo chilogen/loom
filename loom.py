@@ -49,6 +49,7 @@ Creating and upgrading
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -209,6 +210,7 @@ def main(argv=None):
     if shown := [(n, c) for n, c in module_cmds.items() if not c.get("hidden")]:
         p.epilog += "\nModule commands (./loom <command> -h for usage)\n" + "".join(
             f"  loom {n:<12} {c.get('description', '')}\n" for n, c in shown)
+    os.environ["LOOM_COMMAND"] = json.dumps({"argv": rest})   # the command that produced this write: recorded in the ledger commit, used to replay after being offline
     if rest and rest[0] in module_cmds:
         c = module_cmds[rest[0]]
         if set(rest[1:]) & {"-h", "--help"}:

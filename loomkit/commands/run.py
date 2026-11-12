@@ -99,6 +99,7 @@ def cmd_run(reg: Registry, a) -> int:
             stopped = (f"there are dispatchable orders ({id_} → {role}), but no launch command is configured: write [run] command = \"<launch command> {{order}}\" in loom.toml"
                        "({order} is replaced with the path of the order file), or set env var LOOM_RUN")
             break
+        reg.ledger.command = {"argv": ["order", id_, "--as", role, *(["--takeover"] if takeover else [])]}
         try:
             with contextlib.redirect_stdout(sys.stderr):
                 order = reg.ledger.write(lambda: issue(reg, id_, role, takeover), "order", id_, f"order {short(role)}")  # noqa: B023

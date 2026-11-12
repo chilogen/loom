@@ -6,17 +6,23 @@ Every commit says what it did with trailers (Loom-Id, Loom-Event and the details
 
 Commands read and write a private checkout of the ledger inside the git directory (<git dir>/loom/<name>/), reset to the ledger's latest state before every write;
 What humans browse is .ledger/ in the main worktree: a read-only snapshot, with the commit it was exported from written in its README.md; ./loom never reads it.
+
+The local ledger may temporarily run ahead of the remote (offline, or not yet synced). Every commit records the command that produced it (Loom-Command, and what it read:
+stdin and the environment affecting it: Loom-Input, Loom-Env); on sync, local commits not yet pushed are re-run by their recorded commands on the remote's latest state
+re-run in order, keeping the original author and time. A re-run that fails isn't posted, and the person who made that write is told (_replay).
 """
 from __future__ import annotations
 
 import contextlib
 import fcntl
 import hashlib
+import json
 import os
 import re
 import shutil
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 from .base import LOOM_DIR, die, git, is_git, main_worktree
@@ -34,9 +40,17 @@ SNAPSHOT_README = "README.md"     # the snapshot's own notes: which ledger commi
 # The human's judgment (gate) matters most; next, the thing the command itself did; when a command only changes fields, record the status if it changed.
 RANK = {"gate": 4, "command": 3, "status": 2}
 
+# Environment to restore when re-running a command (recorded in Loom-Env); identity (harness, session, Agent, who judged) has its own trailers
+REPLAY_ENV = ("LOOM_ORDER", "LOOM_ACTOR")
+
+
+def replaying() -> bool:
+    """This process is replaying a local write not yet pushed (started by Ledger._replay)."""
+    return bool(os.environ.get("LOOM_REPLAYING"))
+
 
 def actor() -> str:
-    return os.environ.get("LOOM_ACTOR") or subprocess.run(
+    return os.environ.get("LOOM_ACTOR") or os.environ.get("GIT_AUTHOR_NAME") or subprocess.run(
         ["git", "config", "user.name"], capture_output=True, text=True).stdout.strip() or "unknown"
 
 
@@ -52,8 +66,8 @@ def detect_harness() -> str:
 
 def detect_session() -> str:
     """ID of the current session: LOOM_SESSION if set explicitly, otherwise the environment variable declared by the adapter of the running harness. Empty string if unavailable."""
-    if v := os.environ.get("LOOM_SESSION", "").strip():
-        return v
+    if (v := os.environ.get("LOOM_SESSION", "").strip()) or replaying():
+        return v                                        # on replay, only the session recorded by the original write is used; the replayer's isn't detected
     f = adapter_files(LOOM_DIR).get(detect_harness())
     key = getattr(load_adapter(f), "SESSION", "") if f else ""
     return os.environ.get(key, "").strip() if key else ""
@@ -85,6 +99,17 @@ def identity_trailers() -> list[str]:
     return out
 
 
+def date_text(raw: str) -> str:
+    """git raw date ("1700000000 +0800") → human-readable time."""
+    import datetime
+    try:
+        sec, tz = raw.split()
+        off = (1 if tz[0] == "+" else -1) * (int(tz[1:3]) * 60 + int(tz[3:5]))
+        return datetime.datetime.fromtimestamp(int(sec), datetime.timezone(datetime.timedelta(minutes=off))).strftime("%Y-%m-%d %H:%M")
+    except ValueError:
+        return raw
+
+
 def blob_sha(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
@@ -107,6 +132,9 @@ class Ledger:
         self.ref = REF_PREFIX + self.name
         self.before_write = None        # called before every write (already on the latest state): checks the order token (ledger/orders.py)
         self.notes: list[dict] = []     # what this write did: the command and the deliverables it touched are recorded, written as the commit's title and trailers
+        # The command that produced this write: {"argv": [...], "stdin": "..."}, recorded in Loom-Command, used to replay after being offline.
+        # ./loom's main fills in its own args; module command processes inherit them from LOOM_COMMAND
+        self.command: dict | None = json.loads(os.environ["LOOM_COMMAND"]) if os.environ.get("LOOM_COMMAND") else None
         if not self.enabled:
             self.path = root
             return
@@ -158,6 +186,9 @@ class Ledger:
     @contextlib.contextmanager
     def _lock(self):
         self.state.mkdir(parents=True, exist_ok=True)
+        if os.environ.get("LOOM_REPLAYING") == str(self.common):   # a replayed command: the lock is held by the process that started it
+            yield
+            return
         with open(self.common / "loom-ledger.lock", "w") as f:
             fcntl.flock(f, fcntl.LOCK_EX)
             try:
@@ -166,29 +197,116 @@ class Ledger:
                 fcntl.flock(f, fcntl.LOCK_UN)
 
     def _online(self) -> bool:
+        if os.environ.get("LOOM_REPLAYING") == str(self.common):   # replay writes only locally; pushing is done by the process that started it
+            return False
         return bool(self.push) and git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
 
-    def _remote_head(self) -> str:
+    def _remote_head(self) -> str | None:
+        """Latest commit of the remote ledger: empty string if the remote has no ledger yet, None if the remote can't be reached (offline)."""
         r = git("ls-remote", self.remote, self.ref, cwd=self.root, check=False)
-        return r.stdout.split()[0] if r.returncode == 0 and r.stdout.strip() else ""
+        if r.returncode != 0:
+            return None
+        return r.stdout.split()[0] if r.stdout.strip() else ""
 
     def _ancestor(self, a: str, b: str) -> bool:
         return git("merge-base", "--is-ancestor", a, b, cwd=self.root, check=False).returncode == 0
 
-    def _catch_up(self) -> str:
-        """Fetch the remote ledger: if the remote is ahead, fast-forward to it. Returns the remote commit (empty string if the remote has no ledger)."""
-        remote = self._remote_head()
-        local = self.head()
-        if not remote or remote == local:
-            return remote
-        if git("fetch", "-q", self.remote, self.ref, cwd=self.root, check=False).returncode != 0:
-            return ""
-        if not local or self._ancestor(local, remote):
-            git("update-ref", self.ref, remote, *([local] if local else []), cwd=self.root)
-        elif not self._ancestor(remote, local):
-            die(f"the local ledger ({local[:12]}) and the remote's ({remote[:12]}) have diverged: there are local unpushed writes and others' writes on the remote; "
-                "Replaying the recorded commands on the remote's latest state hasn't been done yet; stop writing and tell a human")
-        return remote
+    def _catch_up(self) -> str | None:
+        """Fetch the remote ledger: if the remote is ahead, fast-forward to it; if both sides moved, replay the local writes not yet pushed on top of the remote's latest state
+        replay and push them up. Returns the remote commit (empty string if the remote has no ledger, None if it can't be reached); when local is still ahead of it, the caller pushes."""
+        for _ in range(5):
+            remote = self._remote_head()
+            local = self.head()
+            if not remote or remote == local:
+                return remote
+            if git("fetch", "-q", self.remote, self.ref, cwd=self.root, check=False).returncode != 0:
+                return None
+            if not local or self._ancestor(local, remote):
+                git("update-ref", self.ref, remote, *([local] if local else []), cwd=self.root)
+                return remote
+            if self._ancestor(remote, local):
+                return remote
+            self._replay(remote, local)
+            if self.head() == remote or self._push(self.head()):
+                return self.head()
+            # Push rejected: someone wrote again during the replay; replay once more on the new latest state
+        die("the ledger failed to sync several times (the remote keeps getting new writes); try again later")
+
+    # ---------------------------------------------------------------- replay
+    def _trailers(self, commit: str) -> dict[str, str]:
+        msg = git("log", "-1", "--format=%B", commit, cwd=self.root).stdout
+        out: dict[str, str] = {}
+        for line in msg.splitlines():
+            if m := re.match(r"^(Loom-[A-Za-z-]+): (.*)$", line):
+                out.setdefault(m[1], m[2])
+        return out
+
+    def original(self, path: str) -> bytes | None:
+        """During replay: the content of path on the ledger in the write being replayed (for example an order's token must match the original). None when not replaying or the file doesn't exist."""
+        c = os.environ.get("LOOM_REPLAY_OF", "")
+        if not c or not self.enabled:
+            return None
+        r = subprocess.run(["git", "cat-file", "blob", f"{c}:{path}"], cwd=self.root, capture_output=True)
+        return r.stdout if r.returncode == 0 else None
+
+    def _replay(self, remote: str, local: str):
+        """Local writes not yet pushed (remote..local): re-run each one's recorded command on remote in order, keeping the original author and time.
+        Re-runs that fail aren't posted, and the person who made that write is told; deliverables created locally while offline that got a different ID on the remote have later commands follow the new ID."""
+        pending = git("rev-list", "--reverse", f"{remote}..{local}", cwd=self.root).stdout.split()
+        plans = []
+        for c in pending:
+            t = self._trailers(c)
+            if "Loom-Command" not in t:
+                die(f"the local ledger ({local[:12]}) and the remote's ({remote[:12]}) have diverged, and the local unpushed commit {c[:12]} "
+                    "The command that produced it (Loom-Command) wasn't recorded, so it can't be replayed on the remote's latest state; stop writing and tell a human")
+            plans.append((c, t))
+        git("update-ref", self.ref, remote, local, cwd=self.root)
+        self._expand(remote)
+        renamed: dict[str, str] = {}
+        for c, t in plans:
+            argv = [self._renamed(x, renamed) for x in json.loads(t["Loom-Command"])]
+            name, email, date = git("log", "-1", "--format=%an%x00%ae%x00%ad", "--date=raw", c,
+                                    cwd=self.root).stdout.rstrip("\n").split("\0")
+            env = {k: v for k, v in os.environ.items()
+                   if k not in REPLAY_ENV + ("LOOM_COMMAND", "LOOM_AGENT", "LOOM_GATE_BY", "LOOM_BY_HAND",
+                                             "LOOM_SESSION", "LOOM_HARNESS", "LOOM_LEDGER_WRITING")}
+            env.update(json.loads(t.get("Loom-Env", "{}")))
+            env.update(LOOM_REPLAYING=str(self.common), LOOM_REPLAY_OF=c, LOOM_HARNESS=t.get("Loom-Harness", "unknown"),
+                       GIT_AUTHOR_NAME=name, GIT_AUTHOR_EMAIL=email, GIT_AUTHOR_DATE=date)
+            for trailer, var in (("Loom-Session", "LOOM_SESSION"), ("Loom-Agent", "LOOM_AGENT")):
+                if v := t.get(trailer):
+                    env[var] = v
+            if by := t.get("Loom-Gate-By"):
+                env["LOOM_BY_HAND" if t.get("Loom-Source") == "by-hand" else "LOOM_GATE_BY"] = by
+            stdin = json.loads(t["Loom-Input"]) if "Loom-Input" in t else ""
+            before = self.head()
+            r = subprocess.run([sys.executable, str(LOOM_DIR / "loom.py"), "--root", str(self.root), *argv],
+                               cwd=self.root, env=env, input=stdin, capture_output=True, text=True)
+            what = f"./loom {' '.join(argv)} ({name}, {date_text(date)})"
+            if r.returncode != 0:
+                if self.head() != before:
+                    git("update-ref", self.ref, before, cwd=self.root)
+                self._expand(before)
+                reason = (r.stderr or r.stdout).strip().splitlines()
+                print(f"this offline write wasn't posted: {what}\n  re-running it on the remote's latest ledger failed: {reason[-1] if reason else '(no output)'}",
+                      file=sys.stderr)
+                continue
+            if t.get("Loom-Event") == "new" and self.head() != before:
+                old = t.get("Loom-Id", "")
+                new = self._trailers(self.head()).get("Loom-Id", "")
+                if old and new and old != new:
+                    renamed[old] = new
+                    print(f"{old}, created offline, is {new} on the remote ledger (the remote already has {old}): later commands use {new} instead",
+                          file=sys.stderr)
+            if self._expanded() != self.head():
+                self._expand(self.head())
+
+    @staticmethod
+    def _renamed(arg: str, renamed: dict[str, str]) -> str:
+        for old, new in renamed.items():
+            if arg == old or arg.startswith(old + "#"):
+                return new + arg[len(old):]
+        return arg
 
     def _push(self, commit: str) -> bool:
         return git("push", "-q", self.remote, f"{commit}:{self.ref}", cwd=self.root, check=False).returncode == 0
@@ -234,6 +352,12 @@ class Ledger:
         trailers = [f"Loom-Id: {plain(i)}" for i in ids] + [f"Loom-Event: {top['event']}"]
         trailers += [f"Loom-{k}: {plain(v)}" for k, v in top["details"].items() if v not in ("", None)]
         trailers += identity_trailers()
+        if self.command:
+            trailers.append("Loom-Command: " + json.dumps(self.command["argv"]))
+            if self.command.get("stdin") is not None:
+                trailers.append("Loom-Input: " + json.dumps(self.command["stdin"]))
+            if env := {k: os.environ[k] for k in REPLAY_ENV if os.environ.get(k)}:
+                trailers.append("Loom-Env: " + json.dumps(env))
         return subject + "\n\n" + "\n".join(trailers) + "\n"
 
     def _commit(self, parent: str, allow_empty=False) -> str:
@@ -264,9 +388,7 @@ class Ledger:
         with self._lock():
             try:
                 for _ in range(5):
-                    online = self._online()
-                    if online:
-                        self._catch_up()
+                    online = self._online() and self._catch_up() is not None   # can't reach the remote: write locally first, push on the next sync
                     parent = self.head()
                     self._expand(parent)
                     self.notes = []
@@ -283,9 +405,12 @@ class Ledger:
                         os.environ.pop("LOOM_LEDGER_WRITING", None)
                     new = self._commit(parent)
                     if new and online and not self._push(new):
-                        print("Ledger push rejected (someone wrote first); re-running on the latest ledger…")
-                        git("update-ref", self.ref, parent, new, cwd=self.root)
-                        continue
+                        if self._remote_head() is None:     # disconnected while pushing: stays local, pushed on the next sync
+                            print("Can't reach the remote: this write is recorded in the local ledger first, and pushed on ./loom ledger sync", file=sys.stderr)
+                        else:
+                            print("Ledger push rejected (someone wrote first); re-running on the latest ledger…", file=sys.stderr)
+                            git("update-ref", self.ref, parent, new, cwd=self.root)
+                            continue
                     if failed:
                         raise failed
                     return result
@@ -300,9 +425,7 @@ class Ledger:
         if not self.enabled or not self.head():
             return False
         with self._lock():
-            online = self._online()
-            if online:
-                self._catch_up()
+            online = self._online() and self._catch_up() is not None
             self._expand(self.head())
             self.notes = []
             self.note(event, what=event, rank=RANK["command"])
@@ -320,7 +443,7 @@ class Ledger:
         with self._lock():
             if self._online():
                 remote = self._catch_up()
-                if self.head() and remote != self.head() and not self._push(self.head()):
+                if self.head() and remote != self.head() and (remote is None or not self._push(self.head())):
                     die("the ledger can't be pushed to the remote: pointers on main must point to ledger commits everyone can fetch. Make the ledger pushable first (./loom ledger sync), then merge")
         return self.head()
 
@@ -348,7 +471,7 @@ class Ledger:
         with self._lock():
             if self._online():
                 remote = self._catch_up()
-                if self.head() and remote != self.head():
+                if remote is not None and self.head() and remote != self.head():
                     self._push(self.head())
             if self._expanded() != self.head():
                 self._expand(self.head())
