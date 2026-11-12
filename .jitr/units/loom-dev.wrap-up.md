@@ -20,5 +20,5 @@ git -C "$r" status --porcelain -- loom.py loomkit core modules migrations scenar
 Framework content has uncommitted changes. Before wrapping up, confirm three things, ignoring any already done:
 
 - `scenarios/run` passes in full.
-- Implemented a scenario from `scenarios/todo/`: move it to `scenarios/`, delete the corresponding file in `requirements/`, write the results into the sources that get generated out, and sync `core/docs/`.
+- Implemented a scenario from `scenarios/todo/`: move it to `scenarios/`; this work's requirement file should already be in the session (moved in when starting; if it's still in `requirements/`, move it now); write the results into the sources that get generated out and sync `core/docs/`.
 - Done only with no loose ends: what's left undone, undecided or uncertain doesn't stay in the session. What can be asked of a human on the spot is asked now; everything else becomes a file in `requirements/`, and the session's results only say where it went.

@@ -1,0 +1,167 @@
+"""Registry: deliverable kinds, gates, to-dos, hooks, commands and entries provided by enabled modules."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from .base import LOOM_DIR, die, load_config
+from .module import Module, available_modules
+from .branch import Ledger
+from .document import Doc
+from .entries import Entry
+
+
+# ====================================================================== registry
+class Registry:
+    """Merge core + enabled modules + project extensions into one runtime view."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.config = load_config(root)
+        self.available = available_modules(root)
+        wanted = ["core"] + list(self.config.get("modules", []))
+        wanted += [n for n, m in self.available.items() if m.origin == "extension"]  # project extensions are always enabled
+        self.enabled: list[Module] = []
+        for n in dict.fromkeys(wanted):
+            if n not in self.available:
+                die(f"loom.toml enables a nonexistent module {n!r} (see available modules with loom modules)")
+            self.enabled.append(self.available[n])
+        names = {m.name for m in self.enabled}
+        for m in self.enabled:
+            for r in m.data.get("requires", []):
+                if r not in names:
+                    die(f"module {m.name} depends on {r}; run loom enable {r} first")
+
+        self.kinds: dict[str, dict] = {}
+        self.gates: list[dict] = []
+        self.inbox: list[dict] = []
+        self.hooks: list[dict] = []
+        self.commands: dict[str, dict] = {}
+        self.writable: list[dict] = []          # [[writable]]: where an order for some kind of deliverable may write (declared only, not enforced)
+        self.who: dict[str, str] = {"human": "human"}   # whose to-do it is: a human, or a name a module's [who] declares (→ what humans see)
+        self.human_fields: set[str] = set()     # module human_fields: fields only humans may fill, beyond gates
+        self.reconcile: list[str] = []          # module reconcile: at end-of-session reconciliation, where each decision from the conversation is written back
+        for m in self.enabled:
+            self.who.update(m.data.get("who", {}))
+            self.human_fields |= set(m.data.get("human_fields", []))
+            self.reconcile += [m.data["reconcile"].strip("\n")] if m.data.get("reconcile") else []
+            for c in m.data.get("commands", []):
+                if c["name"] in self.commands:
+                    die(f"command name conflict: {c['name']} (module {m.name})")
+                self.commands[c["name"]] = dict(c, module=m)
+            for k in m.data.get("kinds", []):
+                if k["name"] in self.kinds:
+                    die(f"deliverable kind conflict: {k['name']} (module {m.name})")
+                if any(x["prefix"] == k["prefix"] for x in self.kinds.values()):
+                    die(f"ID prefix conflict: {k['prefix']} (module {m.name})")
+                k = dict(k, module=m)
+                k.setdefault("terminal", [])
+                k.setdefault("from_prefixes", [])
+                k.setdefault("enums", {})
+                k.setdefault("required", {})
+                k.setdefault("no_open_questions", [])
+                k.setdefault("required_sections", {})
+                k.setdefault("done", "done")      # those depending on it wait for it to enter this status
+                self.kinds[k["name"]] = k
+            self.gates += [dict(g, module=m.name) for g in m.data.get("gates", [])]
+            self.inbox += [dict(i, module=m.name) for i in m.data.get("inbox", [])]
+            self.hooks += [dict(h, module=m) for h in m.data.get("hooks", [])]
+            self.writable += [dict(w, module=m.name) for w in m.data.get("writable", [])]
+        for g in self.gates:
+            if g["kind"] not in self.kinds:
+                die(f"gate {g.get('name', g['id'])} references a kind that isn't enabled: {g['kind']}")
+        self.entries: list[Entry] = []
+        for m in self.enabled:
+            for e in m.data.get("entries", []):
+                if e["kind"] not in self.kinds:
+                    continue                      # kinds declared for modules not enabled are ignored
+                if any(x.kind == e["kind"] and x.name == e["name"] for x in self.entries):
+                    die(f"entry name conflict: {e['kind']}.{e['name']} (module {m.name})")
+                self.entries.append(Entry(e["kind"], e["name"], e["anchor"], e["line"], e.get("label", ""),
+                                          e.get("prefix", ""), e.get("enums", {}), e.get("routed", False), m.name,
+                                          e.get("blocks") or {}, e.get("human", False)))
+        self.prefix_to_kind = {k["prefix"]: n for n, k in self.kinds.items()}
+        self.ledger = Ledger(root, self.config.get("ledger", {}))
+        self.ledger_root = self.ledger.path
+
+    def env(self, m: Module, point: str = "") -> dict:
+        env = dict(os.environ, LOOM_ROOT=str(self.root), LOOM_HOME=str(LOOM_DIR), LOOM_MODULE_DIR=str(m.dir),
+                   LOOM_LEDGER=str(self.ledger_root), LOOM_POINT=point, PYTHONPATH=str(LOOM_DIR),
+                   PYTHONUNBUFFERED="1")
+        for k, v in self.module_config(m).items():
+            env[f"LOOM_CFG_{k.upper()}"] = json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else str(v)
+        return env
+
+    def module_config(self, m: Module) -> dict:
+        cfg = dict(m.data.get("config", {}))
+        cfg.update(self.config.get("module", {}).get(m.name, {}))
+        return cfg
+
+    def setting(self, key: str, default=None):
+        """The ledger's own config (how long until a claim counts as interrupted, the line budget of AGENTS.md): written in the [config] of the always-enabled core; projects may override."""
+        return self.module_config(self.available["core"]).get(key, default)
+
+    def kind_of(self, id_: str) -> str:
+        return self.prefix_to_kind.get(id_.rsplit("-", 1)[0], "")
+
+    def gate_fields(self, kind: str, status: str) -> list[tuple[str, str]]:
+        out = []
+        for g in self.gates:
+            if g["kind"] == kind and status in g.get("to", []) + g.get("after", []):
+                out += [(f, g.get("name", g["id"])) for f in g.get("fields", [])]
+        return out
+
+    def template(self, kind: str) -> Path:
+        k = self.kinds[kind]
+        return k["module"].dir / k["template"]
+
+    def entries_of(self, kind: str) -> list["Entry"]:
+        return [e for e in self.entries if e.kind == kind]
+
+    def entry(self, kind: str, name: str) -> "Entry":
+        for e in self.entries_of(kind):
+            if name in (e.name, e.label, e.prefix):
+                return e
+        avail = "  ".join(f"{e.name} ({e.label})" if e.label else e.name for e in self.entries_of(kind))
+        die(f"{kind} has no entry {name!r}; available: {avail or 'none'}")
+
+    # ---------------------------------------------------------------- hooks
+    def hooks_at(self, point: str, doc: "Doc | None", extra: dict | None):
+        """Hooks on point: (module, hook, command, environment)."""
+        for h in self.hooks:
+            if h.get("on") != point:
+                continue
+            m: Module = h["module"]
+            env = self.env(m, point)  # hook scripts can import loom directly
+            if doc:
+                env.update(LOOM_ID=doc.id, LOOM_DOC=str(doc.path))
+            env.update(extra or {})
+            yield m, h, h["run"].replace("{module}", str(m.dir)).replace("{python}", sys.executable), env
+
+    def ask(self, point: str, doc: "Doc | None" = None, env: dict | None = None) -> list[str]:
+        """The engine asks a question at the point moment and returns each module's answer (the hook's stdout; empty doesn't count). Stops if one can't answer (non-zero exit code)."""
+        out = []
+        for m, h, cmd, e in self.hooks_at(point, doc, env):
+            r = subprocess.run(cmd, shell=True, cwd=self.root, env=e, capture_output=True, text=True)
+            if r.returncode != 0:
+                die(f"module {m.name}'s {point} hook couldn't answer:\n{(r.stderr or r.stdout).strip()}")
+            if r.stdout.strip():
+                out.append(r.stdout)
+        return out
+
+    def run_hooks(self, point: str, doc: "Doc | None" = None, quiet=False, env: dict | None = None) -> list[str]:
+        """Run every hook on point and return a list of failures."""
+        failures = []
+        for m, h, cmd, env in self.hooks_at(point, doc, env):
+            if not quiet and not h.get("quiet"):
+                print(f"  ↳ hook {m.name}:{point} — {h.get('description', cmd)}")
+            r = subprocess.run(cmd, shell=True, cwd=self.root, env=env, capture_output=True, text=True)
+            out = (r.stdout + r.stderr).strip()
+            if r.returncode != 0:
+                failures.append(f"[{m.name}] {h.get('description', cmd)}\n" + "\n".join("      " + l for l in out.splitlines()))
+            elif out and not quiet:
+                print("\n".join("      " + l for l in out.splitlines()))
+        return failures

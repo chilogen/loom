@@ -12,11 +12,11 @@ examples:
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [migrations/0004-rename.py], content: "\"\"\"Migrate entries from the old format to the new one. Idempotent.\"\"\"\nimport sys\n"}
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/document.py], content: "        # compatibility with the old form: take blocks by heading\n        top, _, sub = name.partition('/')"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/ledger/document.py], content: "        # compatibility with the old form: take blocks by heading\n        top, _, sub = name.partition('/')"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [loom.py], content: "LOOP_ALIASES = {'l1': 'ideation'}  # legacy alias"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/entries.py], content: "def entry_add(doc, e, vals):\n    return vals"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/ledger/entries.py], content: "def entry_add(doc, e, vals):\n    return vals"}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [game/save.py], content: "# compatible with old saves"}
 ---

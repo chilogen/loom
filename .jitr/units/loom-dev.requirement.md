@@ -1,5 +1,5 @@
 ---
-title: One thing per file in requirements/ — things wanted that aren't scenarios yet
+title: One thing per file in requirements/ — things wanted that nobody has started
 trigger:
   events: [tool]
   tools: [write, edit]
@@ -15,7 +15,7 @@ examples:
   - expect: miss
     event: {kind: tool, tool: write, effect: write, paths: [sessions/2026-11-11-x/result.md], content: "# Results"}
 ---
-`requirements/` holds things wanted that haven't yet become human-approved scenarios, one file each. No need to read the pile through; find one by its file name and its first few lines:
+`requirements/` holds things wanted that nobody has started, one file each. No need to read the pile through; find one by its file name and its first few lines:
 
 - The file name is `<priority>-<short name of this thing>.md`, priority being one of `1-high`, `2-mid`, `3-low`, `4-undecided`, so the directory sorts by it. What goes first is a human's judgment: anything you write new is always `4-undecided`, changed only when a human says so; changing priority means renaming the file (`git mv`), not writing it again inside.
 
@@ -26,4 +26,4 @@ examples:
 
 A few sentences of body on the current state and what's wanted, self-contained, understandable without other files.
 
-It leaves here once it moves to the next step: if principles need settling first, write them into `design/` for a human to confirm; once scenarios are approved by a human and put in `scenarios/todo/`, delete this file. If a human says it's not wanted, delete it too.
+It leaves here the moment work on it starts: `git mv` it into this work's session as `sessions/<date>-<short-name>/requirement.md`. That is the claim — whatever remains in `requirements/` is unstarted, and once done it's archived with the session. If dropped halfway, move it back; if a human says it's not wanted, delete it.

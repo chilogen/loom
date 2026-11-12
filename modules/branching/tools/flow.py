@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import loom  # noqa: E402
+from core.tools.thread_links import tasks_of, thread_of  # noqa: E402
 from gitops import *  # noqa: E402,F401,F403
 from audit import check_conventions, hook_check  # noqa: E402
 
@@ -29,7 +30,7 @@ def plan(pl, doc):
     if doc.kind == "thread":
         return f"thread/{stem}", MAIN, MAIN
     if doc.kind == "task":
-        th = loom.thread_of(pl, doc)
+        th = thread_of(pl, doc)
         if th and th.status == "production" and not th.meta.get("merged"):
             tb = th.meta.get("branch") or f"thread/{th.path.stem}"
             return f"task/{stem}", tb, tb
@@ -44,7 +45,7 @@ def ensure_branch(pl, doc) -> str:
     if doc.kind == "thread" and doc.status in ("done", "parked", "dropped"):
         die(f"{doc.id} is already {doc.status}")
     if doc.kind == "task":
-        th = loom.thread_of(pl, doc)
+        th = thread_of(pl, doc)
         if th and th.status in ("sketch", "prototype", "review"):
             die(f"{th.id} isn't finalized yet ({th.status}); the task can't start")
         if doc.status not in ("todo", "doing", "blocked"):
@@ -54,7 +55,7 @@ def ensure_branch(pl, doc) -> str:
     for b in {base, MAIN, name}:
         fast_forward(b)
     if base != MAIN:                                   # a task's base is the thread's branch: create it first if missing, and keep it up with main
-        th = loom.thread_of(pl, doc)
+        th = thread_of(pl, doc)
         ensure_branch(pl, th)
         if behind(base, MAIN):
             print(f"{base} is behind {MAIN}; syncing first:")
@@ -135,7 +136,7 @@ def cmd_finish(arg):
         if doc.status != "production":
             die(f"{arg} is {doc.status}: only a finalized (production) thread can be closed."
                 f"a dropped thread is set to dropped/parked by a human, then archived with ./loom drop {arg}")
-        tasks = [t for t in loom.tasks_of(pl, doc) if loom.thread_of(pl, t) is doc]
+        tasks = [t for t in tasks_of(pl, doc) if thread_of(pl, t) is doc]
         if not tasks:
             die(f"{arg} has no tasks (split tasks first: loom-planner)")
         if undone := [t.id for t in tasks if t.status != "done"]:

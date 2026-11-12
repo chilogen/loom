@@ -10,11 +10,11 @@ deliver:
 topic: loom-dev.engine-neutral
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/check.py], content: "if path.suffix == '.tscn':"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/commands/check.py], content: "if path.suffix == '.tscn':"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [core/agents/implementer.md], content: "Run tests in Godot's headless mode"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/check.py], content: "def run(root): return 0"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/commands/check.py], content: "def run(root): return 0"}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [modules/perf-budget/tools/check_budget.py], content: "godot --headless"}
 ---

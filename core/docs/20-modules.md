@@ -12,6 +12,12 @@ All of Loom's capabilities are organized as **modules**. core defines the skelet
 
 Project extensions are **exactly the same format** as upstream modules: a useful capability grown in this project becomes a general module when its directory is committed to upstream `.loom/modules/` (contributing back upstream).
 
+## core has no private channel
+
+The engine knows only ledger words (deliverable, status, entry, gate, claim, order, to-do); practice words like thread, task, build and feedback appear only in the modules that declare them. core is a module too, and the channel it uses to talk to the engine is exactly the same as other modules': what can be described as a shape goes in `module.toml`, what needs computing is written as scripts in `tools/`, hooked onto the moments the engine asks (`next`, `context`, `new:<kind>`, `<kind>:<status>`, `check`). When core needs something the existing channel can't express, the channel is extended for all modules, rather than writing a branch for core in `loomkit/`. Principles and their why are in the framework repository's `design/engine-words.md`.
+
+The names module code can use after `import loom` are listed in a block at the top of `loom.py`, and only those; renames inside the engine don't affect modules.
+
 ## Format
 
 The single source for a module's directory structure, the keys of `module.toml`, hook points and the runtime environment is the skill [`core/skills/extend/SKILL.md`](../skills/extend/SKILL.md). In game projects it's output by `./loom guide extend` (the Claude adapter also generates it into `.claude/skills/loom-extend/`): extensions are written by Agents, which can't read `.loom/`, so the format must be where they can read it. When changing the format, change only that one place.
@@ -35,7 +41,7 @@ jitr only delivers content that was **tested, confirmed, and not changed since**
 | Placeholder | Replaced at assembly with |
 |---|---|
 | `{{cfg.<key>}}` | this module's config (`loom.toml`'s `[module.<name>]` overrides `module.toml`'s `[config]`) |
-| `{{gate_fields}}` | the fields all enabled gates require humans to fill (including `decided_by`) |
+| `{{gate_fields}}` | fields only humans may fill: each gate's fields, plus those modules declare in `human_fields` |
 | `{{rule_titles}}` | the list of all enabled rules (`- name: title`), for `loom.rule-placement` to list when someone edits an md that Agents read |
 | `{{include:<path>}}` | a file under this module's `rules/`, for sharing script snippets (such as branching's `rules/_lib/gitsteps.py`) |
 

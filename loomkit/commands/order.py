@@ -1,0 +1,87 @@
+"""./loom order: take an order and get everything needed to start — role description, context, where you may write, model tier, the identity (token) used for posting."""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import secrets
+import sys
+import time
+
+from ..ledger.base import die
+from ..ledger.document import Doc
+from ..ledger.registry import Registry
+from ..ledger.pipeline import Pipeline
+from ..ledger.orders import active, order_file, read_order, short
+from ..ledger.claim import claim, idle_text, last_activity, stale_after
+from ..ledger.roles import pick, roles
+from .show import context_of
+
+
+def role_config(reg: Registry, role: str) -> dict:
+    """This role's config in loom.toml: both [roles.reviewer] and [roles.loom-reviewer] are accepted, the short name wins."""
+    cfg = reg.config.get("roles", {})
+    return {**cfg.get(f"loom-{short(role)}", {}), **cfg.get(short(role), {})}
+
+
+def model_of(reg: Registry, role) -> str:
+    """Model tier: model in loom.toml [roles.<role>] wins, otherwise the default declared by the role file."""
+    return str(role_config(reg, role.name).get("model") or role.model)
+
+
+def writable_of(reg: Registry, d: Doc) -> list[str]:
+    """Where it may write: the paths a module's [[writable]] declares for this kind of deliverable. Declared only, not enforced."""
+    out = []
+    for w in reg.writable:
+        if w["kind"] == d.kind:
+            vals = dict(reg.module_config(reg.available[w["module"]]), id=d.id, stem=d.path.stem)
+            out += [p.format_map(vals) for p in w.get("paths", [])]
+    return out
+
+
+def order_context(reg: Registry, d: Doc) -> str:
+    text = d.path.read_text(encoding="utf-8")
+    if ctx := context_of(reg, d):
+        text += "\n" + ctx
+    return text
+
+
+def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
+    """Issue an order (called inside a ledger transaction). Dies if it can't be taken."""
+    pl = Pipeline(reg)
+    d = pl.get(id_)
+    role = pick(roles(reg), as_, "role", "role")
+    name = short(as_)
+    old = read_order(reg, id_, name)
+    if active(old):                                   # the same order is still in someone else's hands: only a suspected interruption can be taken over
+        idle = time.time() - max(last_activity(pl, d), float(old.get("issued", 0)))
+        limit = stale_after(reg)
+        if not takeover:
+            die(f"the order handing {d.id} to {name} has already been taken (activity {idle_text(idle)} ago); add --takeover once you're sure it was interrupted")
+        if idle < limit:
+            die(f"{d.id}'s order had activity {idle_text(idle)} ago, less than {idle_text(limit)}; can't take over")
+    c = reg.kinds[d.kind].get("claim")
+    if c and d.status in (c["from"], c["to"]):         # taking an order is claiming
+        claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True))
+        d = Pipeline(reg).get(id_)
+    token = secrets.token_hex(8)
+    f = order_file(reg, id_, name)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"id": d.id, "as": name, "token": token, "issued": time.time()},
+                            ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "id": d.id, "as": name,
+        "role": f"# Role {role.name}\n\n> {role.description}\n\n{role.body.rstrip()}\n",
+        "context": order_context(reg, d),
+        "writable": writable_of(reg, d),
+        "model": model_of(reg, role),
+        "token": token,
+        "usage": "Posting: prefix every ./loom write command with LOOM_ORDER=<token> (the by of record lines and the commit identity come from this order; no need to pass them)."
+                 "If a command reports \"the order has been taken over\", stop and write nothing more. writable is the scope you should write; the deliverable itself changes only through ./loom.",
+    }
+
+
+def cmd_order(reg: Registry, a):
+    with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from claiming and hooks go to stderr
+        order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), f"{a.id} order as {short(a.as_)}")
+    print(json.dumps(order, ensure_ascii=False, indent=2))

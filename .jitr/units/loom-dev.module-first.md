@@ -3,7 +3,7 @@ title: Before adding files to the engine or core — new capabilities go into mo
 trigger:
   events: [tool]
   tools: [write]
-  paths: ['loomkit/*.py', 'core/agents/*.md', 'core/skills/**', 'core/templates/*.md', 'core/harnesses/*.py']
+  paths: ['loomkit/**/*.py', 'core/agents/*.md', 'core/skills/**', 'core/templates/*.md', 'core/harnesses/*.py']
 deliver:
   as: inject
 topic: loom-dev.module-first

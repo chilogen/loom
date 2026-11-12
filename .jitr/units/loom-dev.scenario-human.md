@@ -13,7 +13,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [scenarios/fresh-game.sh], content: "./loom check || true"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/check.py], content: "def run(): pass"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/commands/check.py], content: "def run(): pass"}
 ---
 Scenarios are acceptance criteria humans have approved, and code is accepted against them. To add or change a scenario, first explain its content to a human, and once the human agrees, write their name in the `# Approved: ` header; when a scenario fails, change the code, not the scenario to suit the code.
 

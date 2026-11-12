@@ -72,7 +72,7 @@ Template: [templates/build.md](../templates/build.md). `from` is the threads (an
 | `## Get and run` `## Includes` `## Change summary` `## Known issues` `## Playtest focus` `## Automated tests` | the integration Agent |
 | `## Playtest log` | humans jot it down, Agents organize; one `### playtester · date · setting` per session, keeping people's own words, answering the PQs one by one |
 | `## Feedback` | the playtest analysis Agent: `./loom add BUILD-xxxx fb …`; everyday problem reports are appended by `./loom report`. One per line `- FB-n [critical/major/minor] symptom (how many times, from whom)[ (at <commit>)] | suggestion: to-fix / new thread / ignore — reason` |
-| Destination at the end of each FB | **human** triage, written by command: `→ to-fix (who)` (with `, TASK-xxxx` appended after planning bundles it) / `→ THREAD-xxxx (triaged by who)` / `→ ignore: reason (who)` |
+| Destination at the end of each FB | **human** triage, written by command: `→ to-fix (who)` (with `, TASK-xxxx` appended after planning bundles it) / `→ THREAD-xxxx (who)` / `→ ignore: reason (who)` |
 | `## Playtest conclusion` | the playtest analysis Agent: overall answer to each PQ |
 
 | Rules | |

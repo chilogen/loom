@@ -1,29 +1,28 @@
 #!/usr/bin/env python3
-"""Loom — a human-AI game development framework where one thread runs through three loops (depends only on the Python 3.11+ standard library).
+"""Loom — only what is posted counts: humans inject judgment, Agents do the work, and both post through ./loom (depends only on the Python 3.11+ standard library).
+
+What the ledger is about (which deliverables, gates, roles, loops) is declared by enabled modules; below are the commands present under any practice, with module commands listed last.
 
 Deliverables
-  loom next [human|ideation|production|playtest]   who should do what next; next human --json: judgment cards waiting on a human (what to judge, basis, options)
+  loom next [who]                        who should do what next (who = human or a loop a module declares); next human --json: judgment cards waiting on a human (what to judge, basis, options)
   loom run                              the driver: dispatches orders one by one per next to the launch command (loom.toml [run] command or LOOM_RUN, {order} = the order file),
                                         Stops and lists what's left when only human work remains; it has no state of its own, doesn't live in any conversation, and anyone can run it
   loom open [--port N] [--no-browser] [--stop]     the human's entry: a local page with what waits on you at the top; clicking an option posts it (the ledger records "by hand")
   loom new <kind> "<title>" [--from ID[#entry] ...] [--slug s] [--set k=v ...]
-  loom show <ID>[#section|#entry]           the whole document + chains; #spec, #spec.ac, #AC-2 take just one block (tasks inline their thread's spec slice)
+  loom show <ID>[#section|#entry]           the whole document + what's needed to take it over + chains; #<anchor>, #<entry-id> take just one block
   loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks
-  loom add <ID> [<entry> k=v ...]        append entries (FB-n, Q-n, AC-n, tuning log…): numbering, dates and format handled by the script
-  loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from BUILD-1#FB-2 writes it back automatically
+  loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
+  loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
-  loom report "<symptom>" [--said-by <human> --suggest to-fix|"new thread"|ignore] [--build ID] [--at <commit>]
-                                        Change requests that don't come from the spec (bugs, small changes, infrastructure, problems you run into) are always recorded as feedback first
   loom history <ID> | --since <date>    timeline: ledger commits + code commits (read-only)
   loom checkpoint                       session wrap-up: list the deliverables written this time and the reconciliation list, and record a mark on the ledger
-  loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted (see ./loom next production)
+  loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
                                         After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
-  loom snag send <SNAG-ID>              hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)
   loom board [--write]
   loom check
 
-shared ledger (a separate branch holding the pipeline deliverables, see core/docs/40-branches.md)
+shared ledger (a separate branch holding the deliverables)
   loom setup                            initialize the local environment: ledger + each module's setup hook
   loom ledger init|sync|status|path
 
@@ -45,51 +44,62 @@ Creating and upgrading
 from __future__ import annotations
 
 import argparse
-import contextlib
-import fcntl
-import datetime as _dt
-import json
 import os
-import re
-import shlex
-import shutil
-import subprocess
 import sys
-import tempfile
-from dataclasses import dataclass, field
 from pathlib import Path
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover
-    sys.exit("Loom needs Python 3.11+ (it uses the standard library's tomllib)")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from loomkit.base import *  # noqa: E402,F401,F403
-from loomkit.document import *  # noqa: E402,F401,F403
-from loomkit.entries import *  # noqa: E402,F401,F403
-from loomkit.registry import *  # noqa: E402,F401,F403
-from loomkit.pipeline import *  # noqa: E402,F401,F403
-from loomkit.deliverables import *  # noqa: E402,F401,F403
-from loomkit.export import *  # noqa: E402,F401,F403
-from loomkit.check import *  # noqa: E402,F401,F403
-from loomkit.fixes import *  # noqa: E402,F401,F403
-from loomkit.session import *  # noqa: E402,F401,F403
-from loomkit.harness import cmd_role, cmd_guide  # noqa: E402
-from loomkit.orders import cmd_order, check_token  # noqa: E402
-from loomkit.judgments import cmd_next  # noqa: E402
-from loomkit.page import cmd_open  # noqa: E402
-from loomkit.run import cmd_run  # noqa: E402
-from loomkit.assembly import *  # noqa: E402,F401,F403
-from loomkit.upgrade import *  # noqa: E402,F401,F403
-from loomkit.init import *  # noqa: E402,F401,F403
+# Implementation of each built-in command: main finds it by cmd_<command-name>, all in loomkit/commands/
+from loomkit.commands.board import cmd_board  # noqa: E402,F401
+from loomkit.commands.check import cmd_check  # noqa: E402,F401
+from loomkit.commands.checkpoint import cmd_checkpoint  # noqa: E402,F401
+from loomkit.commands.claim import cmd_claim  # noqa: E402,F401
+from loomkit.commands.edit import cmd_add, cmd_resolve, cmd_set  # noqa: E402,F401
+from loomkit.commands.export import cmd_export  # noqa: E402,F401
+from loomkit.commands.history import cmd_history  # noqa: E402,F401
+from loomkit.commands.init import cmd_init, delegate_to_project  # noqa: E402,F401
+from loomkit.commands.ledger import cmd_ledger  # noqa: E402,F401
+from loomkit.commands.module_command import run_module_command  # noqa: E402
+from loomkit.commands.modules import cmd_disable, cmd_enable, cmd_hook, cmd_modules  # noqa: E402,F401
+from loomkit.commands.new import cmd_new  # noqa: E402,F401
+from loomkit.commands.next import cmd_next  # noqa: E402,F401
+from loomkit.commands.open import cmd_open  # noqa: E402,F401
+from loomkit.commands.order import cmd_order  # noqa: E402,F401
+from loomkit.commands.role import cmd_guide, cmd_role  # noqa: E402,F401
+from loomkit.commands.run import cmd_run  # noqa: E402,F401
+from loomkit.commands.setup import cmd_setup  # noqa: E402,F401
+from loomkit.commands.show import cmd_show  # noqa: E402,F401
+from loomkit.commands.sync import cmd_sync  # noqa: E402,F401
+from loomkit.commands.upgrade import cmd_upgrade  # noqa: E402,F401
+from loomkit.commands.version import cmd_version  # noqa: E402,F401
+from loomkit.ledger.base import DEFAULT_ROOT  # noqa: E402
+from loomkit.ledger.orders import check_token  # noqa: E402
+
+# The only names module code (hooks, commands, script judgments of rules) can use after `import loom` are these and project() below
+from loomkit.assembly.guard import guard_main  # noqa: E402,F401
+from loomkit.commands.new import create  # noqa: E402,F401
+from loomkit.ledger.base import die, git, is_git, today, write_gitignore_block  # noqa: E402,F401
+from loomkit.ledger.branch import actor  # noqa: E402,F401
+from loomkit.ledger.claim import idle_text, last_activity, stale_after  # noqa: E402,F401
+from loomkit.ledger.document import has_content, load_doc, parse_blocks, save_doc, strip_comments  # noqa: E402,F401
+from loomkit.ledger.entries import ID_LIKE_RE, entry_add, entry_items, entry_resolve, template_blocks  # noqa: E402,F401
+from loomkit.ledger.pipeline import Pipeline  # noqa: E402,F401
+from loomkit.ledger.registry import Registry  # noqa: E402
+from loomkit.ledger.todo import fmt, row  # noqa: E402,F401
+
+
+def project(root=None) -> Registry:
+    """Module code gets the current project: defaults to LOOM_ROOT while hooks and module commands run. Ledger writes through it check order tokens just like built-in commands."""
+    reg = Registry(Path(root or os.environ["LOOM_ROOT"]).resolve())
+    reg.ledger.before_write = lambda: check_token(reg)
+    return reg
 
 
 # ====================================================================== main
 def main(argv=None):
     delegate_to_project(sys.argv[1:] if argv is None else argv)
-    p = argparse.ArgumentParser(prog="loom", description="Loom — a three-loop human-AI game development framework",
+    p = argparse.ArgumentParser(prog="loom", description="Loom — only what is posted counts",
                                 formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     p.add_argument("--root", default=str(DEFAULT_ROOT), help="project root directory")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -116,18 +126,6 @@ def main(argv=None):
     s.add_argument("ids", nargs="*", metavar="ID")
     s.add_argument("--schema", action="store_true", help="export kinds, anchors and entry formats")
     s.add_argument("--compact", action="store_true")
-    s = sub.add_parser("snag", help="framework snags (SNAG): send hands one to upstream Loom")
-    s.add_argument("action", choices=["send"])
-    s.add_argument("id")
-    s = sub.add_parser("report", help="record a problem or change request as feedback (FB), attached to a build")
-    s.add_argument("text", metavar="symptom")
-    s.add_argument("--by", help="who found it (default: LOOM_AGENT or the git user)")
-    s.add_argument("--said-by", metavar="human", help="asked for by a human in person: triaged on the spot, destination given with --suggest")
-    s.add_argument("--suggest", help="to-fix / new thread / ignore (criteria in the command output)")
-    s.add_argument("--why", help="why this destination")
-    s.add_argument("--severity", default="minor", choices=["critical", "major", "minor"])
-    s.add_argument("--build", metavar="BUILD-ID", help="which build it was seen on (default: the latest)")
-    s.add_argument("--at", metavar="commit", help="what you saw isn't a build (running main locally, in development): record the commit")
     s = sub.add_parser("history", help="timeline (read-only)")
     s.add_argument("id", nargs="?")
     s.add_argument("--since", metavar="YYYY-MM-DD")
@@ -138,7 +136,7 @@ def main(argv=None):
     s.add_argument("name", nargs="?")
     s.add_argument("file", nargs="?", help="a file attached to the guide")
     s.add_argument("--list", action="store_true")
-    s = sub.add_parser("claim", help="claim a task")
+    s = sub.add_parser("claim", help="claim a deliverable")
     s.add_argument("id")
     s.add_argument("--as", dest="as_", required=True)
     s.add_argument("--takeover", action="store_true", help="take over a claim suspected interrupted (quiet for longer than stale_after_hours)")
@@ -149,7 +147,7 @@ def main(argv=None):
     s.add_argument("--takeover", action="store_true", help="take over an order suspected interrupted; the old token lapses with it")
     sub.add_parser("run", help="the driver: dispatch orders Agents can do one by one to the launch command, stopping when only human work is left")
     s = sub.add_parser("next", help="who should do what next")
-    s.add_argument("who", nargs="?", default="", choices=["", "human", *LOOP_NAMES])
+    s.add_argument("who", nargs="?", default="", metavar="who", help="human, or a loop a module declares; omitted = all")
     s.add_argument("--json", action="store_true", help="judgment cards waiting on a human (./loom next human --json)")
     s = sub.add_parser("open", help="open the human's entry: a local page with the judgments waiting on you at the top")
     s.add_argument("--port", type=int, default=7420, help="0 = random port")
@@ -202,8 +200,7 @@ def main(argv=None):
             sys.exit(0)
         sys.exit(run_module_command(r, rest[0], rest[1:]))
     a = p.parse_args(argv)
-    reg = Registry(Path(a.root).resolve())
-    reg.ledger.before_write = lambda: check_token(reg)
+    reg = project(a.root)
     fn = globals()[f"cmd_{a.cmd}"]
     sys.exit(fn(reg, a) or 0)
 

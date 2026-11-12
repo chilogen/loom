@@ -1,0 +1,47 @@
+"""./loom show: a deliverable, one of its blocks or entries, plus whatever the modules think its next handler needs to see."""
+from __future__ import annotations
+
+from ..ledger.base import die
+from ..ledger.document import Doc
+from ..ledger.entries import entry_items
+from ..ledger.registry import Registry
+from ..ledger.pipeline import Pipeline
+
+
+def context_of(reg: Registry, d: Doc) -> str:
+    """What someone taking over this deliverable needs to see besides the deliverable itself: modules answer at the context moment (upstream slices, the entry it was derived from…)."""
+    return "\n".join(t.rstrip() + "\n" for t in reg.ask("context", d))
+
+
+def cmd_show(reg: Registry, a):
+    reg.ledger.refresh()
+    pl = Pipeline(reg)
+    doc_id, _, part = a.id.partition("#")
+    d = pl.get(doc_id)
+    if part:
+        print(show_part(reg, d, part))
+        return
+    print(f"# {pl.rel(d.path)}\n")
+    print(d.path.read_text(encoding="utf-8"))
+    if ctx := context_of(reg, d):
+        print(ctx)
+    print("# Chains")
+    for key in ("from", "depends_on", "resolved_by"):
+        for u in d.lst(key):
+            ud = pl.docs.get(u)
+            print(f"  ↑ {key:<11} {u} [{ud.status if ud else 'missing'}] {ud.meta.get('title', '') if ud else ''}")
+    for dd in pl.downstream(d.id):
+        print(f"  ↓ {dd.kind:<11} {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
+
+
+def show_part(reg: Registry, d: Doc, part: str) -> str:
+    """ID#anchor → that block (with sub-blocks); ID#entry-id → that line."""
+    lines = d.lines
+    if b := d.block(part.lstrip("@")):
+        return "\n".join(lines[b.start:b.end]).rstrip() + "\n"
+    for e in reg.entries_of(d.kind):
+        for it in entry_items(d, e):
+            if it["fields"].get("id") == part:
+                return it["line"].strip()
+    anchors = " ".join(f"#{b.anchor}" for b in d.blocks() if b.anchor and b.level == 2)
+    die(f"{d.id} has no #{part}. Available sections: {anchors}; or an entry ID")

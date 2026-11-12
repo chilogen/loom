@@ -1,0 +1,89 @@
+"""Roles and guides: the only sources are agents/*.md (roles) and skills/<name>/ (guides) in modules, independent of any specific harness.
+
+Any harness that can run a shell and read AGENTS.md gets all the content with `./loom role <name>` and `./loom guide [name]`.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .base import die
+from .document import split_front
+
+
+@dataclass
+class Role:
+    name: str            # loom-planner: the same name in every harness
+    description: str
+    body: str            # the body with frontmatter removed
+    text: str            # original text (frontmatter name already changed to name)
+    module: str
+    model: str = "balanced"    # default model tier (frontmatter model); projects change it in loom.toml [roles.<role>]
+    interactive: bool = False  # needs live interaction with a human (frontmatter interactive): the driver doesn't dispatch it
+
+
+@dataclass
+class Flow:
+    name: str            # loom (the entry), loom-extend, loom-playtest-prep…
+    description: str
+    body: str
+    text: str
+    files: dict          # files in the guide directory other than SKILL.md: relative path → bytes
+    module: str
+
+
+def flow_name(name: str) -> str:
+    """Guides (skills) all get the loom- prefix; the entry guide named loom stays loom."""
+    return name if name == "loom" else f"loom-{name}"
+
+
+def _front(text: str) -> tuple[dict, str]:
+    fm, body = split_front(text)
+    meta = dict(re.match(r"^(\w+):\s*(.*)$", l).groups() for l in fm or [] if re.match(r"^\w+:", l))
+    return meta, body.lstrip("\n")
+
+
+LOOM_KEYS = ("model", "interactive")     # keys in role frontmatter only for ./loom: not written into each harness's generated files
+
+
+def _rename(text: str, name: str) -> str:
+    fm, body = split_front(text)
+    if fm is not None:
+        text = "---\n" + "".join(l + "\n" for l in fm if l.split(":", 1)[0].strip() not in LOOM_KEYS) + "---\n" + body
+    return re.sub(r"^name:\s*\S+", f"name: {name}", text, count=1, flags=re.M)
+
+
+def roles(reg) -> list[Role]:
+    out: dict[str, Role] = {}
+    for m in reg.enabled:
+        for p in m.agents():
+            name = f"loom-{p.stem}"
+            if name in out:
+                die(f"role name conflict: {p.stem} (module {m.name})")
+            text = p.read_text(encoding="utf-8")
+            meta, body = _front(text)
+            out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name,
+                             meta.get("model", "").strip() or "balanced", meta.get("interactive", "").strip() == "true")
+    return list(out.values())
+
+
+def flows(reg) -> list[Flow]:
+    out: dict[str, Flow] = {}
+    for m in reg.enabled:
+        for d in m.skills():
+            name = flow_name(d.name)
+            if name in out:
+                die(f"guide name conflict: {d.name} (module {m.name})")
+            text = (d / "SKILL.md").read_text(encoding="utf-8")
+            meta, body = _front(text)
+            files = {str(f.relative_to(d)): f.read_bytes() for f in sorted(d.rglob("*"))
+                     if f.is_file() and f.name != "SKILL.md"}
+            out[name] = Flow(name, meta.get("description", ""), body, _rename(text, name), files, m.name)
+    return list(out.values())
+
+
+def pick(items: list, name: str, what: str, cmd: str):
+    for x in items:
+        if name in (x.name, x.name.removeprefix("loom-")):
+            return x
+    die(f"no {what} {name!r}. Available: {'  '.join(x.name for x in items)} (./loom {cmd})")
