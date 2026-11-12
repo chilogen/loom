@@ -1,6 +1,6 @@
 ---
 id: REQ-19
-title: Judgment cards show the design text and scenario content the basis points to
+title: Humans interact with Loom on the page, not just look at a list
 status: wanted
 priority:
 about: [page, judgment, scenario]
