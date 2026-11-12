@@ -13,6 +13,7 @@ updated: 2026-11-12
 depends_on: [REQ-21]
 basis_design: 74a9c90a468dbc02
 basis_scenarios: b874638f8f1928cb
+merged: main@6dbd3f13b853
 ---
 
 # REQ-14 Push the ledger to the remote so other machines see claims
