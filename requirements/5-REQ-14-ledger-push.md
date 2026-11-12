@@ -1,7 +1,7 @@
 ---
 id: REQ-14
 title: Push the ledger to the remote so other machines see claims
-status: building
+status: done
 priority: high
 about: [ledger, claim]
 owner: developer
