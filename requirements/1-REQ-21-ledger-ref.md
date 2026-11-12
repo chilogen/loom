@@ -10,8 +10,8 @@ scenarios_by: quantuzo
 from: [REQ-18]
 created: 2026-11-12
 updated: 2026-11-12
-basis_design: 4aa979af6d6ddff1
-basis_scenarios: 3cacee82ef1d0b05
+basis_design: 3512157cdd881e08
+basis_scenarios: 3079f6462bf94bc5
 ---
 
 # REQ-21 The ledger is nobody's branch: it lives at refs/loom/ledger, is written only by ./loom, and every commit can say what it did
