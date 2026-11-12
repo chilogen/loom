@@ -12,6 +12,7 @@ created: 2026-11-12
 updated: 2026-11-12
 basis_design: 3512157cdd881e08
 basis_scenarios: 3079f6462bf94bc5
+merged: main@df2749f806f4
 ---
 
 # REQ-21 The ledger is nobody's branch: it lives at refs/loom/ledger, is written only by ./loom, and every commit can say what it did
