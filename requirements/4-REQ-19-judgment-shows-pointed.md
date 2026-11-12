@@ -20,9 +20,17 @@ updated: 2026-11-12
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-12
+
+Current state: on the `./loom open` page, the basis of the "Confirm design" and "Approve scenarios" cards is only the original text of the requirement's "Design" and "Scenarios" sections, which usually contain only pointers (a section of `design/xxx.md`, `scenarios/todo/xxx.sh`). The human can't see the design text or scenario scripts on the page, only hear paraphrases in the AI chat, violating `design/posting.md` "a judgment brought before a human is self-contained: read in one place, made in one place". REQ-18's two gates went through that way.
+
+What's wanted: the judgment card directly expands what the basis points to: the original text of the design sections it points to, and the "Scenario" and "Checks" header lines of each scenario file (with the script expandable); the content is taken from the branch the requirement is on. Without opening any file or asking an AI, the human can make both judgments on the page.
+
+Related: REQ-2 (page renders Markdown).
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-12 但是当前这些场景，审批啥的，都是看不到的，只能在AI聊天里说是吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
