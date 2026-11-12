@@ -12,7 +12,7 @@ created: 2026-11-12
 updated: 2026-11-12
 basis_design: 01f49da419145a39
 basis_scenarios: 3eddcf522fb9d70a
-depends_on: [REQ-20, REQ-21, REQ-22]
+depends_on: [REQ-20, REQ-21, REQ-22, REQ-14]
 ---
 
 # REQ-18 Clean up branch management: the ledger records only shared facts, one commit per requirement on main, changing the lock needs no commit
