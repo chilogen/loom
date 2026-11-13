@@ -48,6 +48,7 @@ Not pursued here (already settled): how many commits the ledger gets is decided 
 - 2026-11-13 好的，整理一下这两个需求，马上我们要开始实现了，现在是不是先把这两个需求的设计也做了，后面在一起写ledger (quantuzo)
 - 2026-11-13 req23选择方案A (quantuzo)
 - 2026-11-13 合理的，补充吧，然后记账，我们将在新的会话中开始落地这两个需求 (quantuzo)
+- 2026-11-13 需求23 不新增列表。只给 "Wanted, nobody on it" 加"无负责人"的筛选，删掉 "In design" 列表；在 claim-says-who.sh 里补一条断言：认领后不再出现在该列表。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
