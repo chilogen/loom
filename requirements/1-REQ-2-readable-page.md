@@ -30,6 +30,7 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-12 REQ002状态也回滚吧，分支也删掉，后面我们从头实现 (quantuzo)
 - 2026-11-13 要不要加前后端分离架构，还是当前也能通过html+css做得很漂亮 (quantuzo)
+- 2026-11-13 只做这些简单的展示吗？其实我们的loom命令可以看到非常多的内容，比如loom next啊之类的，要不要把它们一次性都做成可视化的好了？ (quantuzo)
 
 ## Open questions <!-- @questions -->
 
