@@ -1,6 +1,6 @@
 ---
 id: REQ-23
-title: Complex project maintenance has one clear, predictable Loom workflow
+title: Refining a requirement doesn't start it: claiming says who, not where
 status: wanted
 priority: high
 about: [workflow, requirement, ledger]
