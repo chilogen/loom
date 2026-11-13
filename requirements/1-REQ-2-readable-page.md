@@ -29,6 +29,7 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-12 REQ002状态也回滚吧，分支也删掉，后面我们从头实现 (quantuzo)
+- 2026-11-13 要不要加前后端分离架构，还是当前也能通过html+css做得很漂亮 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
