@@ -46,6 +46,7 @@ What's wanted:
 - 2026-11-13 好的，整理一下这两个需求，马上我们要开始实现了，现在是不是先把这两个需求的设计也做了，后面在一起写ledger (quantuzo)
 - 2026-11-13 req17这个判断AI 这轮最后的回复里提到了账本里真实存在的编号你打算怎么做，包括没有明确的目标就不写 (quantuzo)
 - 2026-11-13 合理的，补充吧，然后记账，我们将在新的会话中开始落地这两个需求 (quantuzo)
+- 2026-11-13 design confirmed, scenarios approved, go with your recommendations (quantuzo)
 
 ## Open questions <!-- @questions -->
 
