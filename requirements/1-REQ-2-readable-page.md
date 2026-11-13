@@ -40,6 +40,9 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 - 2026-11-13 首先批准需求2的几个场景。 (quantuzo)
 - 2026-11-13 或者并到需求2中一起做呢，不要新开需求了 (quantuzo)
 - 2026-11-13 确认需求2的设计和批准场景。 (quantuzo)
+- 2026-11-13 场景验证听你的可以改 (quantuzo)
+- 2026-11-13 但是页面看起来不太对，首先是每个design都有这一个字符串## Design <!-- @design --> (quantuzo)
+- 2026-11-13 另外现在是一个直列拼接的，除了designis right没有任何交互，只是一个展示而已，你能加一点交互吗，或者加入tab啥的，以及还有别的内容可以展示吗，使整个页面友好一点 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
