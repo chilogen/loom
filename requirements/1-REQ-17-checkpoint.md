@@ -20,6 +20,16 @@ updated: 2026-11-13
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-12; direction changed on 2026-11-13: don't delete checkpoint, remove its side effects
+
+Current state:
+- Every run of `./loom checkpoint` writes an empty `checkpoint` commit to the ledger, used as the boundary of "where this session starts". Rule `loom.checkpoint` reminds at the end of every turn in Loom projects, Agents comply, and the ledger gets one empty commit per turn.
+- This reminder shows up every turn and should be ignored most of the time (its text even says "ignore this if there's nothing"), so Agents learn to ignore it, and skip it too on the turn where a human's decision really was missed.
+
+What's wanted:
+- Decisions humans make in conversation must be written back into deliverables, and that stays; `./loom checkpoint` still lists the deliverables this session wrote and where each kind of decision is written back.
+- `./loom checkpoint` is read-only and writes nothing to the ledger. "This session" is computed from the `Loom-Session` already on ledger commits, not from boundary markers.
+- The wrap-up reminder appears only when there are signs something may have been missed (for example: the human spoke this turn, and this session wrote no deliverable this turn); with no signs, it doesn't appear. The exact conditions are set in the design.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
