@@ -66,6 +66,8 @@ Accepted gaps:
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/checkpoint-reads-only.sh — ./loom checkpoint writes nothing to the ledger: it lists the deliverables this session wrote (by the Loom-Session on ledger commits, not by a boundary mark), gives the same answer however often it's run, still says where each kind of decision is written back, and with no session known lists what this author wrote recently
+- scenarios/todo/reminder-when-named.sh — the end-of-turn wrap-up reminder appears only when the AI's last reply names a deliverable that exists in this project's ledger; chat, ID-shaped words that aren't deliverables here (PEP-8, RFC-9110), and IDs that don't exist get no reminder (exercised by feeding Stop events to jitr hook in a project set up with ./loom setup)
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
