@@ -360,11 +360,11 @@ class Ledger:
                 trailers.append("Loom-Env: " + json.dumps(env))
         return subject + "\n\n" + "\n".join(trailers) + "\n"
 
-    def _commit(self, parent: str, allow_empty=False) -> str:
+    def _commit(self, parent: str) -> str:
         """If the private checkout changed, commit it on parent and move the ledger (only while it is still at parent); returns the new commit, empty string if nothing changed."""
         self._git("add", "-A")
         tree = self._git("write-tree").stdout.strip()
-        if not allow_empty and parent and tree == git("rev-parse", f"{parent}^{{tree}}", cwd=self.root).stdout.strip():
+        if parent and tree == git("rev-parse", f"{parent}^{{tree}}", cwd=self.root).stdout.strip():
             return ""
         sha = subprocess.run(["git", "commit-tree", tree, *(["-p", parent] if parent else []), "-F", "-"],
                              cwd=self.root, input=self.message(), capture_output=True, text=True)
@@ -419,21 +419,6 @@ class Ledger:
                 if self._expanded() != self.head():
                     self._expand(self.head())
                 self.export()
-
-    def mark(self, event: str) -> bool:
-        """Record an empty commit on the ledger (such as the end-of-session checkpoint) as a time anchor for later queries."""
-        if not self.enabled or not self.head():
-            return False
-        with self._lock():
-            online = self._online() and self._catch_up() is not None
-            self._expand(self.head())
-            self.notes = []
-            self.note(event, what=event, rank=RANK["command"])
-            new = self._commit(self.head(), allow_empty=True)
-            if online:
-                self._push(new)
-            self.export()
-        return True
 
     def published(self) -> str:
         """The ledger's latest commit, confirmed fetchable by everyone: when pushing is on, catch up with the remote and push local first; stop if the push fails.

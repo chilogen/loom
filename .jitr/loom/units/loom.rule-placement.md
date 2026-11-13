@@ -20,7 +20,7 @@ examples:
 Placement judgment: constraints whose trigger moment can be named (which tool, which kind of path, which command, the end of a turn) are written as rules in modules' `rules/`, not restated in md; background needed only when doing one particular thing goes into that thing's deliverable (`./loom show` pulls out the block needed), not into md files read every time; only what has no nameable trigger moment and must always be known goes into md. Role definitions and skills say "how to do it right the first time", not the "don'ts" the rules below already cover. When adding or changing a rule, use `grep` to find and delete synonymous sentences in md files.
 
 Rules currently in place (generated from rule files by `./loom sync`):
-- `loom.checkpoint`: At the end of a turn, write the human's decisions back into deliverables
+- `loom.checkpoint`: After a turn about a deliverable, write the human's decisions back
 - `loom.concept-names`: Use concept names in Markdown, not letter-plus-number codes
 - `loom.conventions`: Team-wide conventions need human confirmation
 - `loom.entries-cli`: Append numbered entries with ./loom add and set destinations with resolve

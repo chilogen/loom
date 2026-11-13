@@ -76,7 +76,7 @@ def cmd_history(reg: Registry, a):
     if led.enabled and led.head():
         commits = [c for c in _commits(reg.root, *since, led.ref)
                    if (not ids or ids & set(c["ids"]))
-                   and (c.get("event") == a.event if a.event else c.get("event") != "checkpoint")
+                   and (c.get("event") == a.event if a.event else c.get("event") != "checkpoint")   # checkpoint: empty marks older engines left on the ledger; kept, not shown
                    and (not a.by or a.by in (c["who"], c.get("gate_by"), c.get("agent")))]
         rows += [_row(c, "ledger") for c in fold(commits)]
     elif a.event or a.by:

@@ -5,9 +5,9 @@ summary = "the framework development practice: one thing is one requirement (REQ
 
 # End-of-session reconciliation (./loom checkpoint): where each decision from the conversation is written back
 reconcile = """
-  The human said what they want, changed their mind, rejected a proposal      → ./loom add <REQ> said text="<their words>" by=<human>
+  The human said what they want, changed their mind, rejected a proposal      → ./loom add <REQ> said text="<their words>" text="…" by=<human> (all of one turn in one command)
   Confirmed the design / approved the scenarios                 → LOOM_GATE_BY=<human> ./loom set <REQ> design_by=<human> / scenarios_by=<human> (also write it in the # Approved: header of the scenario files)
-  Raised something new                          → ./loom new requirement "<one sentence>" --set about=<concept>
+  Raised something new                          → offer it to the human as a requirement; only when they ask: ./loom new requirement "<one sentence>" --set about=<concept>
 """
 
 [config]

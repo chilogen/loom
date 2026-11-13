@@ -18,7 +18,7 @@ Deliverables
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
   loom history <ID> | --since <date> | --event <event> | --by <person>
                                         timeline: ledger commits + code commits (read-only); filter across deliverables by event and by person; consecutive entries of the same kind folded into one line
-  loom checkpoint                       session wrap-up: list the deliverables written this time and the reconciliation list, and record a mark on the ledger
+  loom checkpoint                       session wrap-up (read-only): list the deliverables this session wrote and where each kind of decision is written back
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
                                         After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
