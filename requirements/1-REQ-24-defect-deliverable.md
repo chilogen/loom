@@ -166,4 +166,9 @@ The first instance (`outdated()` in `loomkit/ledger/gates.py` returns only the f
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/defect-posted-in-one-command.sh: whoever finds the code violating a human's judgment posts a defect in one command, even mid-order; it waits unclaimed in the to-dos, not on a human, and the order at hand is untouched
+- scenarios/todo/defect-points-at-a-judgment.sh: no pointer, no repro, a pointer to nothing, to something nobody judged or to a stale judgment is refused and nothing is posted; the refusal says it isn't a defect
+- scenarios/todo/defect-any-practice.sh: defects come with core: in a game project, pointing at a finalized thread works and at an unapproved one is refused
+- scenarios/todo/defect-fixed-guarded.sh: fixed only with a Guard section a human approved (again if it changed), a real caused_by, and all scenarios passing; the evidence is recorded by the program
+- scenarios/todo/defect-dropped-by-human.sh: only a human drops a defect; a requirement can be derived from it, and the timeline says who
 
