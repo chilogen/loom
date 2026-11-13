@@ -50,6 +50,7 @@ Not pursued here (already settled): how many commits the ledger gets is decided 
 - 2026-11-13 合理的，补充吧，然后记账，我们将在新的会话中开始落地这两个需求 (quantuzo)
 - 2026-11-13 需求23 不新增列表。只给 "Wanted, nobody on it" 加"无负责人"的筛选，删掉 "In design" 列表；在 claim-says-who.sh 里补一条断言：认领后不再出现在该列表。 (quantuzo)
 - 2026-11-13 允许。进 building 只看两个门，负责人不是门。凡是能从"状态只靠门推动、认领只写负责人"推出来的，直接按这个做，不用再问。 (quantuzo)
+- 2026-11-13 第 2 点：开 REQ-23 分支再开始写代码；第 1 点：删掉设计里那句 "Any further detail…"。然后帮我确认设计、批准场景 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
