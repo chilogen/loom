@@ -34,6 +34,7 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 - 2026-11-13 还有一个风险是之后没干一件事的修改，都需要同时改后端逻辑和前端展示对吧？ (quantuzo)
 - 2026-11-13 或者你建议等之后更稳定了再加页面，因为现在的接口结构可能还是不够稳定，甚至我们还没有拿来开发游戏，这个马上就会做了。但是后面再加页面的成本，和现在先做页面，有需求就改那个成本更高 (quantuzo)
 - 2026-11-13 合理的，就这么做吧 (quantuzo)
+- 2026-11-13 我确认设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
