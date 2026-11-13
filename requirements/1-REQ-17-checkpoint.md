@@ -6,11 +6,12 @@ priority: high
 about: [session, ledger, rule]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-13
 basis_design: 16a3bb7d1c2908fb
+basis_scenarios: 4cfeeec3fa381241
 ---
 
 # REQ-17 Remove the checkpoint wrap-up mechanism
