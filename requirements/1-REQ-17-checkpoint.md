@@ -51,6 +51,18 @@ What's wanted:
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Reading never writes the ledger, and the wrap-up reminder appears only when the turn is about a deliverable.
+
+- `./loom checkpoint` is a read. "This session" is the ledger commits whose `Loom-Session` is the current session, detected the same way writes detect it; when the harness exposes no session, it falls back to this author's last 12 hours. There is no checkpoint event any more, and the empty-commit mark goes with it.
+  Why: `Loom-Session` is already on every write, so a boundary marker records nothing that can't be computed.
+- The reminder (`loom.checkpoint`, at the end of a turn) fires only when the AI's last reply this turn names a deliverable ID that exists in this project's ledger. Two layers: a content pattern for anything shaped like an ID lets most turns through without running anything; a script then asks `./loom` whether any of those IDs exists. Chat, topics unrelated to this repository and turns touching no deliverable get no reminder.
+  Why: the jitr judge sees only the current event, not the conversation, and the last reply is the one place a turn's subject shows up. ID prefixes are declared by practices and the rule lives in core, so existence is asked of `./loom`, not hard-coded. A model judge would see the same reply and cost a call every turn.
+- What the reminder and `./loom checkpoint`'s reconciliation text ask: write the human's decisions back to the deliverables named this turn, one command per deliverable per turn. The target is only a deliverable someone named, never one guessed from the content; with no named target nothing is written; something that looks new may be offered to the human as a requirement, and is created only when the human asks. This is told, not enforced: `./loom` doesn't see the conversation, so it can't tell whether a write was wanted.
+
+Accepted gaps:
+- The human decides something but the last reply names no ID: no reminder. A reply reporting a decision on a deliverable nearly always names it.
+- The reply only cites an ID in passing: one extra reminder, nothing written. It happens only on turns about deliverables.
+- The turn already wrote back and is reminded anyway: jitr doesn't know where a turn starts, and tracking it would need state kept across events; not worth the mechanism.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
