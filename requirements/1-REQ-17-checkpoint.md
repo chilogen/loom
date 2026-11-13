@@ -4,7 +4,7 @@ title: checkpoint doesn't write empty commits to the ledger; it only reminds whe
 status: wanted
 priority: high
 about: [session, ledger, rule]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
