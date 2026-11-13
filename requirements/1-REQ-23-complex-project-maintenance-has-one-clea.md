@@ -20,18 +20,16 @@ updated: 2026-11-13
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-Raised by: quantuzo, 2026-11-13
+Raised by: quantuzo, 2026-11-13; narrowed on 2026-11-13 after checking the ledger: volume and traceability were already settled, only this coupling is left
 
 Current state:
-- Loom supports real development complexity—human judgments, scenarios, multiple Agents, claims, offline ledger synchronization, and traceability between requirements and implementation—but these internal mechanisms also appear in routine maintenance.
-- Requirement content, lifecycle, collaboration state, and Git/ledger storage are coupled: a simple edit can claim work or advance status; one human intention becomes several low-level ledger commits; correcting a mistake or understanding how the ledger points to main requires knowledge of internal refs and commit hashes.
-- Repeated large changes have added expressive power without consistently making the ordinary workflow feel clear and smooth.
+- A design can only be confirmed while the requirement is in `design`, and the only way into `design` is claiming (`claim = { from = "wanted", to = "design" }`). So refining a requirement in conversation and drafting a design for a human to confirm forces someone to claim it, and the work counts as started.
 
 What's wanted:
-- Maintaining a project through Loom has one clear, predictable path from raising and refining a requirement through starting, completing, closing, or replacing it. Routine work stays simple while genuinely complex collaboration and recovery cases remain supported when they arise.
-- Editing requirement content does not silently start work or change lifecycle state. Each meaningful user intention is applied atomically, with its effects visible and understandable; operational details do not make the human-facing history noisy.
-- The relationship among a requirement, the ledger, and its implementation on main is easy to understand and remains traceable without users having to manage Git refs or commit hashes themselves.
-- Improve the existing workflow without presuming another broad rewrite or adding mechanisms merely to cover symptoms; the design should decide the smallest coherent change that produces a smooth experience.
+- Writing a requirement's content (wanted, design, scenarios) before building neither claims it nor changes its status. A human can confirm a design and approve scenarios drafted in conversation without anyone claiming the requirement.
+- Claiming only records who is doing it.
+
+Not pursued here (already settled): how many commits the ledger gets is decided in REQ-21 (one command, one commit, folded when viewed, history never merged); mistakes are corrected by writing again, not by rolling back; the pointers between the ledger and main exist since REQ-22. When reminders appear and what gets recorded is REQ-17.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
