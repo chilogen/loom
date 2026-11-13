@@ -20,6 +20,11 @@ updated: 2026-11-13
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-13 (while splitting REQ-24 between two Agents)
+
+Current state: an order can only change hands by `--takeover`, which is refused until the claim has been quiet for `stale_after_hours`. When one Agent finishes its part of a requirement and another should continue on the same branch (a relay, not an interruption), there is no way to hand over: you wait out the quiet period or set `LOOM_STALE_AFTER_HOURS=0`, which bypasses the guard instead of saying what happened.
+
+Wanted: the holder of an order can hand it over deliberately, saying what's done and what's next; the old token lapses at once, the next Agent takes the order without waiting, and the timeline records it as a handover, not a takeover.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
