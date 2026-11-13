@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [page]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-13
+basis_design: b511da2e0dd82c01
 ---
 
 # REQ-2 The human's page should be comfortable to read
