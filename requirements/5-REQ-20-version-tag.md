@@ -52,14 +52,3 @@ Rewrites of approved ones (same names in `scenarios/todo/`, replacing the origin
 - `framework-own-engine.sh`: the lock goes from "one of its own commits" to "the latest version", and changing the lock becomes cutting a new version.
 - `engine-by-lock.sh`: a game repository's lock also records the version; new versions come from tags, not `VERSION`; added: if upstream moves a version to another commit, fetching reports an error.
 
-## Thoughts <!-- @thoughts -->
-<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-
-## Changes <!-- @changes -->
-<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
-
-## Results <!-- @results -->
-<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-
-## Left undone <!-- @left -->
-<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->

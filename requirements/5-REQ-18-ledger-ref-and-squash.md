@@ -92,14 +92,3 @@ The other principles were split into REQ-20 ("Versions are tags, the lock doesn'
 
 Rewrites of approved ones: zero-padded IDs in all scenarios (requirements, threads, tasks etc., about 30 files) changed to unpadded, only the notation changed.
 
-## Thoughts <!-- @thoughts -->
-<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-
-## Changes <!-- @changes -->
-<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
-
-## Results <!-- @results -->
-<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-
-## Left undone <!-- @left -->
-<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->

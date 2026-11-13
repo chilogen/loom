@@ -76,15 +76,3 @@ See all of `design/project.md` (related: `design/engine-words.md` "Ledger words 
 - `scenarios/priority-by-human.sh`: humans decide what goes first: an Agent can't fill priority; once a human sets it, ./loom next sorts by it and unset ones come after
 - `scenarios/find-by-concept.sh`: a deliverable states which concepts it's about; asking ./loom by concept finds the related ones; when creating, existing ones with the same concept are listed on the spot
 
-## Thoughts <!-- @thoughts -->
-<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-
-## Changes <!-- @changes -->
-<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
-
-## Results <!-- @results -->
-<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-
-## Left undone <!-- @left -->
-<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->
-

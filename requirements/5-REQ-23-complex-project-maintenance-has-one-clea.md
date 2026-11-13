@@ -79,14 +79,3 @@ Why: drafting a design in conversation is refining, not starting. While `design`
 - scenarios/todo/claim-moves-when-declared.sh — a practice whose claim names a status still moves there: claiming a weave task still takes it from todo to doing
 - scenarios/todo/requirement-to-done.sh — replaces scenarios/requirement-to-done.sh: wanted to done as before, except that starting records the owner and leaves the status "wanted", and the two gates take it from "wanted" to "building"
 
-## Thoughts <!-- @thoughts -->
-<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-
-## Changes <!-- @changes -->
-<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
-
-## Results <!-- @results -->
-<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-
-## Left undone <!-- @left -->
-<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->

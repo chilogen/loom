@@ -57,14 +57,3 @@ Rewrites of approved ones (same names in `scenarios/todo/`, replacing the origin
 - `one-task-one-commit.sh`: approach and evidence are written via `./loom add` in the task's workspace; added: the task's commit carries `Loom-Id` and `Loom-Ledger`.
 - `practice-swapped.sh`: the body is written via `./loom write`, not by editing ledger files.
 
-## Thoughts <!-- @thoughts -->
-<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-
-## Changes <!-- @changes -->
-<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
-
-## Results <!-- @results -->
-<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-
-## Left undone <!-- @left -->
-<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->
