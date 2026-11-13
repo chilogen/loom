@@ -1,16 +1,17 @@
 ---
 id: REQ-23
 title: Refining a requirement doesn't start it: claiming says who, not where
-status: design
+status: building
 priority: high
 about: [workflow, requirement, ledger]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-13
 updated: 2026-11-13
 basis_design: c4da7aee094886a9
+basis_scenarios: 454e4f8757b5b5f1
 ---
 
 # REQ-23 Complex project maintenance has one clear, predictable Loom workflow
