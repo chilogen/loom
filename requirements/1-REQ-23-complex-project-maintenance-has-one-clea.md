@@ -5,11 +5,12 @@ status: design
 priority: high
 about: [workflow, requirement, ledger]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-13
 updated: 2026-11-13
+basis_design: c4da7aee094886a9
 ---
 
 # REQ-23 Complex project maintenance has one clear, predictable Loom workflow
