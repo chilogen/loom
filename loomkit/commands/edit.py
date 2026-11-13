@@ -144,7 +144,7 @@ def _write(reg: Registry, a, text: str):
         avail = " ".join(f"{b.anchor} ({b.title})" for b in d.blocks() if b.anchor and b.level == 2)
         die(f"{d.id} has no section {a.section!r}; available: {avail}")
     lines = d.lines
-    own = lines[b.start + 1:b.own_end]
+    own = lines[b.start + 1:b.end]                   # the whole section, subsections included
     keep, in_comment = [], False                      # the explanatory comment at the start of a section (<!-- … -->)
     for l in own:
         s = l.strip()
@@ -154,7 +154,7 @@ def _write(reg: Registry, a, text: str):
             continue
         break
     new = keep + text.rstrip("\n").splitlines() + [""]
-    d.body = "".join(l + "\n" for l in lines[:b.start + 1] + new + lines[b.own_end:])
+    d.body = "".join(l + "\n" for l in lines[:b.start + 1] + new + lines[b.end:])
     reg.ledger.note("section", d.id, f"write {b.anchor}", rank=3, Section=b.anchor)
     save_doc(d, {"updated": today()})
     print(f"{d.id} @{b.anchor}  wrote {len(text.splitlines())} lines")
