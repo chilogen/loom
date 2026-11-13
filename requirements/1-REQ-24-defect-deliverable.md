@@ -6,11 +6,12 @@ priority: high
 about: [defect, gate]
 owner:
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-13
 updated: 2026-11-13
 basis_design: c1a1e76bfe354082
+basis_scenarios: 8431e400b0b2bc28
 ---
 
 # REQ-24 A defect found during work has its own deliverable
