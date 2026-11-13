@@ -53,6 +53,15 @@ Not pursued here (already settled): how many commits the ledger gets is decided 
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Each verb changes only what it names: writing changes content, claiming records who, and status moves only through a gate or an explicit status change.
+
+- Claiming no longer moves status. A requirement stays `wanted` until both gates pass, and the `design` status is removed. "Design waiting for confirmation" is computed from the Design section and `design_by`, as `./loom next human` already does. The two gates guard `wanted → building`.
+- Claiming and orders work in `wanted` and `building` and set only the owner; a takeover during building works the same way.
+- A kind's claim may leave out the status it moves to, meaning the claim only sets the owner. Practices that need claiming to move status (weave's task: claiming is starting to implement) keep it.
+- Changes `design/project.md`, "The framework development practice …": the statuses become wanted, building and done; "starting is claiming" stays, and claiming no longer moves status.
+- `scenarios/requirement-to-done.sh` asserts that starting enters `design`; that assertion changes with this requirement, and the human approves the change together with the other scenarios.
+
+Why: drafting a design in conversation is refining, not starting. While `design` can only be entered by claiming, confirming a design drafted in conversation forces a claim. Whether a design waits for confirmation can be computed, and what can be computed isn't written. Considered and dropped (chosen by quantuzo, 2026-11-13): keep `design` and also let the gates pass from `wanted` — a smaller diff, but two paths into building, and `design` would still mean "claimed" rather than anything about the design.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
