@@ -22,7 +22,7 @@ updated: 2026-11-13
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by: quantuzo, 2026-11-13 (while designing REQ-24)
 
-Current state: a kind belongs only to the module that declares it. Other modules can attach gates, hooks, inbox lines and entries to it, but can't add to its template sections, its required fields or sections per status, its claim or its merge. So when core declares a kind every practice shares (the defect in REQ-24), a practice can't add what it alone needs, such as loom-dev's "a fixed defect merges into main as one commit".
+Current state: a kind belongs only to the module that declares it. Other modules can attach gates, hooks, inbox lines and entries to it (REQ-24 makes an entry bring its own section), but they can't add free-text sections, required fields or sections per status, a claim or a merge. So when core declares a kind every practice shares (the defect in REQ-24), a practice can't add what it alone needs, such as loom-dev's "a fixed defect merges into main as one commit".
 
 Wanted: a practice can extend a kind declared by core or another module with what only it needs (sections, entry conditions, merge, claim), without copying the kind or making the declaring module know the practice.
 
