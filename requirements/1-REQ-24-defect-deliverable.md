@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [defect, gate]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-13
 updated: 2026-11-13
+basis_design: c1a1e76bfe354082
 ---
 
 # REQ-24 A defect found during work has its own deliverable
