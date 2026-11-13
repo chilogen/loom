@@ -11,7 +11,7 @@ from: []
 created: 2026-11-12
 updated: 2026-11-13
 basis_design: 51818a69a6d3bab5
-basis_scenarios: b44b7dd3bb0fa4e4
+basis_scenarios: d2284175a89e8994
 ---
 
 # REQ-2 The human's page should be comfortable to read
