@@ -40,6 +40,64 @@ Order: after REQ-2 is done (quantuzo).
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+### A defect is a core deliverable; each practice adds how it's accepted
+
+Under any practice there are times when the product doesn't do what a human already judged it should. That still holds when the practice is swapped, so it goes into core (`design/project.md` "Rules that hold on both sides exist only once"). How a fix is accepted differs: the framework uses executable scenarios, and a game is played. That part stays in each practice.
+
+Kind `defect`, prefix `FIX`, declared in core:
+- statuses `open → fixed`, and `dropped`;
+- claiming records who (owner) while open, and doesn't change the status;
+- sections "What's wrong" (`@wrong`) and "Guard" (`@guard`). Guard is what keeps it from coming back; each practice says what that is.
+
+Posting is one command, with no order and no human: `./loom new defect "<what is wrong>" --set violates=<ID> --set repro="<command → what is seen, what was expected>" [--set at="<the exact clause: design/x.md#heading, FR-3, …>"]`. Posting while holding an order for something else doesn't touch that order's claim, and whoever posts doesn't have to fix it.
+
+### The pointer is a deliverable a human has judged
+
+`violates` must be the ID of a deliverable where at least one gate of its kind has all its fields filled, and none of its approvals is stale (the basis hasn't changed since). In the framework that's a requirement with a confirmed design; in a game it's a finalized thread. The engine already knows gates, bases and digests, so this rule needs no practice word. `at` is optional and only narrows the pointer down to one clause.
+
+Otherwise creation is refused, and the refusal says: if no human judgment says what the product should do, it isn't a defect; open what your practice uses for new wants.
+
+Why: the pointer replaces the design gate, because what the product should do has already been judged and nobody judges it again. It is also the trail to the cause: the deliverable that set the expectation, or one that later changed the code around it. `git blame` can't find a line someone forgot to change. A stale approval is refused because its judgment is being redone, and there's nothing settled yet to violate.
+
+### Core's entry conditions
+
+- `open` requires `violates` and `repro`.
+- `fixed` requires `caused_by` and a non-empty Guard section. `caused_by` is the deliverable that caused it, or `unknown`; it is filled by the fixer, the one person who actually knows.
+- `dropped` requires `decided_by`, filled only by a human (it joins core's `human_fields`). Turning down a reported violation of a human's judgment is itself a judgment.
+
+If it turns out the judged thing itself is unclear, run `./loom new <the practice's want kind> "…" --from FIX-n`, then a human drops the defect.
+
+### loom-dev: a defect is fixed when its guarding scenario is approved and all scenarios pass
+
+Everything here attaches to core's kind, as modules already may:
+- the Guard section lists the scenario files that guard it, new or extended, failing without the fix;
+- gate "Approve guarding scenario" (field `scenario_by`, basis `@guard`, `open → fixed`). It can be approved while still open, and goes stale if the section changes. Scenarios stay human-approved acceptance criteria, but the human only judges "does this check what the cited requirement already says";
+- hook `defect:fixed` → the existing `tools/verify.py`, so all scenarios must pass and the evidence is recorded;
+- entries `said`, `thought`, `change`, `result` and `left` declared for defects, as for requirements;
+- an inbox line for open defects nobody is on (→ loom-developer), plus the gate in the human group. What goes first is still set only by priority;
+- text: one line in `AGENTS.base.md` (when code doesn't do what a confirmed design says, post a defect in one command, then continue what you were doing), a defect paragraph in `agents/developer.md` (write the guarding scenario first, show it to a human, fix, then `fixed`), a reconcile line, and "the requirement's or defect's" in `rules/loom-dev.scenario-human.md`.
+
+### Engine: two generic points, no defect word
+
+1. **Creating a deliverable is entering its first status.** Fields the kind's `required` lists for its first status (the template's `status:`) must come with `--set`. The `new:<kind>` hook also gets the `--set` fields (env `LOOM_SETS`, JSON). Both checks run before the file is written, because a ledger write still posts what was saved before a failure, so a refused creation must leave nothing.
+2. **An entry declared on a kind brings its own section.** If the kind's template has no block for the entry's anchor, the deliverable or its work record gets a `## <label> <!-- @<anchor> -->` section, appended the first time it's written. Modules may already declare entries on another module's kind, and without this those entries can't be written. Only entries' sections are covered here; anything else a practice wants to add to another module's kind is REQ-25.
+
+### Not in this requirement
+
+- A fixed defect merging into main as one commit, like a done requirement, needs a practice to add `merge` to core's kind: REQ-25. Until then, a fix lands the way a small fix does today.
+- The game practice turning its triaged to-fix feedback into core defects comes when game development starts, from real use.
+- The first instance (`outdated()` in `loomkit/ledger/gates.py` returns only the first stale gate) is posted as FIX-1 once this is done, and fixed through it as the first real run.
+
+### Where it lands
+
+- **core**:
+  - `module.toml`: `[[kinds]] defect` with `required = { open = ["violates", "repro"], fixed = ["caused_by"], dropped = ["decided_by"] }`, `required_sections = { fixed = ["@guard"] }`, `claim = { from = ["open"] }`; `"decided_by"` added to `human_fields`; hooks `new:defect` and `defect:fixed` → `tools/defect.py`;
+  - `templates/defect.md`;
+  - `tools/defect.py`: `new` checks `violates` is judged and `repro` is non-empty; `fixed` checks `caused_by` is an existing ID or `unknown`.
+- **engine**: `loomkit/commands/new.py` (point 1); `loomkit/ledger/entries.py` `entry_add` and `loomkit/ledger/work.py` `work_doc` (point 2); `loom.py` exposes the gate helpers that `tools/defect.py` needs.
+- **loom-dev**: `module.toml` (the gate, the hook, the entries, the inbox, the reconcile line) and the text files above, then `./loom sync`.
+- **design**: `design/project.md` "core is the ledger's module" lists defects next to snags.
+
 ### A defect is the practice's second deliverable, and it points at a judgment already made
 
 Kind `defect`, prefix `FIX`, declared in loom-dev, not core: the game practice has its own problem reports, so "does it still hold with another practice" fails. Statuses `open → fixed`, and `dropped`. Claiming records who (owner) while open, as with a requirement.
