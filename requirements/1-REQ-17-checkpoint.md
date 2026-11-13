@@ -27,6 +27,7 @@ updated: 2026-11-13
 - 2026-11-12 我的意思就是 commit fixup和rebase --autosquash一起执行 (quantuzo)
 - 2026-11-12 另外这个属于需求讨论中的点，合并到远端并且已经进入了实现的需求当然不能随便改动了，到时候得重建需求和实现 (quantuzo)
 - 2026-11-12 那你fixup提交到checkpoint需求里吧 (quantuzo)
+- 2026-11-13 这好像是两件事，你帮我重新理解一下，当时删除这个是因为没动一下ai都会忘ledger里提交一个空的commit，或者可能当时需求理解错了 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
