@@ -49,6 +49,11 @@ Why: the HTML assembled in Python mixes presentation into the engine and can onl
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/page-offline.sh — `./loom open` serves the page and every file it references from the engine itself; nothing is loaded from the network
+- scenarios/todo/page-data-is-cli-data.sh — what the page server returns is what the commands show, in a project of another practice (weave): cards = `next human --json`, a deliverable = `export <ID>`, schema = `export --schema`, the board has the same deliverables and statuses as `./loom board` (whose text is unchanged); an unknown ID gets 404 with a reason
+- scenarios/todo/page-knows-engine-words-only.sh — the page's own files name no kind, prefix or gate name of any practice; practice words reach the page only as data
+- scenarios/by-hand.sh (unchanged) — judging by hand on the page still posts and is recorded as by hand
+- Not covered by a script: whether the page reads comfortably. A human looks at it before done.
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
