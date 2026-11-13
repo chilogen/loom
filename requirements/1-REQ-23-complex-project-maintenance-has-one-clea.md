@@ -1,10 +1,10 @@
 ---
 id: REQ-23
 title: Refining a requirement doesn't start it: claiming says who, not where
-status: wanted
+status: design
 priority: high
 about: [workflow, requirement, ledger]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
