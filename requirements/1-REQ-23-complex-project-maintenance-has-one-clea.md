@@ -2,7 +2,7 @@
 id: REQ-23
 title: Complex project maintenance has one clear, predictable Loom workflow
 status: wanted
-priority:
+priority: high
 about: [workflow, requirement, ledger]
 owner:
 design_by:
