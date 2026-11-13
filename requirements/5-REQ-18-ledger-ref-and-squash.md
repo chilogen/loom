@@ -87,10 +87,10 @@ The other principles were split into REQ-20 ("Versions are tags, the lock doesn'
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 `scenarios/todo/`:
-- `ledger-migrate.sh`: migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names; ledger commit messages have no Chinese characters.
-- `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; the padded `REQ-1` isn't accepted, with no compatibility kept.
+- `ledger-migrate.sh` (deleted together with the migration command after the migration, per quantuzo's decision: there's only one place developing, and nowhere else needs migrating): migrating an old-style ledger: moved to `refs/loom/ledger`, with the old branch, worktree and `refs/original` gone; after replay there are no "manual edit" commits or commits changing only work records, the author, time and provenance of judgments are intact, and `Loom-Id` and `Loom-Event` are added; thoughts and changes move to the requirement's branch; zero-padding is dropped from IDs, leaving one form in the ledger, main commit titles and in-progress branch names; ledger commit messages have no Chinese characters.
+- `id-no-padding.sh`: a new requirement is called `REQ-1`, likewise in ledger file names and commit messages; the form padded to four digits isn't accepted, with no compatibility kept.
 
-Rewrites of approved ones: zero-padded IDs in all scenarios (`REQ-1`, `THREAD-0002`, `TASK-0001` etc., about 30 files) changed to unpadded, only the notation changed.
+Rewrites of approved ones: zero-padded IDs in all scenarios (requirements, threads, tasks etc., about 30 files) changed to unpadded, only the notation changed.
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
