@@ -41,6 +41,13 @@ Not pursued here (already settled): how many commits the ledger gets is decided 
 - 2026-11-13 现在这个账本和需求是怎么和main里的实现关联起来的我一直没有弄明白，压缩后commit hash变化不会导致跟踪丢失吗 (quantuzo)
 - 2026-11-13 但是中间的ledger是不是就丢了，还是中间的ledger不需要记 (quantuzo)
 - 2026-11-13 帮我记录一个新的需求高优 (quantuzo)
+- 2026-11-13 这个需求纠结的问题是什么呢？就是ledger记太多了是吗？而且不好回滚。是不是先要回到，是不是真的记多了以及是不是需要回滚 (quantuzo)
+- 2026-11-13 我记得之前有讨论过压缩ledger提交，好像说没必要，多就多 (quantuzo)
+- 2026-11-13 2好像也没必要做了 (quantuzo)
+- 2026-11-13 或者需求23适合跟需求17合并吗 (quantuzo)
+- 2026-11-13 好的，整理一下这两个需求，马上我们要开始实现了，现在是不是先把这两个需求的设计也做了，后面在一起写ledger (quantuzo)
+- 2026-11-13 req23选择方案A (quantuzo)
+- 2026-11-13 合理的，补充吧，然后记账，我们将在新的会话中开始落地这两个需求 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
