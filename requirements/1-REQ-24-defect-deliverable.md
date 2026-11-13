@@ -4,7 +4,7 @@ title: A defect found during work has its own deliverable
 status: wanted
 priority: high
 about: [defect, gate]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: []
