@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [session, ledger, rule]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-13
+basis_design: 16a3bb7d1c2908fb
 ---
 
 # REQ-17 Remove the checkpoint wrap-up mechanism
