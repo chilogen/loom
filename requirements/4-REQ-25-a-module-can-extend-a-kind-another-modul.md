@@ -28,6 +28,7 @@ Wanted: a practice can extend a kind declared by core or another module with wha
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-13 为什么是留待处理，而不是直接记一个需求 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
