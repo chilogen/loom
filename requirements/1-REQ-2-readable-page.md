@@ -38,6 +38,7 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 - 2026-11-13 合理的，就这么做吧 (quantuzo)
 - 2026-11-13 我确认设计 (quantuzo)
 - 2026-11-13 首先批准需求2的几个场景。 (quantuzo)
+- 2026-11-13 或者并到需求2中一起做呢，不要新开需求了 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
