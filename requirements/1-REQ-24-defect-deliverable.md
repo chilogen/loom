@@ -2,7 +2,7 @@
 id: REQ-24
 title: A defect found during work has its own deliverable
 status: wanted
-priority:
+priority: high
 about: []
 owner:
 design_by:
