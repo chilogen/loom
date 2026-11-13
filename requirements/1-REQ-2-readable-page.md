@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: []
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-13
 ---
 
 # REQ-2 The human's page should be comfortable to read
@@ -34,6 +34,18 @@ Suggested direction: the backend only serves JSON (`GET /judgments` already exis
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+The page becomes a thin client: the server answers with data, the page draws it. Data has one source: the function a command already prints from, also served as JSON.
+
+- **Server.** `./loom open` stays one stateless process on 127.0.0.1 that re-reads the ledger on every request. `GET /` the page; `GET /page/<file>` its static files, shipped in the engine; `GET /judgments` (= `./loom next human --json`); `GET /board`; `GET /doc/<ID>` (= `./loom export <ID>`); `GET /schema` (= `./loom export --schema`); `POST /judge` unchanged. An unknown ID gets 404 with `{"error": …}`.
+- **One source for data.** `board` gets a data function: every kind with its statuses and counts, every deliverable with id, kind, status, title, owner, priority. `./loom board` prints from it with unchanged text; the page server returns it as JSON. Judgment cards and export are already data functions.
+- **Static front end.** Hand-written `index.html`, one stylesheet, one script, in the engine. No framework, no build step, nothing loaded from the network. Hash routes: home, board, one deliverable.
+- **The page knows engine words only**: deliverable, kind, status, gate, judgment card, block, entry. Kind names, prefixes, statuses, section titles and gate names all arrive as data; the page's files name no practice (no REQ, requirement, THREAD). A kind or section added by any module shows with no page change. Text matching a known prefix + number links to that deliverable.
+- **Markdown** renders in the browser through a small hand-written renderer for the subset the ledger uses: headings, paragraphs, nested lists with checkboxes, emphasis, inline code, fenced code, links, tables, blockquotes. HTML comments are hidden, everything is escaped, anything else shows as plain text.
+- **Views.** Home: judgment cards with the basis rendered and the ID linking to its page, then the rest waiting on a human. Board: per kind, active deliverables grouped by status, terminal ones collapsed. Deliverable: header (id, title, status, meta), linked deliverables, sections rendered in order.
+- **Look.** One stylesheet with color, type and spacing tokens; light and dark; readable line length; works at phone width.
+- **Not in this requirement:** new write actions on the page, opening the files a basis points to (`design/*.md`, scenario scripts), history and project views. Those wait for REQ-19 and what building the game shows humans actually look at.
+
+Why: the HTML assembled in Python mixes presentation into the engine and can only be tested by parsing HTML; data endpoints can be asserted against the commands, so the page and the CLI can't drift. Page code is generic because practices are pluggable: the page can't know what a project's kinds are. Considered and dropped: a frontend framework with a build step (breaks "fetch the engine and it runs"); a vendored third-party Markdown library (third-party code in the engine for a narrow subset; revisit if the subset proves too small); every read-only command as a view now (guessing needs before the game project shows what humans look at; chosen by quantuzo, 2026-11-13).
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
