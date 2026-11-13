@@ -63,6 +63,7 @@ Why: the HTML assembled in Python mixes presentation into the engine and can onl
 - scenarios/todo/page-offline.sh — `./loom open` serves the page and every file it references from the engine itself; nothing is loaded from the network
 - scenarios/todo/page-data-is-cli-data.sh — what the page server returns is what the commands show, in a project of another practice (weave): cards = `next human --json`, a deliverable = `export <ID>`, schema = `export --schema`, the board has the same deliverables and statuses as `./loom board` (whose text is unchanged); an unknown ID gets 404 with a reason
 - scenarios/todo/page-knows-engine-words-only.sh — the page's own files name no kind, prefix or gate name of any practice; practice words reach the page only as data
+- scenarios/todo/page-work-record.sh — a new deliverable's ledger copy has no work-record sections; an entry added to the work record stays out of the ledger and shows in `./loom export`
 - scenarios/by-hand.sh (unchanged) — judging by hand on the page still posts and is recorded as by hand
 - Not covered by a script: whether the page reads comfortably. A human looks at it before done.
 
