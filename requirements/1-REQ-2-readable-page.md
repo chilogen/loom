@@ -4,7 +4,7 @@ title: The human's page should be comfortable to read
 status: wanted
 priority: high
 about: [page]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: []
