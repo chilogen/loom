@@ -27,7 +27,7 @@ The following capabilities are provided by enabled modules and project extension
 - Roles (`./loom role <name>`): `loom-developer`
 - Guides (`./loom guide <name>`): `loom`
 - Rules: 13, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
-- **Confirm design** (human gate): requirement `design → building` — Is this design right?
-- **Approve scenarios** (human gate): requirement `design → building` — Accept against these scenarios — right?
+- **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
+- **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
 - Hook `requirement:done`: all scenarios pass
 - Hook `release`: all scenarios pass

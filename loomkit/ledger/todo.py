@@ -61,7 +61,8 @@ def next_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
         if i["who"] == who and i["kind"] in reg.kinds:
             extra = i.get("show", "")
             groups.append(Todo(i["title"], [row(d, str(d.meta.get(extra, "")) if extra else "")
-                                            for d in pl.of(i["kind"], *i.get("statuses", []))], i.get("role", "")))
+                                            for d in pl.of(i["kind"], *i.get("statuses", []))
+                                            if not (i.get("unclaimed") and d.meta.get("owner"))], i.get("role", "")))
     groups += asked_groups(reg, pl, who)
     if who == "human":
         qs = [(d.id, f"  {d.id:<13} {q}") for d in pl.docs.values()

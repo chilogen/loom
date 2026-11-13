@@ -34,9 +34,9 @@ Why: which engine version posted is a fact and belongs in git; the engine's cont
 
 The framework development practice restated in ledger words, bringing no new concepts:
 
-- Requirements are deliverables declared by this practice. Wanted, in design, building and done are its statuses.
-- A human confirming the design and approving the scenarios are two gates, with the original text of the design draft and scenarios as the basis; a judgment only holds for the version seen at the time, and if the draft changes it must be confirmed again.
-- Starting is claiming. The claim is in the ledger, and all branches see the same copy.
+- Requirements are deliverables declared by this practice. Wanted, building and done are its statuses.
+- A human confirming the design and approving the scenarios are two gates guarding wanted → building, with the original text of the design draft and scenarios as the basis; a judgment only holds for the version seen at the time, and if the draft changes it must be confirmed again. Entering building checks only the two gates; who is on it isn't a gate.
+- Starting is claiming. The claim is in the ledger, and all branches see the same copy. Claiming only records who, in wanted or building; it doesn't move status. Writing a requirement's content before building (wanted, design, scenarios) is refining, not starting: it neither claims it nor changes its status, so a human can confirm a design drafted in conversation without anyone claiming it. "Design waiting for confirmation" is computed from the Design section and the gate, not written as a status.
 - The human's said words, thoughts, changes and results are this deliverable's content; the ledger gives the timeline.
 - What to do next is answered by `./loom next`.
 

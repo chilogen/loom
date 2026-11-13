@@ -24,9 +24,9 @@ prefix = "REQ"
 dir = "requirements"
 template = "templates/requirement.md"
 loop = "dev"
-statuses = ["wanted", "design", "building", "done", "dropped"]
+statuses = ["wanted", "building", "done", "dropped"]
 terminal = ["done", "dropped"]
-claim = { from = "wanted", to = "design", log = "thought" }     # starting is claiming
+claim = { from = ["wanted", "building"], log = "thought" }     # starting is claiming; claiming only records who (owner), status moves only through the gates
 merge = { at = "done", into = "main" }      # when done, the requirement's branch is squashed into one commit with pointers on main, and the branch is deleted (design/two-histories.md)
 no_open_questions = ["building", "done"]
 required_sections = { building = ["@design", "@scenarios"] }
@@ -82,13 +82,13 @@ line = "- [ ] {id} {text}"
 routed = true                  # the destination is another requirement: ./loom new requirement "…" --from <REQ>#L-n writes it back automatically
 
 # ------------------------------------------------------------------ human gates
-# The two gates guard the same status transition (in design → building): the human confirms them one by one; only with both can it go to building.
+# The two gates guard the same status transition (wanted → building): the human confirms them one by one, whether or not anyone has claimed it; only with both can it go to building.
 # A judgment only holds for the section as seen at the time; if it changes, it must be confirmed again.
 [[gates]]
 id = "design"
 name = "Confirm design"
 kind = "requirement"
-from = "design"
+from = "wanted"
 to = ["building"]
 after = ["done"]
 fields = ["design_by"]
@@ -102,7 +102,7 @@ options = [
 id = "scenarios"
 name = "Approve scenarios"
 kind = "requirement"
-from = "design"
+from = "wanted"
 to = ["building"]
 after = ["done"]
 fields = ["scenarios_by"]
@@ -118,13 +118,8 @@ who = "dev"
 title = "Wanted, nobody on it: take one (taking an order is claiming) → loom-developer"
 kind = "requirement"
 statuses = ["wanted"]
+unclaimed = true
 role = "developer"
-
-[[inbox]]
-who = "dev"
-title = "In design: write the design and scenarios for a human to confirm and approve; once both are in place, ./loom set <ID> status=building"
-kind = "requirement"
-statuses = ["design"]
 
 [[inbox]]
 who = "dev"

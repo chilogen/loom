@@ -5,7 +5,7 @@ model: strong
 ---
 What you've got is a requirement (`REQ-`). It contains what the human wants, the human's own words, and the design sections it points to; nothing else needs reading first.
 
-1. **In design**: if there's no design yet, write it into the requirement's "Design" section (a long one goes into a file in `design/`, with this section pointing to its sections), and stop to show a human. Once the human confirms, turn the design into scenarios: write them into `scenarios/todo/`, each scenario one behavior a human can understand, list them in the requirement's "Scenarios" section, and stop again for a human to approve. Don't implement before the human confirms and approves.
+1. **Before building** (still `wanted`): if there's no design yet, write it into the requirement's "Design" section (a long one goes into a file in `design/`, with this section pointing to its sections), and stop to show a human. Once the human confirms, turn the design into scenarios: write them into `scenarios/todo/`, each scenario one behavior a human can understand, list them in the requirement's "Scenarios" section, and stop again for a human to approve. Don't implement before the human confirms and approves.
 2. **Building**: once both are in place, `./loom set <ID> status=building`. Change the engine, core and modules, accepting against the scenarios: `scenarios/run` passes in full; implemented scenarios move from `scenarios/todo/` to `scenarios/`. When scenarios fail, change the code, not the scenarios.
 3. **Done**: `./loom set <ID> status=done`. It runs all scenarios once, and only gets there if they pass; what's left undone or undecided must be resolved first, or given a destination — another requirement.
 

@@ -1,6 +1,7 @@
 """Claims: ./loom claim, and whether a claim is still alive (how long it may go quiet before it's suspected interrupted).
 
-Which kinds of deliverable can be claimed, and from which status to which, is declared by the kind: claim = { from, to, log }.
+Which kinds of deliverable can be claimed is declared by the kind: claim = { from, to, log }. from is the status (or list of statuses) it can be
+claimed in; to, if given, is the status claiming moves it to (claiming is starting); without to, claiming only records who (the owner).
 """
 from __future__ import annotations
 
@@ -51,6 +52,17 @@ def idle_text(seconds: float) -> str:
     return f"{m} min" if m < 120 else f"{m // 60} h"
 
 
+def claimable(c: dict) -> list[str]:
+    """The statuses a deliverable can be claimed in: from (one or a list), plus to if claiming moves it there (a takeover happens there)."""
+    f = c.get("from") or []
+    return [*([f] if isinstance(f, str) else f), *([c["to"]] if c.get("to") else [])]
+
+
+def claimed(c: dict, d: Doc) -> bool:
+    """Someone is on it: it has an owner, and if claiming moves status, it is in that status (an owner left over in from doesn't count)."""
+    return bool(d.meta.get("owner")) and (d.status == c["to"] if c.get("to") else d.status in claimable(c))
+
+
 def claim(reg: Registry, a):
     pl = Pipeline(reg)
     d = pl.get(a.id)
@@ -66,7 +78,7 @@ def claim(reg: Registry, a):
     # The claimant is whoever took the order: a session not holding that order counts as someone else even under the same name (checked when the order was taken, not again)
     ordered = active(theirs) and theirs.get("token") != token and not getattr(a, "by_order", False)
     took = ""
-    if d.status == c["to"] and owner and (owner != a.as_ or ordered) and not a.force:
+    if claimed(c, d) and (owner != a.as_ or ordered) and not a.force:
         idle, limit = time.time() - last_activity(pl, d), stale_after(reg)
         if not a.takeover:
             die(f"{d.id} is already claimed by {owner} (activity {idle_text(idle)} ago)")
@@ -75,12 +87,12 @@ def claim(reg: Registry, a):
         took = f"took over from {owner} (quiet for {idle_text(idle)})"
         if ordered:                               # the claim was taken over, so the predecessor's order is void: the old token can no longer post
             order_file(reg, d.id, owner).unlink()
-    if d.status not in (c["from"], c["to"]) and not a.force:
+    if d.status not in claimable(c) and not a.force:
         die(f"{d.id} has status {d.status}; it can't be claimed")
     pending = pl.pending_deps(d)
     if pending and not a.force:
         die(f"{d.id}: dependencies unfinished: {', '.join(pending)}")
-    pl.transition(d, {"status": c["to"], "owner": a.as_})
+    pl.transition(d, {"owner": a.as_, **({"status": c["to"]} if c.get("to") else {})})
     if took and c.get("log"):                     # a takeover is logged in the kind of entry the kind declares
         record(reg, d, c["log"], {"by": a.as_, "text": took})
     print(f"{d.id} claimed by {a.as_}" + (f": {took}" if took else ""))

@@ -55,7 +55,7 @@ enums = { size = ["s", "m", "l"] }
 required = { review = ["files"] }             # fields required to enter the status
 required_sections = { review = ["@spec"] }    # blocks (anchors) that must have content to enter the status
 no_open_questions = ["review"]
-claim = { from = "draft", to = "review", log = "note" }   # optional: claimable (./loom claim, taking an order). Claimed from from to to; log is the entry name logged when taken over (optional)
+claim = { from = "draft", to = "review", log = "note" }   # optional: claimable (./loom claim, taking an order). from: the status (or list) it can be claimed in; to (optional): the status claiming moves it to — leave it out and claiming only records who (owner); log: the entry name logged when taken over (optional)
 done = "approved"             # optional, default "done": those depending on it (depends_on) wait for it to enter this status
 parts = "task"                # optional: which kind of deliverable composes it (those with it in from). Timelines and {{from.list}} include them
 merge = { at = "done", into = "main" }   # optional: on entering at, the executor's branch is squashed into one commit on into with pointers (Loom-Id/Loom-Ledger/Loom-Session), the branch is deleted, and the ledger records it
@@ -93,6 +93,7 @@ title = "Levels to make → loom-level-builder"
 kind = "level"
 statuses = ["draft"]
 show = ""                     # optional: fields shown after the entry
+unclaimed = false             # optional: true lists only those nobody has claimed (no owner)
 role = "level-builder"        # optional: which role it goes to (./loom run dispatches orders by it); the → loom-… in the title is for humans
 
 [[writable]]                  # optional: the scope an order for this kind of deliverable should write (written into the order's writable; declared only, not enforced)

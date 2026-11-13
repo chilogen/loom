@@ -32,7 +32,7 @@ An engine version is an annotated tag in this repository named with the version 
 
 The framework repository is a Loom project using the "framework development" practice (design in `design/project.md`). There's only the one ledger in the engine, and it differs from game repositories only in practice.
 
-- One thing is one requirement (`REQ-`), in the ledger: wanted → in design → building → done. `./loom next` answers what to do next; priority is set by humans.
+- One thing is one requirement (`REQ-`), in the ledger: wanted → building → done (two human gates in between). `./loom next` answers what to do next; priority is set by humans.
 - Humans step in at only two places: confirming the design and approving the scenarios. A judgment only holds for the content seen at the time; if it changes, it must be confirmed again.
 - It can reach done only when all scenarios pass; what's left undone or undecided must be resolved first, or given a destination — another requirement.
 - `./loom` runs the version the lock points to, regardless of the source being edited in the workspace: if the engine breaks, development continues as usual. Scenarios accept the workspace source; this repository's lock says "use the latest version": after all scenarios pass and the generated files are assembled by this version and committed, `./loom upgrade` cuts a new version on that commit, and only then is the new one used.

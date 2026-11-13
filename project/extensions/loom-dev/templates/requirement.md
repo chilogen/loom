@@ -15,7 +15,7 @@ updated: {{date}}
 # {{id}} {{title}}
 
 <!-- One requirement = the full record of one thing from wanted to done.
-     wanted → design (in design) ⟨Confirm design⟩⟨Approve scenarios⟩ → building → done; dropped.
+     wanted ⟨Confirm design⟩⟨Approve scenarios⟩ → building → done; dropped. Claiming only records who (owner), in wanted or building.
      priority (what goes first) is set only by humans; about lists which concepts it's about, using words already in the design and deliverables. -->
 
 ## Wanted <!-- @want -->

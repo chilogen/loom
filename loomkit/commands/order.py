@@ -13,7 +13,7 @@ from ..ledger.document import Doc
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 from ..ledger.orders import active, order_file, read_order, short
-from ..ledger.claim import claim, idle_text, last_activity, stale_after
+from ..ledger.claim import claim, claimable, idle_text, last_activity, stale_after
 from ..ledger.roles import pick, roles
 from .show import context_of
 
@@ -61,7 +61,7 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
         if idle < limit:
             die(f"{d.id}'s order had activity {idle_text(idle)} ago, less than {idle_text(limit)}; can't take over")
     c = reg.kinds[d.kind].get("claim")
-    if c and d.status in (c["from"], c["to"]):         # taking an order is claiming
+    if c and d.status in claimable(c):                # taking an order is claiming
         claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True))
         d = Pipeline(reg).get(id_)
     f = order_file(reg, id_, name)
