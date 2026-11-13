@@ -6,11 +6,12 @@ priority: high
 about: [page]
 owner:
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-13
 basis_design: b511da2e0dd82c01
+basis_scenarios: b44b7dd3bb0fa4e4
 ---
 
 # REQ-2 The human's page should be comfortable to read
