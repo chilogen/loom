@@ -20,6 +20,15 @@ updated: 2026-11-13
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-13
+
+Current state: the framework practice has only requirements (REQ). A defect found while doing something else, where the code doesn't do what a confirmed design or approved scenario already says, has nowhere to be posted, so it lives only in the conversation and is lost when the session ends. Its options today don't fit: fix it on the spot (no trace in the ledger, and a new guarding scenario still needs human approval anyway), open a REQ (two human gates to re-judge something already judged), or a SNAG (meant for a project stuck on the engine, handed upstream).
+
+Wanted: a defect can be posted in one command, from any role and any session, without stopping for a human. It names the design section or scenario it violates and how to reproduce it; that pointer is what makes a design gate unnecessary, and it is also how to find which requirement caused it, since `git blame` can't find what a requirement forgot to change. If the design itself is unclear, it isn't a defect: it goes back to a requirement.
+
+First instance: `outdated()` in `loomkit/ledger/gates.py` returns only the first gate whose basis changed. When a requirement's design and scenarios both change after approval, `./loom next human` shows only "Confirm design"; "Approve scenarios" appears only after the design is confirmed again. It violates the gate declarations in `project/extensions/loom-dev/module.toml` ("if the scenarios change later, this card shows up again"). Found 2026-11-13 while revising REQ-2. Its cause is an omission: `return g` was written when a transition had one gate, and REQ-1 added the second gate without changing it.
+
+Order: after REQ-2 is done (quantuzo).
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
