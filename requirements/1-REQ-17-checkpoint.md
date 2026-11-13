@@ -29,7 +29,8 @@ Current state:
 What's wanted:
 - Decisions humans make in conversation must be written back into deliverables, and that stays; `./loom checkpoint` still lists the deliverables this session wrote and where each kind of decision is written back.
 - `./loom checkpoint` is read-only and writes nothing to the ledger. "This session" is computed from the `Loom-Session` already on ledger commits, not from boundary markers.
-- The wrap-up reminder appears only when there are signs something may have been missed (for example: the human spoke this turn, and this session wrote no deliverable this turn); with no signs, it doesn't appear. The exact conditions are set in the design.
+- The wrap-up reminder appears only when there are signs something may have been missed; with no signs, it doesn't appear. The exact conditions are set in the design.
+- Nothing is written without a named target: the human's words go to the deliverable the turn is about, all of one turn's words in one command (`add <ID> said text=… text=…`). A turn that names no deliverable records nothing, and no deliverable is created just to hold words; a new one only when the human asks for it.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
