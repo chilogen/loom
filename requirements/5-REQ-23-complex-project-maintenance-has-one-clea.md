@@ -12,6 +12,7 @@ created: 2026-11-13
 updated: 2026-11-13
 basis_design: c4da7aee094886a9
 basis_scenarios: 454e4f8757b5b5f1
+merged: main@e92ca8fe7d3d
 ---
 
 # REQ-23 Complex project maintenance has one clear, predictable Loom workflow
