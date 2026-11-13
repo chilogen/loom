@@ -69,7 +69,7 @@ Why: drafting a design in conversation is refining, not starting. While `design`
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-- scenarios/todo/refine-without-claiming.sh — a requirement refined in conversation (wanted, design and scenarios written, design confirmed, scenarios approved) stays "wanted" with nobody on it; taking it afterwards records who and building can start right away
+- scenarios/todo/refine-without-claiming.sh — a requirement refined in conversation (wanted, design and scenarios written, design confirmed, scenarios approved) stays "wanted" with nobody on it; with both gates passed it enters building unclaimed, and taking it then records only who
 - scenarios/todo/claim-says-who.sh — claiming a requirement only records who is on it, in "wanted" or "building": the status doesn't change, it leaves the "Wanted, nobody on it" to-do list, nobody else can claim it while the claimant is active, and a takeover after the claimant goes quiet changes only the owner
 - scenarios/todo/claim-moves-when-declared.sh — a practice whose claim names a status still moves there: claiming a weave task still takes it from todo to doing
 - scenarios/todo/requirement-to-done.sh — replaces scenarios/requirement-to-done.sh: wanted to done as before, except that starting records the owner and leaves the status "wanted", and the two gates take it from "wanted" to "building"
