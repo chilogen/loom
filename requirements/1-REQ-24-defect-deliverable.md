@@ -3,7 +3,7 @@ id: REQ-24
 title: A defect found during work has its own deliverable
 status: wanted
 priority: high
-about: []
+about: [defect, gate]
 owner:
 design_by:
 scenarios_by:
