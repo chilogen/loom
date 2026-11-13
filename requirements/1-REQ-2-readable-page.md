@@ -10,7 +10,7 @@ scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-13
-basis_design: b511da2e0dd82c01
+basis_design: 51818a69a6d3bab5
 basis_scenarios: b44b7dd3bb0fa4e4
 ---
 
