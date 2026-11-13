@@ -32,6 +32,7 @@ Order: after REQ-2 is done (quantuzo).
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-13 或者你建议等之后更稳定了再加页面 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
