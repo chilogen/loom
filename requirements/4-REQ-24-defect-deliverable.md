@@ -32,7 +32,9 @@ Order: after REQ-2 is done (quantuzo).
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
-- 2026-11-13 或者你建议等之后更稳定了再加页面 (quantuzo)
+- 2026-11-13 不需要改吧，我记得，以后再说，反正也没有什么影响。这个现象是不是暴露出了另一个问题，我们只有REQ，没有FIX (quantuzo)
+- 2026-11-13 但是问题是，之后需求多了，能找出来是那个需求造成的bug吗 (quantuzo)
+- 2026-11-13 可以记一个FIX需求的需求吧哈哈，优先级也是高，等我们吧需求2实现完成后就做这个 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
