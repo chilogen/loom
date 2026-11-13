@@ -60,6 +60,7 @@ Each verb changes only what it names: writing changes content, claiming records 
 - Claiming no longer moves status. A requirement stays `wanted` until both gates pass, and the `design` status is removed. "Design waiting for confirmation" is computed from the Design section and `design_by`, as `./loom next human` already does. The two gates guard `wanted → building`.
 - Claiming and orders work in `wanted` and `building` and set only the owner; a takeover during building works the same way.
 - To-dos: no new list. "Wanted, nobody on it" shows only wanted requirements with no owner, so a claimed one leaves it; the "In design" list is removed (chosen by quantuzo, 2026-11-13).
+- Entering building checks only the two gates; the owner is not a gate, so a requirement nobody has claimed may enter building (chosen by quantuzo, 2026-11-13). Any further detail that follows from "status moves only through gates, claiming writes only the owner" is decided by that principle without asking again.
 - A kind's claim may leave out the status it moves to, meaning the claim only sets the owner. Practices that need claiming to move status (weave's task: claiming is starting to implement) keep it.
 - Changes `design/project.md`, "The framework development practice …": the statuses become wanted, building and done; "starting is claiming" stays, and claiming no longer moves status.
 - `scenarios/requirement-to-done.sh` asserts that starting enters `design`; that assertion changes with this requirement, and the human approves the change together with the other scenarios.
