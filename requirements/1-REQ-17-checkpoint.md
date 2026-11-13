@@ -1,7 +1,7 @@
 ---
 id: REQ-17
 title: checkpoint doesn't write empty commits to the ledger; it only reminds when something may have been missed
-status: wanted
+status: building
 priority: high
 about: [session, ledger, rule]
 owner: developer
