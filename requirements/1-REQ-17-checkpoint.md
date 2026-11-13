@@ -1,15 +1,15 @@
 ---
 id: REQ-17
-title: Remove the checkpoint wrap-up mechanism
+title: checkpoint doesn't write empty commits to the ledger; it only reminds when something may have been missed
 status: wanted
-priority: mid
-about: [session, ledger]
+priority: high
+about: [session, ledger, rule]
 owner:
 design_by:
 scenarios_by:
 from: []
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-13
 ---
 
 # REQ-17 Remove the checkpoint wrap-up mechanism
