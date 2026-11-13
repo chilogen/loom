@@ -9,7 +9,7 @@ design_by: quantuzo
 scenarios_by: quantuzo
 from: []
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-13
 basis_design: b0952ef4e3af117d
 basis_scenarios: 4999f8af5c1ee00d
 depends_on: [REQ-20, REQ-21, REQ-22, REQ-14]
@@ -79,7 +79,7 @@ Related: REQ-14 (push the ledger to the remote), REQ-11 (session locator), REQ-1
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 `design/two-histories.md` "What follows":
 - The existing ledger is migrated once: replay in the order of the old history, keeping only what the ledger should record, dropping commits whose content didn't change, folding "manual edits" into the next write; what remains keeps the original author, time and trailers, with missing `Loom-Id` and `Loom-Event` added per the command of the time, and title and trailer values rewritten into English and identifiers (`Loom-Source: 代述` → `by-proxy`), so after replay the ledger's commit messages have no Chinese. Work record entries move to their branch (finished ones to main); the old `ledger` branch, `.ledger/` worktree and `refs/original` are deleted.
-- IDs not zero-padded: `REQ-18`, not `REQ-18`. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. No compatibility kept: `./loom` doesn't accept padded forms.
+- IDs not zero-padded: written `REQ-18`, no longer padded to four digits. The migration is the only time rewriting the ledger and main is allowed, and IDs are changed uniformly in it: during ledger replay, in main's commit titles as main is rewritten, and by renaming in-progress branches. No compatibility kept: `./loom` doesn't accept padded forms.
 - Once done, the repository has only main, version tags, the ledger under `refs/loom/` and in-progress branches.
 
 The other principles were split into REQ-20 ("Versions are tags, the lock doesn't write itself"), REQ-21 ("The ledger is nobody's branch", "A ledger commit can say what it did"), REQ-22 ("The ledger records only facts others need to see right away", "When merging into main, the two histories point at each other"), and REQ-14 (offline replay).
