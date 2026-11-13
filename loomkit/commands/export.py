@@ -9,11 +9,23 @@ from ..ledger.document import Doc, strip_comments
 from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
+from ..ledger.work import read_work, rel
 
 
 # ---------------------------------------------------------------- export
 def export_doc(reg: Registry, pl: "Pipeline", d: Doc) -> dict:
-    """A deliverable → block tree JSON (UI, board etc. read only this and never parse Markdown themselves)."""
+    """A deliverable → block tree JSON (UI, board etc. read only this and never parse Markdown themselves).
+    work: its work record (how it was made), found the way read_work finds it — this workspace, else the deliverable's branch; null if there is none."""
+    links = {k: d.lst(k) for k in ("from", "depends_on", "resolved_by") if d.lst(k)}
+    links["downstream"] = [x.id for x in pl.downstream(d.id)]
+    w = read_work(reg, d) if reg.ledger.enabled else None
+    return {"id": d.id, "kind": d.kind, "title": d.meta.get("title", ""), "status": d.status,
+            "path": pl.rel(d.path), "meta": d.meta, "links": links, "blocks": block_tree(reg, d),
+            "work": {"path": rel(reg, w.path), "blocks": block_tree(reg, w)} if w else None}
+
+
+def block_tree(reg: Registry, d: Doc) -> list[dict]:
+    """A document's sections as a tree: anchor, title, level, text without comments, table, and the entries read back from it."""
     lines = d.lines
     entries = {e.anchor: e for e in reg.entries_of(d.kind)}
     nodes: dict[int, dict] = {}
@@ -33,10 +45,7 @@ def export_doc(reg: Registry, pl: "Pipeline", d: Doc) -> dict:
         nodes[b.start] = node
         parent = next((p for p in reversed(blocks) if p.start < b.start and p.level < b.level and p.end >= b.end), None)
         (nodes[parent.start]["blocks"] if parent else roots).append(node)
-    links = {k: d.lst(k) for k in ("from", "depends_on", "resolved_by") if d.lst(k)}
-    links["downstream"] = [x.id for x in pl.downstream(d.id)]
-    return {"id": d.id, "kind": d.kind, "title": d.meta.get("title", ""), "status": d.status,
-            "path": pl.rel(d.path), "meta": d.meta, "links": links, "blocks": roots}
+    return roots
 
 
 def parse_table(own: list[str]) -> dict | None:

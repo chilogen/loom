@@ -6,12 +6,12 @@ import os
 import re
 
 from ..ledger.base import die, loom_version, today
-from ..ledger.document import Doc, format_value, load_doc
+from ..ledger.document import Doc, format_value, load_doc, split_front
 from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, artifact_stem, parse_kv, slugify
 from ..ledger.standing import about_of, check_standing
-from ..ledger.work import entry_docs, resolve
+from ..ledger.work import drop_sections, entry_docs, resolve, work_anchors
 
 
 def cmd_new(reg: Registry, a):
@@ -67,6 +67,9 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     for key, val in subst.items():
         text = text.replace("{{" + key + "}}", val)
     text = re.sub(r"\{\{from\.(\w+)\}\}\n?", lambda m: collect_from(reg, pl, froms, m.group(1)), text)
+    if anchors := work_anchors(reg, a.kind):       # how it was made lives in the work record: the ledger copy doesn't carry those sections empty
+        fm, body = split_front(text)
+        text = ("---\n" + "".join(l + "\n" for l in fm) + "---\n" if fm is not None else "") + drop_sections(body, anchors)
     out = pl.root / k["dir"] / f"{stem}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")

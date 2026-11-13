@@ -9,6 +9,7 @@ from ..ledger.gates import outdated
 from ..ledger.merge import stray_pointers
 from ..ledger.pipeline import Pipeline
 from ..ledger.standing import filename_number
+from ..ledger.work import work_anchors
 from ..assembly.sync import build_agents_md, sync
 
 
@@ -47,8 +48,9 @@ def cmd_check(reg: Registry, a) -> int:
             W(f"{g.get('name', g['id'])}: the basis changed after approval; waiting for a human to approve again (./loom next human)")
         blocks = d.blocks()
         have = {b.anchor for b in blocks if b.anchor}
+        kept_elsewhere = work_anchors(reg, d.kind)          # sections of the work record aren't in the ledger copy
         for tb in template_blocks(reg, d.kind):
-            if tb.anchor and tb.anchor not in have:
+            if tb.anchor and tb.anchor not in have and tb.anchor not in kept_elsewhere and tb.parent not in kept_elsewhere:
                 E(f"missing section '{'#' * tb.level} {tb.title} <!-- @{tb.anchor} -->'")
         for x in sorted({b.anchor for b in blocks if b.anchor and sum(c.anchor == b.anchor for c in blocks) > 1}):
             E(f"duplicate anchor @{x}")

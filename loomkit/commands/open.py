@@ -1,13 +1,15 @@
 """./loom open: the human's entry point — a local page with the judgment cards waiting on you at the top; clicking an option posts it (the ledger records "by hand").
 
-The page belongs to Loom and goes through no model. The server holds no state: every request re-reads the ledger, and killing it loses no facts.
+The page belongs to Loom and goes through no model. It is a thin client: the server answers with data, the page (static files in loomkit/page/, shipped
+in the engine, nothing loaded from the network) draws it. Every data endpoint returns what a command already prints from, so the page and the CLI can't drift:
+  GET /judgments = ./loom next human --json · GET /board = the data ./loom board prints · GET /doc/<ID> = ./loom export <ID> · GET /schema = ./loom export --schema
+The server holds no state: every request re-reads the ledger, and killing it loses no facts.
 The file recording the process ID is in the system temp directory, not the ledger. No authentication: it listens only locally, trust first.
 """
 from __future__ import annotations
 
 import contextlib
 import hashlib
-import html
 import json
 import os
 import signal
@@ -18,62 +20,56 @@ import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from ..ledger.base import LOOM_DIR, die
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 from ..ledger.judgments import judge, waiting
-from .board import board
+from .board import board_data
+from .export import export_doc, export_schema
 
 
-PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Loom</title>
-<style>
-body{font:15px/1.6 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;background:#f6f5f1;color:#222}
-h1{font-size:18px} h2{font-size:15px;margin:28px 0 8px;color:#555}
-.card{background:#fff;border:1px solid #d8d5cc;border-radius:8px;padding:14px 16px;margin:12px 0}
-pre{white-space:pre-wrap;background:#f6f5f1;border-radius:6px;padding:10px;font-size:13px;overflow-x:auto}
-.opt{display:flex;gap:12px;align-items:flex-start;margin:8px 0}
-button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid #777;background:#222;color:#fff;cursor:pointer;white-space:nowrap}
-small{color:#666} #msg{color:#b00020;white-space:pre-wrap}
-@media(prefers-color-scheme:dark){body{background:#1c1c1a;color:#e6e4dc}.card{background:#262624;border-color:#444}
-pre{background:#1c1c1a}button{background:#e6e4dc;color:#222}small,h2{color:#aaa}}
-</style>
-<h1>Waiting on you</h1><div id="msg"></div>__BODY__
-<script>
-async function judge(id, set){
-  const msg = document.getElementById('msg');
-  try {
-    const r = await fetch('/judge', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, set})});
-    if (r.ok) location.reload(); else msg.textContent = (await r.json()).error;
-  } catch (x) { msg.textContent = 'the page server didn\'t respond, so this judgment wasn\'t posted (reopen with ./loom open)'; }
-}
-</script>"""
+PAGE_DIR = Path(__file__).resolve().parent.parent / "page"
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".json": "application/json"}
 
 
-def render(reg: Registry) -> str:
-    import argparse
-    import io
-    reg.ledger.refresh()
-    pl = Pipeline(reg)
-    w = waiting(reg, pl)
-    e = html.escape
-    out = []
-    for c in w["judgments"]:
-        opts = "".join(
-            f"<div class=opt><button onclick='judge({e(json.dumps(c['id']))}, {e(json.dumps(o['set'], ensure_ascii=False))})'>"
-            f"{e(o['name'])}</button><div>{e(o['then'])}<br><small>writes: {e(o['writes'])}</small></div></div>"
-            for o in c["options"])
-        out.append(f"<div class=card><b>{e(c['what'])}</b><pre>{e(c['basis']) or '(no basis declared)'}</pre>{opts}</div>")
-    if not w["judgments"]:
-        out.append("<p>No judgments waiting for you to decide on the spot.</p>")
-    for g in w["others"]:
-        out.append(f"<div class=card><b>{e(g['title'])}</b><pre>{e(chr(10).join(g['items']))}</pre></div>")
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        board(reg, argparse.Namespace(write=False))
-    out.append(f"<h2>Board</h2><pre>{e(buf.getvalue())}</pre>")
-    return PAGE.replace("__BODY__", "\n".join(out))
+class NotFound(Exception):
+    pass
+
+
+def data(path: str):
+    """The data endpoints: path → a function of the registry returning JSON-able data, or None when the path isn't one of them."""
+    def fresh(fn):
+        def run(reg):
+            reg.ledger.refresh()
+            return fn(reg)
+        return run
+    if path == "/judgments":
+        return fresh(lambda reg: waiting(reg, Pipeline(reg)))
+    if path == "/board":
+        return fresh(board_data)
+    if path == "/schema":
+        return fresh(export_schema)
+    if path.startswith("/doc/"):
+        id_ = unquote(path[len("/doc/"):])
+
+        def doc(reg):
+            pl = Pipeline(reg)
+            if id_ not in pl.docs:
+                raise NotFound(f"{id_} not found")
+            return export_doc(reg, pl, pl.docs[id_])
+        return fresh(doc)
+    return None
+
+
+def static(path: str) -> Path | None:
+    """GET / is the page; GET /page/<file> its static files. Only files directly in the page directory are served."""
+    name = "index.html" if path in ("/", "/index.html") else path[len("/page/"):] if path.startswith("/page/") else ""
+    if not name or "/" in name or "\\" in name or name.startswith("."):
+        return None
+    f = PAGE_DIR / name
+    return f if f.is_file() and f.suffix in TYPES else None
 
 
 def handler(root: Path):
@@ -88,12 +84,17 @@ def handler(root: Path):
             self.end_headers()
             self.wfile.write(body)
 
-        def answer(self, fn, ctype="application/json"):
-            """Re-read config and ledger on every request; a command's refusal (die) becomes a 400 with the reason."""
+        def error(self, code: int, msg: str):
+            self.reply(code, json.dumps({"error": msg}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+        def answer(self, fn):
+            """Re-read config and ledger on every request; fn returns data, sent as JSON; a command's refusal (die) becomes a 400 with the reason."""
             try:
                 with contextlib.redirect_stdout(sys.stderr):
-                    body = fn(Registry(root))
-                self.reply(200, body.encode("utf-8"), f"{ctype}; charset=utf-8")
+                    body = json.dumps(fn(Registry(root)), ensure_ascii=False)
+                self.reply(200, body.encode("utf-8"), "application/json; charset=utf-8")
+            except NotFound as x:
+                self.error(404, str(x))
             except SystemExit as x:
                 self.reply(400, json.dumps({"error": str(x.code)}, ensure_ascii=False).encode("utf-8"),
                            "application/json; charset=utf-8")
@@ -102,19 +103,16 @@ def handler(root: Path):
                            .encode("utf-8"), "application/json; charset=utf-8")
 
         def do_GET(self):
-            if self.path == "/judgments":
-                def fn(reg):
-                    reg.ledger.refresh()
-                    return json.dumps(waiting(reg, Pipeline(reg)), ensure_ascii=False)
-                self.answer(fn)
-            elif self.path == "/":
-                self.answer(render, "text/html")
-            else:
-                self.reply(404, b"{}", "application/json")
+            path = urlsplit(self.path).path
+            if fn := data(path):
+                return self.answer(fn)
+            if f := static(path):
+                return self.reply(200, f.read_bytes(), f"{TYPES[f.suffix]}; charset=utf-8")
+            self.error(404, f"nothing at {path}")
 
         def do_POST(self):
-            if self.path != "/judge":
-                return self.reply(404, b"{}", "application/json")
+            if urlsplit(self.path).path != "/judge":
+                return self.error(404, f"nothing to post at {self.path}")
             # Accept JSON only: other web pages can't send such a request without a preflight, so other pages you have open can't judge on your behalf
             if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
                 return self.reply(415, json.dumps({"error": "the request's Content-Type should be application/json"},
@@ -125,7 +123,7 @@ def handler(root: Path):
             except (ValueError, KeyError, TypeError):
                 return self.reply(400, json.dumps({"error": 'the request body should be {"id": …, "set": {…}}'}, ensure_ascii=False).encode(),
                                   "application/json; charset=utf-8")
-            self.answer(lambda reg: json.dumps({"ok": judge(reg, id_, sets)}, ensure_ascii=False))
+            self.answer(lambda reg: {"ok": judge(reg, id_, sets)})
     return H
 
 

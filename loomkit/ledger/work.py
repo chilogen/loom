@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .base import git, today, worktree_of
-from .document import Doc, load_doc, save_doc, split_front
+from .document import Doc, load_doc, parse_blocks, save_doc, split_front
 from .entries import Entry, entry_add, entry_items, entry_resolve, template_blocks
 
 if TYPE_CHECKING:
@@ -26,6 +26,23 @@ def record_path(reg: "Registry", id_: str) -> Path:
 def separate(reg: "Registry", e: Entry) -> bool:
     """This kind of entry is written in the work record (not the deliverable itself): the practice declares it, and the deliverable is in the ledger."""
     return e.work and reg.ledger.enabled
+
+
+def work_anchors(reg: "Registry", kind: str) -> set[str]:
+    """Anchors of the sections this kind keeps in the work record, not in its ledger copy (empty when the project has no ledger)."""
+    return {e.anchor for e in reg.entries_of(kind) if separate(reg, e)}
+
+
+def drop_sections(body: str, anchors: set[str]) -> str:
+    """body without the sections (heading through the end of the block) whose anchor is in anchors."""
+    if not anchors:
+        return body
+    lines = body.splitlines()
+    gone = set()
+    for b in parse_blocks(lines):
+        if b.anchor in anchors:
+            gone.update(range(b.start, b.end))
+    return "".join(l + "\n" for i, l in enumerate(lines) if i not in gone)
 
 
 def work_doc(reg: "Registry", d: Doc) -> Doc:
