@@ -12,6 +12,7 @@ created: 2026-11-12
 updated: 2026-11-13
 basis_design: 16a3bb7d1c2908fb
 basis_scenarios: 4cfeeec3fa381241
+merged: main@ee4b2b0dac4a
 ---
 
 # REQ-17 Remove the checkpoint wrap-up mechanism
