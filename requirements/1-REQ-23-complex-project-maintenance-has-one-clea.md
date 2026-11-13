@@ -35,6 +35,14 @@ What's wanted:
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-13 我感觉一个很简单的事，现在有往非常复杂的方向演进的危险 (quantuzo)
+- 2026-11-13 我说的是整个项目开发规范，不只是需求17的问题，我确实想要一个简洁的方式来维护项目，但是现在看要把整个事情做得很复杂 (quantuzo)
+- 2026-11-13 但是确实日常开发情况非常复杂，你确定这几个最小原则能满足吗？但是我觉得这也不是一个无解的事 (quantuzo)
+- 2026-11-13 非得要试吗？你没有足够的经验帮我设计一个方案？而且按照你说的，好像我们这个loom又要大改，但是每次大改都解决不了很丝滑的体验 (quantuzo)
+- 2026-11-13 但是这么做了之后，git记录是不是也会乱 (quantuzo)
+- 2026-11-13 现在这个账本和需求是怎么和main里的实现关联起来的我一直没有弄明白，压缩后commit hash变化不会导致跟踪丢失吗 (quantuzo)
+- 2026-11-13 但是中间的ledger是不是就丢了，还是中间的ledger不需要记 (quantuzo)
+- 2026-11-13 帮我记录一个新的需求高优 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
