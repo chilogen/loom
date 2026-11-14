@@ -14,6 +14,7 @@ updated: 2026-11-14
 about: [ledger, defect]
 scenario_by: quantuzo
 basis_guard: def81f915335a5db
+merged: main@c7c6e482483a
 ---
 
 # FIX-4 A fixed defect keeps its priority number in the file name instead of sinking to tier 5
