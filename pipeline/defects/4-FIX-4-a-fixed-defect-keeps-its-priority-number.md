@@ -24,6 +24,11 @@ about: [ledger, defect]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+A requirement that reaches `done` is renamed to `5-REQ-n-…` and a dropped one to `6-…`, so finished work sinks below the to-dos in the folder. A defect that reaches `fixed` keeps its priority number (`1-FIX-n-…`), so it still sorts among the open ones. `filename_number()` in `loomkit/ledger/standing.py` compares the status with the literal words `done` and `dropped`; a kind whose finished status has another name (`fixed` for defects and snags, `triaged`, `approved`, `cancelled` in the modules) never sinks. `./loom check` uses the same function, so it doesn't notice.
+
+Raised by quantuzo, 2026-11-14: "fix修复完成后，文件没有变为已完成态，还是数字1，应该换为数字5。"
+
+Proposed rule for the fix, in words the engine already has: a kind's `terminal` list says which statuses are finished; the first one listed is "finished" (tier 5), the others are "ended otherwise" (tier 6). That gives `fixed` → 5 and `dropped` → 6 for defects, and keeps `done` → 5, `dropped` → 6 for requirements.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
