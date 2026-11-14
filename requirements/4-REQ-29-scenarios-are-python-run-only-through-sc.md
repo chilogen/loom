@@ -66,4 +66,10 @@ The texts that tell an Agent how to write and run scenarios (the developer role,
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/python-only-through-run.py: a scenario started any way but scenarios/run runs no step, says to use scenarios/run, and fails; the same scenario started by run works. `lib.py` exports the mark's name as `RUN_MARK` (an environment variable that only run sets).
+- scenarios/todo/failed-step-names-itself.py: a failing step in the middle stops the scenario; the report gives file and line, command, exit code and output; `refused(…)` fails when the command succeeds and hands back the refusal text.
+- scenarios/todo/scenarios-all-python.py: no `.sh` file and no shell `lib` remain under `scenarios/`, `scenarios/run` and `scenarios/lib.py` are Python, and `run` refuses a `.sh` scenario.
+- Every existing scenario, translated one to one to `scenarios/<name>.py` (same name, same `# Scenario:`, `# Checks:`, `# Approved:` lines, same steps and checks), the old `.sh` files deleted in the same change. Approving this section approves the translated set.
+
+The helper names the new scenarios use (`loom`, `ex`, `git`, `sh`, `refused`, `fail`, `RUN_MARK`, and `framework`, `verify`, `by_hand`, `thread_in_review`, `jget` carried over) are the library's contract; the scenarios in `scenarios/todo/` are drafts against it and are corrected as the library is written, the human re-approving only if a check's meaning changes.
 
