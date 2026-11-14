@@ -5,11 +5,12 @@ status: wanted
 priority:
 about: [scenario, acceptance]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-14
 updated: 2026-11-14
+basis_design: 5707cb039e77f253
 ---
 
 # REQ-28 Acceptance stays fast as scenarios grow
