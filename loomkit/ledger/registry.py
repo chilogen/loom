@@ -78,9 +78,19 @@ class Registry:
             self.hooks += [dict(h, module=m) for h in m.data.get("hooks", [])]
             self.writable += [dict(w, module=m.name) for w in m.data.get("writable", [])]
         self._apply_extensions()
-        for g in self.gates:
-            if g["kind"] not in self.kinds:
-                die(f"gate {g.get('name', g['id'])} references a kind that isn't enabled: {g['kind']}")
+        self.warnings: list[str] = []
+        for attr, label, title in (("gates", "gate", "name"), ("inbox", "to-do line", "title")):
+            active = []
+            for declaration in getattr(self, attr):
+                if declaration["kind"] not in self.kinds:
+                    name = declaration.get(title, declaration.get("id", ""))
+                    self.warnings.append(
+                        f"module {declaration['module']}: skipping {label} {name!r}; "
+                        f"kind {declaration['kind']!r} isn't enabled"
+                    )
+                else:
+                    active.append(declaration)
+            setattr(self, attr, active)
         self.entries: list[Entry] = []
         for m in self.enabled:
             for e in m.data.get("entries", []):

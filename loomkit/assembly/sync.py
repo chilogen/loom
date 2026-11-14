@@ -88,7 +88,7 @@ def build_agents_md(reg: Registry) -> str:
             lines.append("- Guides (`./loom guide <name>`): " + ", ".join(f"`{flow_name(p.name)}`" for p in m.skills()))
         if m.rules():
             lines.append(f"- Rules: {len(m.rules())}, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)")
-        for g in m.data.get("gates", []):
+        for g in (g for g in reg.gates if g["module"] == m.name):
             lines.append(f"- **{g.get('name', g['id'])}** (human gate): {g['kind']} `{g['from']} → {'/'.join(g['to'])}` — {g['question']}")
         for c in (c for c in m.data.get("commands", []) if not c.get("hidden")):
             lines.append(f"- Command `./loom {c['name']}`: {c.get('description', '')}")

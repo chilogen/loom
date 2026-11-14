@@ -18,7 +18,7 @@ def cmd_check(reg: Registry, a) -> int:
     reg.ledger.refresh()
     pl = Pipeline(reg)
     errors = [f"{pl.rel(p)}: {m}" for p, m in pl.bad]
-    warns: list[str] = []
+    warns: list[str] = list(reg.warnings)
     for d in pl.docs.values():
         k = reg.kinds[d.kind]
         where = pl.rel(d.path)
