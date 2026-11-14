@@ -24,6 +24,13 @@ about: [ledger, scenario]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+The example ledger under `modules/weave/examples/pipeline/` still uses file names without the number prefix (`TASK-1-dash-move.md`). In a project built from it, `./loom check` reports 7 errors ("file name should start with 5-THREAD-1", …), so the examples the framework ships don't pass its own check.
+
+`scenarios/fresh-game.sh` is meant to catch this ("the examples pass check") and doesn't: it runs check with `--root modules/weave/examples`, a directory with no `loom.toml`, so no kind is known and check reports "0 deliverables, 0 errors". The scenario has to check the example project that `scenarios/run` builds (`$EXAMPLE`), and the example files have to be renamed.
+
+Raised by quantuzo, 2026-11-14: "内置的weave示例账本还是用旧的编号文件导致场景检查失败，之前的场景检查脚本有bug，导致这个问题一直没有暴露"
+
+Depends on FIX-4 only for which number each example file gets (the example has `triaged` and `done` deliverables).
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
