@@ -20,6 +20,11 @@ updated: 2026-11-14
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-14
+
+Current state: the 46 scenarios, their helper library and `scenarios/run` are shell. Two things went wrong while a mid-tier model worked on FIX-1, FIX-2 and FIX-3. It ran scenario files directly with `bash` instead of through `scenarios/run`, so they ran without the world `run` builds for them (the temporary upstream, the fresh game repository, the example project, the run's own cache). And when a step in the middle of a shell scenario fails, the script carries on unless that very line has its own `|| fail`, so the failure is hard to spot. One scenario has been hiding a real problem this way: `fresh-game.sh` passes while checking zero deliverables.
+
+Wanted: every scenario is Python, and new ones are written in Python only. A scenario runs only through `scenarios/run`; started any other way it refuses and says how to run it. A step that fails stops the scenario and the report says which step, what it ran and what came out.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
