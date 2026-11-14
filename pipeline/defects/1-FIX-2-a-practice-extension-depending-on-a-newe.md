@@ -6,7 +6,7 @@ violates: REQ-1
 at: design/project.md 'The engine doesn't live in the project': a breakage only affects the product, the tool changes only at a moment humans know about
 repro: in the framework repository, declare a loom-dev gate on a kind that only the workspace core has (REQ-24 did), ./loom version → 'gate … references a kind that isn't enabled' for every command including upgrade; expected the locked tool to keep working until ./loom upgrade
 owner: developer
-caused_by:
+caused_by: unknown
 decided_by:
 from: []
 created: 2026-11-14
