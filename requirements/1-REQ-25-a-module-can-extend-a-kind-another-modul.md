@@ -1,7 +1,7 @@
 ---
 id: REQ-25
 title: A module can extend a kind another module declares
-status: wanted
+status: building
 priority: high
 about: [kind, module, defect]
 owner: developer
