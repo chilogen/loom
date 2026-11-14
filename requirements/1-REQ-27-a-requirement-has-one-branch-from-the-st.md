@@ -56,10 +56,11 @@ Why loom drives the whole rebase: resolving a conflict is the only part that nee
 
 Why rebase, not merge: within one workspace nobody else holds the branch's commits, so rewriting them is safe, and the branch reads as a straight line on top of main. Squashing happens only when merging into main (`design/two-histories.md`), so the branch's own commits stay until then. They are what showed which half of REQ-24 introduced what.
 
-### `done` merges the requirement's own branch
+### `done` is run from the requirement's own branch
 
-The merge at `done` takes the deliverable's computed branch, not whichever branch is checked out. If it has no branch (the work was done on main), there is nothing to merge, as today.
-When main moved on and the branch no longer lands cleanly, `done` refuses and says to run `./loom enter <ID>` first, not `git merge main`.
+`done` is accepted only while the workspace is on the deliverable's own branch. Anywhere else it is refused, and the refusal says to run `./loom enter <ID>` first. If the deliverable has no branch (the work was done on main), there is nothing to merge, as today. When main moved on and the branch no longer lands cleanly, `done` refuses and says to run `./loom enter <ID>` first, not `git merge main`.
+
+Why: the scenarios that `done` runs, and the work record it commits, come from the workspace it is run in. Run from another branch, it would verify and record the wrong code. A developer is on its own branch from taking the order, so the refusal only stops a mistake. Decided by quantuzo, 2026-11-14, replacing "done merges the own branch from wherever it's run".
 
 ### A dropped requirement's branch is kept out of sight
 
