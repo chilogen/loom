@@ -20,6 +20,11 @@ updated: 2026-11-14
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-14
+
+Current state: `scenarios/run` runs the 48 scenarios one after another, so a full run takes several minutes. Each scenario rebuilds its whole world from scratch. Every scenario builds the example project, though only 12 use it, and 21 each copy, initialise and set up a fresh framework repository; one simple framework scenario takes about 2.4 s, of which `loom init` is 0.35 s. The same code is also verified twice: `done` runs the full suite, and cutting a version (`./loom upgrade`) runs it again on an identical tree. Every new requirement adds scenarios, so this keeps growing. Nothing records how long each scenario takes or which ones have ever caught a regression, so a later decision about which scenarios matter most would be a guess.
+
+Wanted: a full acceptance run stays short as scenarios accumulate, without weakening "it reaches done only when all scenarios pass". The facts needed for any later decision about splitting scenarios into tiers are recorded from now on.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
