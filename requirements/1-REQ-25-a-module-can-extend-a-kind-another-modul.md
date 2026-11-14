@@ -2,14 +2,14 @@
 id: REQ-25
 title: A module can extend a kind another module declares
 status: wanted
-priority:
+priority: high
 about: [kind, module, defect]
 owner:
 design_by:
 scenarios_by:
 from: [REQ-24]
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # REQ-25 A module can extend a kind another module declares
