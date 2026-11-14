@@ -29,3 +29,5 @@ When both a requirement's design and its scenarios change after a human approved
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/stale-approvals-all-reappear.sh: both cards reappear at once when design and scenarios both changed, and ./loom check warns about both
+
