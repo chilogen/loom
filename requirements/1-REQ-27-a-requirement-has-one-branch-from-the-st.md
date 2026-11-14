@@ -58,6 +58,10 @@ Why rebase, not merge: within one workspace nobody else holds the branch's commi
 The merge at `done` takes the deliverable's computed branch, not whichever branch is checked out. If it has no branch (the work was done on main), there is nothing to merge, as today.
 When main moved on and the branch no longer lands cleanly, `done` refuses and says to run `./loom enter <ID>` first, not `git merge main`.
 
+### A dropped requirement's branch is kept out of sight
+
+When a requirement is dropped, its branch moves to `refs/loom/archive/<branch>` and the branch is deleted. The work stays reachable (`git log refs/loom/archive/…`) and isn't garbage-collected, but `git branch` and `git tag` don't show it. It sits next to the ledger under `refs/loom/`, so the everyday refs stay main, version tags and branches in progress (`design/two-histories.md`). Decided by quantuzo, 2026-11-14.
+
 ### Where agents learn it
 
 The loom-dev developer role and `AGENTS.base.md` say: enter the requirement before writing any repository file for it. The order output names the command.
