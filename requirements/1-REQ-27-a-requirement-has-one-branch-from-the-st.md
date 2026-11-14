@@ -10,8 +10,8 @@ scenarios_by: quantuzo
 from: []
 created: 2026-11-14
 updated: 2026-11-14
-basis_design: 4e72492347218fc5
-basis_scenarios: 0cfc3ade9f469a18
+basis_design: fb439dabeec254fc
+basis_scenarios: a4a60157f6dd02ca
 ---
 
 # REQ-27 A requirement has one branch from the start, and entering it is a loom command
