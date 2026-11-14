@@ -16,10 +16,10 @@ from .standing import check_standing, filename_number
 from .work import entry_docs
 
 
-def artifact_stem(id_: str, slug: str, priority="", status="") -> str:
-    """Deliverable file names: a numeric prefix sorts to-dos by priority; done/dropped sink to the bottom."""
+def artifact_stem(id_: str, slug: str, priority="", status="", terminal=()) -> str:
+    """Deliverable file names: priority sorts to-dos; the kind's terminal statuses sink."""
     stable = f"{id_}-{slug}" if slug else id_
-    return f"{filename_number(priority, status)}-{stable}"
+    return f"{filename_number(priority, status, terminal)}-{stable}"
 
 
 def artifact_slug(doc: Doc) -> str:
@@ -83,7 +83,8 @@ class Pipeline:
     def sync_filename(self, doc: Doc):
         """Sync the numeric prefix after priority or status changes."""
         target = doc.path.with_name(
-            artifact_stem(doc.id, artifact_slug(doc), doc.meta.get("priority"), doc.status) + ".md"
+            artifact_stem(doc.id, artifact_slug(doc), doc.meta.get("priority"), doc.status,
+                          self.reg.kinds[doc.kind]["terminal"]) + ".md"
         )
         if target == doc.path:
             return

@@ -27,7 +27,7 @@ def cmd_check(reg: Registry, a) -> int:
         for f in ("id", "title", "status", "created", "updated"):
             if not d.meta.get(f):
                 E(f"missing field {f}")
-        expected = f"{filename_number(d.meta.get('priority'), d.status)}-{d.id}"
+        expected = f"{filename_number(d.meta.get('priority'), d.status, k['terminal'])}-{d.id}"
         if d.path.stem != expected and not d.path.stem.startswith(expected + "-"):
             E(f"file name should start with {expected}")
         if d.status not in k["statuses"]:

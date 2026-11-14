@@ -21,12 +21,10 @@ def priority_number(value) -> int:
     return PRIORITIES.index(p) + 1 if p in PRIORITIES else len(PRIORITIES) + 1
 
 
-def filename_number(priority="", status="") -> int:
-    """Directory order: unfinished ones by priority; done/dropped sink to tiers 5/6 respectively."""
-    if status == "done":
-        return 5
-    if status == "dropped":
-        return 6
+def filename_number(priority="", status="", terminal=()) -> int:
+    """Directory order: priority while unfinished; first/later terminal statuses sink to 5/6."""
+    if status in terminal:
+        return 5 if status == terminal[0] else 6
     return priority_number(priority)
 
 
