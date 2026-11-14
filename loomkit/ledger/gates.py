@@ -27,15 +27,16 @@ def filled(doc: Doc, gate: dict) -> bool:
     return all(doc.meta.get(f) for f in gate.get("fields", []))
 
 
-def outdated(reg: Registry, doc: Doc) -> "dict | None":
-    """The basis changed after a human judged: return that gate. Computed, not written into status; deliverables without a digest don't count.
+def outdated(reg: Registry, doc: Doc) -> list[dict]:
+    """The basis changed after a human judged: return every stale gate. Computed, not written into status; deliverables without a digest don't count.
     Judgments are made at two kinds of moments: passing a gate into to; or, still in from, only filling in the gate fields (when one status transition has two gates, they're confirmed one by one)."""
+    stale = []
     for g in reg.gates:
         seen = str(doc.meta.get(digest_key(g)) or "")
         if seen and g["kind"] == doc.kind and g.get("basis") and seen != basis_digest(doc, g) \
                 and (doc.status in g.get("to", []) or (doc.status == g["from"] and filled(doc, g))):
-            return g
-    return None
+            stale.append(g)
+    return stale
 
 
 def waiting_for(pl: "Pipeline", gate: dict) -> list[Doc]:
@@ -46,7 +47,7 @@ def waiting_for(pl: "Pipeline", gate: dict) -> list[Doc]:
 
 def judged_again(pl: "Pipeline", gate: dict) -> list[Doc]:
     """Deliverables whose basis changed after a human judged them, waiting to be judged again."""
-    return [d for d in pl.of(gate["kind"]) if outdated(pl.reg, d) is gate]
+    return [d for d in pl.of(gate["kind"]) if gate in outdated(pl.reg, d)]
 
 
 def held(pl: "Pipeline") -> set[str]:

@@ -44,7 +44,7 @@ def cmd_check(reg: Registry, a) -> int:
                     E(f"{key} references a nonexistent {x}")
         if k["from_prefixes"] and not any(x.rsplit("-", 1)[0] in k["from_prefixes"] for x in d.lst("from")):
             E(f"from must include at least one {'/'.join(p + '-' for p in k['from_prefixes'])}")
-        if g := outdated(reg, d):
+        for g in outdated(reg, d):
             W(f"{g.get('name', g['id'])}: the basis changed after approval; waiting for a human to approve again (./loom next human)")
         blocks = d.blocks()
         have = {b.anchor for b in blocks if b.anchor}

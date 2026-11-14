@@ -14,7 +14,7 @@ import loom
 
 def judged(reg, d) -> bool:
     gates = [g for g in reg.gates if g["kind"] == d.kind and g.get("fields")]
-    return any(loom.filled(d, g) for g in gates) and loom.outdated(reg, d) is None
+    return any(loom.filled(d, g) for g in gates) and not loom.outdated(reg, d)
 
 
 def new(pl, sets: dict) -> list[str]:
