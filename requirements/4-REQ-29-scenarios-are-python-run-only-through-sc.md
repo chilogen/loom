@@ -29,6 +29,7 @@ Wanted: every scenario is Python, and new ones are written in Python only. A sce
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-14 之前我们很担心弱模型的工作能力，果然发生了这种情况，一个中等模型还不是弱模型,在执行FIX 1 2 3的时候，没有使用scenarios/run命令，而是直接bash 执行了脚本。同时暴露出了一个问题，shell脚本中间步骤执行错误的话，不好识别。所以你看是不是把我们的场景脚本全部迁移成python，之后也都用python会比较好。另外在python里解决执行环境验证，只允许run调用，而不允许直接执行。 (quantuzo)
+- 2026-11-14 需求29因为涉及到迁移，所以补充一句，不需要保留任何的兼容，然后直接帮我确认设计. FIX4的5 6规则也同意，同样我确认同意你的看法，推进到可以落地 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
