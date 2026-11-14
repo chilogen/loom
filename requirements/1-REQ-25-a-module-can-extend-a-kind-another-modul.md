@@ -6,11 +6,12 @@ priority: high
 about: [kind, module, defect]
 owner:
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: [REQ-24]
 created: 2026-11-13
 updated: 2026-11-14
 basis_design: ac8ad369807ca029
+basis_scenarios: 23ab57d26bc37f17
 ---
 
 # REQ-25 A module can extend a kind another module declares
