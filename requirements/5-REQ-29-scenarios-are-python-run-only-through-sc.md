@@ -1,7 +1,7 @@
 ---
 id: REQ-29
 title: Scenarios are Python, run only through scenarios/run, and a failed step names itself
-status: building
+status: done
 priority:
 about: [scenario, acceptance]
 owner: developer
