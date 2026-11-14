@@ -1,12 +1,12 @@
 ---
 id: FIX-6
-title: Python-only acceptance misses shell scenarios left in todo
+title: Resuming the older FIX-1 branch reintroduces its shell guarding scenario after REQ-29
 status: open
 violates: REQ-29
 at:
-repro: On main c7c6e482483a, rg --files scenarios/todo finds stale-approvals-all-reappear.sh, while scenarios/run scenarios-all-python passes; expected the approved no-shell rule to cover scenarios/todo too
+repro: On main c7c6e482483a, ./loom order FIX-1 --as developer rebases the older approved guard commits; scenarios/todo/stale-approvals-all-reappear.sh reappears and scenarios/run scenarios-all-python fails. Expected the resumed approved guard to be Python under REQ-29. The FIX-1 implementation migrates this guard without changing its approved behavior.
 owner:
-caused_by:
+caused_by: FIX-1
 decided_by:
 from: []
 created: 2026-11-14
