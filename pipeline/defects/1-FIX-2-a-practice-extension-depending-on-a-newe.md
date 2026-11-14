@@ -25,6 +25,7 @@ priority: high
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+In the framework repository, `project/extensions/loom-dev` is read from the workspace while core comes from the locked engine. When the practice declares a gate on a kind only the workspace core has (REQ-24's defect gate), every `./loom` command, including `upgrade`, dies with "gate … references a kind that isn't enabled". Entries on kinds that aren't enabled are already skipped; gates and to-do lines aren't. Fix: skip them too, and have `./loom check` warn naming the kind.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
