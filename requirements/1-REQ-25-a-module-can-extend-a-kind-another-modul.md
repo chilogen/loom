@@ -4,7 +4,7 @@ title: A module can extend a kind another module declares
 status: wanted
 priority: high
 about: [kind, module, defect]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-24]
