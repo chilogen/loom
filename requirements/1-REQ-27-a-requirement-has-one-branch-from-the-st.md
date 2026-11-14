@@ -4,7 +4,7 @@ title: A requirement has one branch from the start, and entering it is a loom co
 status: wanted
 priority: high
 about: [branch, workspace, order]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: []
