@@ -1,7 +1,7 @@
 ---
 id: REQ-24
 title: A defect found during work has its own deliverable
-status: building
+status: done
 priority: high
 about: [defect, gate]
 owner: developer
