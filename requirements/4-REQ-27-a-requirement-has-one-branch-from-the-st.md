@@ -20,6 +20,11 @@ updated: 2026-11-14
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-14
+
+Current state: Loom only touches branches at the end. When a requirement is done, the engine squashes the branch you are standing on into one commit on main. Creating that branch, switching to it and keeping it up to date with main are left to plain git, and nothing ties a branch to its requirement. During REQ-24 this went wrong twice. The approved scenarios were written while the requirement was still being refined, before any branch existed, so they were committed straight onto main, and REQ-24 left two commits there instead of one. The other gap is that `done` merges whatever branch is checked out, so running it from the wrong branch would merge the wrong work. Refining (design docs, scenario files) already produces files in the repository, so it needs a place as much as building does.
+
+Wanted: a requirement has exactly one branch from the moment it exists. Whoever works on it, refining or building, works there. Entering it is one loom command that brings the branch up to date with main. Parallel work happens only between requirements, never inside one.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
