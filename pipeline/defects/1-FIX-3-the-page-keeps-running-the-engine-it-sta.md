@@ -29,3 +29,5 @@ priority: high
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/page-follows-lock.sh: once the lock moves, the page's reads say to run ./loom open again, and a judgment clicked on it is refused and not posted
+
