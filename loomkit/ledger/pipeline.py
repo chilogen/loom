@@ -149,7 +149,8 @@ class Pipeline:
         return any(f in updates for f in gate.get("fields", []))
 
     def transition(self, doc: Doc, updates: dict):
-        """Change fields; if the status changes, check entry conditions and run the <kind>:<status> hook; refuse if anything fails, listing everything at once."""
+        """Change fields; if the status changes, check entry conditions (fields, sections, gates: all listed at once), and only when they hold
+        run the <kind>:<status> hooks, stopping at the first refusal: cheap checks first, so a missing section doesn't wait on a full verification run."""
         check_standing(doc.id, updates, doc.meta)
         if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():
             die(f"{', '.join(theirs)} is only filled by a human. If the human decided in this conversation, "
