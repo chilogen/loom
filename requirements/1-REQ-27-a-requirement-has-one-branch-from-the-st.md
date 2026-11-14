@@ -30,7 +30,7 @@ Wanted: a requirement has exactly one branch from the moment it exists. Whoever 
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 What happens to the branch of a dropped requirement: deleted, or kept as an archive tag like the branching module does?
+- [x] Q-1 What happens to the branch of a dropped requirement: deleted, or kept as an archive tag like the branching module does? → kept, out of everyday sight: the branch moves to refs/loom/archive/<branch> and is deleted (quantuzo)
 - [ ] Q-2 Command name: ./loom enter <ID>, or another verb?
 
 ## Design <!-- @design -->
