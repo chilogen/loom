@@ -1,7 +1,7 @@
 ---
 id: FIX-1
 title: When both of a requirement's approvals go stale, only Confirm design reappears
-status: open
+status: fixed
 violates: REQ-1
 at: project/extensions/loom-dev/module.toml [[gates]] scenarios: 'if the scenarios change later, this card shows up again'
 repro: confirm the design and approve the scenarios of a requirement, change both sections, ./loom next human → only 'Confirm design' is listed; expected both cards (outdated() in loomkit/ledger/gates.py returns only the first stale gate)
