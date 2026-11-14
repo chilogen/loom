@@ -50,7 +50,7 @@ Why: refining already produces repository files (`design/*.md`, `scenarios/todo/
 - If it exists, switch to it and rebase it onto main. This needs a clean workspace.
 - loom runs every git step; the Agent only edits files. When the rebase conflicts, `enter` stops, lists the conflicted files and says, in that one message, to resolve them and run it again. That message is the only place this is taught; no role or doc repeats it. Running the same `./loom enter <ID>` again continues: loom stages the resolved files and continues the rebase, stopping again at the next conflict, until the branch sits on main. `./loom enter <ID> --abort` returns to where it was before entering.
 - If the branch is checked out in another worktree, refuse and say where. A requirement lives in one workspace.
-- It doesn't claim and doesn't change status. Taking an order prints "next: `./loom enter <ID>`".
+- Entering on its own doesn't claim and doesn't change status.
 
 Why loom drives the whole rebase: resolving a conflict is the only part that needs judgment. If loom started the rebase and left `git add` and `git rebase --continue` to the Agent, one operation would run half through loom and half through raw git, which is how REQ-24's branch went wrong. Re-running the same command to carry on is how the ledger already works.
 
@@ -65,9 +65,13 @@ When main moved on and the branch no longer lands cleanly, `done` refuses and sa
 
 When a requirement is dropped, its branch moves to `refs/loom/archive/<branch>` and the branch is deleted. The work stays reachable (`git log refs/loom/archive/…`) and isn't garbage-collected, but `git branch` and `git tag` don't show it. It sits next to the ledger under `refs/loom/`, so the everyday refs stay main, version tags and branches in progress (`design/two-histories.md`). Decided by quantuzo, 2026-11-14.
 
-### Where agents learn it
+### Taking an order enters the branch; the developer never hears about branches
 
-The loom-dev developer role and `AGENTS.base.md` say: enter the requirement before writing any repository file for it. The order output names the command.
+`./loom order <ID>` enters the deliverable before claiming it. If entering is refused (a dirty workspace, the branch checked out elsewhere, a conflict), nothing is claimed, and the refusal says what to do. From then on the Agent doing the work is already on the right branch and only has to finish and set `done`. No role, `AGENTS.md` line or order output mentions branches or `enter`, because what the Agent needn't act on, it needn't be told.
+
+`./loom enter` is for the two moments without an order: refining a requirement in conversation (the entry guide says to enter before writing its files), and carrying on after a conflict, which the stop message itself explains.
+
+The older scenarios that switch to a hand-made `feat/REQ-1-page` after taking the order (`done-one-commit`, `requirement-to-done`, `work-record-on-branch`) lose those lines: taking the order already put them on the branch. Decided by quantuzo, 2026-11-14 (Q-3).
 
 ### Not in this requirement
 
