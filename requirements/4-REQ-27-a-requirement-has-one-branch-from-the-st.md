@@ -30,6 +30,7 @@ Wanted: a requirement has exactly one branch from the moment it exists. Whoever 
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 What happens to the branch of a dropped requirement: deleted, or kept as an archive tag like the branching module does?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
