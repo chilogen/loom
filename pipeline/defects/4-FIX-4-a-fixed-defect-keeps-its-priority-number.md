@@ -1,7 +1,7 @@
 ---
 id: FIX-4
 title: A fixed defect keeps its priority number in the file name instead of sinking to tier 5
-status: open
+status: fixed
 violates: REQ-18
 at: design/two-histories.md 'What follows': sorting is decided by the number at the front of the file name
 repro: take a defect to status=fixed, ls .ledger/pipeline/defects → still 1-FIX-n-… (or 4-); expected 5-FIX-n-…, as a done requirement is 5-REQ-n-… (filename_number() in loomkit/ledger/standing.py knows only the literal statuses done and dropped, not the kind's terminal statuses)
