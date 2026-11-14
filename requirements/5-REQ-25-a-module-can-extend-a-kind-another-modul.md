@@ -12,6 +12,7 @@ created: 2026-11-13
 updated: 2026-11-14
 basis_design: ac8ad369807ca029
 basis_scenarios: 23ab57d26bc37f17
+merged: main@c41bdc8f6aef
 ---
 
 # REQ-25 A module can extend a kind another module declares
