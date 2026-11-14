@@ -12,6 +12,7 @@ created: 2026-11-14
 updated: 2026-11-14
 basis_design: f9d2c1a1e065baa9
 basis_scenarios: 02c78f084282bb5c
+merged: main@0c9de0b533a4
 ---
 
 # REQ-29 Scenarios are Python, run only through scenarios/run, and a failed step names itself
