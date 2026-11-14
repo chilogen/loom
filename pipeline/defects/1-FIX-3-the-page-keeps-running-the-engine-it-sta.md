@@ -25,6 +25,7 @@ priority: high
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+`./loom open` starts a long-running server with the engine of that moment. After the lock moves (`./loom upgrade`), it keeps serving and posting through the old engine, and showed only "gate … references a kind that isn't enabled" once the practice used something the old engine lacked. Fix (chosen by quantuzo, 2026-11-14): don't restart; on each request, if the lock now points to another engine, refuse with a message to run `./loom open` again.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
