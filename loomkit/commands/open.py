@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from ..ledger.base import LOOM_DIR, die
+from ..ledger.base import LATEST, LOOM_DIR, VERSION_TAGS, die, git, read_lock
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 from ..ledger.judgments import judge, waiting
@@ -72,7 +72,21 @@ def static(path: str) -> Path | None:
     return f if f.is_file() and f.suffix in TYPES else None
 
 
-def handler(root: Path):
+def lock_engine(root: Path) -> list[str]:
+    """Resolve the engine selected by the lock, including a moving latest tag."""
+    source, version, commit = read_lock(root)
+    if version == LATEST:
+        upstream = str(root / source) if source.startswith((".", "/")) else source
+        tags = git("-C", upstream, "tag", "-l", VERSION_TAGS, "--sort=-v:refname", cwd=root, check=False)
+        tag = next(iter(tags.stdout.split()), "")
+        commit = git("-C", upstream, "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}",
+                     cwd=root, check=False).stdout.strip()
+    return [source, commit]
+
+
+def handler(root: Path, engine: list[str] | None = None):
+    selected = lock_engine(root) if engine is None else engine
+
     class H(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -86,6 +100,12 @@ def handler(root: Path):
 
         def error(self, code: int, msg: str):
             self.reply(code, json.dumps({"error": msg}, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+
+        def engine_changed(self):
+            if lock_engine(root) == selected:
+                return False
+            self.error(409, "Loom's engine changed. Run ./loom open again to reopen the page with the current engine.")
+            return True
 
         def answer(self, fn):
             """Re-read config and ledger on every request; fn returns data, sent as JSON; a command's refusal (die) becomes a 400 with the reason."""
@@ -103,6 +123,8 @@ def handler(root: Path):
                            .encode("utf-8"), "application/json; charset=utf-8")
 
         def do_GET(self):
+            if self.engine_changed():
+                return
             path = urlsplit(self.path).path
             if fn := data(path):
                 return self.answer(fn)
@@ -111,6 +133,8 @@ def handler(root: Path):
             self.error(404, f"nothing at {path}")
 
         def do_POST(self):
+            if self.engine_changed():
+                return
             if urlsplit(self.path).path != "/judge":
                 return self.error(404, f"nothing to post at {self.path}")
             # Accept JSON only: other web pages can't send such a request without a preflight, so other pages you have open can't judge on your behalf
@@ -147,9 +171,10 @@ def running(root: Path) -> dict:
 def serve(root: Path, port: int):
     os.environ["LOOM_HARNESS"] = "loom-page"            # the ledger commit records that this write came from Loom's own page
     os.environ.pop("LOOM_SESSION", None)
-    srv = HTTPServer(("127.0.0.1", port), handler(root))
+    engine = lock_engine(root)
+    srv = HTTPServer(("127.0.0.1", port), handler(root, engine))
     f = state_file(root)
-    f.write_text(json.dumps({"pid": os.getpid(), "port": srv.server_address[1]}))
+    f.write_text(json.dumps({"pid": os.getpid(), "port": srv.server_address[1], "engine": engine}))
     try:
         srv.serve_forever()
     finally:
@@ -167,6 +192,10 @@ def cmd_open(reg: Registry, a):
             state_file(root).unlink(missing_ok=True)
         print("Page stopped" if st else "Page isn't running")
         return
+    if st and st.get("engine") != lock_engine(root):
+        os.kill(st["pid"], signal.SIGTERM)
+        state_file(root).unlink(missing_ok=True)
+        st = {}
     if not st:
         subprocess.Popen([sys.executable, str(LOOM_DIR / "loom.py"), "--root", str(root), "open", "--serve",
                           "--port", str(a.port)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
