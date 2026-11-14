@@ -3,14 +3,6 @@
 # Approved: quantuzo
 from lib import *
 
-command(
-    [
-        sys.executable,
-        LOOM / "loom.py",
-        "--root",
-        LOOM / "modules/weave/examples",
-        "check",
-    ]
-)
+ex("check")
 loom("check")
 loom("sync", "--check")
