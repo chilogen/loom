@@ -12,6 +12,7 @@ from: []
 created: 2026-11-14
 updated: 2026-11-14
 about: [gate]
+priority: high
 ---
 
 # FIX-1 When both of a requirement's approvals go stale, only Confirm design reappears
