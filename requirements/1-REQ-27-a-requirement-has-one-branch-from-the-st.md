@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [branch, workspace, order]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-14
 updated: 2026-11-14
+basis_design: 4e72492347218fc5
 ---
 
 # REQ-27 A requirement has one branch from the start, and entering it is a loom command
