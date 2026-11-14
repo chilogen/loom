@@ -90,6 +90,7 @@ from loomkit.ledger.base import die, git, is_git, read_lock, today, write_gitign
 from loomkit.ledger.branch import actor  # noqa: E402,F401
 from loomkit.ledger.claim import idle_text, last_activity, stale_after  # noqa: E402,F401
 from loomkit.ledger.document import has_content, load_doc, parse_blocks, save_doc, strip_comments  # noqa: E402,F401
+from loomkit.ledger.gates import filled, outdated  # noqa: E402,F401
 from loomkit.ledger.entries import ID_LIKE_RE, entry_add, entry_items, entry_resolve, template_blocks  # noqa: E402,F401
 from loomkit.ledger.merge import pointers  # noqa: E402,F401
 from loomkit.ledger.pipeline import Pipeline  # noqa: E402,F401
@@ -118,7 +119,7 @@ def main(argv=None):
     s.add_argument("title")
     s.add_argument("--from", dest="from_", nargs="+", metavar="ID")
     s.add_argument("--slug")
-    s.add_argument("--set", nargs="+", metavar="K=V")
+    s.add_argument("--set", nargs="+", action="extend", metavar="K=V")
     s = sub.add_parser("show", help="show a deliverable and its chains")
     s.add_argument("id")
     s = sub.add_parser("set", help="change fields/status")

@@ -10,7 +10,7 @@ from pathlib import Path
 from .base import LOOM_DIR, die, load_config
 from .module import Module, available_modules
 from .branch import Ledger
-from .document import Doc
+from .document import Doc, parse_blocks, split_front
 from .entries import Entry
 
 
@@ -92,6 +92,12 @@ class Registry:
                 self.entries.append(Entry(e["kind"], e["name"], e["anchor"], e["line"], e.get("label", ""),
                                           e.get("prefix", ""), e.get("enums", {}), e.get("routed", False), m.name,
                                           e.get("blocks") or {}, e.get("human", False), e.get("record") == "work"))
+        anchors: dict[str, set] = {}              # an entry whose kind's template has no block for its anchor brings its own section
+        for e in self.entries:
+            if e.kind not in anchors:
+                text = self.template(e.kind).read_text(encoding="utf-8")
+                anchors[e.kind] = {b.anchor for b in parse_blocks(split_front(text)[1].splitlines())}
+            e.in_template = e.anchor in anchors[e.kind]
         self.prefix_to_kind = {k["prefix"]: n for n, k in self.kinds.items()}
         self.ledger = Ledger(root, self.config.get("ledger", {}))
         self.ledger_root = self.ledger.path
@@ -164,8 +170,9 @@ class Registry:
                 out.append(r.stdout)
         return out
 
-    def run_hooks(self, point: str, doc: "Doc | None" = None, quiet=False, env: dict | None = None) -> list[str]:
-        """Run every hook on point and return a list of failures."""
+    def run_hooks(self, point: str, doc: "Doc | None" = None, quiet=False, env: dict | None = None,
+                  stop_on_failure=False) -> list[str]:
+        """Run hooks on point and return their failures; optionally stop after the first refusal."""
         failures = []
         for m, h, cmd, env in self.hooks_at(point, doc, env):
             if not quiet and not h.get("quiet"):
@@ -174,6 +181,8 @@ class Registry:
             out = (r.stdout + r.stderr).strip()
             if r.returncode != 0:
                 failures.append(f"[{m.name}] {h.get('description', cmd)}\n" + "\n".join("      " + l for l in out.splitlines()))
+                if stop_on_failure:
+                    break
             elif out and not quiet:
                 print("\n".join("      " + l for l in out.splitlines()))
         return failures

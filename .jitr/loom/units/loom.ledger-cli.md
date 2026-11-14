@@ -19,7 +19,7 @@ examples:
 import json, os, re, sys
 ev = json.load(sys.stdin)
 ev = ev.get("event", ev)
-FIELDS = ['convention_by', 'design_by', 'scenarios_by']
+FIELDS = ['convention_by', 'decided_by', 'design_by', 'scenario_by', 'scenarios_by']
 base = ev.get("root") or ev.get("cwd") or os.getcwd()
 content = ev.get("content") or ""
 new = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", content, re.M))

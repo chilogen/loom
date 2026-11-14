@@ -8,6 +8,7 @@ This is the **Loom framework repository**, and it's a Loom project itself. The e
 - **Judgment belongs to humans.** The design needs human confirmation and the scenarios human approval before building can start; which goes first is also decided by humans. No design or scenarios yet: write them into that section of the requirement and stop to show a human.
 - **No need to memorize rules.** jitr puts each rule in front of you the moment you hit a boundary; do as it says.
 - **Accept against the scenarios.** It can reach done only when `scenarios/run` passes in full. Scenarios are acceptance criteria approved by humans; when they fail, change the code, not the scenarios.
+- **Post defects as you find them.** When code doesn't do what a confirmed design or approved scenario says, post it in one command with `./loom new defect "…" --set violates=<REQ> --set repro="…"`, then continue what you were doing.
 - **Changing the engine isn't the same as using it.** Scenarios accept the workspace source; this repository's lock says "use the latest version", so the new engine is used only after all scenarios pass, you commit, and `./loom upgrade` cuts a new version (tag) on that commit.
 
 `README.md` is an introduction for humans; no need to read it before starting.
@@ -17,10 +18,12 @@ This is the **Loom framework repository**, and it's a Loom project itself. The e
 The following capabilities are provided by enabled modules and project extensions in `project/extensions/`. Run `./loom modules` to see all available modules.
 
 ### core — the ledger's rules: deliverables are posted only through ./loom, judgment belongs to humans; when the engine is missing a piece, open a snag (SNAG)
-- Deliverables: SNAG (snag)
+- Deliverables: SNAG (snag), FIX (defect)
 - Guides (`./loom guide <name>`): `loom-extend`, `loom`
 - Rules: 10, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - Command `./loom snag`: `./loom snag send <SNAG-ID>`: hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)
+- Hook `new:defect`: a defect points at a judgment a human made, and says how to reproduce it
+- Hook `defect:fixed`: caused_by is a deliverable, or unknown
 
 ### loom-dev — the framework development practice: one thing is one requirement (REQ); the design needs human confirmation and the scenarios human approval; it's done only when all scenarios pass
 - Deliverables: REQ (requirement)
@@ -29,5 +32,7 @@ The following capabilities are provided by enabled modules and project extension
 - Rules: 13, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
+- **Approve guarding scenario** (human gate): defect `open → fixed` — Does this guard what the cited requirement already says?
 - Hook `requirement:done`: all scenarios pass
+- Hook `defect:fixed`: all scenarios pass
 - Hook `release`: all scenarios pass

@@ -1,4 +1,4 @@
-# core — the ledger's module: what still holds when the practice is swapped. Rules for posting, adapters, the entry guide, how to write extensions, and snags.
+# core — the ledger's module: what still holds when the practice is swapped. Rules for posting, adapters, the entry guide, how to write extensions, snags and defects.
 # The practice (which deliverables, gates, roles, loops) is declared by the modules the project enables, not here. Principles in the framework repository's design/project.md.
 # It is itself a module, in exactly the same format as modules/* and project/extensions/*; for the format see `./loom guide extend`.
 
@@ -8,8 +8,8 @@ summary = "the ledger's rules: deliverables are posted only through ./loom, judg
 docs = ["docs/20-modules.md"]
 gitignore = [".ledger/", "/orders/"]   # /orders/: without the ledger enabled, order files land in the project root as local claim records, kept out of the code repository. Written into the project .gitignore's managed block
 
-# Fields only humans may fill, beyond gates: confirmation of team conventions (rule loom.conventions reminds at write time)
-human_fields = ["convention_by"]
+# Fields only humans may fill, beyond gates: confirmation of team conventions (rule loom.conventions reminds at write time); who dropped a defect
+human_fields = ["convention_by", "decided_by"]
 
 # End-of-session reconciliation (./loom checkpoint): where each decision from the conversation is written back. Practice modules continue the list.
 reconcile = """
@@ -53,3 +53,30 @@ show = "sent_to"
 name = "snag"
 run = "{python} {module}/tools/snag.py"
 description = "`./loom snag send <SNAG-ID>`: hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)"
+
+# ------------------------------------------------------------------ defects
+# The product doesn't do what a human already judged it should. It points at that judgment (violates), so nobody judges the design again;
+# how a fix is accepted (what the Guard section holds, which gate, which checks) is added by each practice on this kind.
+[[kinds]]
+name = "defect"
+prefix = "FIX"
+dir = "pipeline/defects"
+template = "templates/defect.md"
+loop = "fix"
+statuses = ["open", "fixed", "dropped"]
+terminal = ["fixed", "dropped"]
+required = { open = ["violates", "repro"], fixed = ["caused_by"], dropped = ["decided_by"] }
+required_sections = { fixed = ["@guard"] }
+claim = { from = ["open"] }
+
+[[hooks]]
+on = "new:defect"
+run = "{python} {module}/tools/defect.py new"
+description = "a defect points at a judgment a human made, and says how to reproduce it"
+quiet = true
+
+[[hooks]]
+on = "defect:fixed"
+run = "{python} {module}/tools/defect.py fixed"
+description = "caused_by is a deliverable, or unknown"
+quiet = true

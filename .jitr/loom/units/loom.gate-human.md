@@ -3,7 +3,7 @@ title: Gate fields and snag handoffs only with a human's explicit go-ahead, nami
 trigger:
   events: [tool]
   tools: [shell]
-  shell: ['(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+set\b[^;&|]*\b(convention_by|design_by|scenarios_by)=\S', '(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+snag\s+send\b']
+  shell: ['(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+set\b[^;&|]*\b(convention_by|decided_by|design_by|scenario_by|scenarios_by)=\S', '(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+snag\s+send\b']
 deliver:
   as: block
 topic: loom.gate
@@ -25,7 +25,7 @@ examples:
 import json, re, sys
 ev = json.load(sys.stdin)
 cmd = ev.get("event", ev).get("shell") or ""
-FIELDS = ['convention_by', 'design_by', 'scenarios_by']
+FIELDS = ['convention_by', 'decided_by', 'design_by', 'scenario_by', 'scenarios_by']
 CMD = r"(?:^|[;&|(]\s*)(?:\w+=\S*\s+)*(?:\S*/)?loom\s+"                     # only loom in command position counts, not text in heredocs or quotes
 hit = "LOOM_GATE_BY=" not in cmd and (re.search(CMD + r"snag\s+send\b", cmd) or any(
     re.search(CMD + r"set\b[^;&|]*\b" + re.escape(f) + r"=\S", cmd) for f in FIELDS))

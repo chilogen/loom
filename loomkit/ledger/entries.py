@@ -43,6 +43,12 @@ class Entry:
     human: bool = False     # the destination is a human's judgment: resolving it needs a human present (by hand, or LOOM_GATE_BY stating who decided)
     work: bool = False      # record = "work": how it was made, recorded in the work record in the executor's workspace, not the ledger (ledger/work.py)
 
+    in_template: bool = True   # the kind's template has a block for this anchor; if not, the section is appended the first time an entry is written
+
+    def section(self) -> str:
+        """The heading of the section this entry brings when the kind's template has none."""
+        return f"## {self.label or self.name.capitalize()} <!-- @{self.anchor} -->"
+
     @property
     def checkbox(self) -> bool:
         return self.line.startswith("- [ ]")
@@ -155,6 +161,9 @@ def entry_items(doc: Doc, e: Entry, lines: list[str] | None = None) -> list[dict
 def entry_add(doc: Doc, e: Entry, vals: dict) -> tuple[str, str]:
     """Write an entry into a block; returns (entry ID or row number, the written line). Only changes doc.body, does not write to disk."""
     b = doc.block(e.anchor)
+    if not b and not e.in_template:
+        doc.body = doc.body.rstrip("\n") + "\n\n" + e.section() + "\n"    # an entry declared on a kind brings its own section, appended when first written
+        b = doc.block(e.anchor)
     if not b:
         die(f"{doc.id} has no anchor @{e.anchor} (old format? run ./loom check)")
     lines = doc.lines

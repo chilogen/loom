@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from .base import die, today
+from .branch import judged_by
 from .document import Doc, has_content, load_doc, parse_value, save_doc
 from .entries import entry_items, template_blocks
 from .registry import Registry
@@ -150,6 +151,10 @@ class Pipeline:
     def transition(self, doc: Doc, updates: dict):
         """Change fields; if the status changes, check entry conditions and run the <kind>:<status> hook; refuse if anything fails, listing everything at once."""
         check_standing(doc.id, updates, doc.meta)
+        if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():
+            die(f"{', '.join(theirs)} is only filled by a human. If the human decided in this conversation, "
+                f"LOOM_GATE_BY=<human> ./loom set {doc.id} " + " ".join(f"{f}=<human>" for f in theirs) +
+                "; if it isn't decided, stop and ask a human (./loom next human)")
         new_status = updates.get("status")
         old_status = doc.status
         changed = new_status is not None and new_status != doc.status
@@ -170,7 +175,8 @@ class Pipeline:
             problems += [f"  - {g.get('name', g['id'])}: the basis changed after the judgment, waiting for a human to judge again (./loom next human)"
                          for g in self.gates_of(doc) if new_status in g.get("to", []) and not self.judged_now(g, updates)
                          and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
-            problems += ["  " + f for f in self.reg.run_hooks(f"{doc.kind}:{new_status}", doc)]   # what needs computing: modules answer
+            if not problems:                                # transition conditions and hooks are ordered prerequisites
+                problems += ["  " + f for f in self.reg.run_hooks(f"{doc.kind}:{new_status}", doc, stop_on_failure=True)]
             if problems:
                 die(f"{doc.id} → {new_status} refused (other fields saved):\n" + "\n".join(problems))
             fresh = load_doc(doc.path, doc.kind)         # hooks may write into this deliverable (evidence produced by a program): carry on from what it wrote

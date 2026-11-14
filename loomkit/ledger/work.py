@@ -60,6 +60,7 @@ def work_doc(reg: "Registry", d: Doc) -> Doc:
             parts += body_lines[b.start:b.own_end]
             if parts[-1].strip():
                 parts.append("")
+    # entries declared on a kind whose template has no block for them bring their own section, appended when first written (entry_add)
     return Doc(p, d.kind, {"id": d.id, "title": d.meta.get("title", "")}, "\n".join(parts) + "\n",
                [f"id: {d.id}", f"title: {d.meta.get('title', '')}"])
 

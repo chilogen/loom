@@ -14,7 +14,7 @@ This design is about what a project consists of. How the engine itself is laid o
 
 ### core is the ledger's module; the practice is a module the project enables
 
-core keeps only what still holds when the practice is swapped: the rules for posting (deliverables go through `./loom`, gate fields belong to humans, generated files aren't edited by hand), adapters, the entry guide, how to write extensions, and snags — the engine missing a piece happens under any practice. thread, task, build, decision, the two gates, six roles, three loops, problem reports and the game repository scaffold combine into one practice module, enabled by the project like any other module.
+core keeps only what still holds when the practice is swapped: the rules for posting (deliverables go through `./loom`, gate fields belong to humans, generated files aren't edited by hand), adapters, the entry guide, how to write extensions, snags — the engine missing a piece happens under any practice — and defects — code not doing what a human already judged it should happens under any practice. thread, task, build, decision, the two gates, six roles, three loops, problem reports and the game repository scaffold combine into one practice module, enabled by the project like any other module.
 
 The test is the same one the engine uses: does it still hold with another practice? What holds belongs to core; what doesn't belongs to the practice.
 

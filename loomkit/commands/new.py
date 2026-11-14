@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 
@@ -53,8 +54,14 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
                 die(f"nobody has decided where {doc_id}#{entry_id} goes. That's a human's judgment: if the human decided in this conversation, "
                     f"then LOOM_GATE_BY=<human> ./loom new …; if it isn't decided, stop and ask a human (./loom next human)")
             judged_now.add((doc_id, entry_id))
-    if fails := reg.run_hooks(f"new:{a.kind}", quiet=True, env={"LOOM_FROM": " ".join(a.from_ or [])}):   # conditions to compute: modules answer
-        die(f"can't create {a.kind}:\n" + "\n".join("  " + f for f in fails))
+    # Creating is entering the first status (the template's status:): its required fields must come with --set, and modules answer
+    # what needs computing (new:<kind>, seeing the --set fields). Both before anything is written: a refused creation leaves nothing.
+    first = first_status(reg.template(a.kind).read_text(encoding="utf-8"))
+    problems = [f"needs --set {f}=…" for f in k["required"].get(first, []) if not str(sets.get(f) or "").strip()]
+    problems += reg.run_hooks(f"new:{a.kind}", quiet=True, env={"LOOM_FROM": " ".join(a.from_ or []),
+                                                                 "LOOM_SETS": json.dumps(sets, ensure_ascii=False)})
+    if problems:
+        die(f"can't create {a.kind}:\n" + "\n".join("  " + f for f in problems))
     if k["from_prefixes"] and not any(f.rsplit("-", 1)[0] in k["from_prefixes"] for f in froms):
         die(f"{a.kind} needs a basis: --from {' / '.join(p + '-x' for p in k['from_prefixes'])}")
     code = ""
@@ -96,6 +103,12 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         if same := [d for d in pl.docs.values() if d.id != id_ and c in about_of(d)]:
             print(f"  ↳ also about \"{c}\": " + "; ".join(f"{d.id} [{d.status}] {d.meta.get('title', '')}" for d in same))
     return doc
+
+
+def first_status(template: str) -> str:
+    """The status a deliverable is created in: the template's status: field."""
+    fm, _ = split_front(template)
+    return next((l.split(":", 1)[1].strip() for l in fm or [] if l.startswith("status:")), "")
 
 
 def collect_from(reg: Registry, pl: "Pipeline", froms: list[str], what: str) -> str:

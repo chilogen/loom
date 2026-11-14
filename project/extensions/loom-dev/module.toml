@@ -7,6 +7,7 @@ summary = "the framework development practice: one thing is one requirement (REQ
 reconcile = """
   The human said what they want, changed their mind, rejected a proposal      → ./loom add <REQ> said text="<their words>" text="…" by=<human> (all of one turn in one command)
   Confirmed the design / approved the scenarios                 → LOOM_GATE_BY=<human> ./loom set <REQ> design_by=<human> / scenarios_by=<human> (also write it in the # Approved: header of the scenario files)
+  Found code not doing what a confirmed design says             → ./loom new defect "…" --set violates=<REQ> --set repro="…"
   Raised something new                          → offer it to the human as a requirement; only when they ask: ./loom new requirement "<one sentence>" --set about=<concept>
 """
 
@@ -81,6 +82,47 @@ prefix = "L"
 line = "- [ ] {id} {text}"
 routed = true                  # the destination is another requirement: ./loom new requirement "…" --from <REQ>#L-n writes it back automatically
 
+[[entries]]
+kind = "defect"
+name = "said"
+label = "Said"
+anchor = "said"
+line = "- {date} {text}[? ({by})]"
+
+[[entries]]
+kind = "defect"
+name = "thought"
+record = "work"
+label = "Thoughts"
+anchor = "thoughts"
+line = "- {date} {by}: {text}"
+
+[[entries]]
+kind = "defect"
+name = "change"
+record = "work"
+label = "Changes"
+anchor = "changes"
+line = "- {text}"
+
+[[entries]]
+kind = "defect"
+name = "result"
+record = "work"
+label = "Results"
+anchor = "results"
+line = "- {date} {text}"
+
+[[entries]]
+kind = "defect"
+name = "left"
+record = "work"
+label = "Left undone"
+anchor = "left"
+prefix = "L"
+line = "- [ ] {id} {text}"
+routed = true
+
 # ------------------------------------------------------------------ human gates
 # The two gates guard the same status transition (wanted → building): the human confirms them one by one, whether or not anyone has claimed it; only with both can it go to building.
 # A judgment only holds for the section as seen at the time; if it changes, it must be confirmed again.
@@ -112,6 +154,19 @@ options = [
   { name = "Approve scenarios", set = { scenarios_by = "" }, then = "the scenarios become the acceptance criteria. Once the design is confirmed too, it goes to building; if the scenarios change later, this card shows up again" },
 ]
 
+[[gates]]
+id = "guard"
+name = "Approve guarding scenario"
+kind = "defect"
+from = "open"
+to = ["fixed"]
+fields = ["scenario_by"]
+question = "Does this guard what the cited requirement already says?"
+basis = ["@guard"]
+options = [
+  { name = "Approve guarding scenario", set = { scenario_by = "" }, then = "the guarding scenario is approved. The defect can be fixed once all entry conditions hold; if the Guard section changes later, this card shows up again" },
+]
+
 # ------------------------------------------------------------------ to-dos
 [[inbox]]
 who = "dev"
@@ -127,9 +182,23 @@ title = "Building: it can reach done only when all scenarios pass"
 kind = "requirement"
 statuses = ["building"]
 
+[[inbox]]
+who = "dev"
+title = "Open defects, nobody on it: take one → loom-developer"
+kind = "defect"
+statuses = ["open"]
+unclaimed = true
+role = "developer"
+
 # ------------------------------------------------------------------ computed
 [[hooks]]
 on = "requirement:done"
+run = "{python} {module}/tools/verify.py"
+description = "all scenarios pass"
+quiet = true
+
+[[hooks]]
+on = "defect:fixed"
 run = "{python} {module}/tools/verify.py"
 description = "all scenarios pass"
 quiet = true
