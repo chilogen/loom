@@ -34,3 +34,5 @@ Depends on FIX-4 only for which number each example file gets (the example has `
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/example-checks-clean.py: the example project `scenarios/run` builds passes `./loom check` with 0 errors, and a number-less example file name is reported, so the scenario can't pass while checking zero deliverables (fails before the fix)
+
