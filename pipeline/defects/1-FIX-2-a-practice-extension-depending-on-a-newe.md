@@ -15,6 +15,7 @@ about: [engine, lock]
 priority: high
 scenario_by: quantuzo
 basis_guard: 66244a35e346ea7c
+merged: main@fb7e33dbcdf7
 ---
 
 # FIX-2 A practice extension depending on a newer core breaks ./loom before the upgrade
