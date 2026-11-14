@@ -23,6 +23,7 @@ updated: 2026-11-14
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+Taking FIX-1 after the REQ-29 migration resumes its older branch and replays its draft/approval commits. Those commits add the old shell guarding scenario back into scenarios/todo. The approved REQ-29 no-shell scenario correctly catches it; the prior main itself contains no shell scenarios. FIX-1's ongoing implementation translates its approved guard one-to-one to Python, addressing this instance. No runner check change is needed.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
