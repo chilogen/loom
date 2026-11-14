@@ -6,7 +6,7 @@ violates: REQ-1
 at: project/extensions/loom-dev/module.toml [[gates]] scenarios: 'if the scenarios change later, this card shows up again'
 repro: confirm the design and approve the scenarios of a requirement, change both sections, ./loom next human → only 'Confirm design' is listed; expected both cards (outdated() in loomkit/ledger/gates.py returns only the first stale gate)
 owner: developer
-caused_by:
+caused_by: REQ-1
 decided_by:
 from: []
 created: 2026-11-14
