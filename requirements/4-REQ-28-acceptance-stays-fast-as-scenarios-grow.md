@@ -30,6 +30,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Verifying the same tree once: what counts as the same tree (the commit's tree hash, plus the verify command?), and where the passing result is kept so ./loom upgrade can trust it (the ledger, the work record, or a local file)?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
