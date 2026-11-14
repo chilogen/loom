@@ -13,7 +13,6 @@ LOOM_GATE_BY=quantuzo ./loom set REQ-1 design_by=quantuzo >/dev/null || fail "th
 token=$(./loom order FIX-1 --as developer | jget token) || fail "can't take a defect's order"
 ./loom show FIX-1 | grep -q "owner: developer" || fail "taking the defect's order didn't record who is on it"
 ./loom show FIX-1 | grep -q "status: open" || fail "taking the defect's order changed its status"
-git switch -q -c fix/FIX-1
 fix() { LOOM_ORDER=$token ./loom set FIX-1 status=fixed "$@" 2>&1; }
 guard() { echo "$1" | LOOM_ORDER=$token ./loom write FIX-1 guard >/dev/null || fail "can't write the Guard section"; }
 LOOM_ORDER=$token ./loom add FIX-1 thought text="the second card was never computed" by=developer >/dev/null ||

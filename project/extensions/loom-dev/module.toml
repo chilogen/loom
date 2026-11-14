@@ -32,6 +32,11 @@ merge = { at = "done", into = "main" }      # when done, the requirement's branc
 no_open_questions = ["building", "done"]
 required_sections = { building = ["@design", "@scenarios"] }
 
+# core declares defects; this practice adds the branch-and-land behavior it needs.
+[[extends]]
+kind = "defect"
+merge = { at = "fixed", into = "main" }
+
 [[entries]]
 kind = "requirement"
 name = "said"

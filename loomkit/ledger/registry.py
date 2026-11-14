@@ -77,6 +77,7 @@ class Registry:
             self.inbox += [dict(i, module=m.name) for i in m.data.get("inbox", [])]
             self.hooks += [dict(h, module=m) for h in m.data.get("hooks", [])]
             self.writable += [dict(w, module=m.name) for w in m.data.get("writable", [])]
+        self._apply_extensions()
         for g in self.gates:
             if g["kind"] not in self.kinds:
                 die(f"gate {g.get('name', g['id'])} references a kind that isn't enabled: {g['kind']}")
@@ -101,6 +102,60 @@ class Registry:
         self.prefix_to_kind = {k["prefix"]: n for n, k in self.kinds.items()}
         self.ledger = Ledger(root, self.config.get("ledger", {}))
         self.ledger_root = self.ledger.path
+
+    def _apply_extensions(self):
+        """Add each enabled module's [[extends]] declarations to kinds declared elsewhere."""
+        allowed = {"kind", "required", "required_sections", "merge", "claim"}
+        structural = {"statuses", "terminal", "prefix", "dir", "template"}
+        sources = {
+            (name, key): kind["module"].name
+            for name, kind in self.kinds.items()
+            for key in ("merge", "claim")
+            if kind.get(key)
+        }
+        for m in self.enabled:
+            for extension in m.data.get("extends", []):
+                name = extension.get("kind")
+                if name not in self.kinds:
+                    continue                      # extensions for kinds whose module isn't enabled are ignored
+                extra = set(extension) - allowed
+                if extra:
+                    key = sorted(extra)[0]
+                    if key in structural:
+                        die(f"module {m.name} can't extend {name}'s {key}; what a kind is stays with module {self.kinds[name]['module'].name}")
+                    die(f"module {m.name}'s extension of {name} has unsupported key {key!r}")
+                kind = self.kinds[name]
+                statuses = set(kind["statuses"])
+                for key in ("required", "required_sections"):
+                    additions = extension.get(key, {})
+                    for status, values in additions.items():
+                        self._extension_status(m, name, status, statuses)
+                        current = kind[key].setdefault(status, [])
+                        current.extend(value for value in values if value not in current)
+                for key in ("merge", "claim"):
+                    if key not in extension:
+                        continue
+                    if previous := sources.get((name, key)):
+                        die(f"modules {previous} and {m.name} both set {key} for {name}; only one module can set it")
+                    value = extension[key]
+                    if key == "merge" and "at" in value:
+                        self._extension_status(m, name, value["at"], statuses)
+                    if key == "claim":
+                        for status in self._status_values(value.get("from")) + self._status_values(value.get("to")):
+                            self._extension_status(m, name, status, statuses)
+                    kind[key] = value
+                    sources[(name, key)] = m.name
+
+    @staticmethod
+    def _status_values(value) -> list[str]:
+        if value is None:
+            return []
+        return value if isinstance(value, list) else [value]
+
+    @staticmethod
+    def _extension_status(module: Module, kind: str, status: str, statuses: set[str]):
+        if status not in statuses:
+            die(f"module {module.name}'s extension of {kind} names status {status!r}, which that kind doesn't have")
 
     def env(self, m: Module, point: str = "") -> dict:
         env = dict(os.environ, LOOM_ROOT=str(self.root), LOOM_HOME=str(LOOM_DIR), LOOM_MODULE_DIR=str(m.dir),

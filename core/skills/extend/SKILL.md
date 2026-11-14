@@ -60,6 +60,13 @@ done = "approved"             # optional, default "done": those depending on it 
 parts = "task"                # optional: which kind of deliverable composes it (those with it in from). Timelines and {{from.list}} include them
 merge = { at = "done", into = "main" }   # optional: on entering at, the executor's branch is squashed into one commit on into with pointers (Loom-Id/Loom-Ledger/Loom-Session), the branch is deleted, and the ledger records it
 
+[[extends]]                 # add practice-specific conditions or branch behavior to a kind another enabled module declares
+kind = "defect"
+required = { fixed = ["caused_by"] }       # joined with the kind's own required fields for this status
+required_sections = { fixed = ["@guard"] } # joined with the kind's own required sections for this status
+claim = { from = ["open"] }                # only if the declaring module and no other extension set claim
+merge = { at = "fixed", into = "main" }   # only if the declaring module and no other extension set merge
+
 [[entries]]                   # one-per-line content in blocks: written by ./loom add, read by check / export
 kind = "level"
 name = "note"                 # ./loom add LEVEL-1 note text=…

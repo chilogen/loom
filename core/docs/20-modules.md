@@ -12,6 +12,19 @@ All of Loom's capabilities are organized as **modules**. core is the ledger's mo
 
 Project extensions are **exactly the same format** as upstream modules: a useful capability grown in this project becomes a general module when its directory is committed to upstream `modules/` (contributing back upstream).
 
+A module can add practice-specific conditions to a kind declared by another enabled module with `[[extends]]`:
+
+```toml
+[[extends]]
+kind = "defect"
+required = { fixed = ["caused_by"] }
+required_sections = { fixed = ["@guard"] }
+claim = { from = ["open"] }
+merge = { at = "fixed", into = "main" }
+```
+
+Required fields and sections are joined with the kind's existing conditions. `claim` and `merge` can each be set only once, either by the declaring module or one extension. An extension cannot change the kind's statuses, terminal statuses, prefix, directory or template, and every status it names must belong to the kind. An extension for a kind whose declaring module is not enabled is ignored.
+
 ## core has no private channel
 
 The engine knows only ledger words (deliverable, status, entry, gate, claim, order, to-do); practice words like thread, task, build and feedback appear only in the modules that declare them. core is a module too, and the channel it uses to talk to the engine is exactly the same as other modules': what can be described as a shape goes in `module.toml`, what needs computing is written as scripts in `tools/`, hooked onto the moments the engine asks (`next`, `context`, `new:<kind>`, `<kind>:<status>`, `check`). When core needs something the existing channel can't express, the channel is extended for all modules, rather than writing a branch for core in `loomkit/`. Principles and their why are in the framework repository's `design/engine-words.md`.
