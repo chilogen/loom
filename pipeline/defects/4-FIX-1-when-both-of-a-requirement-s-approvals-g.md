@@ -1,0 +1,29 @@
+---
+id: FIX-1
+title: When both of a requirement's approvals go stale, only Confirm design reappears
+status: open
+violates: REQ-1
+at: project/extensions/loom-dev/module.toml [[gates]] scenarios: 'if the scenarios change later, this card shows up again'
+repro: confirm the design and approve the scenarios of a requirement, change both sections, ./loom next human → only 'Confirm design' is listed; expected both cards (outdated() in loomkit/ledger/gates.py returns only the first stale gate)
+owner:
+caused_by:
+decided_by:
+from: []
+created: 2026-11-14
+updated: 2026-11-14
+about: [gate]
+---
+
+# FIX-1 When both of a requirement's approvals go stale, only Confirm design reappears
+
+<!-- Defect = the product doesn't do what a human already judged it should.
+     open → fixed; dropped. Claiming only records who (owner), while open.
+     violates: the deliverable whose human judgment this breaks (at least one of its gates passed, none gone stale); at: the exact clause, optional.
+     repro: command → what is seen, what was expected. caused_by: filled by the fixer — the deliverable that caused it, or unknown.
+     decided_by: only a human drops a defect. If what was judged turns out unclear, it isn't a defect: derive a want from it (--from FIX-1), and a human drops this. -->
+
+## What's wrong <!-- @wrong -->
+<!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+
+## Guard <!-- @guard -->
+<!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
