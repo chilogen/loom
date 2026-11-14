@@ -6,7 +6,7 @@ violates: REQ-18
 at: design/two-histories.md 'What follows': sorting is decided by the number at the front of the file name
 repro: ./loom check in the example project scenarios/run builds ($EXAMPLE) → 7 errors 'file name should start with 5-THREAD-1' …; expected clean. scenarios/fresh-game.sh doesn't see it: it checks modules/weave/examples directly, which has no loom.toml, so check reports '0 deliverables, 0 errors'
 owner: developer
-caused_by:
+caused_by: unknown
 decided_by:
 from: []
 created: 2026-11-14
