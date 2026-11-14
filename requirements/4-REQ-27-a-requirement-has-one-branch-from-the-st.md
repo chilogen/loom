@@ -56,6 +56,7 @@ Why rebase, not merge: within one workspace nobody else holds the branch's commi
 ### `done` merges the requirement's own branch
 
 The merge at `done` takes the deliverable's computed branch, not whichever branch is checked out. If it has no branch (the work was done on main), there is nothing to merge, as today.
+When main moved on and the branch no longer lands cleanly, `done` refuses and says to run `./loom enter <ID>` first, not `git merge main`.
 
 ### Where agents learn it
 
