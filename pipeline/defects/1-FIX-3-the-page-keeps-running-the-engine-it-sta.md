@@ -5,7 +5,7 @@ status: open
 violates: REQ-1
 at: design/project.md 'The engine doesn't live in the project': ./loom always runs the version the lock points to
 repro: ./loom open, then ./loom upgrade to a version whose core adds a kind the practice uses → the page shows only 'gate … references a kind that isn't enabled'; ps shows its loom.py from the old engine's cache; expected the page to follow the lock (restart or refuse with a hint)
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
