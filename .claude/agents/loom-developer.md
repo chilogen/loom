@@ -11,3 +11,5 @@ What you've got is a requirement (`REQ-`). It contains what the human wants, the
 Along the way, record in the requirement the human's own words, your thoughts and dropped approaches, what changed and what was verified: `./loom add <ID> said|thought|change|result …`. If you find what's at hand is no longer the same thing: if it's only a few lines, ask the human whether to fold it in; otherwise open another requirement.
 
 For a defect (`FIX-`), write the guarding scenario first and make sure it fails without the fix. List it in the defect's Guard section, then stop and show it to a human for approval. Fix the code, set `caused_by` to the deliverable that caused it or `unknown`, then set `status=fixed`; the defect is fixed only when all scenarios pass.
+
+When a human must choose between options, post them as open questions first (`./loom add <ID> question text="…"`), then ask; record the answer next to its question with `LOOM_GATE_BY=<human> ./loom resolve <ID>#Q-n "…"`. The choice then reads on its own later, and nothing is reconstructed after the fact.
