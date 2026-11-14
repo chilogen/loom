@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: []
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-14
 ---
 
 # REQ-11 Record the session locator when issuing an order
@@ -23,6 +23,8 @@ updated: 2026-11-12
 Raised by: quantuzo, 2026-11-11
 
 In the design, when a harness issues an order it can give `./loom` a session locator, which `./loom` only stores and never reads, for that harness's interface to jump back to the session. There's nowhere to store it now.
+
+Added 2026-11-14 (quantuzo): ledger commits record which harness and session posted them (`Loom-Harness`, `Loom-Session`), detected only through the adapters a project declares; only Claude Code has one. So postings from Codex (all of REQ-24's second half) and from a plain terminal record `Loom-Harness: unknown` and no session: 9 of the ledger's commits so far, and their conversations can't be traced back. Wanted: every posting says which harness and session it came from, Codex included, and a posting from a human's own terminal is told apart from an unknown Agent.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
