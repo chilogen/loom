@@ -34,6 +34,7 @@ Wanted: a requirement has exactly one branch from the moment it exists. Whoever 
 ## Open questions <!-- @questions -->
 - [x] Q-1 What happens to the branch of a dropped requirement: deleted, or kept as an archive tag like the branching module does? → kept, out of everyday sight: the branch moves to refs/loom/archive/<branch> and is deleted (quantuzo)
 - [x] Q-2 Command name: ./loom enter <ID>, or another verb? → ./loom enter <ID>; what to do after a conflict is said in its stop message, not in docs (quantuzo)
+- [ ] Q-3 The approved scenario done-one-commit (and requirement-to-done, work-record-on-branch) work on a hand-made branch feat/REQ-1-page and expect done to squash it. The confirmed design says done takes only the computed branch (REQ-1-readable-page) and that without it there is nothing to merge, so done-one-commit now fails. Options: (a) update those older scenarios to use ./loom enter REQ-1 (a human changes approved scenarios); (b) keep a fallback: when the own branch doesn't exist, merge the checked-out branch only if its name carries the deliverable's ID (feat/REQ-1-page), never another's; (c) other.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
