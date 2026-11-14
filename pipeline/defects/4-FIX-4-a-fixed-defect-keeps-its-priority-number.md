@@ -1,0 +1,29 @@
+---
+id: FIX-4
+title: A fixed defect keeps its priority number in the file name instead of sinking to tier 5
+status: open
+violates: REQ-18
+at: design/two-histories.md 'What follows': sorting is decided by the number at the front of the file name
+repro: take a defect to status=fixed, ls .ledger/pipeline/defects → still 1-FIX-n-… (or 4-); expected 5-FIX-n-…, as a done requirement is 5-REQ-n-… (filename_number() in loomkit/ledger/standing.py knows only the literal statuses done and dropped, not the kind's terminal statuses)
+owner:
+caused_by:
+decided_by:
+from: []
+created: 2026-11-14
+updated: 2026-11-14
+about: [ledger, defect]
+---
+
+# FIX-4 A fixed defect keeps its priority number in the file name instead of sinking to tier 5
+
+<!-- Defect = the product doesn't do what a human already judged it should.
+     open → fixed; dropped. Claiming only records who (owner), while open.
+     violates: the deliverable whose human judgment this breaks (at least one of its gates passed, none gone stale); at: the exact clause, optional.
+     repro: command → what is seen, what was expected. caused_by: filled by the fixer — the deliverable that caused it, or unknown.
+     decided_by: only a human drops a defect. If what was judged turns out unclear, it isn't a defect: derive a want from it (--from FIX-4), and a human drops this. -->
+
+## What's wrong <!-- @wrong -->
+<!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+
+## Guard <!-- @guard -->
+<!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
