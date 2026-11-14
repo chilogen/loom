@@ -25,6 +25,7 @@ priority: high
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+When both a requirement's design and its scenarios change after a human approved them, `./loom next human` shows only "Confirm design"; "Approve scenarios" appears only after the design is confirmed again, and `./loom check` warns only about the design. `outdated()` in `loomkit/ledger/gates.py` returns the first stale gate; it was written when a transition had one gate, and REQ-1 added the second without changing it.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
