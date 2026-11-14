@@ -4,7 +4,7 @@ title: Scenarios are Python, run only through scenarios/run, and a failed step n
 status: wanted
 priority:
 about: [scenario, acceptance]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
