@@ -70,4 +70,7 @@ Why: what a kind declares is what holds under every practice, and what one pract
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/defect-fixed-lands-one-commit.sh: with loom-dev's extension a defect is entered on its own branch and fixed lands it as one commit "[FIX-n] <title>" on main, deleting the branch
+- scenarios/todo/extends-adds-conditions.sh: any practice can add an entry condition to another module's kind; the game practice then refuses without the field and accepts with it
+- scenarios/todo/extends-only-adds.sh: two extensions setting the same kind's merge are refused naming both; changing a kind's statuses or naming a status it doesn't have is refused
 
