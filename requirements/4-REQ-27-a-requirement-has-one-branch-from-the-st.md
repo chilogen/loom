@@ -33,6 +33,34 @@ Wanted: a requirement has exactly one branch from the moment it exists. Whoever 
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+### One requirement, one branch, one workspace
+
+A deliverable whose kind declares `merge` (a requirement in loom-dev) owns exactly one branch. The branch name is computed from its ID and slug (`REQ-27-…`, the ledger file name without the priority tier), so it is computed, not stored. Work on a requirement, from refining to building, happens on that branch and in a single workspace. Parallel work happens between requirements, never inside one: two places working on one requirement can't share context and only drift apart.
+
+Why: refining already produces repository files (`design/*.md`, `scenarios/todo/`). Without a branch of its own they land on main, as REQ-24's scenarios did. Owning the branch from the start also answers "where" without touching "who". Claiming still only records the owner, and nothing here changes status (REQ-23).
+
+### Entering is a loom command: `./loom enter <ID>`
+
+- If the branch doesn't exist yet, create it from main and switch to it. Uncommitted changes come along, so files written before entering go to the right place.
+- If it exists, switch to it and rebase it onto main. This needs a clean workspace; when the rebase conflicts, stop and say how to resolve it and continue.
+- If the branch is checked out in another worktree, refuse and say where. A requirement lives in one workspace.
+- It doesn't claim and doesn't change status. Taking an order prints "next: `./loom enter <ID>`".
+
+Why rebase, not merge: within one workspace nobody else holds the branch's commits, so rewriting them is safe, and the branch reads as a straight line on top of main. Squashing happens only when merging into main (`design/two-histories.md`), so the branch's own commits stay until then. They are what showed which half of REQ-24 introduced what.
+
+### `done` merges the requirement's own branch
+
+The merge at `done` takes the deliverable's computed branch, not whichever branch is checked out. If it has no branch (the work was done on main), there is nothing to merge, as today.
+
+### Where agents learn it
+
+The loom-dev developer role and `AGENTS.base.md` say: enter the requirement before writing any repository file for it. The order output names the command.
+
+### Not in this requirement
+
+- Handing an order to the next Agent in the same workspace: REQ-26.
+- Several requirements running at once, each in its own worktree: REQ-5, which builds on this branch-per-requirement.
+- The game practice's own branching module (thread/task branches): unchanged. Only kinds that declare `merge` are covered.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
