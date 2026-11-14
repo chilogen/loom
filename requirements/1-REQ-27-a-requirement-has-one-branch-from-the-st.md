@@ -81,9 +81,10 @@ The older scenarios that switch to a hand-made `feat/REQ-1-page` after taking th
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-- scenarios/todo/enter-creates-branch.sh: entering creates the requirement's own branch from main and switches to it; files written before come along; it doesn't claim or change status; the order says to enter; a branch checked out in another worktree can't be entered here
+- scenarios/todo/enter-creates-branch.sh: entering creates the requirement's own branch from main and switches to it; files written before come along; entering alone doesn't claim or change status; taking the order from elsewhere lands the workspace on the branch; a branch checked out in another worktree can't be entered here
 - scenarios/todo/enter-rebases-onto-main.sh: entering again rebases the branch onto main, keeping its own commits in a straight line; a dirty workspace is refused and nothing moves
 - scenarios/todo/enter-conflict-loop.sh: on a conflict enter stops, names the files and says to run it again; the Agent only edits files and re-runs it until done; --abort returns to where it was
 - scenarios/todo/done-merges-own-branch.sh: done lands the requirement's own branch whichever branch is checked out, leaving others alone; when it no longer lands cleanly the refusal says "./loom enter", not a git command
 - scenarios/todo/dropped-branch-archived.sh: a dropped requirement's branch leaves git branch and git tag, and its work is kept under refs/loom/archive/
+- scenarios/done-one-commit.sh, scenarios/requirement-to-done.sh, scenarios/work-record-on-branch.sh (changed): the hand-made feat/REQ-1-page branch after taking the order is gone, since taking the order already lands on the requirement's branch
 
