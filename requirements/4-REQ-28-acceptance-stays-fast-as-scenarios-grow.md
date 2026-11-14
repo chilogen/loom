@@ -33,6 +33,26 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+### Pay a scenario's setup once, not per scenario
+
+`scenarios/run` builds each fixture (the fresh game repository, the example project, the framework copy) once per run. Each scenario then gets its own copy of a ready-made fixture, and only the fixtures it uses. A scenario still runs in an isolated directory and can't see another's changes. The fixed cost per scenario is what grows with the count, so cutting it pays more the more scenarios there are.
+
+### Run scenarios in parallel
+
+Scenarios are already isolated, so `scenarios/run` runs them concurrently, up to the machine's core count, and prints results in a stable order. A failure reads exactly as it does today.
+
+### Verify the same tree once
+
+Two runs of the full suite on an identical tree prove nothing more than one. When a run has passed in full on a tree, a later check that needs "all scenarios pass" on the same tree (`./loom upgrade` after `done`) uses that result instead of running again. Which results can be trusted, and where they are kept, is open question Q-1.
+
+### Record the facts for a later tiering decision
+
+Every run records, for each scenario, how long it took and whether it passed, in a local file outside the repository. This is evidence produced by the program, kept by nobody by hand. Nothing is split into tiers now: with no data, labeling scenarios "core" would be a guess. Together with each scenario's `# Checks:` line, which already says what principle it guards, these records are what a later tiering decision stands on, and that decision is the human's.
+
+### Not in this requirement
+
+- Tiers (core every time, slow ones in the background). That would change "done only when all scenarios pass", so it waits for the data above and a human decision.
+- Picking which scenarios to run from the changed files. It's unreliable, and a full run once per landing is the safety net.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
