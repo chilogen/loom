@@ -29,3 +29,5 @@ In the framework repository, `project/extensions/loom-dev` is read from the work
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/extension-ahead-of-engine.sh: a gate and a to-do line on a kind the engine doesn't have yet leave ./loom working; ./loom check warns, naming the kind
+
