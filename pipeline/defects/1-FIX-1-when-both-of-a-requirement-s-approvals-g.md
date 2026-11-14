@@ -15,6 +15,7 @@ about: [gate]
 priority: high
 scenario_by: quantuzo
 basis_guard: 087011ceb327806a
+merged: main@d69ca32d9aac
 ---
 
 # FIX-1 When both of a requirement's approvals go stale, only Confirm design reappears
