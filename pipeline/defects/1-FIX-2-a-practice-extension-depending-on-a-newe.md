@@ -12,6 +12,7 @@ from: []
 created: 2026-11-14
 updated: 2026-11-14
 about: [engine, lock]
+priority: high
 ---
 
 # FIX-2 A practice extension depending on a newer core breaks ./loom before the upgrade
