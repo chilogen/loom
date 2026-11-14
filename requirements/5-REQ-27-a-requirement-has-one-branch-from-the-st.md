@@ -12,6 +12,7 @@ created: 2026-11-14
 updated: 2026-11-14
 basis_design: 84a7f2d936cdc2aa
 basis_scenarios: 628a2d66346dd6e5
+merged: main@296c8cf2aa41
 ---
 
 # REQ-27 A requirement has one branch from the start, and entering it is a loom command
