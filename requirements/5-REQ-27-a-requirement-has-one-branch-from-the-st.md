@@ -1,7 +1,7 @@
 ---
 id: REQ-27
 title: A requirement has one branch from the start, and entering it is a loom command
-status: building
+status: done
 priority: high
 about: [branch, workspace, order]
 owner: developer
