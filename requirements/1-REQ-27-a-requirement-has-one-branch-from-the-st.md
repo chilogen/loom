@@ -31,7 +31,7 @@ Wanted: a requirement has exactly one branch from the moment it exists. Whoever 
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 What happens to the branch of a dropped requirement: deleted, or kept as an archive tag like the branching module does? → kept, out of everyday sight: the branch moves to refs/loom/archive/<branch> and is deleted (quantuzo)
-- [ ] Q-2 Command name: ./loom enter <ID>, or another verb?
+- [x] Q-2 Command name: ./loom enter <ID>, or another verb? → ./loom enter <ID>; what to do after a conflict is said in its stop message, not in docs (quantuzo)
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
