@@ -21,7 +21,7 @@ loom.py  loomkit/   the engine (Python 3.11+ standard library): knows only ledge
 core/               the ledger's module, always enabled: rules for posting, the Claude adapter, the entry guide, how to write extensions, snags
 modules/            modules projects enable. weave is the game-making practice (thread / task / build, two gates, six roles, the game repository scaffold, examples); the rest are optional capabilities
 design/             design documents: principles and the why of each
-scenarios/          scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all; todo/ holds the approved but not yet implemented
+scenarios/          Python scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all; todo/ holds the approved but not yet implemented
 project/extensions/loom-dev/   the framework development practice: this repository is itself a Loom project, and this module belongs only to it
 loom.toml  loom.lock  loom  AGENTS.md  CLAUDE.md  loom.generated  .jitr/loom/  .claude/   this repository's config, lock and ./loom sync output as a project
 ```
@@ -41,7 +41,8 @@ The framework repository is a Loom project using the "framework development" pra
 ./loom setup                 # first time: ledger, generated files, attach the rules pack to jitr
 ./loom next                  # who should do what next
 ./loom open                  # the human's entry: what waits on you is at the top
-scenarios/run                # all scenarios
+scenarios/run                # all Python scenarios, in an isolated world
+scenarios/run by-hand        # selected scenario; always use this runner
 ```
 
 ## Rules

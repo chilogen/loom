@@ -1,48 +1,71 @@
-#!/bin/sh
-# Run all scenarios (or only those given as arguments). Each scenario gets a brand-new game repository:
-#   $LOOM  framework repository (a temporary upstream committed from the workspace source, see below)    $GAME  the game repository just created by loom init (current directory)
-#   $EXAMPLE  a project built from modules/weave/examples: a finalized thread, tasks waiting to be claimed, a triaged build;
-#             is a git repository, deliverables are in the shared ledger (refs/loom/ledger) (not pushed), so every write is a ledger commit visible in ./loom history
-# What's accepted is the workspace source: first commit the workspace into a temporary upstream repository, point $GAME's lock at it, and ./loom runs by the lock as usual.
-# The fetched engine and the registered jitr profile live in this run's own directories (XDG_CACHE_HOME, JITR_HOME), never touching the machine's.
-# scenarios/lib provides a few functions for building scenarios. scenarios/todo/ holds approved scenarios not yet implemented; they don't run by default and move up once implemented.
-# Scenarios run with bash: they pass JSON with echo "$json", and dash's echo expands \n in the string into newlines, breaking the JSON.
-# A scenario fails if it exits non-zero; on failure, print its "Scenario" and "Checks" header lines to tell the reader what was violated.
-root=$(cd "$(dirname "$0")/.." && pwd -P)
-tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT
-[ $# -gt 0 ] || set -- "$root"/scenarios/*.sh
-upstream="$tmp/upstream" && mkdir "$upstream"
-(cd "$root" && git ls-files -co --exclude-standard -z | xargs -0 -I{} sh -c 'if [ -f "$1" ]; then cp --parents "$1" "$0"; fi' "$upstream" {}) &&
-  git -C "$upstream" init -q -b main && git -C "$upstream" add -A && git -C "$upstream" commit -q -m "workspace source" ||
-  { echo "the workspace source wasn't committed into a temporary upstream"; exit 1; }
-export XDG_CACHE_HOME="$tmp/cache"
-export JITR_HOME="$tmp/jitr"          # ./loom setup in scenarios registers a jitr profile: register it in this run's own place, never touching the machine's
-unset LOOM_ORDER LOOM_ID LOOM_DOC LOOM_ENGINE LOOM_VERSION LOOM_COMMIT   # the order, deliverable and engine of whoever runs the scenarios aren't carried into them: each project in a scenario takes its own
-# Build modules/weave/examples into a project with a ledger: git repository + loom.toml (ledger enabled, no push) + deliverables put into the ledger
-example() {
-  cp -r "$root/modules/weave/examples" "$1" && cd "$1" && git init -q -b main &&
-  printf 'modules = ["weave", "branching"]\n\n[ledger]\nref = "ledger"\npush = false\n' > loom.toml &&
-  printf '.ledger/\n.worktrees/\n' > .gitignore && mkdir "$1.ledger" && mv pipeline "$1.ledger/pipeline" &&
-  git add -A && git commit -q -m "example project" &&
-  GIT_INDEX_FILE="$1.ledger.index" git --work-tree="$1.ledger" add -A &&
-  c=$(git commit-tree "$(GIT_INDEX_FILE="$1.ledger.index" git write-tree)" -m "example ledger" -m "Loom-Event: init") &&
-  git update-ref refs/loom/ledger "$c" && python3 "$root/loom.py" --root "$1" ledger init >/dev/null && cd "$root"
-}
-failed=0
-for s in "$@"; do
-  s=$(cd "$(dirname "$s")" && pwd -P)/$(basename "$s")
-  name=$(basename "$s" .sh)
-  game="$tmp/$name"
-  if ! python3 "$upstream/loom.py" init "$game" >"$tmp/$name.init" 2>&1; then
-    echo "FAIL $name: loom init didn't succeed"; cat "$tmp/$name.init"; failed=1; continue
-  fi
-  if ! example "$tmp/$name.example" >"$tmp/$name.init" 2>&1; then
-    echo "FAIL $name: the example project couldn't be set up"; cat "$tmp/$name.init"; failed=1; continue
-  fi
-  if (cd "$game" && LOOM="$upstream" GAME="$game" EXAMPLE="$tmp/$name.example" bash "$s") >"$tmp/$name.out" 2>&1; then
-    echo "PASS $name"
-  else
-    echo "FAIL $name"; grep -E '^# (Scenario|Checks): ' "$s"; sed 's/^/    /' "$tmp/$name.out"; failed=1
-  fi
-done
-exit $failed
+#!/usr/bin/env python3
+"""Accept workspace source in isolated game and example repositories."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT=Path(__file__).resolve().parent.parent
+
+def run(args, **kw):
+    return subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,**kw).stdout
+
+def example(dst, env):
+    shutil.copytree(ROOT/'modules/weave/examples',dst)
+    run(['git','init','-q','-b','main'],cwd=dst,env=env)
+    (dst/'loom.toml').write_text('modules = ["weave", "branching"]\n\n[ledger]\nref = "ledger"\npush = false\n')
+    (dst/'.gitignore').write_text('.ledger/\n.worktrees/\n')
+    ledger=Path(str(dst)+'.ledger'); ledger.mkdir()
+    shutil.move(dst/'pipeline',ledger/'pipeline')
+    run(['git','add','-A'],cwd=dst,env=env)
+    run(['git','commit','-q','-m','example project'],cwd=dst,env=env)
+    index=dict(env,GIT_INDEX_FILE=str(dst)+'.ledger.index')
+    run(['git',f'--work-tree={ledger}','add','-A'],cwd=dst,env=index)
+    tree=run(['git','write-tree'],cwd=dst,env=index).strip()
+    commit=run(['git','commit-tree',tree,'-m','example ledger','-m','Loom-Event: init'],cwd=dst,env=env).strip()
+    run(['git','update-ref','refs/loom/ledger',commit],cwd=dst,env=env)
+    run([sys.executable,ROOT/'loom.py','--root',dst,'ledger','init'],env=env)
+
+def main():
+    paths=[]
+    for arg in sys.argv[1:]:
+        p=Path(arg)
+        if not p.exists() and p.suffix != '.sh':
+            p=ROOT/'scenarios'/(arg if arg.endswith('.py') else arg+'.py')
+        if p.suffix != '.py' or not p.is_file():
+            print(f'only Python scenarios are accepted: {arg}',file=sys.stderr); return 1
+        paths.append(p.resolve())
+    if not paths: paths=sorted((ROOT/'scenarios').glob('*.py'))
+    paths=[p for p in paths if p.name != 'lib.py']
+    with tempfile.TemporaryDirectory(prefix='loom-scenarios-') as tmp:
+        tmp=Path(tmp); upstream=tmp/'upstream'; upstream.mkdir()
+        for name in run(['git','ls-files','-co','--exclude-standard','-z'],cwd=ROOT).split('\0'):
+            p=ROOT/name
+            if name and p.is_file():
+                dst=upstream/name; dst.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(p,dst)
+        env=dict(os.environ,XDG_CACHE_HOME=str(tmp/'cache'),JITR_HOME=str(tmp/'jitr'))
+        for key in ('LOOM_ORDER','LOOM_ID','LOOM_DOC','LOOM_ENGINE','LOOM_VERSION','LOOM_COMMIT'):
+            env.pop(key,None)
+        run(['git','init','-q','-b','main'],cwd=upstream,env=env)
+        run(['git','add','-A'],cwd=upstream,env=env)
+        run(['git','commit','-q','-m','workspace source'],cwd=upstream,env=env)
+        failed=0
+        for number,p in enumerate(paths):
+            name=p.stem; game=tmp/f'{number}-{name}'; ex=tmp/f'{number}-{name}.example'
+            try:
+                run([sys.executable,upstream/'loom.py','init',game],env=env)
+                example(ex,env)
+                scenario_env=dict(env,LOOM=str(upstream),GAME=str(game),EXAMPLE=str(ex),
+                                  LOOM_SCENARIO_RUN='1',PYTHONPATH=str(upstream/'scenarios'))
+                run([sys.executable,p],cwd=game,env=scenario_env)
+                print(f'PASS {name}',flush=True)
+            except subprocess.CalledProcessError as e:
+                failed=1; print(f'FAIL {name}',flush=True)
+                for line in p.read_text().splitlines():
+                    if line.startswith(('# Scenario:','# Checks:')): print(line)
+                print(e.stdout or str(e),flush=True)
+        return failed
+if __name__ == '__main__':
+    sys.exit(main())
