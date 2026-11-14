@@ -13,6 +13,8 @@ created: 2026-11-14
 updated: 2026-11-14
 about: [page, lock]
 priority: high
+scenario_by: quantuzo
+basis_guard: 510e3aa48c81494a
 ---
 
 # FIX-3 The page keeps running the engine it started with after the lock moves
