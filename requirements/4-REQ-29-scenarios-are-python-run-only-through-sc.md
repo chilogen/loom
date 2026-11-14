@@ -5,11 +5,12 @@ status: wanted
 priority:
 about: [scenario, acceptance]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-14
 updated: 2026-11-14
+basis_design: f9d2c1a1e065baa9
 ---
 
 # REQ-29 Scenarios are Python, run only through scenarios/run, and a failed step names itself
