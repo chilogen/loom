@@ -10,6 +10,7 @@ from ..ledger.entries import entry_add, entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.merge import due, land, precheck
+from ..ledger.own_branch import archive, merge_rule
 from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc
 
 
@@ -24,6 +25,9 @@ def cmd_set(reg: Registry, a):
     if branch:                                       # status posted: squash into one commit on main, and the ledger records it
         sha = land(reg, Pipeline(reg).get(a.id), branch, into)
         reg.ledger.write(lambda: _merged(reg, a.id, f"{into}@{sha[:12]}"), event="merge", id_=a.id, what="merge", Commit=sha)
+    elif status and status != before.status and status in reg.kinds[before.kind]["terminal"] \
+            and status != merge_rule(reg, before).get("at"):
+        archive(reg, Pipeline(reg).get(a.id))        # ended without merging: its own branch is kept out of sight
 
 
 def _merged(reg: Registry, id_: str, where: str):

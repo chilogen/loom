@@ -10,11 +10,11 @@ The ledger in turn records this commit on main (the merge event, the merged fiel
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .base import die, git, is_git, worktree_of
 from .document import Doc
+from .own_branch import branch_name, current_branch, exists, merge_rule, trunk
 from .work import record_path
 
 if TYPE_CHECKING:
@@ -34,44 +34,44 @@ def message(reg: "Registry", d: Doc) -> str:
     return f"[{d.id}] {d.meta.get('title', '')}".rstrip() + "\n\n" + "\n".join(pointers(reg, d.id)) + "\n"
 
 
-def current_branch(root: Path) -> str:
-    r = git("symbolic-ref", "-q", "--short", "HEAD", cwd=root, check=False)
-    return r.stdout.strip() if r.returncode == 0 else ""
-
-
-def rule(reg: "Registry", d: Doc) -> dict:
-    """The practice's merge declaration for this kind of deliverable: {at, into}; empty if not declared."""
-    return reg.kinds[d.kind].get("merge") or {}
-
-
 def due(reg: "Registry", d: Doc, status: str) -> tuple[str, str]:
-    """Whether to merge on entering status: if so, return (branch, main). Work done on main (no branch of its own) isn't merged."""
-    m = rule(reg, d)
+    """Whether to merge on entering status: if so, return (branch, main). The branch is the deliverable's own (own_branch.py);
+    if it has none (the work was done on main), there is nothing to merge."""
+    m = merge_rule(reg, d)
     if not m or m.get("at") != status or not is_git(reg.root):
         return "", ""
-    into, branch = str(m.get("into", "main")), current_branch(reg.root)
-    if not branch or branch == into or git("rev-parse", "-q", "--verify", f"refs/heads/{into}", cwd=reg.root,
-                                           check=False).returncode != 0:
+    into, branch = trunk(reg, d), branch_name(d)
+    if branch == into or not exists(reg.root, branch) or not exists(reg.root, into):
         return "", ""
     return branch, into
 
 
+def _not_clean(reg: "Registry", d: Doc, branch: str, into: str, status: str):
+    die(f"{branch} no longer lands cleanly on {into} (conflicts): first ./loom enter {d.id} to bring it up to date with {into}, "
+        f"then ./loom set {d.id} status={status}")
+
+
 def precheck(reg: "Registry", d: Doc, status: str):
-    """Before entering a status that merges: no uncommitted changes on the branch (except the work record, committed along with the merge), and it merges cleanly with main."""
+    """Before entering a status that merges: the workspace is on the deliverable's own branch (the scenarios it runs and the work record it commits
+    come from this workspace), with no uncommitted changes (except the work record, committed along with the merge), and it merges cleanly with main."""
     branch, into = due(reg, d, status)
     if not branch:
         return
+    if current_branch(reg.root) != branch:
+        die(f"{d.id} → {status} verifies and lands the work of this workspace, which isn't on {branch}: "
+            f"first ./loom enter {d.id}, then ./loom set {d.id} status={status}")
     rec = record_path(reg, d.id).relative_to(reg.root).as_posix()
     dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=no", cwd=reg.root).stdout.splitlines()
              if l[3:].strip('"') != rec]
     if dirty:
         die(f"{d.id} → {status} needs to squash {branch} into one commit on {into}, but the branch has uncommitted changes: {', '.join(dirty[:5])}. Commit first")
     if git("merge-tree", "--write-tree", into, branch, cwd=reg.root, check=False).returncode != 0:
-        die(f"{branch} and {into} don't merge cleanly (conflicts): first git merge {into} on {branch}, resolve the conflicts and commit, then ./loom set {d.id} status={status}")
+        _not_clean(reg, d, branch, into, status)
 
 
 def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
-    """Squash branch into one commit with pointers on into (work record included) and delete the branch; returns the new commit on main. The caller records it in the ledger."""
+    """Squash branch, checked out here, into one commit with pointers on into (work record included) and delete the branch; returns the new commit on main.
+    The caller records it in the ledger."""
     root = reg.root
     rec = record_path(reg, d.id)
     if rec.is_file() and git("status", "--porcelain", "--", str(rec), cwd=root).stdout.strip():
@@ -79,7 +79,7 @@ def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
         git("commit", "-q", "-m", f"[{d.id}] work record", "--", str(rec), cwd=root)
     r = git("merge-tree", "--write-tree", into, branch, cwd=root, check=False)
     if r.returncode != 0:
-        die(f"{branch} and {into} don't merge cleanly (conflicts): first git merge {into} on {branch}, resolve the conflicts and commit")
+        _not_clean(reg, d, branch, into, str(merge_rule(reg, d).get("at", "")))
     tree = r.stdout.split()[0]
     msg = message(reg, d)
     there = worktree_of(root, into)

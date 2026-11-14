@@ -5,5 +5,7 @@ description: Framework development — something you want done (open a requireme
 ## Something you want done: open a requirement
 First `./loom about <concept>` to see if the same thing exists. If not, `./loom new requirement "<one sentence: what's wanted>" --set about=<concept>,<concept>`, write the current state and what's wanted into "Wanted", and record the human's own words with `./loom add <ID> said text="…" by=<human>`. What goes first is set by humans; don't fill it in for them.
 
+Refining it here in conversation (its design doc, its scenario files): `./loom enter <ID>` before writing any of its files, so they land on the requirement's own branch, not on main.
+
 ## A requirement's ID: move it forward
 Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it can reach done only when all scenarios pass.

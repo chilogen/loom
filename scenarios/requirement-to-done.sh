@@ -20,8 +20,7 @@ token=$(./loom order REQ-1 --as developer | jget token) || fail "can't take the 
 git checkout -q -b elsewhere
 ./loom show REQ-1 | grep -q "owner: developer" || fail "on another branch you can't see that this requirement has been claimed"
 ./loom claim REQ-1 --as other >/dev/null 2>&1 && fail "a requirement already claimed was claimed again on another branch"
-git checkout -q main
-git switch -q -c feat/REQ-1-page                     # after starting, work on the requirement's branch
+./loom enter REQ-1 >/dev/null || fail "can't go back to the requirement's branch"   # the detour above was the test's own
 
 # First gate: a human confirms the design
 LOOM_ORDER=$token ./loom set REQ-1 status=building 2>&1 | grep -q "Design" || fail "a requirement without a design went to \"building\""

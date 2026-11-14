@@ -8,13 +8,16 @@ import secrets
 import sys
 import time
 
-from ..ledger.base import die
+from ..ledger.base import die, is_git
+from ..ledger.branch import replaying
 from ..ledger.document import Doc
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 from ..ledger.orders import active, order_file, read_order, short
 from ..ledger.claim import claim, claimable, idle_text, last_activity, stale_after
 from ..ledger.roles import pick, roles
+from ..ledger.own_branch import owns_branch
+from .enter import enter
 from .show import context_of
 
 
@@ -84,6 +87,10 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
 
 
 def cmd_order(reg: Registry, a):
-    with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from claiming and hooks go to stderr
+    with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from entering, claiming and hooks go to stderr
+        if not replaying() and is_git(reg.root):       # its work happens on its own branch: enter it first; a refused enter claims nothing
+            reg.ledger.refresh()
+            if owns_branch(reg, d := Pipeline(reg).get(a.id)):
+                enter(reg, d)
         order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), "order", a.id, f"order {short(a.as_)}")
     print(json.dumps(order, ensure_ascii=False, indent=2))

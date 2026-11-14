@@ -6,7 +6,6 @@ framework
 verify true
 ./loom new requirement "readable page" >/dev/null || fail "can't create requirements"
 token=$(LOOM_SESSION=s-1 ./loom order REQ-1 --as developer | jget token) || fail "can't take the requirement's order"
-git switch -q -c feat/REQ-1-page
 echo "Every judgment card is self-contained." | LOOM_ORDER=$token LOOM_SESSION=s-1 ./loom write REQ-1 design >/dev/null || fail "can't write the design"
 echo "- scenarios/todo/page.sh" | LOOM_ORDER=$token LOOM_SESSION=s-1 ./loom write REQ-1 scenarios >/dev/null || fail "can't write scenarios"
 LOOM_ORDER=$token LOOM_GATE_BY=quantuzo ./loom set REQ-1 design_by=quantuzo scenarios_by=quantuzo status=building >/dev/null || fail "can't go to building"

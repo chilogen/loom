@@ -5,7 +5,6 @@
 framework
 ./loom new requirement "readable page" >/dev/null || fail "can't create requirements"
 token=$(./loom order REQ-1 --as developer | jget token) || fail "can't take the requirement's order"
-git switch -q -c feat/REQ-1-page
 
 # Ledger: said, design
 ./loom add REQ-1 said text="it has to be understandable" by=quantuzo >/dev/null || fail "can't record said"

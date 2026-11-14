@@ -15,6 +15,8 @@ Deliverables
   loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
   loom write <ID> <section> < content           replace a whole section of free text (design, scenarios, body) with what stdin gives; the section is an anchor or heading
   loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
+  loom enter <ID> [--abort]             go to the deliverable's own branch (kinds that declare merge), creating it from main or rebasing it onto main;
+                                        loom runs every git step, re-running it carries on after conflicts are resolved; --abort returns to where it was
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
   loom history <ID> | --since <date> | --event <event> | --by <person>
                                         timeline: ledger commits + code commits (read-only); filter across deliverables by event and by person; consecutive entries of the same kind folded into one line
@@ -62,6 +64,7 @@ from loomkit.commands.board import cmd_board  # noqa: E402,F401
 from loomkit.commands.check import cmd_check  # noqa: E402,F401
 from loomkit.commands.checkpoint import cmd_checkpoint  # noqa: E402,F401
 from loomkit.commands.claim import cmd_claim  # noqa: E402,F401
+from loomkit.commands.enter import cmd_enter  # noqa: E402,F401
 from loomkit.commands.edit import cmd_add, cmd_resolve, cmd_set, cmd_write  # noqa: E402,F401
 from loomkit.commands.export import cmd_export  # noqa: E402,F401
 from loomkit.commands.history import cmd_history  # noqa: E402,F401
@@ -135,6 +138,9 @@ def main(argv=None):
     s = sub.add_parser("resolve", help="resolve an entry: check it, or write → destination")
     s.add_argument("ref", metavar="ID#entry")
     s.add_argument("route", nargs="?", help="destination / answer")
+    s = sub.add_parser("enter", help="go to a deliverable's own branch and bring it up to date with main")
+    s.add_argument("id")
+    s.add_argument("--abort", action="store_true", help="give up entering: back to where it was before")
     s = sub.add_parser("export", help="deliverable → block tree JSON (for the UI)")
     s.add_argument("ids", nargs="*", metavar="ID")
     s.add_argument("--schema", action="store_true", help="export kinds, anchors and entry formats")
