@@ -37,27 +37,27 @@ Wanted: every scenario is Python, and new ones are written in Python only. A sce
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 ### One language: Python
 
-`scenarios/run`, `scenarios/lib` and every file in `scenarios/` and `scenarios/todo/` become Python, standard library only, like the engine. The command stays `scenarios/run [name…]`; scenario files are `scenarios/<name>.py`. After the migration no shell scenario remains and `run` doesn't accept one: one form, no compatibility kept.
+`scenarios/run`, the helper library and every file in `scenarios/` and `scenarios/todo/` become Python, standard library only, like the engine. The command stays `scenarios/run [name…]`; scenario files are `scenarios/<name>.py`; the library is `scenarios/lib.py`. Nothing of the shell form is kept (the human's instruction: no compatibility at all): the `.sh` files and the shell `lib` are deleted in the same change, `run` doesn't accept a `.sh` scenario, and there is no dual mode, no adapter and no transition period. Afterwards the repository reads as if scenarios had always been Python.
 
-Why: in shell a failed command is ignored unless its own line guards it, so safety depends on never forgetting a guard, on every line, forever. Python's default is the opposite: what isn't handled stops the program. The scenarios also already lean on Python for everything shell can't do (JSON, HTTP to the page).
+Why: in shell a failed command is ignored unless its own line guards it, so safety depends on never forgetting a guard, on every line, forever. Python's default is the opposite: what isn't handled stops the program. The scenarios already lean on Python for what shell can't do (JSON, HTTP to the page).
 
 ### A step that fails stops the scenario and names itself
 
-A scenario runs commands only through the helpers in `scenarios/lib.py` (`loom(…)`, `git(…)`, `sh(…)`, and the existing `framework`, `verify`, `by_hand`, `ex`). A helper raises when the command exits non-zero. `run` then prints FAIL with the scenario's `# Scenario:` and `# Checks:` lines as today, plus the line in the scenario file, the command, its exit code and its output. A command that is expected to be refused is written as such (`refused(…)`), which fails if the command succeeds and hands back the output to check. A check is a condition and a sentence saying what was violated, as today.
+A scenario reaches commands only through `scenarios/lib.py`: `loom(*args, input=None, env=None)` runs `./loom` in the current directory, `ex(*args)` runs it in the example project, `git(*args)`, `sh(cmd)`; each returns the output text and raises when the command exits non-zero. `refused(…)` takes the same arguments (a function name in front: `refused(loom, "set", …)`), fails if the command succeeds, and returns the output so the scenario can check what the refusal says. `fail(message)` states a violated check. The existing helpers (`framework`, `verify`, `by_hand`, `thread_in_review`, `jget`) keep their meaning. `run` prints FAIL with the scenario's `# Scenario:` and `# Checks:` lines as today, then the scenario file and line of the step, the command, its exit code and its output.
 
-Why: the reader of a failure should see the step that broke, not a later check that happens to trip over it, and not a PASS.
+Why: the reader of a failure should see the step that broke, not a later check that happens to trip over it, and never a PASS.
 
 ### Only `scenarios/run` runs a scenario
 
-`run` marks the processes it starts; `lib.py` looks for the mark when a scenario imports it. Without the mark, the scenario runs no step, prints `run it as: scenarios/run <name>` and exits non-zero. A scenario has no other way to reach a command than `lib.py`, so there is nothing to run by accident.
+`run` sets a mark in the environment of the processes it starts; `lib.py` looks for it when imported. Without the mark nothing runs: it prints `run it as: scenarios/run <name>` and exits non-zero. A scenario has no other way to reach a command than `lib.py`, so there is nothing to run by accident.
 
-Why: a scenario started directly acts on whatever directory it's in, with the machine's own engine cache and jitr profile, and its result means nothing. The refusal is the rule delivered at the moment it's needed. It is guidance, not a lock: nothing defends against setting the mark by hand.
+Why: a scenario started directly acts on whatever directory it's in, with the machine's own engine cache and jitr profile, and its result means nothing. The refusal is the rule delivered at the moment it's needed; it is guidance, not a lock, and nothing defends against setting the mark by hand.
 
 ### The migration keeps what was approved
 
-Each scenario is translated one to one: same name, same `# Scenario:`, `# Checks:` and `# Approved:` lines, same steps and same checks. The human approves the translated set once, as this requirement's Scenarios section. Steps that were failing unnoticed will surface in translation. When one does because the product doesn't do what the scenario says, it is posted as a defect; the translation doesn't weaken the scenario to get past it.
+Each scenario is translated one to one: same name, same `# Scenario:`, `# Checks:` and `# Approved:` lines, same steps, same checks. The human approves the translated set once, as this requirement's Scenarios section. Steps that were failing unnoticed will surface in translation. When one does because the product doesn't do what the scenario says, it is posted as a defect; the translation doesn't weaken a scenario to get past it.
 
-The texts that tell an Agent how to write and run scenarios (the developer role, the loom-dev scenario rule, `README.md`) say Python. Records of finished requirements keep the file names of their time.
+The texts that tell an Agent how to write and run scenarios (the developer role, the loom-dev scenario rule, `README.md`, `AGENTS.md`) say Python. Records of finished requirements keep the file names of their time.
 
 ### Not in this requirement
 
