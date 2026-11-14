@@ -12,6 +12,8 @@ from: []
 created: 2026-11-14
 updated: 2026-11-14
 about: [ledger, scenario]
+scenario_by: quantuzo
+basis_guard: f4497fe9d0de68d2
 ---
 
 # FIX-5 The bundled weave example's ledger files lack the number prefix, and fresh-game passes while checking nothing
