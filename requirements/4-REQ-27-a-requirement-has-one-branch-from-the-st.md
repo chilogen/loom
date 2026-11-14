@@ -44,9 +44,12 @@ Why: refining already produces repository files (`design/*.md`, `scenarios/todo/
 ### Entering is a loom command: `./loom enter <ID>`
 
 - If the branch doesn't exist yet, create it from main and switch to it. Uncommitted changes come along, so files written before entering go to the right place.
-- If it exists, switch to it and rebase it onto main. This needs a clean workspace; when the rebase conflicts, stop and say how to resolve it and continue.
+- If it exists, switch to it and rebase it onto main. This needs a clean workspace.
+- loom runs every git step; the Agent only edits files. When the rebase conflicts, `enter` stops and lists the conflicted files, and the Agent resolves them. Running the same `./loom enter <ID>` again continues: loom stages the resolved files and continues the rebase, stopping again at the next conflict, until the branch sits on main. `./loom enter <ID> --abort` returns to where it was before entering.
 - If the branch is checked out in another worktree, refuse and say where. A requirement lives in one workspace.
 - It doesn't claim and doesn't change status. Taking an order prints "next: `./loom enter <ID>`".
+
+Why loom drives the whole rebase: resolving a conflict is the only part that needs judgment. If loom started the rebase and left `git add` and `git rebase --continue` to the Agent, one operation would run half through loom and half through raw git, which is how REQ-24's branch went wrong. Re-running the same command to carry on is how the ledger already works.
 
 Why rebase, not merge: within one workspace nobody else holds the branch's commits, so rewriting them is safe, and the branch reads as a straight line on top of main. Squashing happens only when merging into main (`design/two-histories.md`), so the branch's own commits stay until then. They are what showed which half of REQ-24 introduced what.
 
