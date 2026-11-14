@@ -32,3 +32,5 @@ Proposed rule for the fix, in words the engine already has: a kind's `terminal` 
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/terminal-statuses-sink.py: a defect or snag that reaches its first terminal status (fixed) has file name number 5, one that is dropped has 6, a requirement's done and dropped stay 5 and 6, and `./loom check` flags a file whose number doesn't follow (fails before the fix)
+
