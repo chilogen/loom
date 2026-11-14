@@ -45,7 +45,7 @@ Why: refining already produces repository files (`design/*.md`, `scenarios/todo/
 
 - If the branch doesn't exist yet, create it from main and switch to it. Uncommitted changes come along, so files written before entering go to the right place.
 - If it exists, switch to it and rebase it onto main. This needs a clean workspace.
-- loom runs every git step; the Agent only edits files. When the rebase conflicts, `enter` stops and lists the conflicted files, and the Agent resolves them. Running the same `./loom enter <ID>` again continues: loom stages the resolved files and continues the rebase, stopping again at the next conflict, until the branch sits on main. `./loom enter <ID> --abort` returns to where it was before entering.
+- loom runs every git step; the Agent only edits files. When the rebase conflicts, `enter` stops, lists the conflicted files and says, in that one message, to resolve them and run it again. That message is the only place this is taught; no role or doc repeats it. Running the same `./loom enter <ID>` again continues: loom stages the resolved files and continues the rebase, stopping again at the next conflict, until the branch sits on main. `./loom enter <ID> --abort` returns to where it was before entering.
 - If the branch is checked out in another worktree, refuse and say where. A requirement lives in one workspace.
 - It doesn't claim and doesn't change status. Taking an order prints "next: `./loom enter <ID>`".
 
