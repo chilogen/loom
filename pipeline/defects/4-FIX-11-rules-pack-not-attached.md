@@ -24,6 +24,11 @@ about: [rule]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+Judged (REQ-1): the framework repository is a Loom project; the rules that used to live in `.jitr/units/` moved into the practice's `rules/`, are assembled into the `.jitr/loom/` pack and delivered by jitr. REQ-1 left attaching the pack as a step ("run `./loom setup` in the main checkout", L-1 → REQ-13). Seen: that step can't succeed. `jitr pack add` refuses the whole pack because four generated units carry examples that contradict their own triggers (examples still name the old layout and another practice's gate fields): `loom-dev.design-doc`, `loom-dev.from-scratch`, `loom.conventions`, `loom.gate-human`. The committed `.jitr/profile.yaml` lists only the builtin pack. So since 2026-11-12 none of Loom's rules have been delivered in this repository, on any machine, and "jitr puts each rule in front of you the moment you hit a boundary" doesn't hold here.
+
+Expected: `./loom setup` in this repository attaches the pack without complaint and its rules are delivered.
+
+Derived from REQ-13, which a human dropped in favour of this defect (2026-11-16): it has a repro and an acceptable behavior, and no design to decide.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
