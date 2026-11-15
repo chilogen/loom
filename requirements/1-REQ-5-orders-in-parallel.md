@@ -113,3 +113,26 @@ The three existing enter scenarios' caller-directory assertions and the two run 
 
 Parallel acceptance, a separate publication protocol, automatic landing recovery, concurrent release and cross-practice workspace refactoring are outside REQ-5. Their unapproved proposals have been removed. req5_support supplies only fixture commands and bounded child-process barriers for the existing runner, not product infrastructure.
 
+### Expected impact on existing scenarios
+
+This inventory comes from a read-only review. No existing scenario has been edited, removed or replaced.
+
+- Replace run-until-human.py and run-survives-rejection.py when removing the dispatcher. run-is-retired.py keeps direct implementation/review, rejection/resubmission and human-judgment visibility; autonomous dispatch is deliberately removed.
+- Replace enter-creates-branch.py, enter-rebases-onto-main.py and enter-conflict-loop.py with the order-workspace.py and enter-workspace-recovery.py proposals. Change the old caller-checkout/draft-transfer/elsewhere-refusal expectations; retain branch identity, base revision, no claim on enter, rebase history, conflict continuation, abort and dirty-work preservation.
+- Adjust only the final run-dependent portion of module-answers-by-code.py and practice-swapped.py, using their existing todo candidates. Retain the other assertions.
+
+Eight further scripts are expected to need fixture-location adjustments, without changing their acceptance meaning:
+
+| Existing script | Expected adjustment and preserved guard |
+|---|---|
+| requirement-to-done.py | Continue in the returned workspace, use an explicit alternate checkout when testing shared ownership, and read the snapshot from the main checkout; preserve approval gates and full-acceptance conditions. |
+| work-record-on-branch.py | Inspect/write the work record in its workspace and inspect main separately; retain ledger/work-record separation and visibility guards. |
+| done-one-commit.py | Create source commits in the item's workspace, and perform main checks and the forged-pointer probe in the main checkout; retain squash, pointers, sessions and blame assertions. |
+| done-merges-own-branch.py | Use each item's workspace explicitly instead of switching one directory back and forth; retain wrong-workspace refusal, own-branch landing and conflict refusal. |
+| defect-fixed-lands-one-commit.py | Make and finish the fix in its returned workspace; retain its one-commit landing, branch cleanup and ledger link. |
+| defect-fixed-guarded.py | Run the configured failing/passing verification and fixed transition in the fix workspace; retain guard approval, cause and program-produced evidence checks. |
+| dropped-branch-archived.py | Create work in the item workspace and leave its branch safely before checking archival; retain archived-ref content and history. |
+| acceptance-refusal-keeps-failure-details.py | Place the failure-output fixture and complete in the item workspace; retain every output diagnostic and unfinished-state assertion. |
+
+Thus seven scripts have a direct interaction change and eight have expected fixture-location changes. This does not add fifteen criteria. Pure ledger/provenance assertions are not changed merely because they take an order. Existing game start/finish scenarios, including order-then-start.py, stay with their current branching module; migrating that pipeline is outside REQ-5. Implementation may reveal additional setup-only adjustments, but the existing assertions remain the acceptance baseline.
+
