@@ -9,7 +9,7 @@ import sys
 import time
 
 from ..ledger.base import die, is_git
-from ..ledger.branch import replaying
+from ..ledger.branch import posting_source, replaying
 from ..ledger.document import Doc
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
@@ -70,9 +70,15 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
     f = order_file(reg, id_, name)
     # Replaying an order taken while offline: the token is the same as before, and the executor holding it keeps writing (ledger/branch.py Ledger._replay)
     replayed = reg.ledger.original(f.relative_to(reg.ledger_root).as_posix())
-    token = json.loads(replayed).get("token") if replayed else secrets.token_hex(8)
+    original = json.loads(replayed) if replayed else {}
+    token = original.get("token") if replayed else secrets.token_hex(8)
+    # Historical orders may lack the snapshot; replay preserves that absence too.
+    source = {"issued_from": posting_source()}
+    if replayed:
+        source = {"issued_from": original["issued_from"]} if "issued_from" in original else {}
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps({"id": d.id, "as": name, "token": token, "issued": time.time()},
+    f.write_text(json.dumps({"id": d.id, "as": name, "token": token,
+                             "issued": original.get("issued", time.time()), **source},
                             ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {
         "id": d.id, "as": name,
@@ -81,6 +87,7 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
         "writable": writable_of(reg, d),
         "model": model_of(reg, role),
         "token": token,
+        **source,
         "usage": "Posting: prefix every ./loom write command with LOOM_ORDER=<token> (the by of record lines and the commit identity come from this order; no need to pass them)."
                  "If a command reports \"the order has been taken over\", stop and write nothing more. writable is the scope you should write; the deliverable itself changes only through ./loom.",
     }

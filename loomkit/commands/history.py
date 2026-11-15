@@ -13,7 +13,7 @@ from ..ledger.pipeline import Pipeline
 
 # ---------------------------------------------------------------- history
 TRAILERS = ["Loom-Id", "Loom-Event", "Loom-Entry", "Loom-Count", "Loom-Source", "Loom-Harness", "Loom-Gate-By",
-            "Loom-Agent"]
+            "Loom-Agent", "Loom-Session"]
 LOG_FMT = "%H%x1f%ct%x1f%an%x1f%s" + "".join(f"%x1f%(trailers:key={t},valueonly,separator=%x2c)" for t in TRAILERS) + "%x1e"
 SOURCE = {"by-hand": "by hand", "by-proxy": "by proxy"}        # how a human judgment came about: by hand, or stated by an Agent by proxy
 
@@ -38,16 +38,20 @@ def _row(c: dict, src: str) -> tuple:
     subj = c["subject"]
     if c.get("source"):
         subj += f"  [{SOURCE.get(c['source'], c['source'])}]"
-    if c.get("harness"):
-        subj += f"  ({c['harness']})"
+    if src == "ledger" or c.get("harness") or c.get("session"):
+        source = c.get("harness") or "unknown"
+        if session := c.get("session"):
+            source += f", session={session}"
+        subj += f"  ({source})"
     return (c["ts"], when, src, c["who"], subj)
 
 
 def fold(commits: list[dict]) -> list[dict]:
-    """Consecutive appends of the same entry kind to the same deliverable by the same person are folded into one, stating the count."""
+    """Fold consecutive appends only when the deliverable, person and posting source match."""
     out: list[dict] = []
     for c in commits:
-        key = (c["ids"][:1], c.get("entry"), c["subject"], c["who"]) if c.get("event") == "entry" else None
+        key = (c["ids"][:1], c.get("entry"), c["subject"], c["who"],
+               c.get("harness"), c.get("session")) if c.get("event") == "entry" else None
         n = int(c.get("count") or 1)
         if key and out and out[-1].get("_key") == key:
             prev = out[-1]

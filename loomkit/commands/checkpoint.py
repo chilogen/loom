@@ -2,24 +2,29 @@
 from __future__ import annotations
 
 from ..ledger.base import git
-from ..ledger.branch import detect_session
+from ..ledger.branch import posting_source
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline
 
 
 def written_this_session(reg: Registry) -> list[str]:
-    """IDs written in this session, in order: ledger commits whose Loom-Session is the current one (detected the same way writes detect it);
+    """IDs written in this session, matching harness/session when the harness is known;
     with no session known, this author's commits of the last 12 hours."""
     led = reg.ledger
     if not (led.enabled and led.head()):
         return []
-    if session := detect_session():
-        log = git("log", "--reverse", "--format=%(trailers:key=Loom-Session,valueonly,separator=%x1f)%x1d%(trailers:key=Loom-Id,valueonly,separator=%x1f)%x1e",
+    source = posting_source()
+    if session := source.get("session"):
+        harness = source["harness"]
+        log = git("log", "--reverse", "--format=%(trailers:key=Loom-Session,valueonly,separator=%x1f)%x1d"
+                  "%(trailers:key=Loom-Harness,valueonly,separator=%x1f)%x1d%(trailers:key=Loom-Id,valueonly,separator=%x1f)%x1e",
                   led.ref, cwd=reg.root, check=False).stdout
         ids = []
         for rec in log.split("\x1e"):
-            sessions, _, written = rec.strip("\n").partition("\x1d")
-            if session in sessions.split("\x1f"):
+            if not rec.strip("\n"):
+                continue
+            sessions, recorded_harnesses, written = rec.strip("\n").split("\x1d")
+            if session in sessions.split("\x1f") and (harness == "unknown" or harness in recorded_harnesses.split("\x1f")):
                 ids += [i for i in written.split("\x1f") if i]
         return ids
     email = git("config", "user.email", cwd=reg.root, check=False).stdout.strip()

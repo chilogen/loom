@@ -46,7 +46,11 @@ def main():
             if name and p.is_file():
                 dst=upstream/name; dst.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(p,dst)
         env=dict(os.environ,XDG_CACHE_HOME=str(tmp/'cache'),JITR_HOME=str(tmp/'jitr'))
-        for key in ('LOOM_ORDER','LOOM_ID','LOOM_DOC','LOOM_ENGINE','LOOM_VERSION','LOOM_COMMIT'):
+        # Fixtures supply their own posting sources; a developer's live conversation
+        # must not turn a scenario's no-session call into a known-session call.
+        for key in ('LOOM_ORDER','LOOM_ID','LOOM_DOC','LOOM_ENGINE','LOOM_VERSION','LOOM_COMMIT',
+                    'LOOM_HARNESS','LOOM_SESSION','LOOM_AGENT','LOOM_GATE_BY','LOOM_BY_HAND',
+                    'CLAUDECODE','CLAUDE_CODE_SESSION_ID','CODEX_THREAD_ID'):
             env.pop(key,None)
         run(['git','init','-q','-b','main'],cwd=upstream,env=env)
         run(['git','add','-A'],cwd=upstream,env=env)

@@ -58,10 +58,9 @@ def detect_harness() -> str:
     """Which harness is running loom: LOOM_HARNESS if set explicitly, otherwise detected from the environment variables each adapter declares (see ledger/harness.py)."""
     if v := os.environ.get("LOOM_HARNESS", "").strip():
         return v
-    for name, f in adapter_files(LOOM_DIR).items():
-        if any(os.environ.get(k) for k in getattr(load_adapter(f), "DETECT", [])):
-            return name
-    return "unknown"
+    detected = [name for name, f in adapter_files(LOOM_DIR).items()
+                if any(os.environ.get(k, "").strip() for k in getattr(load_adapter(f), "DETECT", []))]
+    return detected[0] if len(detected) == 1 else "unknown"
 
 
 def detect_session() -> str:
@@ -71,6 +70,14 @@ def detect_session() -> str:
     f = adapter_files(LOOM_DIR).get(detect_harness())
     key = getattr(load_adapter(f), "SESSION", "") if f else ""
     return os.environ.get(key, "").strip() if key else ""
+
+
+def posting_source() -> dict[str, str]:
+    """Available source of this write, independent of generated harness configuration."""
+    source = {"harness": detect_harness()}
+    if session := detect_session():
+        source["session"] = session
+    return source
 
 
 def judged_by() -> str:
@@ -87,8 +94,9 @@ def source_of_judgment() -> str:
 
 def identity_trailers() -> list[str]:
     """Identity carried automatically by ledger commits: the author is the git user; harness and session ID are detected, the Agent name comes from LOOM_AGENT (recorded if present). Never from the Agent's own claim."""
-    out = [f"Loom-Harness: {detect_harness()}"]
-    if session := detect_session():
+    source = posting_source()
+    out = [f"Loom-Harness: {source['harness']}"]
+    if session := source.get("session"):
         out.append(f"Loom-Session: {session}")
     if agent := os.environ.get("LOOM_AGENT", "").strip():
         out.append(f"Loom-Agent: {agent}")
