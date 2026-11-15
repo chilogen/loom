@@ -2,7 +2,7 @@
 id: REQ-28
 title: Acceptance stays fast as scenarios grow
 status: wanted
-priority:
+priority: high
 about: [scenario, acceptance]
 owner: developer
 design_by: quantuzo
