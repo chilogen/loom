@@ -32,6 +32,8 @@ updated: 2026-11-15
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-15 为什么游戏开发这边单独定一套呢，我们能不能把游戏项目的这套独立的内容全部废弃，loom本身解决的是开发协作问题，游戏项目要解决的事管线问题，这两个问题是重叠还是独立的 (quantuzo)
+- 2026-11-15 帮我记录一个需求 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
