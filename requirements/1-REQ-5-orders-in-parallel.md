@@ -45,8 +45,8 @@ Remove loom run's development orchestration entry. Keep next, orders, human judg
 - 2026-11-15 我有一个问题，默认位置是主工作区的.worktrees/<ID>/，和放在 ../loom_worktree哪个更好 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [x] Q-1 How does a requirement get its own worktree: an option on REQ-27's ./loom enter, or worktrees designed into enter from the start? → an option on enter: ./loom enter <ID> --worktree, added on top of REQ-27; REQ-27 stays one workspace (quantuzo)
-- [x] Q-2 是否取代 Q-1 的可选 --worktree 方案：order 默认准备或复用需求工作区并返回路径，AI 使用 harness 能力在那里继续；移除整个 loom run，完成入口内部负责验收、发布锁和合入？ → 是。quantuzo 在本轮逐项同意以上交互及职责，并于最后要求推进设计与场景设计。此决定取代 Q-1 的可选 worktree 交互；它授权编写完整设计和场景候选，不代替对新文本的设计确认或场景批准。
+- [x] Q-1 How does a requirement get its own worktree: an option on REQ-27's ./loom enter, or worktrees designed into enter from the start? → an option on enter: ./loom enter <ID> --worktree, added on top of REQ-27; REQ-27 stays one workspace (quantuzo). Superseded by Q-2.
+- [x] Q-2 Does default workspace preparation by order replace Q-1's optional --worktree approach, with the AI continuing there through its harness, loom run removed, and acceptance/landing coordinated inside the completion entry? → Yes. quantuzo agreed to these responsibilities and asked for the design and scenario proposals. This supersedes Q-1's optional-worktree interaction; it authorizes drafting, not approval of the new complete design or scenarios (quantuzo).
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
