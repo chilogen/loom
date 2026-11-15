@@ -28,6 +28,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-15 把需求11提升为高优先级 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
