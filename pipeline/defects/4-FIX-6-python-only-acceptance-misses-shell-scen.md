@@ -10,7 +10,7 @@ caused_by: FIX-1
 decided_by:
 from: []
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 # FIX-6 Python-only acceptance misses shell scenarios left in todo
@@ -23,7 +23,13 @@ updated: 2026-11-14
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
-Taking FIX-1 after the REQ-29 migration resumes its older branch and replays its draft/approval commits. Those commits add the old shell guarding scenario back into scenarios/todo. The approved REQ-29 no-shell scenario correctly catches it; the prior main itself contains no shell scenarios. FIX-1's ongoing implementation translates its approved guard one-to-one to Python, addressing this instance. No runner check change is needed.
+Taking FIX-1 after the REQ-29 migration resumes its older branch and replays its draft/approval commits. Those commits add the old shell guarding scenario back into scenarios/todo. The approved REQ-29 no-shell scenario correctly catches it; the prior main itself contains no shell scenarios. FIX-1's implementation translates its approved guard one-to-one to Python, addressing this instance. No runner check change is needed.
+
+### Disposition — 2026-11-15
+
+This was migration cleanup when resuming an older task branch, not an independently established product defect. The existing acceptance scenario already detected the issue, and FIX-1 completed the equivalent Python migration without changing the approved behavior (main commit d69ca32d9aac). No separate implementation is needed for FIX-6; registering it as an independent defect was excessive.
+
+Human decision in this conversation: the user said “直接废弃吧” (drop it), then confirmed “继续吧” after being told that the reason and decision would be recorded before setting dropped. Set status=dropped, decided_by=user; “user” identifies the human in this conversation, not an agent judgment. The technical background is retained above so a new AI session can understand both the original report and why it was dropped via ./loom show FIX-6.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
