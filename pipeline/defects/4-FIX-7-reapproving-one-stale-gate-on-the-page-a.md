@@ -24,6 +24,7 @@ about: [gate]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+A requirement is building with both the design and scenarios approved. After both sections change, the page correctly shows both stale judgment cards. Clicking only Confirm design nevertheless renews both approvals, so Approve scenarios disappears without the human choosing it; clicking only Approve scenarios has the symmetric effect. The page also previews both approval fields for a one-gate choice. REQ-1 requires these two judgments to be made independently, each on its own basis.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
