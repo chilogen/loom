@@ -30,6 +30,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-15 但是共用账本测试，不是反而是一个好的实践吗？因为实际执行就是共用账本，如果验收过程发现了冲突，反而是合理的吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Verifying the same tree once: what counts as the same tree (the commit's tree hash, plus the verify command?), and where the passing result is kept so ./loom upgrade can trust it (the ledger, the work record, or a local file)?
