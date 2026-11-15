@@ -26,3 +26,6 @@ updated: 2026-11-15
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+
+## Said <!-- @said -->
+- 2026-11-15 你直接推动FIX8的工单流转和完成FIX8的修复吧 (quantuzo)
