@@ -23,8 +23,6 @@ drop_reason: quantuzo 于 2026-11-16 决定废弃，由 FIX-11 取代：REQ-13 �
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised from REQ-1's left-undone item L-1 (2026-11-12): after merging, attach the framework repository's rules pack to jitr — its jitr profile was still registered with the old `.jitr/units`; run `./loom setup` in the main checkout to connect `.jitr/loom`.
 
-**Dropped 2026-11-16 (quantuzo), replaced by FIX-11.** Why: this was written as a step to run, but the step can't succeed — `jitr pack add` refuses the pack because four generated units' examples contradict their own triggers — so what remains is not something wanted with a design to decide, but the product not doing what REQ-1 already judged. It has a repro and an acceptable behavior, which is a defect; the work continues in FIX-11.
-
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-16 好的，改成FIX，REQ13我同意drop，你帮我执行吧 (quantuzo)
