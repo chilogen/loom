@@ -4,7 +4,7 @@ title: Record the session locator when issuing an order
 status: wanted
 priority: high
 about: [order, session]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 from: []
