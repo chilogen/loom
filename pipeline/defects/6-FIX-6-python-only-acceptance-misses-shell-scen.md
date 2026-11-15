@@ -1,13 +1,13 @@
 ---
 id: FIX-6
 title: Resuming the older FIX-1 branch reintroduces its shell guarding scenario after REQ-29
-status: open
+status: dropped
 violates: REQ-29
 at:
 repro: On main c7c6e482483a, ./loom order FIX-1 --as developer rebases the older approved guard commits; scenarios/todo/stale-approvals-all-reappear.sh reappears and scenarios/run scenarios-all-python fails. Expected the resumed approved guard to be Python under REQ-29. The FIX-1 implementation migrates this guard without changing its approved behavior.
 owner:
 caused_by: FIX-1
-decided_by:
+decided_by: user
 from: []
 created: 2026-11-14
 updated: 2026-11-15
