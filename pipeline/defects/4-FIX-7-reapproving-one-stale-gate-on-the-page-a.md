@@ -12,6 +12,8 @@ from: []
 created: 2026-11-15
 updated: 2026-11-15
 about: [gate]
+scenario_by: quantuzo
+basis_guard: 26bcc28fccdcdf9e
 ---
 
 # FIX-7 Reapproving one stale gate on the page also approves the other gate
