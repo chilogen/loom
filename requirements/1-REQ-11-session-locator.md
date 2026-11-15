@@ -2,14 +2,14 @@
 id: REQ-11
 title: Record the session locator when issuing an order
 status: wanted
-priority: low
+priority: high
 about: [order, session]
 owner:
 design_by:
 scenarios_by:
 from: []
 created: 2026-11-12
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 # REQ-11 Record the session locator when issuing an order
