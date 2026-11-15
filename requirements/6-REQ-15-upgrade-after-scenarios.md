@@ -1,7 +1,7 @@
 ---
 id: REQ-15
 title: All scenarios must pass before changing the lock
-status: wanted
+status: dropped
 priority:
 about: [lock, scenario]
 owner:
@@ -10,6 +10,7 @@ scenarios_by:
 from: [REQ-1]
 created: 2026-11-12
 updated: 2026-11-15
+drop_reason: quantuzo 于 2026-11-15 决定废弃独立需求：本仓库发布新版本前已运行全场景验收，失败会拒绝发布；REQ-5 承接并行开发中检查结果与实际发布版本一致的保证，REQ-28 承接验收提速及仅对同一干净提交复用全量通过结果。REQ-15 的目标已由现有实现及 REQ-5、REQ-28 的设计承接，无需另行开发。废弃仅取消独立排期，不取消发布前全场景通过的要求，也不表示 REQ-5、REQ-28 已实现或验收完成。
 ---
 
 # REQ-15 All scenarios must pass before changing the lock
