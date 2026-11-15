@@ -5,7 +5,7 @@ status: open
 violates: REQ-21
 at:
 repro: In this repository with the loom rules pack attached, edit .ledger/requirements/<REQ>.md with the edit tool (or sed -i). core/rules/loom.ledger-cli.md, loom.entries-cli.md and loom.ledger-shell.md match only .ledger/pipeline/** and pipeline/**, so nothing is delivered; the edit succeeds, is not posted, and the next export overwrites it. Observed 2026-11-16: the Wanted section of REQ-31 was written into the snapshot and lost.
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
