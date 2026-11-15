@@ -1,0 +1,29 @@
+---
+id: FIX-7
+title: Reapproving one stale gate on the page also approves the other gate
+status: open
+violates: REQ-1
+at: design/project.md: confirming the design and approving the scenarios are two human gates; each judgment only holds for the basis the human saw
+repro: Static review, not executed: take a requirement to building with both gates approved, then change both the Design and Scenarios sections. Open the human page and click only Confirm design. In loomkit/ledger/judgments.py:66-67, judge() supplements both design_by and scenarios_by from gate_fields(building); Pipeline.transition() then refreshes both basis digests. Expected: only the design approval is renewed, and Approve scenarios remains pending until the human separately approves it.
+owner:
+caused_by: REQ-1
+decided_by:
+from: []
+created: 2026-11-15
+updated: 2026-11-15
+about: [gate]
+---
+
+# FIX-7 Reapproving one stale gate on the page also approves the other gate
+
+<!-- Defect = the product doesn't do what a human already judged it should.
+     open → fixed; dropped. Claiming only records who (owner), while open.
+     violates: the deliverable whose human judgment this breaks (at least one of its gates passed, none gone stale); at: the exact clause, optional.
+     repro: command → what is seen, what was expected. caused_by: filled by the fixer — the deliverable that caused it, or unknown.
+     decided_by: only a human drops a defect. If what was judged turns out unclear, it isn't a defect: derive a want from it (--from FIX-7), and a human drops this. -->
+
+## What's wrong <!-- @wrong -->
+<!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+
+## Guard <!-- @guard -->
+<!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
