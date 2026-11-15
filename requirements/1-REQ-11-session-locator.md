@@ -39,63 +39,48 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Draft for human discussion; not yet confirmed. Human scope decision (quantuzo, 2026-11-15): automatically recognize supported harnesses; otherwise record unknown, without requiring a person to declare or inject their terminal identity. This explicitly supersedes the earlier Wanted sentence asking to distinguish a human terminal from an unsupported Agent. Only this scope constraint is decided; the remaining design still awaits confirmation.
+Draft for human discussion; not yet confirmed. This refines `design/posting.md`, “Two kinds of record, each recording one thing”, under “Trust first” and “Loom doesn't touch models”.
 
-This refines `design/posting.md`, “Two kinds of record, each recording one thing”, while preserving “Loom doesn't touch models” and “Trust first”.
+Human scope decisions (quantuzo, 2026-11-15):
+- A person's terminal and an unsupported harness need not be distinguished. Unrecognized sources stay unknown; people need no variable injection or special entry. This supersedes the earlier Wanted sentence requiring that distinction.
+- This requirement provides readable source/session identifiers in history, without a click-to-open conversation feature.
+- Record the metadata available to the process posting to Loom. Do not identify every subagent or reconstruct who contributed behind a posting. When a main Agent posts a combined result, that posting records the main Agent's available source. These scope decisions do not confirm the whole design or approve scenarios.
 
-### Record the actual source without making it a condition for posting
+### Read the source metadata already supplied by the caller
 
-Each ledger write records the harness that invoked that write and its conversation identifier when available, continuing to use `Loom-Harness` and `Loom-Session`. The pair is a session locator: an opaque reference that the originating harness may use to find its conversation. Loom stores it and displays it; it never reads session messages, searches session files, verifies that a conversation still exists, or invents a conversation ID. A missing session is explicitly unavailable, not a fabricated “terminal session”. Missing source information does not prevent otherwise valid posting.
+Continue using `Loom-Harness` and `Loom-Session` on ledger writes. Preserve the existing explicit `LOOM_HARNESS` / `LOOM_SESSION` mechanism for tool integration; otherwise read the detected adapter's environment metadata. Retain Claude detection and add a Codex detector using the verified `CODEX_THREAD_ID` as its conversation identifier. Codex's adapter generates no files here; shared Skills and broader harness setup belong to REQ-16.
 
-The git author, order role, harness/session, and source of a human judgment remain separate facts. A session locator is a traceability hint, not an authorization credential, proof of authorship, or replacement for the order token. Existing by-hand/by-proxy judgment semantics stay intact.
+Detection is independent of the project's `harnesses` selection for generated configuration files. An explicit harness selection must not borrow a different harness's session. Ambiguous automatic harness markers without an explicit selection produce unknown rather than an arbitrary adapter choice. Unknown means only unrecognized source; absent sessions remain unavailable. Missing metadata never blocks otherwise valid posting.
 
-Why: work must survive a lost conversation. A useful reference improves traceability without making the ledger depend on a harness's private storage or availability.
+Why: reuse the existing adapter and ledger mechanism, with no requirement that a model or human remember to declare their identity. Do not assume `CODEX_SESSION_ID` is interchangeable with the documented thread identifier. Codex reference: https://github.com/openai/codex/blob/main/codex-rs/exec-server/README.md .
 
-### Extend the existing adapter metadata, independently of generated Skills
+### Record postings, not every participant behind them
 
-Current source already detects adapters shipped with the engine; detection is not limited to the project's `harnesses` list. That list selects generated adapter files. The gap is that Claude is currently the only shipped detector, not that every project must select all detectors.
+Each write records the source metadata visible to that write. Different conversations posting to the same deliverable produce separate ledger records with their respective metadata. If several Agents share a provided session identifier, retain that identifier. If subagents return results to a main Agent and only the main Agent posts, record the main Agent's available metadata; do not infer or attach a participant list.
 
-Keep the existing explicit `LOOM_HARNESS` / `LOOM_SESSION` transport as an existing tool-integration mechanism for harnesses and wrappers that already know their context; it is not a mechanism for distinguishing a human terminal. Otherwise, use the detected adapter's metadata. Add a Codex adapter that recognizes `CODEX_THREAD_ID` and uses its value as the conversation identifier; the existing Claude detector/session declaration continues to work. Codex's adapter generates no files in this requirement. Shared Skills, role installation and broader harness integration belong to REQ-16 or their own requirements.
+Do not create subagent identifiers, parent-child relationships, process ancestry discovery, executor registration, or special launch-environment cleanup to distinguish subagent sessions. Inherited or shared metadata is not a promise that Loom identified each actual participant. This requirement does not modify the launcher to manufacture a finer attribution. Existing order tokens, roles and claiming rules remain separate and unchanged.
 
-Use the verified Codex thread variable only; do not assume `CODEX_SESSION_ID` has interchangeable semantics. Codex thread metadata is observable in this environment and documented in the official exec-server source: https://github.com/openai/codex/blob/main/codex-rs/exec-server/README.md .
+Why: the human explicitly accepted the metadata granularity supplied by the tools. The ledger records the posting, not an inferred account of all work behind it.
 
-An explicit harness selection must not borrow a session from another detected harness. If several harnesses' automatic markers conflict and no explicit selection resolves them, record unknown source rather than silently choosing whichever adapter was enumerated first. Keep all consumers, including posting and checkpoint, on the same source-resolution rules.
+### Keep the order's initial source and each later write separate
 
-Why: this is a small addition to an existing extension point. Traceability should work in a Codex shell even when the project generates only Claude files, without implementing the separate multi-harness Skill requirement.
+Store an optional `issued_from` snapshot of the available harness/session metadata in the existing order record and return it in the order JSON. It describes where the order was issued, not a prediction of which future conversation will execute it. Later writes resolve their own available metadata instead of copying `issued_from`. A replacement order records its own initial source; earlier records remain in ledger history. Old order records lacking this metadata remain readable.
 
-### Unknown does not identify a human or an Agent
+Why: one deliverable may be worked on from several conversations. An initial reference must not bind all later work to the first session.
 
-Supported harnesses provide their own process metadata, which Loom reads automatically. Without recognizable metadata, a person's terminal and an unsupported harness cannot be reliably distinguished. Both are recorded as `unknown`; unknown means only that the source was not identified. It does not mean human, Agent, or a separate terminal identity.
+### Make sources readable without adding a conversation service
 
-Do not infer a human from a TTY, a git user name, the absence of known harness variables, or absence of an order token. Do not require a person to inject environment variables, use a special terminal entry, or operate a separate injection platform. The proposed explicit terminal declaration is removed. An existing order role or human judgment provenance remains its own separately recorded fact, not evidence resolving an unknown harness. Missing source or session metadata does not block otherwise valid posting.
+`./loom history <ID>` shows the harness and available conversation identifier for each ledger row. Entries with different harness/session metadata are not folded into one row. Checkpoint uses the same source detection, matching the harness/session pair when the harness is known; preserve its existing fallback when no session is available and compatibility with existing explicit session-only calls.
 
-Why: the human explicitly chose to accept this identification boundary without adding an operation burden or building another platform. Honest unknown metadata is sufficient.
+Offline replay preserves the original posting's metadata, including unavailable sessions and the order's initial source, rather than replacing it with the synchronizer's environment. Old unknown records are not guessed or rewritten. Loom stores and displays identifiers only: it does not read chats, search session files, verify that a conversation still exists, or guarantee that a deleted or machine-local chat can be reopened.
 
-### An order records where it was issued, not a guessed future executor
+Why: traceability needs a visible and stable reference, while project facts remain in the ledger and work records even if conversations disappear.
 
-Store an optional `issued_from` source snapshot (harness and session identifier when known) in the existing order record and return the same metadata in the order JSON. A harness taking an order in its current conversation can supply that context through the existing environment transport. Old order records with no snapshot remain readable. Unknown information stays unknown or absent.
+### Acceptance direction
 
-This snapshot describes the caller issuing the order. With direct interactive taking, that is normally the executing conversation. With `./loom run`, issuing can happen before an executor conversation exists: the issuer's terminal or conversation must never be presented as the executor's session. Every later write therefore resolves and records its own actual context; it does not copy the order's `issued_from` snapshot. Taking over creates the replacement order's snapshot while the prior order and its origin remain in ledger history. Changing conversations does not itself invalidate or replace a still-valid token.
+After design confirmation, scenarios should cover existing Claude and new Codex detection; detection independent of generated adapter files; explicit, ambiguous and unknown source metadata; missing sessions without blocking posting; several sessions posting to one deliverable; shared session metadata retained without synthetic subagent identities; order issuance metadata separate from later writes, with old-order compatibility; history without cross-session folding; checkpoint matching; and replay retaining original provenance. These are coverage directions, not approved or implemented scenarios.
 
-At the launch boundary, clear the launcher's Loom source overrides and registered harness detection/session markers from the child environment so they cannot masquerade as the new executor. The launched harness or its configured wrapper supplies the child's actual metadata. An executor that exposes none remains unknown. Preserve the separate order token and execution configuration. Apply this to the current serial launcher and preserve the same contract when REQ-5 changes dispatch.
-
-Why: the creator of an order and the process later executing it are not necessarily the same participant. Storing their relationship must not turn the parent conversation into a false source for all child work.
-
-### Make the recorded source visible, preserve it across replay
-
-Use `./loom history <ID>` as the minimal human-readable tracing entry: each ledger row shows harness and conversation identifier when known, with an unrecognized source shown as unknown and no claim that unknown is human or Agent. Do not fold entries from different harness/session sources into one row. The history continues to be computed from ledger commits. A session ID is shown as data, not executed as a shell command or treated as an automatically trusted URL. Automatic resume/open controls and new page views are outside this requirement.
-
-Checkpoint uses the same current-source resolution, so Codex can find writes from its own conversation. Preserve its existing author/time fallback when no conversation identifier is available. Where a harness is known, matching must keep harness and session together rather than treating equal strings from two harnesses as one conversation. Existing explicit session-only invocations retain their legacy behavior.
-
-Offline replay preserves the original write's source, including unavailable session information and the order's original issuance metadata. It must not attribute old writes to the machine, harness or session performing synchronization. Existing history is left unchanged: older unknown sources are not reconstructed by guessing from dates, authors or current sessions. The original ledger remains the detailed source of traceability for existing merge pointers.
-
-Why: writing an identifier is useful only if a person can see it, and replay or display must not erase the distinction that was recorded.
-
-### Acceptance direction and scope
-
-After human confirmation, scenarios should cover automatic Claude/Codex detection without selecting generated harness files; explicit source selection and conflicting/unknown markers; a human terminal and unsupported harness both remaining unknown without any declaration requirement; direct issuance versus dispatch from another conversation; launch environment isolation; takeover and old order compatibility; history visibility without cross-session folding; checkpoint separation; and replay preserving original source, including an absent session. These are coverage obligations, not approved or implemented scenarios.
-
-This is a bounded traceability change using the existing order, adapter and ledger mechanisms. It adds no session-content reader, historical backfill, identity authentication system, MCP server, automatic conversation opener, or multi-harness Skill generation. It does not depend on REQ-5 being implemented first. The human has decided that unsupported sources remain unknown and that people need no terminal declaration or injection platform; the rest of this draft still awaits design confirmation.
+No per-subagent tracking, special launcher attribution, human-terminal identification platform, historical backfill, identity authentication, new page view or automatic conversation opener is part of this requirement. No implementation has started; the remaining design awaits human confirmation.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
