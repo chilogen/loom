@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [order, session]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-15
+basis_design: a10ba74b5fe09e3f
 ---
 
 # REQ-11 Record the session locator when issuing an order
