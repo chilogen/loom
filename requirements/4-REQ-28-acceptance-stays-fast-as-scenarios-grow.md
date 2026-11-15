@@ -35,7 +35,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 - 2026-11-15 好的，帮我开一个独立的subagent，尽可能的给他同步需求背景，让它一起一次性做完需求28和需求5的设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 Verifying the same tree once: what counts as the same tree (the commit's tree hash, plus the verify command?), and where the passing result is kept so ./loom upgrade can trust it (the ledger, the work record, or a local file)?
+- [ ] Q-1 Which clean committed version may reuse full-suite passing evidence, and where is that evidence kept for upgrade?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
