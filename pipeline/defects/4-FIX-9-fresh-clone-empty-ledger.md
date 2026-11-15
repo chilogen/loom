@@ -34,3 +34,6 @@ Not in scope: keeping machines consistent after that first fetch while pushing i
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
 - `scenarios/todo/fresh-clone-fetches-ledger.py`: a repository with `push = false` whose remote has a ledger; a fresh clone runs `./loom setup` and its ledger is the remote's — it shows the remote's requirement, `./loom next` lists it, `./loom check` is clean; a write made in the clone doesn't reach the remote; `./loom ledger sync` doesn't print "Ledger synced" and names `push = false`. Fails before the fix at the first check (the clone's ledger is a new empty one, not the remote's).
 
+## Said <!-- @said -->
+- 2026-11-16 setup相当于是初始化命令是吧，那也应该能拉取账本才对，这能一定程度上缓解第一次clone没有拉取tag和账本的问题 (quantuzo)
+- 2026-11-16 好的先开这两个FIX，jitr的升级我会独立做完，然后再告诉你检查 (quantuzo)
