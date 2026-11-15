@@ -12,6 +12,7 @@ created: 2026-11-12
 updated: 2026-11-15
 basis_design: a10ba74b5fe09e3f
 basis_scenarios: 861222cea880b9eb
+merged: main@bd7b1b130018
 ---
 
 # REQ-11 Record the session locator when issuing an order
