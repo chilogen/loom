@@ -41,6 +41,7 @@ Loom 默认创建或复用 worktree，完成必要准备后认领、返回路径
 - 2026-11-15 可以的，我们的需求终于聊明白了，推进需求设计和场景设计吧 (quantuzo)
 - 2026-11-15 你的意思是有些旧验收已经不需要了？因为我们会去掉run命令？要不要创建一个archive目录，以及我们现在没有废弃某个验收的路径吧。你刚刚是在直接改场景？这好像是一个违法操作，没有经过批准（我不知道，瞎说的） (quantuzo)
 - 2026-11-15 你刚刚的改动放到了哪，我都没看见你的改动提交，以及有20个场景，是不是太多了 (quantuzo)
+- 2026-11-15 所以我们需要一个迁旧场景的流程吗？其实之前也出现过新的需求和FIX导致旧的场景不过的情况，但都是在实现验收过程中发现，我允许修改，然后在实现Agent中直接进行了修改，然后合并。这个问题在并行开发情况下可能会更严重，互相改验收场景就矛盾了，但是确实也存在只有在开发完成之后才能发现场景不符的情况。另外11个我感觉还是有点多，比之前的需求多多了，是整个需求太复杂了吗 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 How does a requirement get its own worktree: an option on REQ-27's ./loom enter, or worktrees designed into enter from the start? → an option on enter: ./loom enter <ID> --worktree, added on top of REQ-27; REQ-27 stays one workspace (quantuzo)
