@@ -5,12 +5,13 @@ status: wanted
 priority: high
 about: [driver, order]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-15
 depends_on: [REQ-27]
+basis_design: 259edb8dbf53123b
 ---
 
 # REQ-5 Several orders running at once
