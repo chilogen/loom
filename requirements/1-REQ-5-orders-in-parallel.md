@@ -43,6 +43,7 @@ Remove loom run's development orchestration entry. Keep next, orders, human judg
 - 2026-11-15 验收变更流程不需要了，我觉得现在就很好，关于需求5现在范围偏大的问题，我感觉是你想复杂了，基本上只是git 命令的组合，单独做的话一个小脚本都能搞定，你的方案里复杂度到底在哪
 - 2026-11-15 简化一下需求5的方案吧 (quantuzo)
 - 2026-11-15 我有一个问题，默认位置是主工作区的.worktrees/<ID>/，和放在 ../loom_worktree哪个更好 (quantuzo)
+- 2026-11-15 可以，换成../loom_worktree，还有为什么这个设计和场景都是中文的，之前都是英文版本 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 How does a requirement get its own worktree: an option on REQ-27's ./loom enter, or worktrees designed into enter from the start? → an option on enter: ./loom enter <ID> --worktree, added on top of REQ-27; REQ-27 stays one workspace (quantuzo). Superseded by Q-2.
