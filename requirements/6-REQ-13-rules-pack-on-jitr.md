@@ -1,7 +1,7 @@
 ---
 id: REQ-13
 title: Connect the framework repository's rules pack to jitr
-status: wanted
+status: dropped
 priority:
 about: [rule]
 owner:
@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: [REQ-1]
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-16
 ---
 
 # REQ-13 Connect the framework repository's rules pack to jitr
