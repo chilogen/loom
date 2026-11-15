@@ -12,6 +12,8 @@ from: [REQ-13]
 created: 2026-11-16
 updated: 2026-11-16
 about: [rule]
+scenario_by: quantuzo
+basis_guard: e31cf90a779b9d54
 ---
 
 # FIX-11 The framework repository's rules pack can't be attached to jitr: four generated units' examples contradict their own triggers, so none of Loom's rules are delivered here
