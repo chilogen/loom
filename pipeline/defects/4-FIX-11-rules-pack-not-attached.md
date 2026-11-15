@@ -32,6 +32,7 @@ Derived from REQ-13, which a human dropped in favour of this defect (2026-11-16)
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- `scenarios/todo/framework-rules-delivered.py`: in a copy of the framework repository, `./loom setup` doesn't print "pack add failed", `jitr pack list` shows the `loom` pack, and a PreToolUse Write that would create a deliverable with a status inside the snapshot is blocked by `loom/loom.ledger-cli`. Needs a jitr that knows the `stop` event (e1a57a8 does). Fails before the fix at the first check: setup prints "jitr pack add failed" naming the four units.
 
 ## Said <!-- @said -->
 - 2026-11-16 好的，改成FIX，REQ13我同意drop，你帮我执行吧 (quantuzo)
