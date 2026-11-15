@@ -40,71 +40,89 @@ Currently `./loom run` dispatches one order at a time, waiting for it to finish 
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-### One repository, one ledger, one workspace for each running deliverable
+本设计按 quantuzo 在 2026-11-15 的讨论重写。人已同意交互方向，并明确移除 `loom run`；本节完整文本及下面的可执行场景仍需按其实际版本分别确认、批准。需求保持 wanted，不开始产品实现。
 
-This completes the parallel production described in `design/posting.md` ("Order: one role, one ID, one claim", "Driving is a program", "Shape") on top of REQ-27. Orders belonging to different deliverables may execute together. Each deliverable still has one branch and one working directory; its executors succeed one another there. Worktrees share the project's ledger, branches and tags intentionally. Taking an order remains the business claim on work; concurrency introduces no second queue or ownership database.
+### 一个订单对应一个代码现场，完成只发布实际验收过的组合
 
-Why: parallelism must preserve the same facts and judgments as serial work. Separate directories protect unfinished files; the shared ledger makes ownership and posted progress visible immediately.
+Loom 给一个工作项提供角色、依据、认领身份及代码现场；coding harness 承担会话、工具调用、内部 Agent 与执行。不同工作项可在各自现场同时开发，同一个工作项的执行者前后接续。账本、Git 分支和版本标签属于同一个项目，工作目录分开，项目事实共享。
 
-### A workspace is a repository capability, shared with acceptance
+原因：并行需要隔离正在编辑的文件，同时仍让所有参与者看到同一份认领、判断和进展；无需为此另建执行编排系统。
 
-Repository operations have one neutral workspace capability: locate a branch's existing worktree, create or reuse a requested worktree at a revision, return its absolute path, and remove an explicitly disposable, unused worktree safely. Its inputs are repository, revision/branch and destination; it does not require a deliverable, order, model or acceptance scenario. Git's worktree registration is the authority. Repeating a request reuses the matching workspace; a path occupied by something else or a branch already used elsewhere is reported rather than overwritten.
+### order 先准备工作区，再返回订单
 
-REQ-5 owns this common capability. The existing game-practice branching implementation delegates its corresponding Git operations to it, retaining its own branch planning and preparation policies. The requirement entry path uses the same capability, retaining REQ-27's branch naming, rebase and conflict rules. REQ-28 uses it directly for participants sharing a test repository, without manufacturing requirements or obtaining development orders. The capability does not decide which scenarios share a ledger, prepare sample projects, dispatch work, or delete a developer's unfinished files.
+用户只需对当前 AI 说“开发这个需求”；AI 的第一步仍是 `./loom order <ID> --as <role>`。对于声明了 merge 分支的工作项，该命令默认创建或复用它的 worktree、进入它的确定分支并完成准备，然后才认领及签发订单。返回 JSON 增加绝对路径 `workspace` 和目标 `branch`，保留角色、上下文、可写范围、模型层级、token 与 issued_from 的既有含义。上下文和相对可写路径均相对于返回工作区；订单明确提示后续工具调用及 ./loom 写入、验证、完成在该目录执行。
 
-Why: the reusable unit is a repository workspace, not either kind of job. Sharing that unit avoids three implementations of worktree discovery and creation without making an acceptance runner behave like a production driver.
+调用者的目录、分支、暂存区和未提交文件不为另一个工作项而改变。新的工作区只从已提交的目标分支创建，不把调用者的零散文件带过去。没有已有位置时，默认路径为主工作区下面 `.worktrees/<ID>/`，由 Git 仓库及 ID 计算；不新增一个长期同步的工作目录字段。`workspace` 是本机调用结果，不是跨机器有效的固定位置。
 
-### Entering selects a workspace without disturbing its caller
+Git 注册信息是已有位置的依据：工作项分支已在某个正常 worktree 检出时，使用并返回那个位置，包括 harness 创建的任意目录和历史上已经在调用者目录开发的现场，不再创建第二个。已有现场符合条件时直接复用；有未提交工作且必须 rebase 时拒绝并指出该现场，保留原文件。认领中的重复订单先按已有订单规则拒绝，不为一个未获准的执行者 rebase 或覆盖正在使用的现场。
 
-The previously decided `./loom enter <ID> --worktree` creates or reuses the deliverable's workspace beneath the main repository's `.worktrees/<ID>/` and reports its path. The path is computed from repository and ID, not another ledger field. If the deliverable already lives elsewhere, its existing location is reported and reused by explicit worktree entry rather than creating a second home. Entry without this option keeps REQ-27's single-workspace behavior and its refusal to enter a branch checked out elsewhere.
+原因：工作区准备属于领取工作的一部分，AI 无需提前知道 Loom 的分支或目录约定；已有工作和交接连续性比目录命名整齐更重要。
 
-Worktree entry brings that workspace's branch up to date under REQ-27's rules. Dirty existing work or an interrupted rebase is preserved and addressed in that workspace. Workspace preparation runs there, using that worktree's lock and the existing `workspace:ready` extension channel; preparation failure names the workspace and permits retry without claiming the deliverable. No parent checkout is switched to prepare another order. An executor taking over sees the same branch and unfinished work, subject to the existing takeover conditions.
+### enter 使用同一个现场，harness 负责在那里继续
 
-Why: switching the driver's own checkout while its children run would mix code and work records. A workspace is where the order runs, not a hint the executor must remember to act on.
+`./loom enter <ID>` 默认准备或更新同一个工作区并报告绝对路径，不切换外部调用者的 checkout，不要求 `--worktree`。它不认领、不改变状态。保持 REQ-27 的 rebase、冲突后再次执行和 --abort 恢复语义，但所有操作都在该工作项现场进行；冲突提示同时说明应编辑的工作区和文件。已在正确现场、且不需要更新时，保留其中的未提交工作。
 
-### Every dispatched order has an execution location
+Loom 不尝试改变父进程环境或 AI 会话目录。AI 根据 workspace 使用 harness 的原生“进入已有工作区”功能，或者将后续文件路径和命令工作目录指向那里；无需新建会话，也不得把“再创建一个 worktree”当作进入已经准备好的目录。Loom 不读取会话、不安装会话迁移服务，不引入 LOOM_WORKTREE 注入平台或本需求专属的 jitr 全路径拦截。产品在可检查的发帖边界验证工作项、分支和代码位置，仍遵循 Trust first。
 
-Order preparation and issuance use one path for direct commands and the driver. Explicit worktree orders and parallel dispatch select and prepare the target workspace before issuing a claim. Issuance rechecks eligibility and ownership in the ledger transaction; a lost race launches nothing. The resulting order identifies its execution directory, and the launch command runs with that directory as cwd and with the order's token. Role boundaries, work-record paths, module context and the project's locked engine are resolved for that workspace. An entry or preparation refusal issues no order and claims nothing. Interactive orders keep the existing caller-workspace behavior unless worktree execution is requested.
+原因：harness 已有工作区与会话能力；Loom 返回工作所需的事实，harness 执行，二者无需互相重建。
 
-The practice supplies its deliverable-to-workspace policy: kinds owning a merge branch use the engine's requirement entry policy; the game practice supplies its thread/task policy through the same preparation boundary. A practice with no declared isolated workspace remains serial within its root. The driver neither learns practice-specific kind names nor guesses that an arbitrary root can safely run several writing orders at once.
+### 准备失败不认领，公共 Git 能力没有业务调度
 
-Why: concurrency is safe only when the launch location is part of what Loom supplies. The driver must use the same entry conditions as a person taking an order.
+工作区准备使用目标工作区自己的配置、锁定引擎及已有 workspace:ready 扩展通道。hook 在目标目录运行，LOOM_ROOT 指向那里；失败应返回该路径与实际失败信息，允许修复后重试。路径被其他内容占用、分支位置不匹配、需要先处理的脏文件或 rebase 冲突，都不覆盖、删除或替换现场。
 
-### The driver fills available capacity from current facts
+耗时准备在账本写锁外进行；检查已有订单后准备，在短账本事务内重新检查可认领性再签发，竞争失败者拿不到有效新订单。同一需求的竞争不能创建多个实际家目录；不同需求的准备和账本记录不会相互覆盖。这里只协调短暂的 Git 工作区操作，不管理执行进程，不承诺阻止脱离正常交接约定而继续写文件的旧进程。
 
-`./loom run` admits a bounded number of child executions, with a positive `--jobs` override, then project `[run] jobs`, then the machine's available CPU count; `--jobs 1` is the serial mode. It repeatedly reads the ledger and `next`, fills free slots in the existing priority order, and reconsiders newly eligible work when a child finishes or the ledger changes. At most one executor may use a deliverable's workspace at a time across all drivers, even if its role or status changes before that process exits. Two drivers may coexist: only the successful claimant launches an order, while the other reports it as being done elsewhere. Each driver's bound governs its own children; it is not a new machine-wide scheduler.
+公共的仓库工作区能力只负责按仓库、分支或版本和目标位置查找、创建、复用，以及安全移除明确可丢弃且未使用的测试工作区。它不依赖需求、订单、模型或验收场景。需求进入、现有 branching 的同类 Git 操作与 REQ-28 的共享测试世界使用这份能力，各自保留业务策略。没有声明 merge 的工作项仍按其既有实践处理，返回实际调用目录，不猜测它可以自动隔离。游戏流程是否统一属于 REQ-30，不在这里重做。
 
-The existing human gates, dependency checks, interactive-role handling and bounded retry policy remain. Progress is determined from the dispatched deliverable's own posted changes, not unrelated ledger traffic. Rejection can dispatch the same deliverable again after its previous executor exits. A failed launch, refusal or branch conflict is reported for that order while unrelated eligible orders continue. Output identifies the order and workspace so concurrent output is attributable. The driver waits for its children before declaring that only human work remains and returns failure when dispatch/execution failures remain unresolved.
+原因：共享一份 Git 操作即可避免重复建设；认领仍是业务归属，Git 注册仍是现场事实。
 
-On interruption it stops admitting work and terminates and reaps the children it launched. It preserves their claims, branches, work records and uncommitted files; normal continuation/takeover rules apply. A driver restart reconstructs dispatchable work from the ledger, not a saved process queue.
+### 移除 run，开发入口留在 AI 对话
 
-A managed execution holds an exclusive workspace execution lease for the lifetime of its launched process group, in addition to its existing ledger order identity. This lease protects files, not business ownership: it is tied to live processes and has no persistent queue or second claimed-by field. Closing an order by posting a new status invalidates its token but does not release its workspace while its old executor can still write files. Any driver preparing a successor or an explicit worktree order must respect that lease; a still-active predecessor is reported and the driver continues with other work instead of launching another role in the same directory. It re-reads status and ownership and issues the successor only after the old execution is gone.
+移除整个 `./loom run` 命令、其派工循环、执行器启动与重试、启动命令配置语义、LOOM_RUN 入口及生成文档中的使用指引。保留 `next` 的查询、角色与模型提示、order 的认领、依赖、人类判断、审查退回和正常接管能力。遗留的 [run] command 或角色 run 配置以及 LOOM_RUN 不启动任何程序。模块 hook 和模块命令的 run 字段、scenarios/run 验收入口都继续存在，不能按名字一并删除。
 
-Normal exit, launch failure and interruption terminate and reap the managed child group before handing the workspace on. The lease remains effective if a dispatcher dies while its executor is still alive; abnormal termination releases it when the owning execution dies. After that, existing claims, order validity and stale/takeover rules determine whether work resumes; a stopped process is not permission to steal a still-valid claim. A crashed dispatcher leaves no permanently locked workspace file requiring manual deletion. Ordinary posting from an invalidated token remains refused independently of the execution lease.
+用户或 harness 决定何时启动多少会话；会话通过同一组 Loom 命令协作。删除先前草案中的 --jobs、自动派工、子进程回收及跨调度器执行租约，不以新后台服务替代。
 
-Why: concurrency changes how many orders are in flight, not where progress lives or who decides whether stuck work should continue. A status transition can precede process exit; a cross-driver execution lease preserves REQ-27's one-executor-per-workspace boundary during that interval.
+本设计明确取代 design/posting.md 的 “Driving is a program” 以及 “The harness is a swappable executor”“Loom doesn't touch models”“In dsh”“Shape” 中把 Loom 定义为执行者启动器的相关表述；保留账本、订单、判断归属及 harness 独立性。在实现时同步修改这些已确认文本及角色、指南、CLI 帮助和脚手架来源，随后通过 sync 生成，不在本次设计阶段提前改它们。
 
-### Long execution does not occupy the ledger transaction
+原因：完整开发编排已由 coding harness 承担；Loom 保持提供可查询事实、工作入口与发帖规则的边界。
 
-Ledger writes remain short serialized postings. Model execution, workspace preparation, verification and waiting for children happen outside the ledger write lock; before posting their result the command rechecks its token, status, gates and the version of work the result describes. A short repository workspace operation coordinates competing creation/reuse requests. These are resource critical sections, not a new business claim and not a lock held for the lifetime of all work.
+### 验收不长期占锁，结果只用于本次检查的代码
 
-Why: a correct parallel driver would still stall if one requirement's acceptance held the shared ledger lock for several minutes. Rechecking facts at posting time retains the ledger's authority without serializing all computation.
+现有完成入口保持为 `./loom set <ID> status=<merge.at>`，例如需求 done 或缺陷 fixed，不增加手工加锁命令或专门合并角色。必须在工作项自己的分支和现场调用；现有判断门槛、依赖和无遗留项检查继续生效。
 
-### Concurrent completion and release publish only the work they checked
+完成前分支必须包含当前合入目标的最新提交；即使 Git 能无冲突地自动拼接，目标有未纳入的提交也要求先 enter 更新。先确定目标提交与待验收源码，运行完整规定验收，再检查它们没有改变。验收和准备在账本锁、发布锁之外；其他工作项可以正常发帖、认领和准备。验收失败保留完整失败输出、工作区、分支和未完成状态。
 
-`done` still runs from the deliverable's own workspace and lands one squash commit carrying the ledger/work-record pointers. For concurrent completion, the branch must first contain the current target branch; otherwise entry/rebase is required before verification. Verification runs outside publication and ledger locks, against a fixed description of that workspace's inputs. Before publishing, Loom rechecks those inputs, the target tip and the posting conditions. Changes to source or another order's advance of the target refuse publication and direct the executor to enter and verify again; a clean textual merge alone is insufficient evidence about the combined code. The program may append its own verification evidence to the work record as today; that output never certifies a different input version for subsequent reuse (REQ-28).
+一次验收期间，HEAD 改变、已跟踪输入改变或增加非忽略的未跟踪源码，均不得用于发布。测试产生的忽略输出不算源码变更。人工编辑的工作记录也不能被悄悄忽略；程序自己的验收结果仅在复核后追加并随本次提交落地，不把追加后的新提交冒充为已可复用的验收提交。这里的输入比较只服务这次完成，不建立持久指纹或跨运行验收缓存；精确干净 commit 的证据复用属于 REQ-28。
 
-A brief per-repository publication critical section coordinates target updates, ledger completion/pointers and version-tag creation. It never waits for verification and never begins while holding the ledger write lock; when both locks are needed, publication precedes the short ledger transaction. A competing completion cannot overwrite another commit or publish a premature completed status. If publication is interrupted between durable Git and ledger steps, retry reconciles the existing commit by deliverable and its pointers, recording the same landing rather than making another squash commit. Failed preconditions retain the branch and its work for recovery. A checked-out target must be clean and may only be updated through this coordinated path.
+原因：检查某个版本通过，不能证明变化后的代码或两个未经组合验收的改动也通过。
 
-A release identifies an exact commit and verification inputs before checking them, then rechecks the target and version choice before creating its annotated tag under the same publication coordination. If they changed it refuses with a retry explanation. Existing rollback semantics remain. Other orders may keep editing and posting while a completion or release verifies. REQ-28 may later supply reusable verification evidence, but REQ-5's correctness does not depend on its performance optimization.
+### 发布锁放在完成入口内部，先复核再落地
 
-Why: sharing main and tags is part of real worktree collaboration. Parallel execution must not turn a check of one version into approval to publish another, or make success depend on which process won a filesystem race.
+所有本地 worktree 共享 Git common directory 中的同一个发布锁，以操作系统独占文件锁协调。锁由完成和发版命令内部获取、自动释放，不依赖 AI 自觉加锁。它只保护复核、目标分支更新、关联账本登记和版本标签等短发布阶段，不保护几分钟的验收，不持有到整个 AI 执行结束。
 
-### Scope and relationship to REQ-28
+拿锁后重新检查目标 tip、待合入输入、订单有效性及完成条件。目标改变就拒绝，并指向 enter 与重新验收；源改变或订单被接管也拒绝。发布成功时一次 squash 提交包含实际工作及工作记录，保留 Loom-Id / Loom-Ledger / Loom-Session 指针，账本记录精确落地提交，随后登记完成。不得先让别人看到 done 再发现还没合入。清理工作项分支前安全处理它的检出现场，不删除用户未提交文件。
 
-`depends_on: [REQ-27]` records the already completed branch-per-deliverable foundation. REQ-28 depends on REQ-5's neutral workspace capability, so implementation order is REQ-5 followed by REQ-28; REQ-5 is accepted using the existing slower runner. REQ-5 owns production execution and safe shared-repository publication. REQ-28 owns fixture construction, test-world boundaries, scenario scheduling and verification evidence reuse. They do not introduce a shared all-purpose job scheduler, permanent test environments, scenario tiers, or parallel executors inside a single requirement.
+先拿发布锁，再进行必要的短账本事务；不得持有账本锁等待发布锁或跑验收。更新 Git 引用同时校验旧目标提交，避免过期写入。其他通过 Loom 发布的命令使用同一个入口约定；不承诺阻止绕过 Loom 的任意 Git 操作，也不把本机文件锁当成不同机器克隆之间的分布式锁。
 
-The design is ready for human confirmation. After confirmation, acceptance scenarios must cover workspace reuse and untouched parent checkout, racing claimants, real overlap of different deliverables, dependency/human-gate blocking, rejection and failure without stalling peers, interruption/takeover, and competing completion/release with no lost work, premature completion or duplicate landing. These are the next scenario-writing obligations, not approval of scenarios that have not been written.
+原因：文件锁保证一次只有一个发布者，锁内版本复核保证排队之后仍在发布刚才验收的组合。
+
+### 中断恢复不重复合入，发版遵守同一个发布边界
+
+Git 和账本不是同一个原子存储。发布前在共享 Git 状态中留下程序可恢复的本次发布记录，关联工作项、验收依据、预期旧目标和计划落地提交；这不是新的业务状态或任务队列。Git 提交携带可追溯的账本指针，账本完成记录携带提交指针。
+
+在 Git 已落地、最终账本登记尚未完成时中断，需求仍不显示 done。重复相同完成操作时识别已经落地的那一个提交，补齐登记，不再 squash 第二遍，不因分支已清理而失去恢复入口。若预期关系不再成立，明确拒绝并保留现场供修复，不能猜测成功。进程退出后操作系统锁自动释放，遗留锁文件本身不构成永久占用。
+
+发版仍使用 `./loom upgrade`，先确定精确目标提交和版本选择，在锁外验收，在同一发布锁内复核目标、源码和标签选择再创建 annotated tag。目标或版本选择改变就拒绝重试，不覆盖既有标签。既有回滚到已经验收版本的语义保留，标签发布仍受同一协调。切版本不等于合入，不能顺便发布其他尚未验收的修改。
+
+原因：短锁解决同时写入，可恢复记录解决两种持久化之间的中断，二者不能互相替代。
+
+### 验收迁移与 REQ-28 的边界
+
+REQ-5 依赖已完成的 REQ-27，在现有 runner 上实现和验收。REQ-28 只依赖这里小型的公共 Git 工作区能力与发布复核边界，不依赖自动派工；其 fixture 准备、独立世界、场景调度、计时和精确提交证据复用仍归 REQ-28。本轮不改变 REQ-28 的其他判断。
+
+旧的 enter/order 场景中“调用者自动切分支、调用者脏文件随新分支带入、别处有分支就拒绝”的交互断言，提议改成“返回目标现场、调用者不动、优先复用”。原来的分支唯一性、rebase 保留提交、冲突解决/abort、判断门槛、订单来源、接管、工作记录归属与合入指针断言必须保留，不能静默删减。run-until-human 与 run-survives-rejection 提议由手动领取及审查往返场景取代；practice-swapped 和 module-answers-by-code 仅改自动派工部分，保留完整模块通用性和动态计算检查。所有改动列入场景审批，不提前修改现有已批准脚本。
+
+本节是完整设计候选；配套 Python 场景是待批准提案，Approved 为空。人确认本节并批准场景之前，不改引擎、不删除 run、不进入 building。
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
