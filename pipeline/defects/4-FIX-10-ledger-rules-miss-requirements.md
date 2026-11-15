@@ -34,3 +34,6 @@ Related, not this defect: in this repository the loom rules pack isn't attached 
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
 - `scenarios/todo/snapshot-edits-stopped.py`: in a game repository with the rules pack attached, a PreToolUse event for Edit or Write on a snapshot file is blocked with a message naming `./loom write` — a body edit, a status edit, a whole-file write, and a new file in the snapshot; an edit to `README.md` is not blocked. Needs a jitr that knows the `stop` event (the installed d9be187 doesn't; run with one built from jit-rules 261ce03). Fails before the fix at the first check: the body edit isn't blocked (the status edit already is).
 
+## Said <!-- @said -->
+- 2026-11-16 另外你为什么刚刚写了只读ledger，是skill没有写明白吗 (quantuzo)
+- 2026-11-16 好的先开这两个FIX，jitr的升级我会独立做完，然后再告诉你检查 (quantuzo)
