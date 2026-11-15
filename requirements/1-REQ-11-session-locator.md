@@ -31,6 +31,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 - 2026-11-15 把需求11提升为高优先级 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
