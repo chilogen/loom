@@ -35,26 +35,77 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-### Pay a scenario's setup once, not per scenario
+### One acceptance result describes one complete version of the product
 
-`scenarios/run` builds each fixture (the fresh game repository, the example project, the framework copy) once per run. Each scenario then gets its own copy of a ready-made fixture, and only the fixtures it uses. A scenario still runs in an isolated directory and can't see another's changes. The fixed cost per scenario is what grows with the count, so cutting it pays more the more scenarios there are.
+Acceptance keeps its existing obligation: a deliverable reaches done, or a version is cut, only after the full approved suite passes for the product inputs being accepted. Speed comes from removing repeated preparation and verification and executing independent work together. It does not come from skipping criteria, accepting a partial run, or allowing a different scenario's activity to satisfy an assertion.
 
-### Run scenarios in parallel
+Why: a faster result is useful only if it still answers the same acceptance question. Existing approvals and defect guards remain the coverage baseline.
 
-Scenarios are already isolated, so `scenarios/run` runs them concurrently, up to the machine's core count, and prints results in a stable order. A failure reads exactly as it does today.
+### Each run owns its initial environments and their lifetime
 
-### Verify the same tree once
+Every invocation of `scenarios/run` captures the current workspace source once and owns a temporary area. Within that invocation, each required initial fixture (fresh game, populated example project, framework project) is constructed and prepared at most once, on first demand, and then treated as immutable. Scenarios declare which fixtures they need, so an unused fixture is never built. A scenario receives a cheap copy of prepared state, including the necessary Git refs, ledger state, ignored/generated preparation outputs and permissions; it does not repeat init, initial commits, tagging or setup just to reach the same starting point. Copies share no mutable Git metadata or writable files across independent worlds. Git worktrees are used when participants intentionally belong to the same repository, not as a substitute for an independent Git repository.
 
-Two runs of the full suite on an identical tree prove nothing more than one. When a run has passed in full on a tree, a later check that needs "all scenarios pass" on the same tree (`./loom upgrade` after `done`) uses that result instead of running again. Which results can be trusted, and where they are kept, is open question Q-1.
+The initial environments are private to this invocation. Its workspaces, repositories and mutable caches are removed after children and services finish, including on failure or interruption. A later invocation constructs fresh environments from its own current source. No fixture, working directory or mutable test cache is kept for another invocation. A request for fixture state whose preparation failed fails explicitly; it never silently uses an older environment.
 
-### Record the facts for a later tiering decision
+Why: setup cost should depend on the number of different initial environments in this run, not the number of scenarios. Starting each run afresh avoids the invalidation problem of long-lived test environments, as the human explicitly decided.
 
-Every run records, for each scenario, how long it took and whether it passed, in a local file outside the repository. This is evidence produced by the program, kept by nobody by hand. Nothing is split into tiers now: with no data, labeling scenarios "core" would be a guess. Together with each scenario's `# Checks:` line, which already says what principle it guards, these records are what a later tiering decision stands on, and that decision is the human's.
+### The runner supplies environments; scenario code describes behavior
 
-### Not in this requirement
+Checked fixture helpers belong to the runner infrastructure. A scenario declares its initial needs and requests prepared repositories or additional participants through those helpers. `framework()` becomes selection/allocation from the run's prepared framework fixture rather than copying and bootstrapping Loom again; its observable initial state stays the same. The helpers own placement, unique paths, cleanup registration and diagnostics. Scenario scripts do not implement a second copy/init/setup pipeline for ordinary fixtures. Setup for a custom practice or another deliberate initial state is declared and prepared through the same boundary.
 
-- Tiers (core every time, slow ones in the background). That would change "done only when all scenarios pass", so it waits for the data above and a human decision.
-- Picking which scenarios to run from the changed files. It's unreliable, and a full run once per landing is the safety net.
+Creating repositories, changing versions or simulating separate machines can itself be the behavior under test. Such a scenario explicitly requests the additional disposable locations it needs and executes the actual init/clone/upgrade operation being accepted there. Its identity distinguishes that tested operation from fixture preparation. The runner does not replace the operation with a prebuilt result and thereby stop testing it. Old helper contracts and each approved scenario's preconditions and assertions are preserved; any change to the meaning of an approved criterion is proposed to a human before implementation.
+
+Why: centralizing ordinary preparation removes repeated work and accidental use of the developer's environment, while still allowing acceptance to exercise repository creation itself.
+
+### Isolation follows the tested world; shared-ledger collaboration is deliberate
+
+A test world owns the repositories, ledger refs, branches, tags, writable runtime state and participants needed for one acceptance question. Independent scenarios have independent worlds. Within a world, several participants may use worktrees of one repository and intentionally share its ledger, just as real development does. They have distinct execution identities and coordinated initial conditions, operations and final assertions. Expected contention (such as exactly one claimant succeeding) is checked explicitly; updates to different deliverables must all survive. Actors simulating different machines may instead use separate repository copies and synchronize, retaining the distinction between worktrees and machines.
+
+An approved scenario's assumption of an empty ledger, REQ-1, a particular main tip or a version tag cannot be invalidated by an unrelated scenario. Existing scripts are not silently attached to one shared ledger and run in arbitrary order. Several scripts may form participants in one deliberately approved collaboration scenario, with a single completion decision for its world. The world may fail while other worlds continue. Reusing preparation does not require reusing mutable ledger history between otherwise independent criteria.
+
+Why: the human correctly identified shared-ledger races as real behavior to accept. Defining the world makes such races meaningful evidence rather than confusion between incompatible starting conditions.
+
+### Reuse REQ-5's workspace mechanism, keep acceptance scheduling here
+
+REQ-5 supplies the neutral repository workspace capability: repository plus revision/branch and destination produces or locates a worktree and returns its path; explicitly disposable unused worktrees can be removed. The acceptance fixture helpers call that capability from the workspace source when allocating shared-world participants. They neither call the production order driver nor create artificial requirements to obtain directories. Framework acceptance continues to exercise the workspace source, while project commands within a fixture obey that fixture's own lock.
+
+REQ-28 owns initial fixtures, independent-world copying, declarations of sharing, checked helper behavior, scenario scheduling and acceptance reports. REQ-5 owns the common Git workspace mechanism and production execution/publication. The game branching module also uses that common mechanism under REQ-5, retaining its practice-specific policy. `depends_on: [REQ-5]` makes this an actual implementation dependency; REQ-5 is implemented and accepted first using the existing runner, then REQ-28 consumes its capability. REQ-5 must not depend on REQ-28 for correctness.
+
+Why: the two requirements share a small real capability without building duplicate worktree plumbing or turning test scheduling into development-order scheduling.
+
+### Parallel execution is bounded, complete and attributable
+
+`scenarios/run` schedules independent worlds concurrently with a positive `--jobs` limit, defaulting to the machine's available CPU count; `--jobs 1` provides the serial comparison. Nested runs inherit a bounded allocation rather than each expanding to the full machine count. A multi-actor world's participants share its allocation, so neither subprocess probes nor collaboration tests multiply concurrency without bound. Ready fixtures are prepared once before dependants proceed, including when several worlds request them together. A preparation failure is reported for every affected scenario and does not prevent unrelated worlds from running.
+
+Each child receives its world-local paths, working directory, mutable cache/profile locations and the existing runner mark. Parent order identity and unrelated engine/session/Git environment are removed or explicitly controlled. Ports and service state are world-local; services started by a world are terminated before its files are removed. Immutable prepared inputs may be shared read-only. Children may finish in any order, but final PASS/FAIL diagnostics follow the existing stable scenario order and retain the scenario/checks headers and failing file, line, command, exit code and output. Every selected criterion gets a result; a failure does not stop unrelated criteria. The invocation succeeds only when all selected worlds and their required preparation pass.
+
+Why: deterministic reporting and the existing full-suite condition are useful independently of execution order. Bounded ownership also keeps nested acceptance probes from exhausting the machine.
+
+### Reusable verification evidence belongs to exact inputs, not a branch name
+
+Proposed answer to Q-1, pending human confirmation with this design: the runner produces a versioned input identity for the immutable source snapshot it actually accepts. It covers the canonical manifest of all workspace inputs it copies (paths, file types, executable modes and content, including relevant uncommitted changes, deletions and untracked nonignored source), the complete approved scenario set and runner/helper contents, the resolved verify command and configuration, and the controlled runtime/environment inputs that can affect acceptance. A commit ID or HEAD tree alone is insufficient. Git metadata or external state used by a verifier must either be captured as part of that identity or make the run ineligible for reuse; there is no claim that arbitrary shell commands are pure functions of the source tree.
+
+Only an unfiltered full run of the runner with a complete identity can produce reusable passing evidence. Named-scenario runs, missing or failed preparation, interrupted runs, partial results, unstable/unidentified inputs and failures never do. Custom verify commands retain execution behavior and are not reused unless they supply an explicit complete identity contract; recognizing an opaque command string does not establish that contract. Temporary paths and normalized isolation variables are execution details, while actual effective input/configuration differences change the identity. The snapshot is fixed before the run; source instability during capture refuses reusable evidence. Before evidence can authorize done or release, the caller checks that its current inputs still match the accepted identity and rechecks the publication conditions under REQ-5.
+
+Evidence is written atomically by the program, only after the entire full run passes, to a versioned local store outside the repository, scoped to the repository and controlled runtime (under the machine's Loom cache). It records the accepted identity, full scenario inventory and results, verify contract version and completion time. Concurrent writers cannot expose an incomplete success record. Missing, malformed, incompatible or nonmatching records cause a normal full run; deleting the store merely loses an optimization. A work-record sentence, manually filled ledger field or partial timing report is not reusable proof. This is Loom's existing trust-first model of program-produced local evidence, not a defense against a user deliberately forging local files.
+
+`done` and `upgrade` consult the same evidence contract and report whether they ran or reused a full acceptance result. Reusing a result does not retain its test environments. The evidence stays attached to the inputs actually tested: done's own evidence append, work-record commits, squash, changes merged from main, or generated-file changes may change those inputs. Such changes cause a conservative miss unless the complete identity is demonstrably unchanged. An earlier success is never relabeled with the post-merge tree just because it preceded done. Consequently done followed by upgrade is not promised to hit every time; it reuses only genuinely identical accepted inputs.
+
+Why: repeat verification adds no information for the same defined inputs, but similarity of commits or adjacency in time is not equality of inputs. Keeping evidence separate from disposable environments preserves the human's per-run environment lifetime decision.
+
+### Record the cost and outcome; do not guess which criteria matter
+
+Every invocation writes program-produced local records outside the repository for each selected scenario/world: input identity when available, pass/fail/interrupted/preparation-failed outcome, preparation/copy/queue/execution durations, run identity and total elapsed time. Shared fixture preparation is counted once and reported separately so improvements are not hidden by moving time outside the scenario timer. Reports preserve results from failed and interrupted runs; their incomplete status cannot be mistaken for reusable success evidence. A verification-evidence hit is recorded as reuse, not as a newly executed suite.
+
+The initial measured baseline is 59 passing scenarios in approximately 156 seconds on this machine; it is a comparison point, not a machine-independent time promise. Acceptance of the optimization must demonstrate one preparation per needed fixture per invocation, no preparation for unused fixtures, actual bounded overlap, stable complete diagnostics, fresh state in the next invocation, preserved existing criteria and invalidation of mismatching verification evidence. Full-suite timing before and after is recorded on the same machine. The `# Checks:` links and observed failures remain available for a later human decision about suite organization.
+
+Why: sustained speed requires evidence about where time is spent. It does not justify removing a criterion because it has not failed recently.
+
+### Scope and the next human judgments
+
+This requirement introduces no persistent test environments, tiers, changed-file selection, reduced full-suite obligation or wholesale merger of approved scenarios. A redundant assertion or script may be consolidated only with an explicit preservation of its defect/design guard and human approval of the changed acceptance criterion; consolidation is not required to deliver this acceleration.
+
+This replaces the earlier REQ-28 design and therefore needs human reconfirmation. Q-1's complete proposed answer is above; its checklist remains open until the human accepts it. After design confirmation, executable Python scenarios and their Scenarios listing must be written and approved. The coverage obligations above are design obligations, not a claim that those executable scenarios already exist or that building may start.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
