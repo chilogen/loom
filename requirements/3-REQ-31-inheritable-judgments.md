@@ -20,6 +20,15 @@ updated: 2026-11-16
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-16
+
+**Current state.** A fresh clone of the Loom repository has `main` and the version tags but no ledger (verified 2026-11-16: `git clone` fetches tags, not `refs/loom/`). In this repository `loom.toml` sets `[ledger] push = false`, and with that the engine neither pushes nor fetches: on the clone, the first `./loom` command (including `./loom setup`) silently creates an empty ledger, `./loom next` says "No to-dos", `./loom ledger sync` says "Ledger synced" while nothing was synced, and only `./loom check` shows something is off (every pointer on main is outside the ledger). The copy of the ledger on the remote is whatever was last pushed by hand. This is one symptom of a wider problem: when several people (or parallel implementations) work at once, their views of the state diverge. Pushing and pulling all the time would keep them aligned, but fills the repository with low-quality intermediate output. And because later work may already be built on an earlier implementation's wrong assumptions, one requirement's or defect's implementation and ledger entries cannot be reliably rolled back on their own.
+
+**Wanted.** Everyone working on a project — a fresh clone included — sees a consistent ledger and versions, without the shared repository being flooded with unfinished output; and one requirement's or defect's implementation and record can be withdrawn reliably, with what depends on it visible.
+
+**Direction this opens.** Open-source not just the product but the process of making it and the judgments made along the way. A second-tier user who injects little judgment of their own can take the author's published judgments and verification evidence as the base constraint, change part of the goals (e.g. trim the product), and — token cost aside — rebuild from zero into a derived work that is still reliable. This would raise what Loom is for considerably. It is an important possible direction for later iterations, but many details are unthought and present conditions cannot land it; hence low priority.
+
+**For the record only — not a development goal.** Loom's long-term value is making creative judgment inheritable. That requires a structure able to express the relationships between judgments: an AI-native structure, not a simple data definition like JSON; possibly not at the engineering level at all but at the model level, perhaps something that displaces the Transformer, perhaps a route or paradigm toward AGI. This needs deep research far beyond what this requirement can settle. Meanwhile Loom itself is already producing a new kind of learning data.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
