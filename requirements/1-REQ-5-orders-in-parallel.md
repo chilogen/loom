@@ -50,51 +50,51 @@ depends_on: [REQ-27]
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-本节是按 quantuzo 本轮要求简化后的完整设计候选，尚待确认；场景候选也尚待批准。只设计，不进入 building。
+This is the simplified design proposal requested by quantuzo. The complete design and the scenario proposals still await their respective approvals; implementation has not started.
 
-### 各自开发，排队完成
+### Develop separately, complete in sequence
 
-每个订单得到一个确定的代码现场；不同工作项在自己的 worktree 中开发、共享同一账本。Loom 提供订单、工作目录、判断和合入入口，现有 coding harness 负责会话与执行。申请完成时排队验收和合入。
+Each order has a definite code workspace. Different work items develop in their own worktrees and share the project's ledger. Loom supplies orders, locations, judgments and the completion entry; the existing coding harness owns sessions and execution. Acceptance and landing queue when work is submitted for completion.
 
-原因：目录隔离解决同时开发，串行完成解决同时写入主分支，用既有 Git 与账本能力即可。
+Why: separate directories support concurrent development; serial completion protects the target branch using ordinary Git and ledger operations.
 
-### order 默认准备并返回现场
+### order prepares and returns a workspace
 
-用户对 AI 说“开发这个需求”，AI 直接调用 `./loom order <ID> --as <role>`。对已经声明 merge 分支的工作项，Loom 查找该分支已有的 worktree；没有就从目标分支的已提交版本创建，默认位置是主工作区的 `.worktrees/<ID>/`。已有位置直接复用，包括 harness 创建的目录和历史上已经在原目录开发的现场。定位以 Git 注册信息为准，不另设目录数据库。
+The human asks the current AI to develop an item; the AI calls `./loom order <ID> --as <role>`. For a kind declaring a merge branch, Loom locates that branch's existing worktree, or creates one from the target branch's committed version. The default is a sibling of the main checkout: `../<project-name>_worktree/<ID>/`, which is `../loom_worktree/<ID>/` for this repository. Compute it from the main checkout, never from the caller's current directory. Reuse registered existing locations, including harness-created worktrees and older work in the original checkout; changing the default does not move existing work. Git registration is the authority, without a separate directory database.
 
-在目标目录按其 lock 和配置完成准备，沿用 workspace:ready hook；准备失败、路径被占或需要先处理脏工作时，保留现场、指出路径，不认领。检查已有认领，准备完成后按既有订单规则签发；竞争同一工作项时只允许一个有效新订单。返回原订单字段，并增加绝对路径 workspace 和 branch。没有 merge 声明的类型保持既有工作方式，返回实际目录。
+Prepare in the target directory using its lock and configuration and the existing workspace:ready hook. A preparation failure, occupied path or dirty work requiring attention preserves the files, names the location and claims nothing. Check existing ownership and issue the order under the existing claim rules after preparation; competing callers for one item obtain at most one valid new order. Keep existing order fields and return the absolute workspace path and branch. Kinds without a merge declaration retain their existing behavior and return their actual location.
 
-调用者的 checkout、暂存及未提交文件不被另一个工作项移动或复制。AI 根据返回路径使用 harness 的进入已有目录能力，或将工具 cwd/文件路径指向那里；后续 Loom 命令也从该目录执行。Loom 不替换 AI 会话，不给父进程注入环境，不新增路径拦截。
+Do not move or copy the caller's checkout, index or unfinished files for another work item. The AI enters the returned location using its harness, or directs tool cwd/file paths there; subsequent Loom commands run there too. Loom does not replace the session, inject parent-process environment or add a new path guard.
 
-原因：准备现场是领取工作的一部分；AI 只需领取，再到返回位置工作。
+Why: preparing a place to work belongs to taking the order; the AI takes it and continues at the returned location.
 
-### enter 更新同一个现场
+### enter updates the same workspace
 
-`./loom enter <ID>` 使用同一套查找或创建动作，报告路径，不认领、不改变调用者 checkout。更新仍用 REQ-27 的 rebase：有冲突就提示工作区和文件，AI 编辑后重跑 enter；--abort 恢复该现场的分支。已有未提交工作不被覆盖；不需要 rebase 时可以原样继续，需要 rebase 时先拒绝并说明。
+`./loom enter <ID>` uses the same locate/create operation and reports the path without claiming work or switching the caller's checkout. Retain REQ-27's rebase behavior: name the workspace and conflicted files, let the AI edit them and rerun enter, and let --abort restore that workspace's branch. Preserve unfinished work; allow it when no rebase is needed, otherwise refuse and explain.
 
-原因：继续使用已有的 Git 更新和恢复流程，不另做工作区生命周期系统。
+Why: keep the existing Git update and conflict recovery path without adding a workspace lifecycle system.
 
-### 完成命令持锁跑完验收和合入
+### completion holds one lock through acceptance and landing
 
-入口仍是 `./loom set <ID> status=<merge.at>`，例如 done 或 fixed。所有本地 worktree 使用 Git common directory 中同一把操作系统文件锁。命令先取锁，再检查自己的现场、分支、已有判断和依赖；分支未包含最新目标提交就提示先 enter，不自动把未验收的组合合入。
+The entry remains `./loom set <ID> status=<merge.at>`, such as done or fixed. All local worktrees use the same operating-system file lock in the Git common directory. Acquire it before checking the item's workspace, branch, judgments and dependencies. If its branch does not contain the latest target commit, request enter first rather than landing an unchecked combination.
 
-持锁运行完整规定验收。通过后确认源代码没有变化、订单与完成条件仍有效，再 squash 合入，保留现有工作记录和 Git/账本指针，成功后登记完成。验收失败就返回完整失败信息，保留未完成状态和工作。锁覆盖整个检查、验收、合入及完成登记；其他完成操作等待，取锁后再检查自己的分支是否已经落后。
+Hold this lock while running full required acceptance. After it passes, confirm the source has not changed and the order and completion conditions remain valid, then squash the work into the target with its existing work record and Git/ledger pointers, and record completion after a successful landing. Acceptance failure retains the unfinished status and work and returns complete failure details. The lock covers checking, acceptance, landing and completion registration; other completions wait and recheck their base after acquiring it.
 
-这把合入锁不同于账本写锁：长验收期间不持有账本写锁，其他工作仍可记录进展和领取订单；账本只在实际复核、登记时短暂加锁。顺序为先合入锁、后短账本事务，不反过来等待。正常退出、失败或进程终止由操作系统释放文件锁。
+The completion lock is distinct from the ledger write lock. Long acceptance does not hold the ledger write lock: other work can post progress and take orders. Ledger locking remains short, for actual checks and postings. Acquire the completion lock before any short ledger transaction, never wait in the opposite order. The operating system releases the file lock on normal exit, failure or process termination.
 
-发生中断或 Git/账本操作失败时明确报错、保留已有文件和提交；由 AI 查看实际状态并按现有方式处理。本需求不增加持久事务记录、自动续传或任意中间状态的自动恢复承诺。
+An interruption or Git/ledger failure reports the problem and preserves existing files and commits; the AI inspects the state and handles it through the existing tools. This requirement adds no persistent transaction journal, automatic continuation or guarantee of recovering arbitrary intermediate states.
 
-原因：接受完成阶段排队，就无需把验收拆成锁外计算、锁内发布的协议；安全边界容易解释和验证。
+Why: accepting a queue for completion avoids a separate protocol for verification outside the lock and publication inside it.
 
-### 移除 run，其他边界保持简单
+### remove run and keep the remaining boundary small
 
-删除整个 loom run 自动派工入口、启动配置语义和 LOOM_RUN，以及帮助、脚手架和设计中对应的启动器表述；保留 next、order、角色和模型提示、判断、接管、审查退回及直接命令协作。模块 hook/命令的 run 字段与 scenarios/run 是不同用途，继续保留。移除时修订 design/posting.md 中 Driving is a program 等已被本次人类决定取代的段落，并从源文件 sync 生成适配内容。
+Remove the entire loom run dispatcher, launch-configuration semantics, LOOM_RUN and corresponding help, scaffold and design statements. Keep next, order, role/model guidance, judgments, takeover, review rejection and direct-command collaboration. Module hook/command run fields and scenarios/run have different purposes and remain. During implementation, revise the superseded Driving is a program and related launcher passages in design/posting.md, and sync generated adapters from their sources.
 
-本需求只组合 order、enter、完成入口需要的 Git 动作，可共享少量函数；不建立可配置工作区框架，不统一改造游戏 branching，不增加调度器、执行租约、自动中断恢复或并发发版。upgrade 继续现有流程，在开发合入结束后发版。
+Only compose the Git operations order, enter and completion need; small shared functions are sufficient. Do not build a configurable workspace framework, migrate game branching, or add a scheduler, execution leases, automatic interruption recovery or concurrent release handling. Upgrade retains its existing flow and runs after development landings finish.
 
-REQ-27 是已有分支基础。REQ-28 继续负责验收提速、fixtures、计时与精确提交结果复用；它可以复用这里实际已有的 Git 小函数，不要求 REQ-5 先建设跨实践工作区抽象。本轮顺序仍是先 REQ-5，后 REQ-28。
+REQ-27 supplies the branch foundation. REQ-28 owns acceptance speed, fixtures, timing and exact-commit result reuse; it can reuse directly applicable Git functions without requiring a cross-practice workspace abstraction here. The agreed implementation order remains REQ-5 followed by REQ-28.
 
-验收调整沿用当前做法：开发中发现需要改旧场景时，说明具体原因、获得人的授权后修改合入。不增加验收变更流程或 archive 目录。当前只提交下面的候选，尚未更改任何已批准脚本。
+Keep the current acceptance-change practice: explain a discovered change to an existing scenario, obtain the human's authorization, then edit and land it. Add no migration process or archive directory. Only the proposals below have been prepared; existing approved scripts have not been changed.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
