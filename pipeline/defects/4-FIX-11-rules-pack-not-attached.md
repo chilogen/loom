@@ -27,3 +27,6 @@ about: [rule]
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+
+## Said <!-- @said -->
+- 2026-11-16 好的，改成FIX，REQ13我同意drop，你帮我执行吧 (quantuzo)
