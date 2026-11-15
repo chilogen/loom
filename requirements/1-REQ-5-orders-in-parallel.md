@@ -159,21 +159,21 @@ REQ-5 依赖已完成的 REQ-27，在现有 runner 上实现和验收。REQ-28 �
 
 支持代码 scenarios/todo/req5_support/ 只负责一次性 fixture、外部命令和有界进程等待，不是产品实现。并发通过项目 verify 命令和外部 Git 建立可观察屏障，不 monkey-patch Loom 内部函数、不增加产品故障注入开关。相关条件合并到同一个场景时，为避免一个失败污染后续检查，使用相互独立的临时测试世界。真实 harness 会话迁移没有被这些 CLI 场景伪装为已验收能力；这里验证返回可用路径后从该处执行的合同。
 
-### 待批准的归档及替换清单
+### 受本需求影响的旧场景
 
-目前没有创建 archive 或移动任何已批准脚本。以下清单是审批对象，不是已经执行的处置：
+沿用现有验收变更做法：在开发中发现需要修改的场景，说明具体改动，获得人的授权后修改并合入。不新增迁移流程或 archive 目录。以下仅列出当前已知的影响范围，尚未修改旧脚本。
 
-| 原脚本 | 原依据 / 变化原因 | 批准后的拟议处置及保留覆盖 |
+| 原脚本 | 原依据 / 变化原因 | 变化原因及保留覆盖 |
 |---|---|---|
-| scenarios/run-until-human.py | design/posting.md 的 Driving is a program；人决定移除自动派工能力 | 退役自动派工承诺，原样归档到 scenarios/archive/REQ-5/；直接领取、完成及判断可见性由 run-is-retired 保留 |
-| scenarios/run-survives-rejection.py | 同上；自动重派不再由 Loom 承担 | 退役自动重派承诺，原样归档；审查退回与再次领取由 run-is-retired 保留 |
-| scenarios/enter-creates-branch.py | REQ-27 原进入交互被默认工作区取代 | 归档旧版本；order-workspace-lifecycle、enter-workspace-recovery 保留基础版本、命名、无认领、唯一位置和调用者保护 |
-| scenarios/enter-rebases-onto-main.py | REQ-27 rebase 原则保留，执行位置改变 | 归档旧版本；enter-workspace-recovery 保留 main 更新、原提交、线性历史和脏现场拒绝 |
-| scenarios/enter-conflict-loop.py | REQ-27 冲突恢复原则保留，执行位置改变 | 归档旧版本；enter-workspace-recovery 保留冲突提示、编辑后继续和 abort |
-| scenarios/module-answers-by-code.py | 动态计算原则保留，末尾 run 失去适用性 | 原版本归档，用 todo 同名候选替换，其他断言保留 |
-| scenarios/practice-swapped.py | 通用实践原则保留，末尾 run 失去适用性 | 原版本归档，用 todo 同名候选替换，其他断言保留 |
+| scenarios/run-until-human.py | design/posting.md 的 Driving is a program；人决定移除自动派工能力 | 退役自动派工承诺，移除对应旧场景；直接领取、完成及判断可见性由 run-is-retired 保留 |
+| scenarios/run-survives-rejection.py | 同上；自动重派不再由 Loom 承担 | 退役自动重派承诺，移除对应旧场景；审查退回与再次领取由 run-is-retired 保留 |
+| scenarios/enter-creates-branch.py | REQ-27 原进入交互被默认工作区取代 | 调整相应旧场景；order-workspace-lifecycle、enter-workspace-recovery 保留基础版本、命名、无认领、唯一位置和调用者保护 |
+| scenarios/enter-rebases-onto-main.py | REQ-27 rebase 原则保留，执行位置改变 | 调整相应旧场景；enter-workspace-recovery 保留 main 更新、原提交、线性历史和脏现场拒绝 |
+| scenarios/enter-conflict-loop.py | REQ-27 冲突恢复原则保留，执行位置改变 | 调整相应旧场景；enter-workspace-recovery 保留冲突提示、编辑后继续和 abort |
+| scenarios/module-answers-by-code.py | 动态计算原则保留，末尾 run 失去适用性 | 用 todo 同名候选调整原场景，其他断言保留 |
+| scenarios/practice-swapped.py | 通用实践原则保留，末尾 run 失去适用性 | 用 todo 同名候选调整原场景，其他断言保留 |
 
 明确改变的交互仅为：不再切换调用者 checkout、不把调用者草稿带进新需求、不因分支在别处而拒绝复用，以及移除无人派工入口。保留的行为包括认领、来源、接管、判断门槛、工作记录、缺陷、rebase 恢复、合入指针和版本语义。
 
-按目前 66 个正式场景计算，批准并实施上述 7 个归档/替换和 11 个候选后，正式套件为 70 个，净增 4 个，而非直接增加 20 个。其他现有场景若只在 fixture 中依赖旧的目录切换，实施时按 workspace 调整 cwd，不得删除或放宽原断言；若还要改变验收含义，另提具体候选给人批准。目录布局或“同意开发”本身不构成退役授权。
+按目前 66 个正式场景计算，批准并实施上述 7 个旧场景的移除/替换和 11 个候选后，正式套件为 70 个，净增 4 个，而非直接增加 20 个。其他现有场景若只在 fixture 中依赖旧的目录切换，实施时按 workspace 调整 cwd，不得删除或放宽原断言；若还要改变验收含义，另提具体候选给人批准。不新增验收变更或退役机制。
 
