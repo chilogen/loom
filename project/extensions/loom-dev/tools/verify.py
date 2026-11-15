@@ -10,8 +10,8 @@ if not cmd:
     sys.exit(0)
 r = subprocess.run(cmd, shell=True, cwd=os.environ["LOOM_ROOT"], capture_output=True, text=True)
 if r.returncode != 0:
-    tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-30:])
-    sys.exit(f"scenarios didn't all pass ({cmd}):\n{tail}")
+    output = (r.stdout + r.stderr).strip()
+    sys.exit(f"scenarios didn't all pass ({cmd}):\n{output}")
 if not os.environ.get("LOOM_ID"):          # cutting a new version: just pass
     sys.exit(0)
 reg = loom.project()
