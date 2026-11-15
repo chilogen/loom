@@ -31,6 +31,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 - 2026-11-15 把需求11提升为高优先级 (quantuzo)
 - 2026-11-15 需求11是不是一个比较简单的需求，如果是的话，开一个独立的subagent，完成需求11的设计，把它的设计方案用直白的语言告诉我，我们先讨论一下 (quantuzo)
 - 2026-11-15 结合claude和codex会自己设置变量这一个点，人亲自在终端里操作和未支持的harness永远没法区分，因为没有办法识别，我们也不可能单独给人操作开发一个注入环境变量的平台 (quantuzo)
+- 2026-11-15 第一点没有问题，但是第二点，有时候一件事可能多个agent多个session一起做，当前方案下会变成什么样？还是说不影响，一件事多个账本记录本身就能承担独立记录 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。 → 人亲自操作的终端和未支持的 harness 无法可靠区分，不要求区分，也不要求人为注入来源变量。已支持的 harness 自动识别；未识别统一记为 unknown，unknown 不表示人或 Agent。取消显式 terminal 声明方案，不新增人的注入平台或操作负担。此决策修正 Wanted 中早期的终端区分目标，其他设计仍待确认。（quantuzo，2026-11-15）
