@@ -183,3 +183,19 @@ REQ-5 依赖已完成的 REQ-27，在现有 runner 上实现和验收。REQ-28 �
 
 并发测试通过项目的 verify 命令和外部 Git 程序建立可观察屏障，不 monkey-patch Loom 内部函数，不引入产品故障注入开关；所有子进程有界等待，并注册清理。真实 harness 的会话迁移不在这些标准库 CLI 场景中伪造为已验收能力；本需求验收的是返回可用路径后从该处执行的合同。
 
+### 待批准的归档及替换清单
+
+目前尚未创建 archive 或移动任何已批准脚本。以下是明确待人批准的迁移方案：
+
+| 原脚本 | 原依据 / 变化原因 | 拟议处置及替代覆盖 |
+|---|---|---|
+| scenarios/run-until-human.py | design/posting.md 的 Driving is a program；人已决定移除自动派工能力 | 退役自动派工承诺；批准后原样归档到 scenarios/archive/REQ-5/，人工领取、完成及判断可见性由 manual-orders-until-human 保留 |
+| scenarios/run-survives-rejection.py | 同上；自动重派不再由 Loom 承担 | 退役自动重派承诺；批准后原样归档，审查退回与再次领取由 manual-review-roundtrip 保留 |
+| scenarios/enter-creates-branch.py | REQ-27 原进入方式被默认工作区交互取代 | 批准后归档旧版本，创建基础版本、唯一位置、无认领及调用者保护由 order-prepares-workspace、order-reuses-workspace 和 enter-prepares-without-claim 接替 |
+| scenarios/enter-rebases-onto-main.py | REQ-27 rebase 原则保留，执行目录改变 | 批准后归档旧版本；enter-prepares-without-claim 与 enter-updates-target-workspace 保留 main 更新、原提交、线性历史及脏现场拒绝 |
+| scenarios/enter-conflict-loop.py | REQ-27 冲突继续与 abort 原则保留，操作落在独立现场 | 批准后归档旧版本；enter-updates-target-workspace 接替冲突提示、编辑后继续和 abort |
+| scenarios/module-answers-by-code.py | 模块动态计算原则保留，仅末尾 run 调用失去适用性 | 批准后归档原版本并用 todo 同名候选替换，不删除动态待办、条件、上下文与检查断言 |
+| scenarios/practice-swapped.py | 通用实践原则保留，仅末尾 run 派工失去适用性 | 批准后归档原版本并用 todo 同名候选替换，保留其余所有实践、判断与通用性断言 |
+
+这份清单是审批对象，尚非已经执行的处置。其他脚本不在退役授权内。仅仅把文件移入子目录就会使当前 runner 的默认发现不再包含它；目录布局本身不构成已有人批准的证据。
+
