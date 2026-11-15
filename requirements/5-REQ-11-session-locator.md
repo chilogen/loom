@@ -1,7 +1,7 @@
 ---
 id: REQ-11
 title: Record the session locator when issuing an order
-status: building
+status: done
 priority: high
 about: [order, session]
 owner: developer
