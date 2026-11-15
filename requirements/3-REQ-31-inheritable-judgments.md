@@ -2,7 +2,7 @@
 id: REQ-31
 title: A fresh clone, and every collaborator, sees the same ledger and versions; the author's judgments can be inherited by a derived work
 status: wanted
-priority:
+priority: low
 about: [ledger, clone, judgment]
 owner:
 design_by:
