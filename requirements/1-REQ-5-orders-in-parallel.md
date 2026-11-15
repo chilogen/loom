@@ -98,16 +98,16 @@ Keep the current acceptance-change practice: explain a discovered change to an e
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-以下 4 个核心场景和 2 份旧脚本调整候选对应简化设计，均未批准。只通过 scenarios/run 执行，Approved 头为空。
+Four core scenarios and two existing-script adjustment proposals cover the simplified design. None is approved; Approved headers are empty. Execute them only through scenarios/run.
 
-- `scenarios/todo/order-workspace.py`：order 默认准备并返回工作区，调用者不动；已有现场、接管和 harness 目录复用；准备失败不认领，不同需求可以同时领取和发帖。
-- `scenarios/todo/enter-workspace-recovery.py`：enter 创建或更新同一现场而不认领，保留 rebase 提交、冲突后继续、abort 和脏文件保护，不切换调用者。
-- `scenarios/todo/completion-is-serial.py`：两个完成操作从验收开始排队；前者合入后，后者先更新分支再验收。排队不阻止其他需求发帖和认领；验收失败或源码变化不完成，重验后两个需求各落一个提交。
-- `scenarios/todo/run-is-retired.py`：run 不再存在、启动配置不执行程序；AI 直接领取实现和审查订单，仍能退回、修复、重提、完成和查看人类判断；scenarios/run 保留。
-- `scenarios/todo/module-answers-by-code.py`：既有同名场景的候选，只把末尾 run 改为 next 和直接领取，其余动态计算和模块检查断言保留。
-- `scenarios/todo/practice-swapped.py`：既有同名场景的候选，只把末尾 run 改为 next 和直接领取，其余实践、角色、判断与通用性断言保留。
+- `scenarios/todo/order-workspace.py`: order prepares and returns the sibling worktree without disturbing the caller; it reuses existing locations and takeovers, refuses preparation failures before claiming, and supports concurrent orders and postings from different workspaces.
+- `scenarios/todo/enter-workspace-recovery.py`: enter creates or updates the same sibling workspace without claiming, preserving rebase commits, conflict continuation, abort and dirty-file protection without switching the caller.
+- `scenarios/todo/completion-is-serial.py`: two completions queue before acceptance; after the first lands, the second updates before checking. Other orders can still post and claim; failed acceptance or changed source cannot finish, and fresh acceptance lands each item once.
+- `scenarios/todo/run-is-retired.py`: run is absent and launch settings execute nothing; direct implementation and review orders still support rejection, fixes, resubmission, completion and human judgments, while scenarios/run remains.
+- `scenarios/todo/module-answers-by-code.py`: the existing script's candidate changes only the final run call to next and a direct order, preserving its computed conditions and module assertions.
+- `scenarios/todo/practice-swapped.py`: the existing script's candidate changes only the final run call to next and a direct order, preserving its practice, role, judgment and neutrality assertions.
 
-旧 enter 三个场景中的目录切换断言，与两个 run 场景的自动派工承诺，按本需求讨论结果需要调整；其余仍有效的检查由上述核心场景保留。其他现有场景若只需按返回工作区设置 fixture cwd，就保留原判断断言；需要改变验收含义时，继续沿用现有的讨论、授权后修改做法。不增加迁移流程或 archive 目录，当前未修改已批准脚本。
+The three existing enter scenarios' caller-directory assertions and the two run scenarios' automatic-dispatch promises need adjustment according to this requirement's decisions; the core scenarios preserve their still-applicable guards. Other fixture-only cwd adjustments retain existing assertions. Follow the current discussion-and-authorization practice for any change in acceptance meaning, without a new migration process or archive. No approved script has been modified.
 
-此前候选中的并行验收、锁外验收发布协议、自动合入恢复、并发发版和跨实践工作区改造不再是 REQ-5 的承诺，对应未批准草案已撤下。支持代码 req5_support 仅提供现有 runner 所需的命令、fixture 和有界子进程屏障，不是产品能力。
+Parallel acceptance, a separate publication protocol, automatic landing recovery, concurrent release and cross-practice workspace refactoring are outside REQ-5. Their unapproved proposals have been removed. req5_support supplies only fixture commands and bounded child-process barriers for the existing runner, not product infrastructure.
 
