@@ -2,7 +2,7 @@
 id: REQ-30
 title: All projects share development collaboration; game pipelines are project capabilities
 status: wanted
-priority:
+priority: high
 about: [practice, workflow, branch, order, module, acceptance]
 owner:
 design_by:
