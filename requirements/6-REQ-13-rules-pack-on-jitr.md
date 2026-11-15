@@ -10,6 +10,7 @@ scenarios_by:
 from: [REQ-1]
 created: 2026-11-12
 updated: 2026-11-16
+drop_reason: quantuzo 于 2026-11-16 决定废弃，由 FIX-11 取代：REQ-13 当初写成一个要执行的步骤（合并后跑 ./loom setup 把规则包挂到 jitr），但这一步无法成功——4 条生成规则的示例与自身触发条件矛盾，jitr 拒绝整个规则包。剩下的不是有设计待定的需求，而是产品没做到 REQ-1 已判断的事，有复现和可验收的行为，属于缺陷。废弃仅取消独立需求，不取消“框架仓库的规则由 jitr 送达”的要求，该要求由 FIX-11 承接；FIX-11 尚未修复。
 ---
 
 # REQ-13 Connect the framework repository's rules pack to jitr
