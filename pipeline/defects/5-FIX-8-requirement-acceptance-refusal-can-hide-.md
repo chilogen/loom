@@ -13,6 +13,7 @@ created: 2026-11-15
 updated: 2026-11-15
 scenario_by: quantuzo
 basis_guard: ae827ffe8e70f938
+merged: main@dc662a5c39c7
 ---
 
 # FIX-8 Requirement acceptance refusal can hide the actual failing scenario
