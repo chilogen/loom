@@ -4,12 +4,12 @@ title: Acceptance stays fast as scenarios grow
 status: wanted
 priority:
 about: [scenario, acceptance]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-14
-updated: 2026-11-14
+updated: 2026-11-15
 basis_design: 5707cb039e77f253
 ---
 
