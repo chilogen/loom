@@ -1,10 +1,10 @@
 ---
 id: FIX-10
-title: The rules that keep ledger writes on ./loom don't cover the framework repository's requirements, so editing the read-only snapshot is never stopped
+title: An AI's file tools can rewrite the read-only ledger snapshot unstopped: the rules stop only status and gate-field changes
 status: open
 violates: REQ-21
 at:
-repro: In this repository with the loom rules pack attached, edit .ledger/requirements/<REQ>.md with the edit tool (or sed -i). core/rules/loom.ledger-cli.md, loom.entries-cli.md and loom.ledger-shell.md match only .ledger/pipeline/** and pipeline/**, so nothing is delivered; the edit succeeds, is not posted, and the next export overwrites it. Observed 2026-11-16: the Wanted section of REQ-31 was written into the snapshot and lost.
+repro: In a project with a ledger and the loom rules pack attached, use the edit or write tool on the body of a deliverable under .ledger/ (e.g. a section of .ledger/pipeline/threads/THREAD-1-*.md, or in this repository .ledger/requirements/<REQ>.md). The snapshot files are r--r--r-- but their directories are writable, and these tools replace the file by rename, so the write succeeds; core/rules/loom.ledger-cli.md and loom.entries-cli.md fire only for status, gate-field and entry changes under .ledger/pipeline/**, so nothing is delivered. The edit is not posted and the next export overwrites it. Observed 2026-11-16: the Wanted section of REQ-31 was written into the snapshot with the Edit tool and lost.
 owner: developer
 caused_by:
 decided_by:
