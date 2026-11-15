@@ -21,13 +21,11 @@ depends_on: [REQ-27]
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-Raised by: quantuzo, 2026-11-11；本轮范围由 quantuzo 在 2026-11-15 的讨论更新。
+用户希望继续通过当前 coding harness 的对话开始工作：AI 调用 order，Loom 默认准备或复用需求 worktree 并返回路径，AI 在那里继续。不同需求各自开发，同一需求复用一个现场，调用者的未提交工作不受影响。
 
-当前开发主要发生在 Claude Code、Codex 等现有 coding harness 的对话中。用户希望继续只说“开发这个需求”，AI 调用 loom order 后就能得到已经准备好的需求工作区，在那里继续设计、编写验收和实现。多个需求可以同时推进；同一个需求仍有一条分支和一个连续的代码现场，接手不另开一份。
+完成时使用一把共享文件锁，把检查、全量验收、合入和登记完成串行执行；接受完成阶段排队，不再为并行验收设计发布协议。验收时账本仍可用于其他需求的进展和认领。失败保留现场交给 AI 处理，不增加自动中断恢复系统或并发发版能力。
 
-Loom 默认创建或复用 worktree，完成必要准备后认领、返回路径；harness 负责实际工具工作目录和会话能力。调用者的分支和未提交文件不被其他需求改变。工作项共享账本、分支和版本事实，完成时在自己的工作区验收，由 Loom 协调安全合入与账本登记，防止过期验收、丢失提交、提前 done 或重试重复合入。
-
-移除整个 loom run 自动开发编排入口及其启动配置；不再扩展为另一个 coding CLI、调度器或进程管理系统。保留 next、订单、角色、依赖、人类判断、接管、验收与合入能力；scenarios/run 验收入口和模块 hook 不受删除 run 命令影响。无需为工作区切换增加环境注入平台或专用路径拦截。
+删除 loom run 自动编排入口，保留 next、订单、人类判断、接管、审查和合入。验收变更沿用当前做法，不增加新流程；游戏协作重构及验收提速仍由其已有需求负责。
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
