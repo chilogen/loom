@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: [REQ-1]
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-11-15
 ---
 
 # REQ-15 All scenarios must pass before changing the lock
@@ -23,6 +23,7 @@ updated: 2026-11-12
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-15 那把需求15废弃吧，记录废弃原因 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
