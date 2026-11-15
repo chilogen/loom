@@ -36,6 +36,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 - 2026-11-15 第一点没有问题，但是第二点，有时候一件事可能多个agent多个session一起做，当前方案下会变成什么样？还是说不影响，一件事多个账本记录本身就能承担独立记录 (quantuzo)
 - 2026-11-15 所以出现问题的指示这种主agent调度subagent的情况是吧，那我觉得可以不用管，忠实记录就好，我们估计没这么精细的需要还需要记录到每个subagent，这样的话还能简化设计和实现 (quantuzo)
 - 2026-11-15 需求11的设计已经接受，继续推进 (quantuzo)
+- 2026-11-15 开始需求11的落地实现 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。 → 人亲自操作的终端和未支持的 harness 无法可靠区分，不要求区分，也不要求人为注入来源变量。已支持的 harness 自动识别；未识别统一记为 unknown，unknown 不表示人或 Agent。取消显式 terminal 声明方案，不新增人的注入平台或操作负担。此决策修正 Wanted 中早期的终端区分目标，其他设计仍待确认。（quantuzo，2026-11-15）
