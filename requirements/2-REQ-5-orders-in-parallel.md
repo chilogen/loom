@@ -10,6 +10,7 @@ scenarios_by:
 from: []
 created: 2026-11-12
 updated: 2026-11-15
+depends_on: [REQ-27]
 ---
 
 # REQ-5 Several orders running at once
