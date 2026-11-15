@@ -1,0 +1,28 @@
+---
+id: FIX-8
+title: Requirement acceptance refusal can hide the actual failing scenario
+status: open
+violates: REQ-29
+at:
+repro: Run the requirement:done verification hook with an early failing scenario followed by more than thirty PASS lines. project/extensions/loom-dev/tools/verify.py keeps only the last thirty output lines, so loom set REQ-11 status=done reports refusal containing only PASS rows and omits the scenario file, line, command and error. Observed during REQ-11 full acceptance with checkpoint-reads-only failing and the later scenarios passing.
+owner:
+caused_by:
+decided_by:
+from: []
+created: 2026-11-15
+updated: 2026-11-15
+---
+
+# FIX-8 Requirement acceptance refusal can hide the actual failing scenario
+
+<!-- Defect = the product doesn't do what a human already judged it should.
+     open → fixed; dropped. Claiming only records who (owner), while open.
+     violates: the deliverable whose human judgment this breaks (at least one of its gates passed, none gone stale); at: the exact clause, optional.
+     repro: command → what is seen, what was expected. caused_by: filled by the fixer — the deliverable that caused it, or unknown.
+     decided_by: only a human drops a defect. If what was judged turns out unclear, it isn't a defect: derive a want from it (--from FIX-8), and a human drops this. -->
+
+## What's wrong <!-- @wrong -->
+<!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+
+## Guard <!-- @guard -->
+<!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
