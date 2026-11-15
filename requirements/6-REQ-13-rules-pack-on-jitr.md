@@ -27,6 +27,7 @@ Raised from REQ-1's left-undone item L-1 (2026-11-12): after merging, attach the
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-16 好的，改成FIX，REQ13我同意drop，你帮我执行吧 (quantuzo)
+- 2026-11-16 需求13的废弃原因你没有写，之后能找到原因吗 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
