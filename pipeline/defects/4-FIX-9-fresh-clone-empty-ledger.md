@@ -24,6 +24,11 @@ about: [ledger, clone]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+Judged (REQ-21, `design/two-histories.md`): the ledger is one shared history, and the ledger commit a pointer on main points to must be fetchable by everyone. Seen: when `loom.toml` has `[ledger] push = false`, the engine treats "don't push" as "don't talk to the remote at all". On a fresh clone whose remote has `refs/loom/ledger`, the first `./loom` command (including `./loom setup`) creates an empty ledger without saying so; `./loom next` reports "No to-dos"; `./loom ledger sync` prints "Ledger synced" though nothing was synced; only `./loom check` shows it (every `Loom-Ledger` pointer on main is outside the ledger).
+
+Expected: `push = false` means only "don't write to the remote". With no ledger here and one on the remote, it is fetched; and `ledger sync` doesn't claim a sync that didn't happen.
+
+Not in scope: keeping machines consistent after that first fetch while pushing is off — that is REQ-31.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
