@@ -97,42 +97,16 @@ REQ-27 是已有分支基础。REQ-28 继续负责验收提速、fixtures、计�
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-以下为完整设计的可执行验收提案，尚未批准。按 quantuzo 对场景数量的反馈，把原来过细的 20 个草案整理为 9 类核心验收和 2 份既有脚本替换候选，共 11 个场景文件。相关条件在同一场景中检查，不删减有效覆盖。全部使用 Python 标准库、导入 scenarios/lib.py，并只通过 scenarios/run 执行；Approved 头保持为空。
+以下 4 个核心场景和 2 份旧脚本调整候选对应简化设计，均未批准。只通过 scenarios/run 执行，Approved 头为空。
 
-### 九类核心验收
+- `scenarios/todo/order-workspace.py`：order 默认准备并返回工作区，调用者不动；已有现场、接管和 harness 目录复用；准备失败不认领，不同需求可以同时领取和发帖。
+- `scenarios/todo/enter-workspace-recovery.py`：enter 创建或更新同一现场而不认领，保留 rebase 提交、冲突后继续、abort 和脏文件保护，不切换调用者。
+- `scenarios/todo/completion-is-serial.py`：两个完成操作从验收开始排队；前者合入后，后者先更新分支再验收。排队不阻止其他需求发帖和认领；验收失败或源码变化不完成，重验后两个需求各落一个提交。
+- `scenarios/todo/run-is-retired.py`：run 不再存在、启动配置不执行程序；AI 直接领取实现和审查订单，仍能退回、修复、重提、完成和查看人类判断；scenarios/run 保留。
+- `scenarios/todo/module-answers-by-code.py`：既有同名场景的候选，只把末尾 run 改为 next 和直接领取，其余动态计算和模块检查断言保留。
+- `scenarios/todo/practice-swapped.py`：既有同名场景的候选，只把末尾 run 改为 next 和直接领取，其余实践、角色、判断与通用性断言保留。
 
-- `scenarios/todo/order-workspace-lifecycle.py`：order 默认准备并返回唯一现场，保留调用者分支和未提交内容，工作记录落在返回目录；enter、重复领取、正常接管和 harness 已有位置遵循复用规则，旧 token 被拒绝。
-- `scenarios/todo/workspace-preparation-contract.py`：路径被占用或 workspace:ready 失败都不认领、不覆盖，修复后能在正确 cwd、LOOM_ROOT 和 lock 下准备；任意实践的 merge 声明获得同一合同，未声明 merge 的类型不被强制隔离。
-- `scenarios/todo/enter-workspace-recovery.py`：直接 enter 准备但不认领，clean rebase 保留提交和线性历史；冲突指出目标现场，编辑后重跑可继续，abort 恢复该分支，脏现场拒绝时保留文件，调用者始终不动。
-- `scenarios/todo/parallel-orders-share-ledger.py`：不同需求能同时领取和发帖，代码隔离、账本更新全部保留；同一需求的竞争只有一个有效新订单和一个实际现场。
-- `scenarios/todo/completion-validates-current-inputs.py`：完成前和发布前都检查工作区、判断、订单与验收依据；失败验收、落后 main、验收期间新增源码、修改文件或移动 HEAD、接管或批准依据变化，都不能发布旧结果；更新、重验或重新确认后才能完成。
-- `scenarios/todo/concurrent-completion-keeps-facts.py`：长验收不阻塞其他需求发帖和认领；同行先落地或两个需求同时完成时，过期结果必须拒绝，更新重验后各落一个提交，代码和账本事实不丢。
-- `scenarios/todo/completion-recovers-landed-commit.py`：通过外部 Git 测试包装器在实际落地后中断发布，账本仍未 done；重试登记同一个提交，不重复 squash，也不遗留永久占锁。
-- `scenarios/todo/release-rechecks-target-and-tag.py`：发版验收期间同行合入令旧结果失效；两个发布者不能覆盖同一版本，成功 annotated tag 指向精确提交，既有回滚语义保留。
-- `scenarios/todo/run-is-retired.py`：CLI 不再提供 run，遗留启动配置和 LOOM_RUN 不启动程序；通过 AI 直接领取实现和审查订单仍能处理退回、修复、重提和完成，next human 仍提供有依据与选项的判断卡，scenarios/run 继续存在。
+旧 enter 三个场景中的目录切换断言，与两个 run 场景的自动派工承诺，按本需求讨论结果需要调整；其余仍有效的检查由上述核心场景保留。其他现有场景若只需按返回工作区设置 fixture cwd，就保留原判断断言；需要改变验收含义时，继续沿用现有的讨论、授权后修改做法。不增加迁移流程或 archive 目录，当前未修改已批准脚本。
 
-### 两份既有脚本替换候选
-
-- `scenarios/todo/module-answers-by-code.py`：完整保留同名旧场景的动态待办、创建/完成条件、上下文和模块检查断言，仅将末尾 run 改为 next 查询和直接领取订单。
-- `scenarios/todo/practice-swapped.py`：完整保留同名旧场景的核心独立性、替换实践、角色、状态、依赖、判断、历史和无游戏词汇断言，仅将 PIECE-3 自动派工改为 next 查询和直接领取。
-
-支持代码 scenarios/todo/req5_support/ 只负责一次性 fixture、外部命令和有界进程等待，不是产品实现。并发通过项目 verify 命令和外部 Git 建立可观察屏障，不 monkey-patch Loom 内部函数、不增加产品故障注入开关。相关条件合并到同一个场景时，为避免一个失败污染后续检查，使用相互独立的临时测试世界。真实 harness 会话迁移没有被这些 CLI 场景伪装为已验收能力；这里验证返回可用路径后从该处执行的合同。
-
-### 受本需求影响的旧场景
-
-沿用现有验收变更做法：在开发中发现需要修改的场景，说明具体改动，获得人的授权后修改并合入。不新增迁移流程或 archive 目录。以下仅列出当前已知的影响范围，尚未修改旧脚本。
-
-| 原脚本 | 原依据 / 变化原因 | 变化原因及保留覆盖 |
-|---|---|---|
-| scenarios/run-until-human.py | design/posting.md 的 Driving is a program；人决定移除自动派工能力 | 退役自动派工承诺，移除对应旧场景；直接领取、完成及判断可见性由 run-is-retired 保留 |
-| scenarios/run-survives-rejection.py | 同上；自动重派不再由 Loom 承担 | 退役自动重派承诺，移除对应旧场景；审查退回与再次领取由 run-is-retired 保留 |
-| scenarios/enter-creates-branch.py | REQ-27 原进入交互被默认工作区取代 | 调整相应旧场景；order-workspace-lifecycle、enter-workspace-recovery 保留基础版本、命名、无认领、唯一位置和调用者保护 |
-| scenarios/enter-rebases-onto-main.py | REQ-27 rebase 原则保留，执行位置改变 | 调整相应旧场景；enter-workspace-recovery 保留 main 更新、原提交、线性历史和脏现场拒绝 |
-| scenarios/enter-conflict-loop.py | REQ-27 冲突恢复原则保留，执行位置改变 | 调整相应旧场景；enter-workspace-recovery 保留冲突提示、编辑后继续和 abort |
-| scenarios/module-answers-by-code.py | 动态计算原则保留，末尾 run 失去适用性 | 用 todo 同名候选调整原场景，其他断言保留 |
-| scenarios/practice-swapped.py | 通用实践原则保留，末尾 run 失去适用性 | 用 todo 同名候选调整原场景，其他断言保留 |
-
-明确改变的交互仅为：不再切换调用者 checkout、不把调用者草稿带进新需求、不因分支在别处而拒绝复用，以及移除无人派工入口。保留的行为包括认领、来源、接管、判断门槛、工作记录、缺陷、rebase 恢复、合入指针和版本语义。
-
-按目前 66 个正式场景计算，批准并实施上述 7 个旧场景的移除/替换和 11 个候选后，正式套件为 70 个，净增 4 个，而非直接增加 20 个。其他现有场景若只在 fixture 中依赖旧的目录切换，实施时按 workspace 调整 cwd，不得删除或放宽原断言；若还要改变验收含义，另提具体候选给人批准。不新增验收变更或退役机制。
+此前候选中的并行验收、锁外验收发布协议、自动合入恢复、并发发版和跨实践工作区改造不再是 REQ-5 的承诺，对应未批准草案已撤下。支持代码 req5_support 仅提供现有 runner 所需的命令、fixture 和有界子进程屏障，不是产品能力。
 
