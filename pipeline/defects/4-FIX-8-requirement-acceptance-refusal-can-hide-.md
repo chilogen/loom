@@ -27,6 +27,7 @@ The requirement:done / defect:fixed acceptance hook correctly refuses completion
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- `scenarios/todo/acceptance-refusal-keeps-failure-details.py`: an acceptance command emits an early failure with scenario name, file/line, command, exit code and diagnostic, followed by forty PASS rows and a stderr diagnostic; the public completion refusal retains every report line, and the requirement remains building without merge or success evidence. This is the regression check described in conversation before the human instructed completion of FIX-8; it fails before the fix because the first failure line is missing.
 
 ## Said <!-- @said -->
 - 2026-11-15 你直接推动FIX8的工单流转和完成FIX8的修复吧 (quantuzo)
