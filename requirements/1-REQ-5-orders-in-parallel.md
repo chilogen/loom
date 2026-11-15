@@ -21,11 +21,11 @@ depends_on: [REQ-27]
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-用户希望继续通过当前 coding harness 的对话开始工作：AI 调用 order，Loom 默认准备或复用需求 worktree 并返回路径，AI 在那里继续。不同需求各自开发，同一需求复用一个现场，调用者的未提交工作不受影响。
+The human starts development in the current coding harness conversation. The AI takes an order; Loom prepares or reuses the item's worktree and returns its path, and the AI continues there. Different items develop separately, each item reuses one workspace, and caller drafts remain undisturbed. The default is the main checkout's sibling ../<project-name>_worktree/<ID>/, or ../loom_worktree/<ID>/ for this repository.
 
-完成时使用一把共享文件锁，把检查、全量验收、合入和登记完成串行执行；接受完成阶段排队，不再为并行验收设计发布协议。验收时账本仍可用于其他需求的进展和认领。失败保留现场交给 AI 处理，不增加自动中断恢复系统或并发发版能力。
+Completion uses one shared file lock to serialize checking, full acceptance, landing and completion registration. Accept waiting at completion rather than adding a parallel-verification publication protocol. Other items can still post progress and take orders during acceptance. Failures preserve the workspace for the AI to handle, without an automatic recovery system or concurrent-release feature.
 
-删除 loom run 自动编排入口，保留 next、订单、人类判断、接管、审查和合入。验收变更沿用当前做法，不增加新流程；游戏协作重构及验收提速仍由其已有需求负责。
+Remove loom run's development orchestration entry. Keep next, orders, human judgments, takeover, review and landing. Retain the current acceptance-change practice without a new process; game collaboration changes and acceptance speed remain with their existing requirements.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
