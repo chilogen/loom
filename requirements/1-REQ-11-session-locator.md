@@ -33,7 +33,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 - 2026-11-15 结合claude和codex会自己设置变量这一个点，人亲自在终端里操作和未支持的harness永远没法区分，因为没有办法识别，我们也不可能单独给人操作开发一个注入环境变量的平台 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。
+- [x] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。 → 人亲自操作的终端和未支持的 harness 无法可靠区分，不要求区分，也不要求人为注入来源变量。已支持的 harness 自动识别；未识别统一记为 unknown，unknown 不表示人或 Agent。取消显式 terminal 声明方案，不新增人的注入平台或操作负担。此决策修正 Wanted 中早期的终端区分目标，其他设计仍待确认。（quantuzo，2026-11-15）
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
