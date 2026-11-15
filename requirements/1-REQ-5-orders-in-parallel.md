@@ -131,6 +131,14 @@ REQ-5 依赖已完成的 REQ-27，在现有 runner 上实现和验收。REQ-28 �
 
 本节是完整设计候选；配套 Python 场景是待批准提案，Approved 为空。人确认本节并批准场景之前，不改引擎、不删除 run、不进入 building。
 
+### 验收退役必须作为人的判断留下记录（本轮新增待审提案）
+
+移除产品能力可以使相应验收退役，但 Agent 不能因为脚本失败或命令被删除就自行移出全量。先在需求的 Scenarios 中列出拟退役或替换的原脚本、旧依据、原因和替代覆盖；人通过现有场景 gate 批准这份明确清单之后，才能执行归档或替换。通用的“同意开发”不授权任意删除已批准验收。
+
+提议保留原脚本于 scenarios/archive/<REQ-ID>/，以需求为归档依据；原批准头只表示历史批准，不表示仍属于当前验收。归档目录不进入当前默认全量发现，保留旧版本复现线索。对于脚本只改交互入口而仍保留验收目标的情况，明确登记为替换并保留全部仍有效的检查；对于自动派工这类能力被取消的情况，明确登记为退役，不能用看似相似的新场景掩盖删掉了原承诺。
+
+本轮只提交退役约定和清单的设计候选，不提前创建归档或移动旧脚本，也不另建退役状态机或后台服务。现有场景批准 gate 是本次迁移的判断入口；若以后需要通用的程序化防漏检查，再由人确定其范围。
+
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 以下为本轮完整设计的可执行验收提案，尚未批准。全部使用 Python 标准库并导入 scenarios/lib.py；通过 scenarios/run 执行，Approved 头保持为空。支持代码位于 scenarios/todo/req5_support/，只负责一次性 fixture、外部命令和有界进程等待，不是产品实现。
