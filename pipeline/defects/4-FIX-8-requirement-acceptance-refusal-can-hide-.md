@@ -23,6 +23,7 @@ updated: 2026-11-15
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+The requirement:done / defect:fixed acceptance hook correctly refuses completion on a failing acceptance command, but keeps only the final thirty output lines. An early failure followed by many passing rows loses its scenario name, location, command, exit code and diagnostic text from the refusal. REQ-29 requires the reader of a failure to see the failed step.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
