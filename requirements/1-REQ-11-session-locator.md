@@ -29,6 +29,7 @@ Added 2026-11-14 (quantuzo): ledger commits record which harness and session pos
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-15 把需求11提升为高优先级 (quantuzo)
+- 2026-11-15 需求11是不是一个比较简单的需求，如果是的话，开一个独立的subagent，完成需求11的设计，把它的设计方案用直白的语言告诉我，我们先讨论一下 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 是否接受：人的终端通过 LOOM_HARNESS=terminal 显式声明；没有声明且识别不到工具来源的调用继续记为 unknown，不自动猜成人的终端？这是一项基于信任的来源声明，不是身份认证。
