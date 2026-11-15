@@ -28,3 +28,14 @@ A requirement is building with both the design and scenarios approved. After bot
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Draft, awaiting human approval: scenarios/todo/reapprove-only-selected-gate.py.
+
+In an isolated framework project, take each of two requirements to building with both gates approved, then change both the Design and Scenarios sections. On the page, choose Confirm design first for one requirement and Approve scenarios first for the other. For either order:
+
+- Both stale judgment cards appear before the choice.
+- The chosen option previews only its own approval field.
+- Posting that option renews only that judgment: its card disappears, the other card remains pending, the other approver is unchanged, and status remains building.
+- Only after the human separately chooses the remaining option do both cards disappear.
+
+Use the page's public JSON endpoints and CLI output, without importing engine internals. Run the draft only through scenarios/run and verify it fails on the unfixed implementation. Approval of this Guard is still pending; no implementation change is made in this preparation stage.
+
