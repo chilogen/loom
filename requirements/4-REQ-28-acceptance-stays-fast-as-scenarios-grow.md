@@ -35,7 +35,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 - 2026-11-15 好的，帮我开一个独立的subagent，尽可能的给他同步需求背景，让它一起一次性做完需求28和需求5的设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 Which clean committed version may reuse full-suite passing evidence, and where is that evidence kept for upgrade?
+- [x] Q-1 Which clean committed version may reuse full-suite passing evidence, and where is that evidence kept for upgrade? → Human decision: reuse program-recorded full-suite success only for the exact same clean commit, with source clean and commit unchanged at acceptance start, completion and reuse; cleanliness includes untracked source read by the runner. Store the result locally outside the repository. Dirty, partial, failed and interrupted runs produce no reusable proof; a changed commit or missing/invalid result triggers normal full acceptance. Accept a conservative miss after done creates a new commit. This resolves Q-1 only; the revised Design and executable Scenarios still need their own approvals.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
