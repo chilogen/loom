@@ -32,6 +32,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-15 但是共用账本测试，不是反而是一个好的实践吗？因为实际执行就是共用账本，如果验收过程发现了冲突，反而是合理的吧 (quantuzo)
 - 2026-11-15 我认为现在的设计是合理的，跨多次运行复用反而是不合理的，我们接下来打算落地需求5和需求28，你整体梳理一下，我们刚刚的聊天，帮我回忆一下，我看看怎么推进 (quantuzo)
+- 2026-11-15 好的，帮我开一个独立的subagent，尽可能的给他同步需求背景，让它一起一次性做完需求28和需求5的设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Verifying the same tree once: what counts as the same tree (the commit's tree hash, plus the verify command?), and where the passing result is kept so ./loom upgrade can trust it (the ledger, the work record, or a local file)?
