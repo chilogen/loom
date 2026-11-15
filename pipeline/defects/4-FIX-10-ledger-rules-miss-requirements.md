@@ -24,6 +24,11 @@ about: [ledger, rule]
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+Judged (REQ-21, `design/two-histories.md`): `./loom` is the only path that writes the ledger; `.ledger/` is a read-only snapshot whose edits aren't posted and are overwritten by the next export. Seen: an AI's edit and write tools change snapshot files without being stopped. The files are read-only but their directories aren't, and these tools replace a file by rename; the rules that guard the ledger (`loom.ledger-cli`, `loom.entries-cli`) fire only for status, gate-field and entry changes under `.ledger/pipeline/**`, so a body edit — or any edit under another snapshot directory such as this repository's `.ledger/requirements/` — passes in silence. The AI believes it posted; the text is lost at the next export.
+
+Expected: an attempt to write any file of the snapshot with file tools is stopped before it happens and pointed to `./loom write`.
+
+Related, not this defect: in this repository the loom rules pack isn't attached to jitr at all — the committed `.jitr/profile.yaml` lists only the builtin pack, and `jitr pack add` refuses the pack because some units' own examples fail (`loom-dev.design-doc`, `loom-dev.from-scratch`, `loom.conventions`, `loom.gate-human`, with jitr built from jit-rules 261ce03). That is REQ-13; until it lands, this fix protects game repositories but not this one.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
