@@ -1,7 +1,7 @@
 ---
 id: FIX-7
 title: Reapproving one stale gate on the page also approves the other gate
-status: open
+status: fixed
 violates: REQ-1
 at: design/project.md: confirming the design and approving the scenarios are two human gates; each judgment only holds for the basis the human saw
 repro: Static review, not executed: take a requirement to building with both gates approved, then change both the Design and Scenarios sections. Open the human page and click only Confirm design. In loomkit/ledger/judgments.py:66-67, judge() supplements both design_by and scenarios_by from gate_fields(building); Pipeline.transition() then refreshes both basis digests. Expected: only the design approval is renewed, and Approve scenarios remains pending until the human separately approves it.
