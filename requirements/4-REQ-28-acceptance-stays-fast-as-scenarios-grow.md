@@ -11,6 +11,7 @@ from: []
 created: 2026-11-14
 updated: 2026-11-15
 basis_design: 5707cb039e77f253
+depends_on: [REQ-5]
 ---
 
 # REQ-28 Acceptance stays fast as scenarios grow
