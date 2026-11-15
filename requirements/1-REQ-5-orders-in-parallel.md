@@ -6,12 +6,13 @@ priority: high
 about: [driver, order]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-12
 updated: 2026-11-15
 depends_on: [REQ-27]
 basis_design: 259edb8dbf53123b
+basis_scenarios: d259e8cc94fce1dc
 ---
 
 # REQ-5 Several orders running at once
