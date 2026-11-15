@@ -6,11 +6,13 @@ violates: REQ-29
 at:
 repro: Run the requirement:done verification hook with an early failing scenario followed by more than thirty PASS lines. project/extensions/loom-dev/tools/verify.py keeps only the last thirty output lines, so loom set REQ-11 status=done reports refusal containing only PASS rows and omits the scenario file, line, command and error. Observed during REQ-11 full acceptance with checkpoint-reads-only failing and the later scenarios passing.
 owner: developer
-caused_by:
+caused_by: REQ-1
 decided_by:
 from: []
 created: 2026-11-15
 updated: 2026-11-15
+scenario_by: quantuzo
+basis_guard: ae827ffe8e70f938
 ---
 
 # FIX-8 Requirement acceptance refusal can hide the actual failing scenario
