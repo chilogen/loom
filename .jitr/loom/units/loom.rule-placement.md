@@ -27,7 +27,7 @@ Rules currently in place (generated from rule files by `./loom sync`):
 - `loom.gate-human`: Gate fields and snag handoffs only with a human's explicit go-ahead, naming who
 - `loom.generated`: Generated files aren't edited by hand; change the source and run ./loom sync
 - `loom.harness-memory`: Before writing personal memory, ask if it holds for teammates; if so, commit it
-- `loom.ledger-cli`: Deliverable status, creation and gate fields go through loom commands
+- `loom.ledger-cli`: Status, creation and gate fields go through loom; the snapshot isn't edited
 - `loom.ledger-shell`: Don't edit deliverables in the ledger directly with the shell; use loom commands
 - `loom.rule-placement`: Write each constraint once — a rule if it has a trigger moment, else in md
 - `loom-dev.delivered-sources`: Project Agents can't read module docs — put what they need in generated sources

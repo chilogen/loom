@@ -1,9 +1,9 @@
 ---
-title: Deliverable status, creation and gate fields go through loom commands
+title: Status, creation and gate fields go through loom; the snapshot isn't edited
 trigger:
   events: [tool]
   tools: [write, edit]
-  paths: ['.ledger/pipeline/**', '**/.ledger/pipeline/**', 'pipeline/**']
+  paths: ['.ledger/**', '**/.ledger/**', 'pipeline/**']
 deliver:
   as: block
 topic: loom.ledger
@@ -12,6 +12,12 @@ examples:
     event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/tasks/TASK-3-dash.md], content: "status: review"}
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/threads/THREAD-9-x.md], content: "---\nid: THREAD-9\nstatus: sketch\n---\n"}
+  - expect: hit
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-2-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
+  - expect: hit
+    event: {kind: tool, tool: write, effect: write, paths: [.ledger/requirements/REQ-3-x.md], content: "# REQ-3\n"}
+  - expect: miss
+    event: {kind: tool, tool: edit, effect: edit, paths: [pipeline/threads/THREAD-2-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [game/player.gd], content: "status: review"}
 ---
@@ -25,6 +31,8 @@ content = ev.get("content") or ""
 new = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", content, re.M))
 for raw in ev.get("paths") or []:
     p = raw if os.path.isabs(raw) else os.path.join(base, raw)
+    if ".ledger" in p.split(os.sep):
+        sys.exit(0)                                         # the snapshot is read-only: any file, any part of it
     if not p.endswith(".md") or "pipeline" not in p.split(os.sep):
         continue
     if not os.path.isfile(p):
