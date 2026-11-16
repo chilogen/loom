@@ -48,7 +48,7 @@ Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a u
 - [x] Q-1 Which human gates should the shared development module include by default? → Confirm design and approve acceptance, which may be passed together; record who decided to drop a requirement (quantuzo)
 - [x] Q-2 Should game-dev include a gate confirming that someone has played it, or should that belong to the playtest module? → Do not include it by default; result confirmation and triage belong to the playtest module and are present only when it is enabled (quantuzo)
 - [x] Q-3 Name of the shared development module (provisionally development) → dev (quantuzo)
-- [ ] Q-4 拆出 REQ-33/34/35 后，REQ-30 如何收尾？选项 A：仅保留总体设计与历史，由人决定丢弃原实施项并注明工作由三项承接；选项 B：继续作为独立可验收需求，先补明确的总体验收与完成条件。当前不自动关闭、不增加新状态。
+- [x] Q-4 拆出 REQ-33/34/35 后，REQ-30 如何收尾？选项 A：仅保留总体设计与历史，由人决定丢弃原实施项并注明工作由三项承接；选项 B：继续作为独立可验收需求，先补明确的总体验收与完成条件。当前不自动关闭、不增加新状态。 → 采用 A：废弃原实施需求，保留总体设计和历史，工作由 REQ-33、REQ-34、REQ-35 承接（quantuzo）
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
