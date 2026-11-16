@@ -1,7 +1,7 @@
 ---
 id: REQ-5
 title: Several orders running at once
-status: building
+status: done
 priority: high
 about: [driver, order]
 owner: developer
