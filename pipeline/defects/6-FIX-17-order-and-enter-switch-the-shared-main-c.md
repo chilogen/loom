@@ -1,13 +1,13 @@
 ---
 id: FIX-17
 title: order and enter switch the shared main checkout's branch: refused or worktree-less calls still check out and rebase the deliverable's branch in the main checkout, under other sessions
-status: open
+status: dropped
 violates: REQ-5
 at:
 repro: In the main checkout (on main, other sessions using it), run ./loom order FIX-13 --as developer for a deliverable whose order is already taken (refused: 'already been taken'), then ./loom enter FIX-13: git reflog of the main checkout shows 'rebase: checkout FIX-13-…', 'checkout: moving from FIX-13-… to main' and no worktree is created; concurrently other agents' calls left the main checkout on FIX-12-… and then FIX-14-…. Expected per REQ-5 (several orders at once): each order works in its own worktree, and a refused order or enter leaves the main checkout's branch and working tree alone. Seen 2026-11-17 02:04.
 owner:
 caused_by:
-decided_by:
+decided_by: quantuzo
 from: []
 created: 2026-11-17
 updated: 2026-11-17
