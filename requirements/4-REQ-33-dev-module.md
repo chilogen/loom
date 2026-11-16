@@ -53,14 +53,11 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Proposed, not approved. Review package: scenarios/todo/REQ-33-review.md on branch REQ-33-dev-module, workspace ../loom_worktree/REQ-33.
+Planned, not yet written: the files are written after the design is confirmed, then shown for approval. Each runs in a project created by `loom init --practice dev` (core + dev only).
 
-- scenarios/todo/dev-shared-by-any-project.py: dev-only and framework repositories complete the same requirement workflow, continuing in order.workspace and landing one commit.
-- scenarios/todo/dropped-requirement-says-who.py: only a human-authorized, attributed drop is allowed.
-- scenarios/todo/dev-guidance-and-independent-gates.py: generic guidance and writable scope, independent gate invalidation, claim leaves status wanted, ledger/work separation.
-- scenarios/todo/framework-retains-acceptance-and-guard.py: framework-specific failed acceptance blocks done and the FIX guard still needs human approval.
-
-scenarios/todo/REQ-33-approved-scenario-changes.patch contains the concrete proposed edits to dropped-branch-archived.py and supersede-when-newer-done.py: supply decided_by for human-authorized explicit drops. Approval headers in the proposed changed versions are cleared. Active approved originals are unchanged.
-
-All four proposals were run exclusively through scenarios/run against current workspace source. Baseline: 1 pass (framework-preservation), 3 expected failures (missing dev and the currently absent human-drop requirement). These results do not accept an implementation. See scenarios/todo/REQ-33-validation.txt. Python syntax and patch applicability were checked. Human confirmation of design and approval of these scenarios remain pending.
+- scenarios/todo/dev-only-project-lands-a-requirement.py: a requirement goes wanted → both human gates → building → done as one commit on main, worked in the workspace the order returns, with the same commands as the framework repository.
+- scenarios/todo/dev-speaks-to-any-project.py: the scaffold, AGENTS.md, developer role, entry guide, template and to-dos of a dev-only project mention no Python, `scenarios/` or `scenarios/run`.
+- scenarios/todo/dev-acceptance-is-a-setting.py: a failing `verify` refuses done (and fixed) and keeps the status; a passing one records its evidence in Results; with none set, done goes through and Results says no program checked it.
+- scenarios/todo/dev-drop-says-who.py: dropping a requirement without `decided_by` is refused, an Agent can't supply it, a human can, and the ledger shows who.
+- scenarios/todo/role-continues-by-name.py: a project extension's `developer` role continues dev's in `./loom role` and in an order's role text, under dev's description and model.
 
