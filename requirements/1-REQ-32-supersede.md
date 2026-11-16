@@ -26,6 +26,9 @@ Current state: a requirement can point at others in two ways. `from` says what i
 
 Wanted: a third relation, written on the new requirement and pointing at the one it replaces. The old requirement stays done, because it was. Once the new one is done, looking at the old one shows what replaced it, and a new defect against the old one is refused and pointed at the new one. It means the whole requirement is replaced; changing part of an earlier requirement stays `from`.
 
+
+Deciding what a replacement supersedes starts from the code being taken out, and today that means reading git by hand. Wanted as well: one loom command that, given paths in the repository, lists the deliverables that landed changes there, each with its current status and whether it has been superseded. It lists candidates; which of them are replaced stays a human's call.
+
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-16 需求之间是要有关联的，包括衍生需求，替代需求，依赖需求，现在我看已经有depends_on字段了 (quantuzo)
