@@ -204,10 +204,15 @@ class Ledger:
             finally:
                 fcntl.flock(f, fcntl.LOCK_UN)
 
-    def _online(self) -> bool:
+    def _has_remote(self) -> bool:
         if os.environ.get("LOOM_REPLAYING") == str(self.common):   # replay writes only locally; pushing is done by the process that started it
             return False
-        return bool(self.push) and git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
+        return git("remote", "get-url", self.remote, cwd=self.root, check=False).returncode == 0
+
+    def _online(self) -> bool:
+        """This machine keeps its ledger in step with the remote's, both ways. push = false only means "don't write to the remote":
+        a ledger missing here is still fetched (ensure, refresh)."""
+        return bool(self.push) and self._has_remote()
 
     def _remote_head(self) -> str | None:
         """Latest commit of the remote ledger: empty string if the remote has no ledger yet, None if the remote can't be reached (offline)."""
@@ -329,7 +334,7 @@ class Ledger:
                 self.export()
             return
         with self._lock():
-            if self._online() and self._catch_up():
+            if self._has_remote() and self._catch_up():     # nothing local yet, so this only fetches: also when pushing is off
                 pass
             elif not self.head():
                 tree = subprocess.run(["git", "hash-object", "-t", "tree", "-w", "--stdin"], cwd=self.root, input="",
@@ -457,8 +462,8 @@ class Ledger:
         """Before reading: try to get the remote's latest ledger (silently skipped when offline); if local is ahead, push it; the snapshot follows."""
         if not self.enabled:
             return
-        if not self.head() and not (self._online() and self._remote_head()):
-            return  # no ledger yet: reads don't create it; the first write does
+        if not self.head() and not (self._has_remote() and self._remote_head()):
+            return  # no ledger here or on the remote yet: reads don't create it; the first write does
         if os.environ.get("LOOM_LEDGER_WRITING") == str(self.common):
             return  # inside a write transaction (hooks, module commands): what's read is the copy being written
         with self._lock():
@@ -466,6 +471,8 @@ class Ledger:
                 remote = self._catch_up()
                 if remote is not None and self.head() and remote != self.head():
                     self._push(self.head())
+            elif not self.head():
+                self._catch_up()                            # pushing is off: the ledger missing here is still fetched
             if self._expanded() != self.head():
                 self._expand(self.head())
             self.export()

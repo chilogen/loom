@@ -15,7 +15,11 @@ def cmd_ledger(reg: Registry, a):
         L.ensure()
     elif a.action == "sync":
         L.refresh()
-        print("Ledger synced")
+        if not L.push:
+            print("Ledger not synced: [ledger] push = false in loom.toml, so this machine's ledger writes stay here "
+                  "and the remote's later writes aren't fetched (only a ledger missing here is fetched)")
+        else:
+            print("Ledger synced")
     elif a.action == "snapshot":
         L.ensure(quiet=True)
         L.drop_snapshot()
