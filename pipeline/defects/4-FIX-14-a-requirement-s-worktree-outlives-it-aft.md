@@ -4,7 +4,7 @@ title: A requirement's worktree outlives it: after dropped the branch is never a
 status: open
 violates: REQ-27
 at:
-repro: With the REQ-5 engine (main e6037d1): ./loom new requirement x; ./loom enter REQ-n (creates ../<project>_worktree/REQ-n); LOOM_GATE_BY=<human> ./loom set REQ-n status=dropped → expected the branch moved to refs/loom/archive/ and gone from git branch (REQ-27 'A dropped requirement's branch is kept out of sight'), saw '! … is checked out in …: not archived' and the branch still listed. Likewise after ./loom set REQ-n status=done the worktree stays at ../<project>_worktree/REQ-n on a detached HEAD.
+repro: With the REQ-5 engine (main e6037d1): ./loom new requirement x; ./loom enter REQ-n (creates ../<project>_worktree/REQ-n); LOOM_GATE_BY=<human> ./loom set REQ-n status=dropped → expected the branch moved to refs/loom/archive/ and gone from git branch (REQ-27 'A dropped requirement's branch is kept out of sight'), saw '! … is checked out in …: not archived' and the branch still listed. Likewise after ./loom set REQ-n status=done the worktree stays at ../<project>_worktree/REQ-n on a detached HEAD. Removing such a worktree must also unregister its jitr profile when one was registered there: observed 2026-11-17, a worktree deleted after ./loom setup left its path in ~/.config/jit-rules/registry.yaml, and from then on jitr profile list failed for every project ('加载 profile <deleted path>/.jitr: … no such file or directory') until the line was removed by hand.
 owner: developer
 caused_by:
 decided_by:
