@@ -49,4 +49,13 @@ updated: 2026-11-16
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+提案，尚未批准。新场景在分支 `REQ-33-dev-module` 上：
+
+- scenarios/todo/dev-shared-by-any-project.py: 需求由上游模块 dev 声明，框架仓库的扩展不再声明任何种类；只启用 dev 的项目和框架仓库用同一组命令把一件事走到完成
+- scenarios/todo/dropped-requirement-says-who.py: 丢弃需求要记是哪个人决定的，Agent 不能自己填名字
+
+需要改动的已批准场景（改动需人授权）：
+
+- scenarios/dropped-branch-archived.py: 丢弃时补上 decided_by，守的行为不变
+- scenarios/todo/supersede-when-newer-done.py（REQ-32，若届时已落地则在 scenarios/ 下）: 同上
 
