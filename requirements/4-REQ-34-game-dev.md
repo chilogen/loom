@@ -39,6 +39,7 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Based on REQ-30's direction and the 2026-11-17 scenario review. Proposed revision; neither this refinement request nor the review constitutes design confirmation or scenario approval. Depends on REQ-33.
 
 ### Choosing the project configuration through the existing CLI
@@ -74,6 +75,10 @@ The scenario-by-scenario plan lives in Scenarios below. Scenario summaries may u
 ### Boundaries
 
 Do not delete weave/branching or reorganize prototype/playtest/assets/performance here. Preserve REQ-5's run-is-retired guarantees on the new foundation; it is not an obsolete driver scenario to delete. REQ-35 owns retirement of the temporary legacy fixtures alongside the old practice after its replacements are accepted.
+
+### Concrete scenario review package
+
+The 29 before/after decisions are now implemented as proposed copies in scenarios/todo/req34/ and the review patch listed in Scenarios. Existing active scripts remain unchanged pending approval. The exact example has three declared IDs/states; custom CHORE modules explicitly declare their own production loop and role so they do not accidentally depend on weave.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
