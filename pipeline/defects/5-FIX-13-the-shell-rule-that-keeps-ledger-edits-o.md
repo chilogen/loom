@@ -13,6 +13,7 @@ created: 2026-11-16
 updated: 2026-11-17
 scenario_by: quantuzo
 basis_guard: 9b168db737ac6f93
+merged: main@8c8352539a99
 ---
 
 # FIX-13 The shell rule that keeps ledger edits on ./loom covers only pipeline/: sed -i or a redirect into another snapshot directory such as .ledger/requirements/ isn't stopped
