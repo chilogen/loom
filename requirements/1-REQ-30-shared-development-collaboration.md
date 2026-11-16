@@ -9,7 +9,7 @@ design_by: quantuzo
 scenarios_by:
 from: [REQ-1, REQ-27]
 created: 2026-11-15
-updated: 2026-11-16
+updated: 2026-11-17
 basis_design: 7d9cf7a14bb8728f
 ---
 
@@ -21,15 +21,15 @@ basis_design: 7d9cf7a14bb8728f
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-当前框架仓库通过 loom-dev 和通用 enter/merge 机制开发 Loom；游戏项目通过 weave 与 branching 模块使用另一套线程、任务、分支和收尾流程。两者虽然共享账本与订单，分支进入、工作区准备、合入和冲突恢复的操作体验仍不同。用户准备开始 Unity 游戏项目，希望获得与开发 Loom 一致的分支管理、账本查询和协作交接体验，并质疑游戏项目为什么需要独立的协作体系。
+The framework repository currently develops Loom through loom-dev and the generic enter/merge mechanism. Game projects use a separate set of threads, tasks, branches and completion procedures through weave and branching. Although both share the ledger and orders, entering branches, preparing workspaces, merging and recovering from conflicts still work differently. The user is about to start a Unity game project and wants the same branch management, ledger queries and collaboration handoffs as when developing Loom, and questions why game projects need a separate collaboration system.
 
-期望所有项目复用同一套开发协作能力：工作项及依据、订单与认领、分支和工作区、依赖与阻塞、审查、交接与接管、验证与合入、可追溯的账本和代码历史。游戏项目不应另行实现这些机制。现有 weave/branching 作为独立协作体系的定位需要重新审视，重复实现应由共享能力取代；框架开发本身也应使用这套公共能力，而不是拥有另一条专用路径。
+All projects should reuse the same development collaboration capabilities: work items and their basis, orders and claims, branches and workspaces, dependencies and blockers, review, handoff and takeover, validation and merging, and traceable ledger and code history. Game projects should not implement these mechanisms separately. The role of weave/branching as a separate collaboration system needs reconsideration; shared capabilities should replace duplicate implementations. Framework development should also use these shared capabilities.
 
-游戏项目解决产品生产与验收问题，例如 Unity 资源导入、编译、测试、截图、性能采集、构建，以及原型调参、试玩和体验确认。项目通过共享协作机制关联工作项、执行版本、检查证据、产物和必要的人类判断。项目管线可以不同，协作保证与基本操作应一致；原型、六角色分工、线程与任务的层级、分支合入目标等不应自动成为所有游戏项目的必经流程。框架仓库的源码规范、场景验收和引擎发版约束则属于自身的项目内容。
+Game projects address product production and acceptance: Unity asset imports, compilation, tests, screenshots, performance collection, builds, prototype tuning, playtesting and experience confirmation. Through the shared collaboration mechanism, projects link work items, execution versions, check evidence, artifacts and necessary human judgments. Project pipelines may differ, while collaboration guarantees and basic operations should be consistent. Prototypes, six-role divisions, thread/task hierarchies and branch merge targets should not automatically become mandatory for every game project. The framework repository's source rules, scenario acceptance and engine release constraints belong to its own project.
 
-设计需明确协作、项目流程与生产管线的边界，以及现有游戏领域能力的保留和归属；不能把删除重复协作实现等同于删除有价值的原型、试玩、素材和性能能力，也不能简单将 loom-dev 的完整流程硬编码为所有项目的流程。是否退役现有模块、如何抽取公共能力以及如何迁移，留待设计确认。
+The design must clarify the boundaries between collaboration, project workflows and production pipelines, and where existing game capabilities are retained. Removing duplicate collaboration implementations must not mean removing useful prototype, playtest, asset and performance capabilities, or hardcoding the entire loom-dev workflow for every project. Whether to retire existing modules, how to extract shared capabilities and how to migrate remain subject to design confirmation.
 
-关联：REQ-1（共同引擎与实践边界）、REQ-27（分支及统一进入命令）、REQ-5（并行订单和工作区/发布协调）、REQ-26（主动交接）、REQ-4（角色与认领资格）。本需求明确公共协作与项目管线的归属，不预先改变这些需求的优先级或重复实现其能力。
+Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a unified entry command), REQ-5 (parallel orders and workspace/release coordination), REQ-26 (active handoff), REQ-4 (role and claim eligibility). This requirement defines the ownership of shared collaboration and project pipelines; it does not change these requirements' priorities or duplicate their capabilities.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
