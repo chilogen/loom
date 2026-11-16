@@ -4,7 +4,7 @@ title: A requirement can supersede others, in whole or in part, and loom can lis
 status: building
 priority: high
 about: [ledger, requirement, judgment]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
