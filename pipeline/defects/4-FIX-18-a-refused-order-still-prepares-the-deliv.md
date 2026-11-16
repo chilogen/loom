@@ -23,6 +23,7 @@ updated: 2026-11-17
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+`./loom order` prepares the deliverable's workspace (enter: catch the branch up to main, attach jitr, run workspace:ready) before checking whether the order can be taken. So an order refused as already taken, or a --takeover under the stale limit, still rebases the branch in the worktree another session is working in and re-runs its preparation. REQ-5 judged that a refused order changes nothing — neither the claim nor the workspace.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
