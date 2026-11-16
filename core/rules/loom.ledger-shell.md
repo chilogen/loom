@@ -4,13 +4,13 @@ trigger:
   events: [tool]
   tools: [shell]
   shell:
-    - '\bsed\b[^|;&\n]*\s-[a-zA-Z]*i[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
-    - '\bperl\b[^|;&\n]*\s-[a-zA-Z]*i[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
-    - '>>?\s*[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
-    - '\btee\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
-    - '\b(?:mv|rm|touch|truncate)\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
-    - '\bcp\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/)?pipeline/[^\s''"|;&#]*[''"]?\s*(?:$|[|;&\n])'
-    - '\b(?:python3?|node|ruby)\b[\s\S]*(?:open\(|Path\(|[\n;]\s*\w+\s*=|-c\s*[''"]\s*\w+\s*=)\s*[''"](?:[^''"\s]*\.ledger/)?pipeline/[a-z][\s\S]*(?:\.write_text\(|\.writelines?\(|open\([^)]*[''"][wa]|\.unlink\(|\.rename\(|writeFileSync|File\.write)'
+    - '\bsed\b[^|;&\n]*\s-[a-zA-Z]*i[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
+    - '\bperl\b[^|;&\n]*\s-[a-zA-Z]*i[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
+    - '>>?\s*[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
+    - '\btee\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
+    - '\b(?:mv|rm|touch|truncate)\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?(?:\s|$|[|;&])'
+    - '\bcp\b[^|;&\n]*\s[''"]?(?:[^\s|;&''"]*\.ledger/|pipeline/)[^\s''"|;&#]*[''"]?\s*(?:$|[|;&\n])'
+    - '\b(?:python3?|node|ruby)\b[\s\S]*(?:open\(|Path\(|[\n;]\s*\w+\s*=|-c\s*[''"]\s*\w+\s*=)\s*[''"](?:[^''"\s]*\.ledger/|pipeline/)\w[\s\S]*(?:\.write_text\(|\.writelines?\(|open\([^)]*[''"][wa]|\.unlink\(|\.rename\(|writeFileSync|File\.write)'
 deliver:
   as: block
 topic: loom.ledger
@@ -27,6 +27,14 @@ examples:
     event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=next(Path('pipeline/builds').glob('*-BUILD-1*')); p.write_text(p.read_text() + 'x')\nPY"}
   - expect: hit
     event: {kind: tool, tool: shell, shell: "rm /repo/.ledger/pipeline/tasks/TASK-4-x.md"}
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' .ledger/requirements/5-REQ-21-ledger-ref.md"}
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: "echo x >> .ledger/requirements/5-REQ-21-ledger-ref.md"}
+  - expect: hit
+    event: {kind: tool, tool: shell, shell: "python3 -c \"from pathlib import Path; Path('.ledger/BOARD.md').write_text('x')\""}
+  - expect: miss
+    event: {kind: tool, tool: shell, shell: "cp .ledger/requirements/5-REQ-21-ledger-ref.md /tmp/r.md"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "./loom add BUILD-2 fb severity=major text=x suggest=to-fix why=y"}
   - expect: miss
@@ -50,4 +58,4 @@ examples:
   - expect: miss
     event: {kind: tool, tool: shell, shell: "sed -i 's#dir = \"project/decisions\"#dir = \"pipeline/decisions\"#' project/extensions/levels/module.toml"}
 ---
-Deliverables in the ledger (`.ledger/pipeline/`) aren't changed with the shell. Status, creation and gate fields go through `./loom set` / `./loom new`; numbered entries through `./loom add` / `./loom resolve`; a section of free text (body) through `./loom write <ID> <section>` (content from stdin, replacing the whole section). `.ledger/` is only a read-only snapshot: edits aren't posted, and the next `./loom` overwrites them.
+Nothing in the ledger snapshot (`.ledger/`, any directory in it) is changed with the shell. Status, creation and gate fields go through `./loom set` / `./loom new`; numbered entries through `./loom add` / `./loom resolve`; a section of free text (body) through `./loom write <ID> <section>` (content from stdin, replacing the whole section). `.ledger/` is only a read-only snapshot: edits aren't posted, and the next `./loom` overwrites them.

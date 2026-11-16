@@ -25,6 +25,8 @@ examples:
 import json, os, re, sys
 ev = json.load(sys.stdin)
 ev = ev.get("event", ev)
+if ev.get("tool") == "shell":
+    sys.exit(1)                                             # shell writes are loom.ledger-shell's: it blocks them even when their content is unknown
 FIELDS = {{gate_fields|py}}
 base = ev.get("root") or ev.get("cwd") or os.getcwd()
 content = ev.get("content") or ""
