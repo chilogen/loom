@@ -75,6 +75,7 @@ This step does not change this repository's configuration, introduce game-dev, c
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 
 - scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; a project enabling only dev takes a requirement from wanted to done with the same commands as this repository, without Python scenarios or scenarios/run
@@ -87,4 +88,5 @@ Preparation required before scenario approval:
 - Update the new proposal scripts to continue in order.workspace, not assume order switches the caller.
 - Cover dev-only initialization and guidance: no mandatory Python/scenarios/run, usable generic role, the verify setting (empty: no check; set: failing refuses done, passing records the evidence).
 - Verify the two gate bases independently.
+- A later module's same-named role continues the earlier one in ./loom role and in the order's role text.
 
