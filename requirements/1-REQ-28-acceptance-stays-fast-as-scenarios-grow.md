@@ -80,4 +80,15 @@ This replaces the earlier REQ-28 design: building each fixture once per run, run
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Two new scenarios, and adjusted candidates of three approved ones. None approved yet; Approved headers are empty. Run only through scenarios/run.
+
+- `scenarios/todo/upgrade-after-landing.py`: a version is cut on a commit that landed, without running the scenarios again; a commit made straight on main can't be cut, and the refusal says to land it as a requirement or a defect; a later landing accepts that commit along with its own work, and a version can then be cut on it. Against unfixed source: FAIL — upgrade cuts a version on the hand commit.
+- `scenarios/todo/acceptance-self-contained.py`: scenarios/run gives the scenarios no model credentials from the shell that started it, and says how long each scenario took and the whole run took, for a passing and a failing scenario alike. Against unfixed source: FAIL — the shell's TYPESAFE_API_KEY reaches the scenario.
+
+Approved scenarios that cut a version on a commit made straight on main, which this requirement refuses (candidates in scenarios/todo/ under the same names; the originals are untouched until approved):
+
+- `lock-latest-version.py` — acceptance meaning changes: the engine change, the unassembled generated-files change and the revert each land as a requirement instead of being committed straight on main; the step "with the scenarios failing, upgrade is refused" is removed, because upgrade no longer runs them — refusing a commit that didn't land is guarded by upgrade-after-landing.py instead. The header says "a commit that landed (its scenarios passed when it landed)" instead of "a commit where all scenarios pass". Every other assertion stays: no VERSION file, an annotated tag with no extra commit on main, the generated-files refusal, the tag's basis mentioning scenarios, another machine using it once it has the tag, rollback as a new tag.
+- `framework-own-engine.py` and `page-follows-lock.py` — setup only: the engine change before `upgrade` lands as a requirement instead of being committed straight on main. Assertions unchanged.
+
+All three candidates pass against the current source, so they hold before and after the change. `python-only-through-run.py` matches `PASS probe` as a substring and is unaffected by the seconds added to the line.
 
