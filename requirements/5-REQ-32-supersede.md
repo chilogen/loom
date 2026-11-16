@@ -1,7 +1,7 @@
 ---
 id: REQ-32
 title: A requirement can supersede others, in whole or in part, and loom can list what landed in a path
-status: building
+status: done
 priority: high
 about: [ledger, requirement, judgment]
 owner: developer
