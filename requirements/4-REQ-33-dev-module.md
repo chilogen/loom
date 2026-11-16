@@ -1,6 +1,6 @@
 ---
 id: REQ-33
-title: A shared dev module declares the requirement, and the framework repository uses it
+title: A shared dev module declares the requirement for any project
 status: wanted
 priority:
 about: [practice, module, requirement]
