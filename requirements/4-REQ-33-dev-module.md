@@ -40,39 +40,16 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Based on REQ-30's overall direction. This revision is a proposal for human confirmation, not an approval inferred from the discussion.
+Draft, awaiting human confirmation. Supersedes the earlier proposal in full.
 
-### Landing order: ship dev first; this repository switches in REQ-34
+**Invariant: how a piece of work goes from wanted to landed on main is the same for every software project, and lives in one upstream module, `dev`. Whatever is specific to a kind of project is configuration, or a later module that continues dev; never a second set of work items.**
 
-The engine and upstream modules come from the version tag the lock points to, while project extensions are read from the workspace. So this repository cannot stop declaring the requirement in loom-dev and enable dev in the same commit that adds dev: until a tag contains dev, ./loom there refuses to start (nonexistent module), and dev and loom-dev cannot both declare the requirement (kind conflict). This requirement therefore only adds upstream dev and its acceptance; this repository keeps using loom-dev unchanged until it lands and ./loom upgrade cuts a version containing dev.
-
-Switching this repository to dev (loom.toml, loom-dev declaring no kinds, backfilling decided_by on requirements already dropped, adapting approved scenarios and scenarios/lib.py that depend on loom-dev declaring the requirement or its settings) is the next step. It changes approved acceptance, so it needs scenario approval and is carried by REQ-34, which already rebuilds acceptance on dev and starts after this lands.
-
-### Shared dev: the development contract
-
-Create upstream module `dev`, usable by a software project without any game or framework-specific module. It declares requirement (`REQ`) states wanted/building/done/dropped, claims from wanted and building without changing status, requirement templates, default developer role, human to-dos and developer inboxes, and the design and acceptance gates. Both gates must pass before building; each binds to its own section so changing one basis expires only that judgment. Dropping a requirement requires the human decision and `decided_by`.
-
-The template keeps exactly today's sections and anchors: ./loom check requires every template section in every existing requirement, so a new section would make all existing requirements invalid. Keep anchors/fields `scenarios` and `scenarios_by` for existing callers. In shared guidance they mean the project's approved acceptance criteria, not necessarily Python scripts. A template must not tell every project to create scenarios/todo/ or run scenarios/run.
-
-Acceptance at done is dev's general mechanism: dev carries today's verify hook and its `verify` setting, empty by default. When set, requirement done and defect fixed run that command, refuse on failure, and on success the program records the evidence in Results. Each project's acceptance is a setting, not its own hook.
-
-Shared records include said, questions and their resolutions, thoughts, changes, results and left-undone entries. Preserve their storage contract: shared decisions and requirement basis are ledger content; thought/change/result/left work entries travel on the executor's branch in records/<ID>.md. Preserve routing of unresolved work, and the rule that completion cannot silently discard it.
-
-The default developer role explains requirement refinement, waiting for both human approvals before implementation, executing the project's acceptance, recording evidence and handling loose ends. Remove framework-only Python, runner and source instructions from the shared role. A role is extendable the way the entry guide `loom` already is: when a later module has a role file of the same name, its text continues the earlier one instead of being a name conflict, so loom-dev can add its framework instructions to dev's developer role. No other inheritance or profile system. Orders must still provide usable role/context/model/token and the returned workspace, without relying on branching's TASK-specific scope; for requirements the returned workspace is the writable scope, and [[writable]] stays only for kinds that need a narrower path.
-
-### Core defects and engine responsibilities stay where they are
-
-Core continues to declare FIX, violates/repro/caused_by/Guard requirements and their generic checks. dev extends core defects with landing behavior and retains the reusable defect work-record entries. dev declares requirement done -> main and defect fixed -> main. It does not execute Git branch/worktree/rebase/merge operations. The engine prepares and returns the workspace and performs landing; callers continue there. Taking an order is claiming, not human approval.
-
-### What remains framework-only (applied in REQ-34)
-
-After the switch, loom-dev declares no kinds of its own. It retains executable Python scenario conventions (standard library, scenarios/lib.py, headers and human approval, todo-to-active movement, run exclusively via scenarios/run), the FIX guarding-scenario approval gate, engine source/layering/delivery rules and release checks. Enabling dev alone does not impose Loom's Python harness, regression-scenario approval policy, source layout or engine release procedure; enabling both, with this repository's loom.toml setting dev's verify to scenarios/run, preserves all of those protections in this repository. This requirement must keep that split possible but does not perform it.
-
-### Project selection and scope
-
-After this step, `loom init my-tool --practice dev` creates a dev-only software project. The project reads committed configuration; it does not infer a profile from source files, and daily new/order/write/set commands stay the same. dev is not mandatory for custom non-development practices such as the newspaper test module.
-
-This step does not change this repository's configuration, introduce game-dev, change the default game practice, retire weave/branching, or rewrite game-based engine scenarios. Approved scenarios stay unchanged. Dependency resolution and game initialization belong to REQ-34.
+1. **dev is today's loom-dev requirement, moved upstream.** Same kind, statuses, claim, two gates each bound to its own section, entries and their ledger/work-record split, defect landing, to-dos, developer role and entry guide. Section anchors and field names stay exactly as loom-dev's (including `@scenarios` / `scenarios_by`). Why: this repository's existing requirements must stay valid when it switches to dev (REQ-34).
+2. **Everything dev says holds for any software project.** Template, role, entry guide, AGENTS text, rules, gate questions and to-do titles mention no Python, `scenarios/`, `scenarios/run` or engine source; "scenarios" means the acceptance criteria the human approved, in whatever form the project uses. Why: a project enabling dev must not be told to do Loom's own chores; those stay in loom-dev.
+3. **Acceptance is a setting, its evidence comes from a program.** dev's `verify` command runs when a requirement enters done or a defect fixed: failure refuses with the output, success records the evidence in Results. When unset, done is allowed and Results records that no program checked it. Why: the absence of evidence must be visible, never look like a pass.
+4. **Dropping a requirement records which human decided it** (`decided_by`, a human field), as defects already do.
+5. **A role continues by name.** A later module's role of the same name appends to the earlier one, as the entry guide `loom` already does; the earlier declaration's frontmatter holds. Why: loom-dev and game-dev specialize the developer without a profile system.
+6. **This step only adds dev and `loom init --practice dev`.** This repository stays on loom-dev until a released version contains dev: its engine and upstream modules come from the locked tag while project extensions come from the workspace, so enabling dev in the commit that adds it would stop `./loom` here. Approved scenarios don't change.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
