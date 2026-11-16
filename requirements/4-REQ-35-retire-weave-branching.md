@@ -53,21 +53,17 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Proposed, not approved. Review package: scenarios/todo/REQ-35-review.md on branch REQ-35-retire-weave-branching, workspace ../loom_worktree/REQ-35.
+Planned, not yet written: the files are written after the design is confirmed, then shown for approval. Unless said otherwise each runs in a new game repository (core, dev, game-dev) with the named capability enabled.
 
-- scenarios/todo/modules-leave-git-to-engine.py: supplementary source scan against duplicate branch/worktree management.
-- scenarios/todo/old-game-practice-gone.py: old modules/commands disappear; optional playtest supplies builds without mandatory per-requirement stages.
-- scenarios/todo/prototype-is-optional-and-isolated.py: requirement-local prototype workspace and tuning history; no mandatory prototype phase or premature main inclusion.
-- scenarios/todo/prototype-reference-guidance-survives.py: independently delivered production/prototype reference boundary rule.
-- scenarios/todo/assets-without-old-practice.py: art-direction and art approval, file existence, license and generation evidence with requirement origins.
-- scenarios/todo/performance-checks-the-selected-build.py: excess/missing metrics refuse build ready, acceptable metrics permit it, ordinary requirements need no build.
-- scenarios/todo/build-and-playtest-bind-source-version.py: invalid or unlanded commits rejected, ready source immutable, played version matches, judgments do not transfer to new artifacts, changed feedback needs triage again.
-- scenarios/todo/release-assets-prepares-requirement-workspace.py: local-backend push/pull and actual workspace-ready asset hydration without branching/weave or external services.
-- scenarios/todo/playtest-feedback-leads-to-shared-work.py: versioned reports, human destination authorization and derivation into FIX/REQ rather than TASK/THREAD.
+- scenarios/todo/old-practice-gone.py: weave and branching can't be enabled or chosen at init, and no module runs git branch, worktree, rebase or merge itself.
+- scenarios/todo/capabilities-add-no-steps.py: with every game capability enabled, a requirement that touches none of them lands exactly as without them.
+- scenarios/todo/prepare-runs-in-a-new-workspace.py: dev's `prepare` runs when an order prepares a workspace; when it fails, nothing is claimed.
+- scenarios/todo/main-only-by-landing.py: `./loom check` names a commit on main that didn't come from landing.
+- scenarios/todo/prototype-stays-in-its-requirement.py: a prototype is made in its requirement's workspace, keeps its tuning record, is absent from main until the requirement lands, and production code referencing it is flagged.
+- scenarios/todo/build-pins-a-landed-commit.py: a build refuses a commit not on main, its commit can't change once ready, and a release tag lands on that commit.
+- scenarios/todo/playtest-judges-the-version-played.py: an observation naming another commit is refused; a new build and changed feedback both need judging again.
+- scenarios/todo/feedback-becomes-shared-work.py: a human sends a feedback item to a new defect or requirement, which links back to it.
+- scenarios/todo/assets-and-performance-without-old-practice.py: art approval, license and generation records, the performance budget refusing a build, and assets pulled into a newly prepared workspace (local backend) all work without weave.
 
-Concrete interface choices awaiting human review are specified in Design and REQ-35-review.md: prototype-kit plus prototype/tuning interface; playtest-kit with immutable ready-build commit and explicit play commit; report suggestions and human-authorized shared-work destinations. They are proposals, not pre-approved decisions.
-
-scenarios/todo/REQ-35-retire-old-scenarios.patch proposes deleting only one-task-one-commit and order-then-start, and removing their temporary legacy runner fixture. Its context is the proposed REQ-34 runner; applicability was checked against that exact runner. Active approved scenarios/runner remain unchanged. Keep run-is-retired; the older driver scenarios were already retired by REQ-5.
-
-All nine proposals were run exclusively through scenarios/run against current source: all fail as expected on missing optional module/new requirement capability, old dependencies/modules or duplicate Git-management code. The new downstream paths require REQ-33/34/35 implementation and cannot yet be fully runtime-validated. See scenarios/todo/REQ-35-validation.txt. Python syntax was checked; no actual Unity compile, benchmark, external upload or human playtest is claimed. Human design confirmation and scenario approval remain pending.
+Retired: one-task-one-commit, order-then-start and the weave/branching fixture in scenarios/run.
 
