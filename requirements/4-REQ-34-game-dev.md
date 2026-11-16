@@ -39,6 +39,7 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 - 2026-11-17 这几个需求的设计和场景设计都很有问题，你重新做吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Should switching this repository to dev (design point 1) be its own requirement? It doesn't depend on the game side, could land sooner, and keeps this requirement's scenario review smaller.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
