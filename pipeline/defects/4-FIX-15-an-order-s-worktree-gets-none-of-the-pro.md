@@ -26,3 +26,11 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/workspace-rules-delivered.py: the workspace that taking an order or entering prepares carries the project's rules — there, as in the main checkout, an Agent filling a requirement's design gate field without a human's go-ahead is stopped by jitr; asking for the same workspace again (enter, takeover) doesn't register it twice.
+
+Verified through scenarios/run against unfixed source: FAIL at "the workspace an order prepares carries no rules" (the main checkout stops it, the order's workspace doesn't). With the fix it passes, as do order-workspace, enter-workspace-recovery and framework-rules-delivered.
+
+Fix (on this branch, not landed): after preparing a workspace, order and enter attach the rules pack there with the same step the setup command uses (register the workspace's jitr profile, add or refresh the pack) — only when the main checkout has a jitr profile, so a project not using jitr on this machine is untouched.
+
+Paired with FIX-14: a registration made here must be removed when Loom removes the workspace, or a dangling path breaks the jitr profile listing for every project (seen 2026-11-17). FIX-14 is the one that removes workspaces; whichever of the two lands second wires the unregistration into that removal.
+
