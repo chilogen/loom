@@ -33,6 +33,19 @@ updated: 2026-11-16
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+依据 REQ-30 已确认的设计，本需求只落其中三节：「一个共享开发模块，Loom 自己也用」「共享默认带两关，丢弃记是谁决定的」「任何模块都不碰分支、工作区、合入」（`dev` 自己遵守）。
+
+### 这一步的边界
+
+`dev` 拿走的是：需求这个种类及其状态、认领、合入声明、条目、两道关、默认的开发角色和模板，以及给缺陷加的分支与落地行为。`loom-dev` 留下的是：场景文件的约定、`scenarios/run` 验收、缺陷的守护场景关、引擎源码规则、发版钩子。节名和字段名保持 `scenarios`、`scenarios_by` 不变。
+
+为什么不改名：这两个名字已经被十几个已批准的场景使用，改成更通用的词只换来措辞，却要再改一遍验收。
+
+### 落地后什么不变
+
+游戏实践和它的场景都不动。除下面列出的两个，现有场景原样通过。
+
+为什么：先让共享模块在框架仓库自己身上站住，再动游戏那一半；出问题时只可能是这一步引入的。
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
