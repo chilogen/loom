@@ -26,6 +26,15 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Proposed, awaiting human approval. On branch `FIX-14-a-requirement-s-worktree-outlives-it-aft`:
+
+- scenarios/todo/dropped-workspace-archived.py: dropping a requirement with a clean worktree archives its exact committed tip and content, removes its branch from everyday view, and removes the worktree and its registration without requiring a manual detach.
+- scenarios/todo/done-workspace-cleaned.py: completing a requirement from its own clean workspace lands its content on main, deletes the branch, and removes the workspace and its registration; the main checkout remains on main.
+- scenarios/todo/fixed-workspace-cleaned.py: fixing a defect from inside its own clean workspace lands its content on main, deletes the branch, and removes the workspace and its registration; checks continue from the main checkout.
+
+Verified each through scenarios/run against unfixed source. Dropped: FAIL because the archive ref is missing while the branch is checked out in the worktree. Done and fixed: FAIL because the detached worktree remains after the content successfully lands and the branch is deleted. These guards cover clean, committed workspaces only; they do not authorize deleting uncommitted files.
+
+Implementation handoff: existing approved scenarios that inspect a workspace after done/fixed may need to return to the main checkout before inspecting results (for example scenarios/defect-fixed-lands-one-commit.py). Any changes to approved scenarios require human authorization; none were changed here. No production code was changed.
 
 ## Said <!-- @said -->
 - 2026-11-16 worktree是哪个需求加上的，这是它的设计实现问题 算个bug吧？ (quantuzo)
