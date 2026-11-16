@@ -38,3 +38,4 @@ Derived from REQ-13, which a human dropped in favour of this defect (2026-11-16)
 
 ## Said <!-- @said -->
 - 2026-11-16 好的，改成FIX，REQ13我同意drop，你帮我执行吧 (quantuzo)
+- 2026-11-16 落地所有fix，顺序按照你规划，串行，一个subagent负责一个，你负责调度 (quantuzo)
