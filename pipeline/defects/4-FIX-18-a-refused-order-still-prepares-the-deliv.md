@@ -1,0 +1,28 @@
+---
+id: FIX-18
+title: A refused order still prepares the deliverable's workspace: it rebases the branch, attaches jitr and runs workspace:ready before finding the order is taken
+status: open
+violates: REQ-5
+at:
+repro: With v0.0.11 (8c83525): take ./loom order REQ-n --as developer, move main, then from another session run ./loom order REQ-n --as developer again (refused: 'already been taken', or --takeover under the 2h limit). Seen: before refusing, cmd_order ran enter(), which caught the branch up to main inside REQ-n's worktree, attached jitr and ran workspace:ready hooks — in the worktree another session is working in. Expected per REQ-5 (several orders at once): an order that is refused changes nothing — neither the claim nor the workspace. Cause: loomkit/commands/order.py prepares the workspace before issue() checks whether the order can be taken; the take-ability check is read-only and can run first. Reproduced 2026-11-17 by script in scratchpad/fix17.
+owner:
+caused_by:
+decided_by:
+from: []
+created: 2026-11-17
+updated: 2026-11-17
+---
+
+# FIX-18 A refused order still prepares the deliverable's workspace: it rebases the branch, attaches jitr and runs workspace:ready before finding the order is taken
+
+<!-- Defect = the product doesn't do what a human already judged it should.
+     open → fixed; dropped. Claiming only records who (owner), while open.
+     violates: the deliverable whose human judgment this breaks (at least one of its gates passed, none gone stale); at: the exact clause, optional.
+     repro: command → what is seen, what was expected. caused_by: filled by the fixer — the deliverable that caused it, or unknown.
+     decided_by: only a human drops a defect. If what was judged turns out unclear, it isn't a defect: derive a want from it (--from FIX-18), and a human drops this. -->
+
+## What's wrong <!-- @wrong -->
+<!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+
+## Guard <!-- @guard -->
+<!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
