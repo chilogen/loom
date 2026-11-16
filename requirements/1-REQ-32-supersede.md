@@ -33,6 +33,8 @@ Deciding what a replacement supersedes starts from the code being taken out, and
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-16 需求之间是要有关联的，包括衍生需求，替代需求，依赖需求，现在我看已经有depends_on字段了 (quantuzo)
 - 2026-11-16 好的开一个小需求，优先级定位高，我们可以先做它 (quantuzo)
+- 2026-11-16 还有一个问题是，怎么找到所有需要被取代的需求呢 (quantuzo)
+- 2026-11-16 需求32很小，我感觉可以在需求32里直接做到loom新命令 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
