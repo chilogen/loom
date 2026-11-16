@@ -3,13 +3,14 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 loom("new", "requirement", "readable page")
 contains(loom("show", "REQ-1"), "status: wanted")
 contains(loom("next"), "REQ-1")
 for entry in ("said", "thought", "change", "result"):
     contains(loom("add", "REQ-1"), entry)
-token = jget(loom("order", "REQ-1", "--as", "developer"), "token")
+order = json.loads(loom("order", "REQ-1", "--as", "developer"))
+token = order["token"]
 e = {"LOOM_ORDER": token}
 
 
@@ -23,6 +24,7 @@ git("checkout", "-q", "-b", "elsewhere")
 contains(loom("show", "REQ-1"), "owner: developer")
 refused(loom, "claim", "REQ-1", "--as", "other")
 loom("enter", "REQ-1")
+os.chdir(order["workspace"])
 contains(refused(loom, "set", "REQ-1", "status=building", env=e), "Design")
 section("design", "Every judgment card on the page is self-contained.")
 contains(loom("next", "human"), "REQ-1")
@@ -53,6 +55,6 @@ contains(loom("show", "REQ-1"), "status: building")
 verify("true")
 loom("set", "REQ-1", "status=done", env=e)
 contains(loom("show", "REQ-1"), "All scenarios pass")
-assert list(Path(".ledger/requirements").glob("5-REQ-1*.md"))
+assert list((fw / ".ledger/requirements").glob("5-REQ-1*.md"))
 contains(loom("history", "REQ-1"), "by proxy")
 absent(loom("next"), "REQ-1")

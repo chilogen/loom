@@ -3,9 +3,10 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 loom("new", "requirement", "acceptance failures stay readable")
 loom("enter", "REQ-1")
+os.chdir(Path(str(fw) + "_worktree") / "REQ-1")
 loom("write", "REQ-1", "design", input="Acceptance failures name their failing step.")
 loom("write", "REQ-1", "scenarios", input="Acceptance reports keep the failing step visible.")
 loom("set", "REQ-1", "design_by=quantuzo", "scenarios_by=quantuzo",

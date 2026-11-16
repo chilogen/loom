@@ -1,4 +1,4 @@
-"""To-dos: who should do what next (./loom next, the driver, and the human's page all take it from here).
+"""To-dos: who should do what next (./loom next and the human's page both take it from here).
 
 There are only three sources: gates (waiting on a human judgment), [[inbox]] declared by modules (some kind of deliverable in some statuses),
 computed by modules' code at the next moment. The engine itself adds only one group: open questions not yet answered.

@@ -5,25 +5,26 @@ What the ledger is about (which deliverables, gates, roles, loops) is declared b
 
 Deliverables
   loom next [who]                        who should do what next (who = human or a loop a module declares); next human --json: judgment cards waiting on a human (what to judge, basis, options)
-  loom run                              the driver: dispatches orders one by one per next to the launch command (loom.toml [run] command or LOOM_RUN, {order} = the order file),
-                                        Stops and lists what's left when only human work remains; it has no state of its own, doesn't live in any conversation, and anyone can run it
   loom open [--port N] [--no-browser] [--stop]     the human's entry: a local page with what waits on you at the top; clicking an option posts it (the ledger records "by hand")
   loom new <kind> "<title>" [--from ID[#entry] ...] [--slug s] [--set k=v ...]
   loom show <ID>[#section|#entry]           the whole document + what's needed to take it over + chains; #<anchor>, #<entry-id> take just one block
   loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks; before a terminal status, entries must be resolved or have a destination;
+                                        the status that merges (done, fixed) is run in the deliverable's workspace: one completion at a time accepts, lands and registers, others wait;
                                         priority=high|mid|low (what goes first) is set only by humans; next sorts by it
   loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
   loom write <ID> <section> < content           replace a whole section of free text (design, scenarios, body) with what stdin gives; the section is an anchor or heading
   loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
-  loom enter <ID> [--abort]             go to the deliverable's own branch (kinds that declare merge), creating it from main or rebasing it onto main;
-                                        loom runs every git step, re-running it carries on after conflicts are resolved; --abort returns to where it was
+  loom enter <ID> [--abort]             locate or create the deliverable's workspace (kinds that declare merge; default ../<project>_worktree/<ID>/) and rebase its branch
+                                        onto main there; prints the path, never switches the caller's checkout. Every git step is loom's; re-running it carries on
+                                        after conflicts are resolved; --abort restores the branch
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
   loom history <ID> | --since <date> | --event <event> | --by <person>
                                         timeline: ledger commits + code commits (read-only); filter across deliverables by event and by person; consecutive entries of the same kind folded into one line
   loom trace <path>[:<start>-<end>] ...   list what landed in paths or current main line ranges, oldest first (read-only)
   loom checkpoint                       session wrap-up (read-only): list the deliverables this session wrote and where each kind of decision is written back
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
-  loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
+  loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting, and the workspace
+                                        to continue in (prepared like enter; your own checkout is left alone);
                                         After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
   loom about [concept]                     look up by concept: which deliverables are about it (state it with --set about=concept,concept when creating); omitted = which concepts are in use
   loom board [--write]
@@ -78,7 +79,6 @@ from loomkit.commands.next import cmd_next  # noqa: E402,F401
 from loomkit.commands.open import cmd_open  # noqa: E402,F401
 from loomkit.commands.order import cmd_order  # noqa: E402,F401
 from loomkit.commands.role import cmd_guide, cmd_role  # noqa: E402,F401
-from loomkit.commands.run import cmd_run  # noqa: E402,F401
 from loomkit.commands.setup import cmd_setup  # noqa: E402,F401
 from loomkit.commands.show import cmd_show  # noqa: E402,F401
 from loomkit.commands.sync import cmd_sync  # noqa: E402,F401
@@ -140,9 +140,9 @@ def main(argv=None):
     s = sub.add_parser("resolve", help="resolve an entry: check it, or write → destination")
     s.add_argument("ref", metavar="ID#entry")
     s.add_argument("route", nargs="?", help="destination / answer")
-    s = sub.add_parser("enter", help="go to a deliverable's own branch and bring it up to date with main")
+    s = sub.add_parser("enter", help="locate or create a deliverable's workspace and bring its branch up to date with main")
     s.add_argument("id")
-    s.add_argument("--abort", action="store_true", help="give up entering: back to where it was before")
+    s.add_argument("--abort", action="store_true", help="give up a rebase stopped on conflicts: the workspace's branch is restored")
     s = sub.add_parser("export", help="deliverable → block tree JSON (for the UI)")
     s.add_argument("ids", nargs="*", metavar="ID")
     s.add_argument("--schema", action="store_true", help="export kinds, anchors and entry formats")
@@ -170,7 +170,6 @@ def main(argv=None):
     s.add_argument("id")
     s.add_argument("--as", dest="as_", required=True, metavar="role")
     s.add_argument("--takeover", action="store_true", help="take over an order suspected interrupted; the old token lapses with it")
-    sub.add_parser("run", help="the driver: dispatch orders Agents can do one by one to the launch command, stopping when only human work is left")
     s = sub.add_parser("next", help="who should do what next")
     s.add_argument("who", nargs="?", default="", metavar="who", help="human, or a loop a module declares; omitted = all")
     s.add_argument("--json", action="store_true", help="judgment cards waiting on a human (./loom next human --json)")

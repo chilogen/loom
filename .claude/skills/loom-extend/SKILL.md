@@ -15,7 +15,7 @@ The human only says what they want and signs off on the result; you write the mo
 project/extensions/<name>/      enabled by existing; after changing, ./loom sync, then ./loom check
 ├── module.toml          required
 ├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better)
-├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human and ./loom run won't dispatch it): output by ./loom role, then translated by adapters (Claude: .claude/agents/)
+├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human, so it stays in the human's own conversation): output by ./loom role, then translated by adapters (Claude: .claude/agents/)
 ├── skills/<name>/SKILL.md optional: guide loom-<name>: output by ./loom guide (other files in the directory via ./loom guide <name> <file>), then translated by adapters (Claude: .claude/skills/)
 ├── harnesses/<name>.py    optional: harness adapter; DETECT = [env vars], SESSION = "env var", outputs(roles, flows) -> {path: bytes}; loom.toml harnesses = [...] selects generated files, not source detection
 ├── rules/*.md           optional: jitr judgment units → rules pack .jitr/loom/ (format: jitr guide)
@@ -101,7 +101,7 @@ kind = "level"
 statuses = ["draft"]
 show = ""                     # optional: fields shown after the entry
 unclaimed = false             # optional: true lists only those nobody has claimed (no owner)
-role = "level-builder"        # optional: which role it goes to (./loom run dispatches orders by it); the → loom-… in the title is for humans
+role = "level-builder"        # optional: which role it goes to (./loom next names it; its order is taken with ./loom order <ID> --as <role>); the → loom-… in the title is for humans
 
 [[writable]]                  # optional: the scope an order for this kind of deliverable should write (written into the order's writable; declared only, not enforced)
 kind = "level"
@@ -126,7 +126,7 @@ What declarations can express uses the declarations above; what needs computing 
 |---|---|---|
 | `<kind>:<status>` | a deliverable is about to enter that status (set / claim), checked together with the declarative conditions | non-zero exit = refuse the transition, with the output as the reason. With `quiet = true`, nothing is printed on pass |
 | `new:<kind>` | this kind of deliverable is about to be created. `LOOM_FROM` is the raw `--from` argument (space-separated) | non-zero exit = creation not allowed |
-| `next` | when `./loom next`, the driver or the human's page want to-dos | stdout is a JSON array: `[{"who", "title", "items": [[ID, "one line for humans"], …], "role", "takeover"}]`. `role` and `takeover` may be omitted |
+| `next` | when `./loom next` or the human's page want to-dos | stdout is a JSON array: `[{"who", "title", "items": [[ID, "one line for humans"], …], "role", "takeover"}]`. `role` and `takeover` may be omitted |
 | `context` | `./loom show <ID>`, and when issuing an order. `LOOM_ID` is that deliverable | stdout: what someone taking it over needs to see besides the deliverable itself (no output for unrelated kinds) |
 | `check` | `./loom check` | lines starting with `WARN ` count as warnings; with a non-zero exit, the rest of the output counts as errors |
 | `setup` | `./loom setup` | non-zero = report failure |

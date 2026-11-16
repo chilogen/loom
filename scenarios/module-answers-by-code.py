@@ -37,4 +37,7 @@ contains(
     "can't be split further",
 )
 assert re.search("WARN.*2 chores in total", loom("check"))
-loom("run", env={"LOOM_RUN": "true"})
+loom("new", "chore", "unpack")
+contains(loom("next", "production"), "CHORE-3")
+assert jget(loom("order", "CHORE-3", "--as", "implementer"), "token")
+contains(loom("show", "CHORE-3"), "status: doing")

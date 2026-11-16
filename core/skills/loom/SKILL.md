@@ -4,7 +4,7 @@ description: The single entry to Loom — see where things stand and who should 
 ---
 First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
 
-"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write and a token (taking an order is claiming); after that, each of its write commands carries `LOOM_ORDER=<token>`.
+"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write, a token (taking an order is claiming) and, for work that has a branch of its own, the `workspace` Loom prepared for it; after that it continues in that workspace (files, commits and `./loom` all there), and each of its write commands carries `LOOM_ORDER=<token>`.
 
 ## No arguments: report
 1. `./loom next` and `./loom check`.

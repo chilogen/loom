@@ -146,7 +146,9 @@ contains(loom("history", "PIECE-1"), "by proxy")
 contains(loom("checkpoint"), "PIECE-1")
 loom("check")
 loom("new", "piece", "editorial")
-contains(loom("run", env={"LOOM_RUN": "true"}), "PIECE-3 handed to editor")
+contains(loom("next", "desk"), "PIECE-3")
+assert jget(loom("order", "PIECE-3", "--as", "editor"), "token")
+contains(loom("show", "PIECE-3"), "status: editing")
 for args in (
     ("-h",),
     ("next",),

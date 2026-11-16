@@ -4,7 +4,7 @@
 from lib import *
 import re
 
-framework()
+fw = framework().resolve()
 verify("true")
 
 
@@ -13,7 +13,8 @@ def land(title, change, supersedes=None, source=None, before_done=None):
     id = loom("new", "requirement", title, *(["--from", source] if source else [])).split()[0]
     if supersedes:
         loom("set", id, f"supersedes={supersedes}", env={"LOOM_GATE_BY": "quantuzo"})
-    e = {"LOOM_ORDER": jget(loom("order", id, "--as", "developer"), "token")}
+    order = json.loads(loom("order", id, "--as", "developer"))
+    e = {"LOOM_ORDER": order["token"]}
     loom("write", id, "design", input=f"{title}.", env=e)
     loom("write", id, "scenarios", input="- scenarios/todo/x.py", env=e)
     loom(
@@ -24,12 +25,15 @@ def land(title, change, supersedes=None, source=None, before_done=None):
         "status=building",
         env=dict(e, LOOM_GATE_BY="quantuzo"),
     )
+    os.chdir(order["workspace"])
+    Path("docs").mkdir(exist_ok=True)
     change()
     git("add", "-A")
     git("commit", "-q", "-m", title)
     if before_done:
         before_done()
     loom("set", id, "status=done", env=e)
+    os.chdir(fw)
     return id
 
 
@@ -73,8 +77,10 @@ assert git("rev-parse", "refs/loom/ledger") == ledger
 
 loom("new", "requirement", "not landed yet")
 loom("enter", "REQ-5")
+os.chdir(Path(str(fw) + "_worktree") / "REQ-5")
 write("docs/notes.txt", "rewritten\n")
 git("add", "-A")
 git("commit", "-q", "-m", "still on its branch")
+os.chdir(fw)
 assert traced("docs/notes.txt") == ["REQ-1", "REQ-2", "REQ-3"]
 refused(loom, "trace", "docs/missing.txt")

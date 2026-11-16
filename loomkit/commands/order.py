@@ -1,4 +1,5 @@
-"""./loom order: take an order and get everything needed to start — role description, context, where you may write, model tier, the identity (token) used for posting."""
+"""./loom order: take an order and get everything needed to start — role description, context, where you may write, model tier, the identity (token) used for posting,
+and the workspace to continue in (prepared here for kinds that have a branch of their own; the caller's checkout is left alone)."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +17,7 @@ from ..ledger.pipeline import Pipeline
 from ..ledger.orders import active, order_file, read_order, short
 from ..ledger.claim import claim, claimable, idle_text, last_activity, stale_after
 from ..ledger.roles import pick, roles
-from ..ledger.own_branch import owns_branch
+from ..ledger.own_branch import branch_name, current_branch, owns_branch
 from .enter import enter
 from .show import context_of
 
@@ -89,15 +90,18 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
         "token": token,
         **source,
         "usage": "Posting: prefix every ./loom write command with LOOM_ORDER=<token> (the by of record lines and the commit identity come from this order; no need to pass them)."
-                 "If a command reports \"the order has been taken over\", stop and write nothing more. writable is the scope you should write; the deliverable itself changes only through ./loom.",
+                 "If a command reports \"the order has been taken over\", stop and write nothing more. writable is the scope you should write; the deliverable itself changes only through ./loom. "
+                 "workspace is where this work lives: continue there (files, commits and every ./loom command), not in the directory the order was taken from.",
     }
 
 
 def cmd_order(reg: Registry, a):
+    where = {"workspace": str(reg.root), "branch": current_branch(reg.root) if is_git(reg.root) else ""}
     with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from entering, claiming and hooks go to stderr
-        if not replaying() and is_git(reg.root):       # its work happens on its own branch: enter it first; a refused enter claims nothing
+        if not replaying() and is_git(reg.root):       # its work happens in its own workspace: prepare that first; a refused preparation claims nothing
             reg.ledger.refresh()
             if owns_branch(reg, d := Pipeline(reg).get(a.id)):
-                enter(reg, d)
+                where = {"workspace": str(enter(reg, d)), "branch": branch_name(d)}
         order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), "order", a.id, f"order {short(a.as_)}")
-    print(json.dumps(order, ensure_ascii=False, indent=2))
+    # where the work happens: the executor continues there (its harness's cwd, or paths given to its tools), and runs ./loom there too
+    print(json.dumps({**order, **where}, ensure_ascii=False, indent=2))

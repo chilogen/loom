@@ -3,9 +3,11 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 loom("new", "requirement", "readable page")
-token = jget(loom("order", "REQ-1", "--as", "developer"), "token")
+order = json.loads(loom("order", "REQ-1", "--as", "developer"))
+token = order["token"]
+os.chdir(order["workspace"])
 e = {"LOOM_ORDER": token}
 loom("add", "REQ-1", "said", "text=it has to be understandable", "by=quantuzo")
 loom(
@@ -42,6 +44,7 @@ contains(w[0].read_text(), "the basis switched from pre to")
 contains(loom("show", "REQ-1"), "render with marked")
 git("add", "-A")
 git("commit", "-q", "-m", "[REQ-1] work record")
-git("switch", "-q", "main")
+os.chdir(fw)
+assert git("branch", "--show-current").strip() == "main"
 assert not records()
 contains(loom("show", "REQ-1"), "the basis as Markdown")

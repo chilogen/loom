@@ -13,8 +13,10 @@ import subprocess
 from typing import TYPE_CHECKING
 
 from .base import die, git, is_git, worktree_of
+from .branch import detect_session
 from .document import Doc
 from .own_branch import branch_name, current_branch, exists, merge_rule, trunk
+from .workspace import located
 from .work import record_path
 
 if TYPE_CHECKING:
@@ -26,7 +28,10 @@ def pointers(reg: "Registry", id_: str) -> list[str]:
     out = [f"Loom-Id: {id_}"]
     if reg.ledger.enabled and (head := reg.ledger.published()):
         out.append(f"Loom-Ledger: {head}")
-        out += [f"Loom-Session: {s}" for s in reg.ledger.sessions(id_)]
+        sessions = reg.ledger.sessions(id_)
+        if (now := detect_session()) and now not in sessions:      # the session landing it handled it too, though completion is registered after landing
+            sessions.append(now)
+        out += [f"Loom-Session: {s}" for s in sessions]
     return out
 
 
@@ -46,27 +51,26 @@ def due(reg: "Registry", d: Doc, status: str) -> tuple[str, str]:
     return branch, into
 
 
-def _not_clean(reg: "Registry", d: Doc, branch: str, into: str, status: str):
-    die(f"{branch} no longer lands cleanly on {into} (conflicts): first ./loom enter {d.id} to bring it up to date with {into}, "
-        f"then ./loom set {d.id} status={status}")
-
-
 def precheck(reg: "Registry", d: Doc, status: str):
-    """Before entering a status that merges: the workspace is on the deliverable's own branch (the scenarios it runs and the work record it commits
-    come from this workspace), with no uncommitted changes (except the work record, committed along with the merge), and it merges cleanly with main."""
+    """Before entering a status that merges (and again after acceptance): this is the deliverable's workspace, on its own branch (the acceptance run
+    and the work record committed come from here), with no uncommitted changes (except the work record, committed along with the merge), and the branch
+    already contains the latest commit of main — what was accepted is exactly what lands."""
     branch, into = due(reg, d, status)
     if not branch:
         return
     if current_branch(reg.root) != branch:
-        die(f"{d.id} → {status} verifies and lands the work of this workspace, which isn't on {branch}: "
-            f"first ./loom enter {d.id}, then ./loom set {d.id} status={status}")
+        wt = located(reg.root, branch)
+        die(f"{d.id} → {status} verifies and lands the work of its own workspace, and this one isn't on {branch}: "
+            + (f"run it in {wt}" if wt else f"first ./loom enter {d.id} (it names the workspace), then run it there")
+            + f" (./loom enter {d.id} brings it up to date; then ./loom set {d.id} status={status})")
     rec = record_path(reg, d.id).relative_to(reg.root).as_posix()
     dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=no", cwd=reg.root).stdout.splitlines()
              if l[3:].strip('"') != rec]
     if dirty:
         die(f"{d.id} → {status} needs to squash {branch} into one commit on {into}, but the branch has uncommitted changes: {', '.join(dirty[:5])}. Commit first")
-    if git("merge-tree", "--write-tree", into, branch, cwd=reg.root, check=False).returncode != 0:
-        _not_clean(reg, d, branch, into, status)
+    if git("merge-base", "--is-ancestor", into, branch, cwd=reg.root, check=False).returncode != 0:
+        die(f"{branch} doesn't contain the latest {into}: what would land hasn't been accepted together. First ./loom enter {d.id} to bring it "
+            f"up to date with {into}, then ./loom set {d.id} status={status}")
 
 
 def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
@@ -77,15 +81,13 @@ def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
     if rec.is_file() and git("status", "--porcelain", "--", str(rec), cwd=root).stdout.strip():
         git("add", "--", str(rec), cwd=root)
         git("commit", "-q", "-m", f"[{d.id}] work record", "--", str(rec), cwd=root)
-    r = git("merge-tree", "--write-tree", into, branch, cwd=root, check=False)
-    if r.returncode != 0:
-        _not_clean(reg, d, branch, into, str(merge_rule(reg, d).get("at", "")))
-    tree = r.stdout.split()[0]
+    tree = git("rev-parse", f"{branch}^{{tree}}", cwd=root).stdout.strip()      # the branch sits on main (precheck): its tree is what lands
     msg = message(reg, d)
     there = worktree_of(root, into)
     if there:                                  # main is checked out in another worktree: squash there, and its files follow
-        if git("status", "--porcelain", "--untracked-files=no", cwd=there).stdout.strip():
-            die(f"the worktree {there} of {into} has uncommitted changes; can't merge into it")
+        if dirty := git("status", "--porcelain", "--untracked-files=no", cwd=there).stdout.splitlines():
+            die(f"the worktree {there} of {into} has uncommitted changes ({', '.join(l[3:] for l in dirty[:5])}); can't merge into it. "
+                f"Commit or put them away there, then run the same command again")
         git("merge", "--squash", "-q", branch, cwd=there)
         subprocess.run(["git", "commit", "-q", "--allow-empty", "-F", "-"], cwd=there, input=msg, text=True, check=True)
         sha = git("rev-parse", into, cwd=root).stdout.strip()

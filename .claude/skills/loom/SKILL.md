@@ -4,7 +4,7 @@ description: The single entry to Loom — see where things stand and who should 
 ---
 First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
 
-"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write and a token (taking an order is claiming); after that, each of its write commands carries `LOOM_ORDER=<token>`.
+"Hand to `loom-<role>`" = open a new Agent session with only the role and ID: if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write, a token (taking an order is claiming) and, for work that has a branch of its own, the `workspace` Loom prepared for it; after that it continues in that workspace (files, commits and `./loom` all there), and each of its write commands carries `LOOM_ORDER=<token>`.
 
 ## No arguments: report
 1. `./loom next` and `./loom check`.
@@ -30,7 +30,7 @@ When the human decides that a newer deliverable withdraws all or part of earlier
 ## Something you want done: open a requirement
 First `./loom about <concept>` to see if the same thing exists. If not, `./loom new requirement "<one sentence: what's wanted>" --set about=<concept>,<concept>`, write the current state and what's wanted into "Wanted", and record the human's own words with `./loom add <ID> said text="…" by=<human>`. What goes first is set by humans; don't fill it in for them.
 
-Refining it here in conversation (its design doc, its scenario files): `./loom enter <ID>` before writing any of its files, so they land on the requirement's own branch, not on main.
+Refining it here in conversation (its design doc, its scenario files): `./loom enter <ID>` first: it prints the requirement's workspace (its own worktree, on its own branch). Write its files there, not in the checkout you're standing in.
 
 ## A requirement's ID: move it forward
 Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it can reach done only when all scenarios pass.

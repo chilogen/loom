@@ -3,14 +3,16 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 loom("new", "requirement", "readable page")
 loom("enter", "REQ-1")
+os.chdir(Path(str(fw) + "_worktree") / "REQ-1")
 write("x.txt", "x\n")
 git("add", "x.txt")
 git("commit", "-qm", "explored")
 tip = git("rev-parse", "HEAD")
-git("switch", "-q", "main")
+git("switch", "-q", "--detach")
+os.chdir(fw)
 loom("set", "REQ-1", "status=dropped", env={"LOOM_GATE_BY": "quantuzo"})
 assert not git("branch", "--list", "REQ-1-*").strip()
 absent(git("tag"), "REQ-1")

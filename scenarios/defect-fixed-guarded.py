@@ -21,7 +21,9 @@ loom(
     "--set",
     "repro=./loom next human → expected X, saw Y",
 )
-token = jget(loom("order", "FIX-1", "--as", "developer"), "token")
+order = json.loads(loom("order", "FIX-1", "--as", "developer"))
+token = order["token"]
+os.chdir(order["workspace"])
 contains(loom("show", "FIX-1"), "owner: developer")
 contains(loom("show", "FIX-1"), "status: open")
 

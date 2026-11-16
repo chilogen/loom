@@ -24,9 +24,7 @@ The human reported a bug or asked in passing for a small change or infrastructur
 - A build in `ready` with playtest notes from a human: handled as "playtest notes"; in `feedback`: handled as "triage".
 
 ## Production: drive autonomously until a human is needed
-The project has a launch command configured (`[run] command` in `loom.toml`): `./loom run`. It's a program that dispatches orders one by one per `./loom next`, stopping and listing what's left when only human work remains; it doesn't live in this conversation, so it works the same if the human closes the conversation or runs it on another machine. Report what it lists to the human.
-
-No launch command configured: loop yourself until there's nothing to move forward:
+Loop until there's nothing to move forward:
 1. `./loom next production`.
 2. "Finalized, tasks not yet split" / "N to-fix items not bundled" → hand to `loom-planner` (give only the THREAD ID, or say "bundle to-fix").
 3. "Claimable tasks" → hand each task to one `loom-implementer` (independent and parallel, giving only the TASK ID and the implementer's name); "suspected interrupted" → likewise hand to one, with a new name, saying it's a takeover.

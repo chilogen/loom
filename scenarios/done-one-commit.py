@@ -3,12 +3,12 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 verify("true")
 loom("new", "requirement", "readable page")
-token = jget(
-    loom("order", "REQ-1", "--as", "developer", env={"LOOM_SESSION": "s-1"}), "token"
-)
+order = json.loads(loom("order", "REQ-1", "--as", "developer", env={"LOOM_SESSION": "s-1"}))
+token = order["token"]
+os.chdir(order["workspace"])
 e = {"LOOM_ORDER": token, "LOOM_SESSION": "s-1"}
 loom("write", "REQ-1", "design", input="Every judgment card is self-contained.", env=e)
 loom("write", "REQ-1", "scenarios", input="- scenarios/todo/page.py", env=e)
@@ -32,6 +32,7 @@ git("add", "-A")
 git("commit", "-q", "-m", "work record")
 base = git("rev-parse", "main").strip()
 loom("set", "REQ-1", "status=done", env=e)
+os.chdir(fw)
 assert git("rev-list", "--count", base + "..main").strip() == "1"
 assert git("log", "-1", "--format=%s", "main").startswith("[REQ-1]")
 

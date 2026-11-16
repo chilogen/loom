@@ -6,7 +6,7 @@ Status: confirmed by a human (quantuzo, 2026-11-11).
 
 What a project recognizes depends only on whether it was posted, and there's only one path for posting: `./loom`. Status in the ledger and products merged into main are posted; sessions, worktrees and tool output can produce anything, but until posted it's all just candidates. Loom's process is the rules of posting — entry conditions, gates and claims are checked at posting time, and are structure already. It still looks like "conventions written for the model to read" only because there are paths around posting: editing ledger files directly, self-reported identity, filling gate fields on a human's behalf.
 
-So making the process into structure isn't about encoding the process into how some harness is composed, but doing two things: block the paths around posting (how far to block, see "Trust first"); and give every participant (Agents, humans, the program driving production) an entry within reach.
+So making the process into structure isn't about encoding the process into how some harness is composed, but doing two things: block the paths around posting (how far to block, see "Trust first"); and give every participant (Agents, humans) an entry within reach.
 
 A harness is something connected to `./loom`, not a platform Loom runs on. A harness's fidelity has only one measure: how many paths around posting remain inside it.
 
@@ -22,7 +22,7 @@ Why: like a newly founded company, it shouldn't have too much process. The proce
 
 ### `./loom` explains everything itself
 
-Roles, guides, commands, views, judgments waiting on humans, "can this identity do this" — all are output of `./loom`, with a schema. Whatever connects — harness, interface, driver — knows nothing about Loom's modules and only asks `./loom` at its own moments. There are two connections: the command line, reachable by anything that can run a shell; and MCP, mounted as a tool by the harness, with the caller's identity given by the mounting side, not self-reported by the model. Files generated into harness directories are only caches of these answers. A connection can be a process (an MCP subprocess, an interface's local server), but the process holds no state: every answer re-reads the ledger, and killing it loses no facts.
+Roles, guides, commands, views, judgments waiting on humans, "can this identity do this" — all are output of `./loom`, with a schema. Whatever connects — harness, interface — knows nothing about Loom's modules and only asks `./loom` at its own moments. There are two connections: the command line, reachable by anything that can run a shell; and MCP, mounted as a tool by the harness, with the caller's identity given by the mounting side, not self-reported by the model. Files generated into harness directories are only caches of these answers. A connection can be a process (an MCP subprocess, an interface's local server), but the process holds no state: every answer re-reads the ledger, and killing it loses no facts.
 
 Why: "the framework is a black box to Agents" extends to "the framework is a black box to harnesses too". How harnesses are connected holds no Loom knowledge, so adding a module touches no connection, and a harness changing its interface touches no module. "Rules arrive the moment you act" thus extends from rules to everything: the harness provides the moments, `./loom` provides the answers.
 
@@ -44,21 +44,21 @@ Each constraint is declared only once, landing at the lowest level the environme
 
 Why: the ladder is more natural the further down it goes, and being unable to do something is more natural than being blocked. The rules engine stays jitr, not redone per harness.
 
-### Driving is a program
+### What to do next is computed; doing it belongs to the harness
 
-`./loom next` already computes who should do what. The driver dispatches orders by it: dispatch whatever Agents can do, stop when only human work is left. It has no state of its own (how far things have got is recorded in the ledger's claims), anyone can run it, many can run at once, and claiming is still the only lock. It doesn't live in any conversation. What to do first, and whether to keep going after several rounds without converging, are judgments, not driving: they go before a human.
+`./loom next` already computes who should do what, and `./loom order` gives one order everything it needs, including the workspace to continue in. Loom stops there: it launches no session and dispatches nothing. The coding harness the human is already talking to takes the order and carries it out, with its own sub-Agents, worktree switching and sessions. How far things have got is recorded in the ledger's claims, so any conversation, on any machine, picks up from `./loom next`; claiming is still the only lock. What to do first, and whether to keep going after several rounds without converging, are judgments: they go before a human.
 
-Why: "what can be computed isn't written", nor handed to a model to do. Production isn't led by humans, so it shouldn't hang under the human's conversation; the human closing the conversation, switching machines, or someone else running it doesn't affect production. Everything stateful in a session (to-dos, task boards, goals, plans) is a draft, and whatever must outlive the session has to be posted.
+Why: "what can be computed isn't written", nor handed to a model to do — and what a harness already does isn't redone. A dispatcher of Loom's own (the earlier `./loom run`) was a second orchestration layer over tools that already orchestrate, and every addition to it was complexity the project didn't need (quantuzo, 2026-11-15; REQ-5). Everything stateful in a session (to-dos, task boards, goals, plans) is a draft, and whatever must outlive the session has to be posted.
 
 ### The harness is a swappable executor
 
-Which role uses which harness and which model is project config, decided by humans; to Loom it's just a launch command for "how to run an order". The harness's permissions govern safety (whether it can touch something), Loom's gates govern judgment (whether it should be done), each configured separately.
+Which role uses which harness and which model is decided by humans: the model tier is project config that an order carries, and the harness is whichever one took the order. The harness's permissions govern safety (whether it can touch something), Loom's gates govern judgment (whether it should be done), each configured separately.
 
 Why: the framework is game-engine-agnostic, and likewise model-agnostic and harness-agnostic. The review role can use another vendor's model, making "producing and judging are separate" more real. Mixing safety and judgment means loosening one loosens the other.
 
 ### Loom doesn't touch models
 
-Loom has only two kinds of output: answers to questions, and a launch command that runs an order. It calls no model, and doesn't read the messages and tool calls in a session. Anything that needs to see inside a session isn't Loom's business: if an order gets stuck, Loom only knows its claim has expired, and dispatches it again.
+Loom has only one kind of output: answers to questions. It calls no model, launches no session, and doesn't read the messages and tool calls in a session. Anything that needs to see inside a session isn't Loom's business: if an order gets stuck, Loom only knows its claim has gone quiet, and lets another executor take it over.
 
 Why: Loom is orchestration, the harness is the model's loop, and that's the boundary. The harness's own orchestration (goals, task boards, sub-Agents) overlapping with Loom is intentional, because facts must outlive the harness. But once Loom looks inside sessions, it starts redoing the harness, and has to redo it for every harness.
 
@@ -76,7 +76,7 @@ Why: facts live in one place only. The model sees the ledger through `./loom`, a
 
 ## What follows
 
-Changing harnesses, mixing several harnesses, multiple people collaborating, the human being absent, a harness changing its interface, adding a module — none produce a new design: the first four because neither facts nor driving live in the harness, the last two because how harnesses are connected holds no Loom knowledge. The only question a new harness must answer: which moments it provides, and which paths it can block.
+Changing harnesses, mixing several harnesses, multiple people collaborating, the human being absent, a harness changing its interface, adding a module — none produce a new design: the first four because neither facts nor what comes next live in the harness, the last two because how harnesses are connected holds no Loom knowledge. The only question a new harness must answer: which moments it provides, and which paths it can block.
 
 ## In dsh
 

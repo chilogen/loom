@@ -25,7 +25,7 @@ Decisions already turned into changes (new tasks, commits) are recorded by their
 md_budget = { "project/vision.md" = 80, "project/tech-stack.md" = 150, "project/AGENTS.project.md" = 60 }
 
 # ------------------------------------------------------------------ loops
-# Whose to-do it is: human (built into the engine), or a loop declared here. ./loom next <loop>, the who of [[inbox]], and the driver all use these names.
+# Whose to-do it is: human (built into the engine), or a loop declared here. ./loom next <loop> and the who of [[inbox]] use these names.
 [who]
 ideation = "ideation loop"
 production = "production loop"
@@ -216,7 +216,7 @@ options = [
 
 # ------------------------------------------------------------------ to-dos
 # Things expressible as "some kind of deliverable in some statuses" use [[inbox]]; what needs computing (dependencies, upstream/downstream, claim activity, feedback destinations) is in tools/next.py.
-# role: which role this group of to-dos goes to (./loom run issues orders by it); the → loom-<role> in the title is for humans.
+# role: which role this group of to-dos goes to (./loom next names it; its order is taken with ./loom order <ID> --as <role>); the → loom-<role> in the title is for humans.
 [[inbox]]
 who = "ideation"
 title = "New threads: prototype, or (small changes needing no prototype) draft the spec directly → loom-designer"

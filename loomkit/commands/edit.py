@@ -1,16 +1,19 @@
 """./loom set / add / resolve / write: change fields and status, append entries, resolve an entry, write a whole section of free text."""
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 
-from ..ledger.base import die, today
+from ..ledger.base import die, git, is_git, today
 from ..ledger.document import Doc, format_value, save_doc
 from ..ledger.entries import entry_add, entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.merge import due, land, precheck
+from ..ledger.orders import check_token
 from ..ledger.own_branch import archive, merge_rule
+from ..ledger.workspace import completing
 from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc
 
 
@@ -18,16 +21,41 @@ def cmd_set(reg: Registry, a):
     status = dict(parse_kv(x) for x in a.pairs).get("status")
     reg.ledger.refresh()
     before = Pipeline(reg).get(a.id)
-    branch, into = due(reg, before, status) if status and status != before.status else ("", "")
-    if branch:                                       # this step merges: go ahead only if it merges cleanly (design/two-histories.md)
-        precheck(reg, before, status)
+    entering = status and status != before.status
+    if entering and status == merge_rule(reg, before).get("at") and is_git(reg.root):
+        return _complete(reg, a, status)
     reg.ledger.write(lambda: _set(reg, a))           # what was done (fields, status, gates) is recorded by transition
-    if branch:                                       # status posted: squash into one commit on main, and the ledger records it
-        sha = land(reg, Pipeline(reg).get(a.id), branch, into)
-        reg.ledger.write(lambda: _merged(reg, a.id, f"{into}@{sha[:12]}"), event="merge", id_=a.id, what="merge", Commit=sha)
-    elif status and status != before.status and status in reg.kinds[before.kind]["terminal"] \
-            and status != merge_rule(reg, before).get("at"):
+    if entering and status in reg.kinds[before.kind]["terminal"]:
         archive(reg, Pipeline(reg).get(a.id))        # ended without merging: its own branch is kept out of sight
+
+
+def _complete(reg: Registry, a, status: str):
+    """Entering the status that merges: one completion at a time, across all workspaces, checks, accepts, lands and registers (ledger/workspace.py completing).
+    The ledger's write lock is held only for the short postings, never through acceptance: others keep posting progress and taking orders meanwhile."""
+    with completing(reg.root):
+        reg.ledger.refresh()                         # whoever completed before us may have moved main and the ledger: check against what is there now
+        d = Pipeline(reg).get(a.id)
+        branch, into = due(reg, d, status)
+        precheck(reg, d, status)
+        reg.ledger.write(lambda: _set(reg, a, propose=True))     # other fields saved, entry conditions and judgments checked
+        d = Pipeline(reg).get(a.id)
+        tip = git("rev-parse", branch, cwd=reg.root).stdout if branch else ""
+        if failures := reg.run_hooks(f"{d.kind}:{status}", d, stop_on_failure=True):       # acceptance: long, outside the ledger
+            die(f"{d.id} → {status} refused (other fields saved):\n" + "\n".join("  " + f for f in failures))
+        if branch:
+            if git("rev-parse", branch, cwd=reg.root).stdout != tip:
+                die(f"{d.id} → {status} refused: {branch} changed while it was being accepted, so what passed isn't what would land. Run it again")
+            precheck(reg, d, status)
+        reg.ledger.refresh()
+        check_token(reg)
+        pl = Pipeline(reg)
+        d = pl.get(a.id)
+        if problems := pl.refusals(d, status):                        # conditions and judgments still hold after acceptance: only then land
+            die(f"{d.id} → {status} refused:\n" + "\n".join(problems))
+        sha = land(reg, d, branch, into) if branch else ""
+        reg.ledger.write(lambda: _set(reg, argparse.Namespace(id=a.id, pairs=[f"status={status}"]), hooks=False))
+        if sha:                                      # landed and registered: the ledger records the commit on main
+            reg.ledger.write(lambda: _merged(reg, a.id, f"{into}@{sha[:12]}"), event="merge", id_=a.id, what="merge", Commit=sha)
 
 
 def _merged(reg: Registry, id_: str, where: str):
@@ -36,12 +64,14 @@ def _merged(reg: Registry, id_: str, where: str):
     print(f"{id_} merged={where}")
 
 
-def _set(reg: Registry, a):
+def _set(reg: Registry, a, **how):
     pl = Pipeline(reg)
     d = pl.get(a.id)
     updates = dict(parse_kv(x) for x in a.pairs)
-    pl.transition(d, updates)
-    print(f"{d.id} " + " ".join(f"{k}={format_value(v)}" for k, v in updates.items()))
+    pl.transition(d, updates, **how)
+    shown = {k: v for k, v in updates.items() if not (how.get("propose") and k in ("status", "updated"))}
+    if shown:
+        print(f"{d.id} " + " ".join(f"{k}={format_value(v)}" for k, v in shown.items()))
 
 
 def cmd_add(reg: Registry, a):

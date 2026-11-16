@@ -19,7 +19,7 @@ class Role:
     text: str            # original text (frontmatter name already changed to name)
     module: str
     model: str = "balanced"    # default model tier (frontmatter model); projects change it in loom.toml [roles.<role>]
-    interactive: bool = False  # needs live interaction with a human (frontmatter interactive): the driver doesn't dispatch it
+    interactive: bool = False  # needs live interaction with a human (frontmatter interactive): done in the human's own conversation, not handed to another session
 
 
 @dataclass

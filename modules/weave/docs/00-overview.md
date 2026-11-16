@@ -101,7 +101,7 @@ The human answers: check it and write down the decision, `- [x] **Hit while dash
 
 These three sentences are three faces of one unit, called an **order**: `./loom order <ID> --as <role>` outputs a JSON — role description, context, the scope to write (declared by modules' `[[writable]]`, not enforced), model tier (the role file's `model`, overridden by the project with `loom.toml [roles.<role>]`), and the token for posting. Taking an order is claiming; writes with `LOOM_ORDER=<token>` check the token, and once the order is taken over with `--takeover`, the old token can no longer post. Writes without a token are let through as before: that's how a human's conversation works when it hasn't taken an order. Tokens only guard against accidents; they aren't secret or tamper-proof.
 
-**Driving is a program**: `./loom run` follows `./loom next` and dispatches orders one by one to the project's configured launch command (`loom.toml [run] command`, `{order}` is the order file), stopping and listing what's left when only human work remains. It has no state of its own, calls no model, and anyone can run it; roles declaring `interactive: true` (design) aren't dispatched; if an order finishes without the ledger changing, or a round dispatches 3 times without converging, it stops dispatching and lists it for a human.
+**Driving happens in the coding harness**: `./loom next` computes who should do what; the Agent in the human's conversation takes each order (`./loom order <ID> --as <role>`) or hands it to another session with only the role and ID, and stops when only human work is left. Loom launches nothing itself; roles declaring `interactive: true` (design) stay in the human's own conversation.
 
 ## 7. How rules arrive
 
@@ -132,7 +132,6 @@ So AGENTS.md is no longer a manual to memorize. Constraints for new capabilities
 ./loom report "<symptom>"            # bugs, small changes, infrastructure needs, problems you run into: always recorded as feedback first
 ./loom history <ID>               # timeline: ledger commits + code commits; human judgments marked [by hand] or [by proxy]
 ./loom order <ID> --as <role>     # take an order: role description, context, scope to write, model tier, token
-./loom run                        # the driver: dispatch what Agents can do, stop when only human work is left
 ./loom open                       # the human's entry: a local page with the judgments waiting on you at the top
 ./loom checkpoint                 # session wrap-up: write the human's decisions from the conversation back into deliverables
 ./loom new snag "<gap>" --from <ID>  # the framework isn't enough: write a handoff document for upstream (the human decides on ./loom snag send)

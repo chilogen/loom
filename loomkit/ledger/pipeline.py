@@ -153,9 +153,19 @@ class Pipeline:
         """A human made this gate's judgment in this write: filled its fields."""
         return any(f in updates for f in gate.get("fields", []))
 
-    def transition(self, doc: Doc, updates: dict):
+    def refusals(self, doc: Doc, status: str, updates: dict | None = None) -> list[str]:
+        """Why doc can't enter status right now, by what can be declared: entry conditions, and judgments whose basis changed since."""
+        updates = updates or {}
+        return ["  - " + p for p in self.entry_problems(doc, status)] + [
+            f"  - {g.get('name', g['id'])}: the basis changed after the judgment, waiting for a human to judge again (./loom next human)"
+            for g in self.gates_of(doc) if status in g.get("to", []) and not self.judged_now(g, updates)
+            and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
+
+    def transition(self, doc: Doc, updates: dict, hooks=True, propose=False):
         """Change fields; if the status changes, check entry conditions (fields, sections, gates: all listed at once), and only when they hold
-        run the <kind>:<status> hooks, stopping at the first refusal: cheap checks first, so a missing section doesn't wait on a full verification run."""
+        run the <kind>:<status> hooks, stopping at the first refusal: cheap checks first, so a missing section doesn't wait on a full verification run.
+        A completion (commands/edit.py) splits this in three so that a long acceptance never holds the ledger: propose=True saves the other fields and
+        checks the entry conditions without entering the status; the hooks then run outside any ledger transaction; hooks=False enters without running them again."""
         check_standing(doc.id, updates, doc.meta)
         check_supersedes(self.reg, self.docs, doc.id, updates, doc.meta)
         if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():
@@ -166,7 +176,7 @@ class Pipeline:
         old_status = doc.status
         changed = new_status is not None and new_status != doc.status
         fields = [k for k in updates if k != "status"]
-        if changed:                                      # a ledger commit can say what it did: status, fields (gates below)
+        if changed and not propose:                      # a ledger commit can say what it did: status, fields (gates below)
             self.reg.ledger.note("status", doc.id, f"status {old_status} -> {new_status}", rank=2,
                                  Status=f"{old_status} -> {new_status}")
         elif fields:
@@ -178,16 +188,16 @@ class Pipeline:
             # Write the other fields first so checks and hooks see the full proposed state; on refusal only the status stays unchanged
             save_doc(doc, {k: v for k, v in updates.items() if k != "status"})
             self.sync_filename(doc)
-            problems = ["  - " + p for p in self.entry_problems(doc, new_status)]      # declarable conditions
-            problems += [f"  - {g.get('name', g['id'])}: the basis changed after the judgment, waiting for a human to judge again (./loom next human)"
-                         for g in self.gates_of(doc) if new_status in g.get("to", []) and not self.judged_now(g, updates)
-                         and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
-            if not problems:                                # transition conditions and hooks are ordered prerequisites
+            problems = self.refusals(doc, new_status, updates)                         # declarable conditions
+            if not problems and hooks and not propose:      # transition conditions and hooks are ordered prerequisites
                 problems += ["  " + f for f in self.reg.run_hooks(f"{doc.kind}:{new_status}", doc, stop_on_failure=True)]
             if problems:
                 die(f"{doc.id} → {new_status} refused (other fields saved):\n" + "\n".join(problems))
             fresh = load_doc(doc.path, doc.kind)         # hooks may write into this deliverable (evidence produced by a program): carry on from what it wrote
             doc.meta, doc.body, doc.raw_meta_lines = fresh.meta, fresh.body, fresh.raw_meta_lines
+            if propose:                                  # conditions hold: the status itself is entered later
+                updates = {k: v for k, v in updates.items() if k != "status"}
+                new_status, changed = None, False
         target = new_status if new_status is not None else doc.status
         for g in self.gates_of(doc):                     # a human made this judgment: record the digest of the basis seen then; the judgment only holds for this version
             if self.judged_now(g, updates) and target in [g["from"], *g.get("to", [])] \

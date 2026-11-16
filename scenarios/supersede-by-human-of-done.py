@@ -3,14 +3,15 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 verify("true")
 human = {"LOOM_GATE_BY": "quantuzo"}
 loom("new", "requirement", "cards are self-contained")
 loom("new", "requirement", "cards are grouped by gate")
 refused(loom, "set", "REQ-2", "supersedes=REQ-1", env=human)
 refused(loom, "set", "REQ-2", "supersedes=REQ-9", env=human)
-e = {"LOOM_ORDER": jget(loom("order", "REQ-1", "--as", "developer"), "token")}
+order = json.loads(loom("order", "REQ-1", "--as", "developer"))
+e = {"LOOM_ORDER": order["token"]}
 loom("write", "REQ-1", "design", input="Cards are self-contained.", env=e)
 loom("write", "REQ-1", "scenarios", input="- scenarios/todo/x.py", env=e)
 loom(
@@ -22,10 +23,12 @@ loom(
     env=dict(e, **human),
 )
 refused(loom, "set", "REQ-2", "supersedes=REQ-1", env=human)
+os.chdir(order["workspace"])
 write("cards.txt", "self-contained\n")
 git("add", "-A")
 git("commit", "-q", "-m", "cards")
 loom("set", "REQ-1", "status=done", env=e)
+os.chdir(fw)
 contains(refused(loom, "set", "REQ-2", "supersedes=REQ-1"), "LOOM_GATE_BY")
 refused(loom, "new", "requirement", "cards are a table", "--set", "supersedes=REQ-1")
 

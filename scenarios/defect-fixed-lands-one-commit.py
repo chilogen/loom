@@ -3,7 +3,7 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 verify("true")
 loom("new", "requirement", "readable page")
 loom("write", "REQ-1", "design", input="Cards are self-contained.")
@@ -18,6 +18,7 @@ loom(
     "repro=./loom next human → expected X, saw Y",
 )
 loom("enter", "FIX-1")
+os.chdir(Path(str(fw) + "_worktree") / "FIX-1")
 assert git("branch", "--show-current").strip() == "FIX-1-a-card-points-elsewhere"
 write("card.txt", "fixed\n")
 git("add", "card.txt")
