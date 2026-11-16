@@ -34,19 +34,19 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-依据 REQ-30 已确认的设计，本需求只落其中三节：「一个共享开发模块，Loom 自己也用」「共享默认带两关，丢弃记是谁决定的」「任何模块都不碰分支、工作区、合入」（`dev` 自己遵守）。
+Based on the confirmed design of REQ-30, this requirement implements only three sections: "One shared development module, used by Loom itself", "Two shared default gates; record who decided to drop work", and "No module manages branches, workspaces or merging" (`dev` itself observes this rule).
 
-### 这一步的边界
+### Scope of this step
 
-`dev` 拿走的是：需求这个种类及其状态、认领、合入声明、条目、两道关、默认的开发角色和模板，以及给缺陷加的分支与落地行为。`loom-dev` 留下的是：场景文件的约定、`scenarios/run` 验收、缺陷的守护场景关、引擎源码规则、发版钩子。节名和字段名保持 `scenarios`、`scenarios_by` 不变。
+`dev` takes the requirement kind and its statuses, claims, merge declarations, entries, two gates, default developer role and templates, and the extensions that give defects branching and landing behavior. `loom-dev` retains scenario file conventions, `scenarios/run` acceptance, the guarding-scenario gate for defects, engine source rules and release hooks. Keep the section and field names `scenarios` and `scenarios_by`.
 
-为什么不改名：这两个名字已经被十几个已批准的场景使用，改成更通用的词只换来措辞，却要再改一遍验收。
+Why keep the names: more than a dozen approved scenarios already use them. More generic names would change only the wording while requiring another acceptance rewrite.
 
-### 落地后什么不变
+### What stays unchanged after implementation
 
-游戏实践和它的场景都不动。除下面列出的两个，现有场景原样通过。
+The game practice and its scenarios stay unchanged. Except for the two listed below, existing scenarios pass without changes.
 
-为什么：先让共享模块在框架仓库自己身上站住，再动游戏那一半；出问题时只可能是这一步引入的。
+Why: establish the shared module in the framework repository itself before changing the game side, so any problems can only come from this step.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
