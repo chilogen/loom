@@ -62,17 +62,21 @@ Before scenario approval, specify observable acceptance for prototype isolation/
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Proposed, not yet approved. New scenarios are on branch `REQ-35-retire-weave-branching`:
+Proposed, not approved. Review package: scenarios/todo/REQ-35-review.md on branch REQ-35-retire-weave-branching, workspace ../loom_worktree/REQ-35.
 
-- scenarios/todo/old-game-practice-gone.py: weave and branching no longer exist and their commands are unrecognized; enabling playtesting in a game repository adds builds without adding steps to requirements
+- scenarios/todo/modules-leave-git-to-engine.py: supplementary source scan against duplicate branch/worktree management.
+- scenarios/todo/old-game-practice-gone.py: old modules/commands disappear; optional playtest supplies builds without mandatory per-requirement stages.
+- scenarios/todo/prototype-is-optional-and-isolated.py: requirement-local prototype workspace and tuning history; no mandatory prototype phase or premature main inclusion.
+- scenarios/todo/prototype-reference-guidance-survives.py: independently delivered production/prototype reference boundary rule.
+- scenarios/todo/assets-without-old-practice.py: art-direction and art approval, file existence, license and generation evidence with requirement origins.
+- scenarios/todo/performance-checks-the-selected-build.py: excess/missing metrics refuse build ready, acceptable metrics permit it, ordinary requirements need no build.
+- scenarios/todo/build-and-playtest-bind-source-version.py: invalid or unlanded commits rejected, ready source immutable, played version matches, judgments do not transfer to new artifacts, changed feedback needs triage again.
+- scenarios/todo/release-assets-prepares-requirement-workspace.py: local-backend push/pull and actual workspace-ready asset hydration without branching/weave or external services.
+- scenarios/todo/playtest-feedback-leads-to-shared-work.py: versioned reports, human destination authorization and derivation into FIX/REQ rather than TASK/THREAD.
 
-Approved scenarios to retire (the behaviors they guard disappear with the old practice; retirement requires human authorization):
+Concrete interface choices awaiting human review are specified in Design and REQ-35-review.md: prototype-kit plus prototype/tuning interface; playtest-kit with immutable ready-build commit and explicit play commit; report suggestions and human-authorized shared-work destinations. They are proposals, not pre-approved decisions.
 
-- one-task-one-commit (merging a task into a thread; done-one-commit already guards one commit per piece of work)
-- order-then-start (branching's start creates a branch and workspace)
-- run-survives-rejection and run-until-human were already retired by REQ-5; do not retire them again. Preserve their active replacement scenarios/run-is-retired.py (adaptation belongs to REQ-34).
+scenarios/todo/REQ-35-retire-old-scenarios.patch proposes deleting only one-task-one-commit and order-then-start, and removing their temporary legacy runner fixture. Its context is the proposed REQ-34 runner; applicability was checked against that exact runner. Active approved scenarios/runner remain unchanged. Keep run-is-retired; the older driver scenarios were already retired by REQ-5.
 
-Scenarios still missing and required before approval: the prototype capability, behavior after reconnecting the asset and performance modules, and version binding for build and playtest records.
-
-Review prerequisites (2026-11-17): coordinate removal of temporary legacy fixtures with the two old-practice scenario retirements above; preserve generic custom-practice coverage; update proposal scripts to work in order.workspace. Prepare missing behavioral scenarios and concrete approved-scenario retirement/replacement diffs for human review before requesting approval.
+All nine proposals were run exclusively through scenarios/run against current source: all fail as expected on missing optional module/new requirement capability, old dependencies/modules or duplicate Git-management code. The new downstream paths require REQ-33/34/35 implementation and cannot yet be fully runtime-validated. See scenarios/todo/REQ-35-validation.txt. Python syntax was checked; no actual Unity compile, benchmark, external upload or human playtest is claimed. Human design confirmation and scenario approval remain pending.
 
