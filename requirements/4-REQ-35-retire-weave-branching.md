@@ -46,4 +46,16 @@ depends_on: [REQ-34, REQ-5]
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+提案，尚未批准。新场景在分支 `REQ-35-retire-weave-branching` 上：
+
+- scenarios/todo/modules-leave-git-to-engine.py: 任何模块 tools/ 下的代码都不建、不切、不合、不变基分支，也不碰工作区
+- scenarios/todo/old-game-practice-gone.py: weave 和 branching 不存在，它们的命令不认识；在游戏仓库启用试玩能力后多出构建，但需求不多出步骤
+
+需要退役的已批准场景（它们守的行为随旧实践一起删除；退役需人授权）：
+
+- one-task-one-commit（任务合入线程；一件事一个提交已由 done-one-commit 守着）
+- order-then-start（branching 的 start 建分支和工作区）
+- run-survives-rejection、run-until-human（驱动派单；REQ-5 的设计也要移除 loom run，先落地的那个负责退役）
+
+尚缺、批准前要补的场景：原型能力、素材与性能模块改挂后的行为、构建与试玩记录绑定版本。
 
