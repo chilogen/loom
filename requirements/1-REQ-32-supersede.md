@@ -91,4 +91,8 @@ Why a command: the code's history says which deliverable changed a path, and the
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- scenarios/todo/supersede-when-newer-done.py: superseding takes effect only when the newer requirement is done; the earlier one's record and status stay as they were, and a dropped replacement never takes effect
+- scenarios/todo/supersede-by-human-of-done.py: only a human fills `supersedes`, and it can name only a deliverable that exists and is done
+- scenarios/todo/superseded-takes-no-defects.py: a new defect citing a superseded requirement is refused and pointed at the last replacement in the chain; earlier defects stay and check calls them out; deriving with `from` doesn't close the earlier one to defects
+- scenarios/todo/trace-lists-what-landed.py: `./loom trace` lists what landed in the given paths or line range on main, oldest first, with status and what superseded each; unpointed commits are shown, unlanded work isn't, and nothing is written
 
