@@ -38,6 +38,9 @@ updated: 2026-11-16
 - 2026-11-16 共享默认有哪些关卡可以带 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 共享开发模块默认带哪些人的关？
+- [ ] Q-2 game-dev 要不要自带玩过了这一关，还是放进试玩模块？
+- [ ] Q-3 共享开发模块的名字（暂名 development）
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
