@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: [REQ-30]
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # REQ-33 A shared dev module declares the requirement, and the framework repository uses it
@@ -20,11 +20,11 @@ updated: 2026-11-16
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-提出：quantuzo，2026-11-16（REQ-30 拆出的第一步）
+Raised by quantuzo on 2026-11-16 (the first step split out of REQ-30).
 
-现状：需求这种工作项声明在框架仓库自己的项目扩展 `loom-dev` 里，别的项目用不到；游戏项目另有一套线程和任务。
+Current state: the requirement work item is declared in the framework repository's own project extension, `loom-dev`, and is unavailable to other projects. Game projects have a separate set of threads and tasks.
 
-想要：需求由一个上游模块 `dev` 声明，任何项目都能启用。框架仓库改用它，自己的扩展只留下框架开发特有的东西。只启用 `dev` 的项目用同一组命令就能把一件事从想要走到完成。丢弃一个需求时记下是谁决定的。这一步不动游戏那边：`weave`、`branching` 和新游戏项目的默认都保持原样。
+Wanted: an upstream module, `dev`, declares requirements and can be enabled by any project. The framework repository switches to it, keeping only framework-specific development concerns in its own extension. A project enabling only `dev` can take work from wanted to done using the same commands. Dropping a requirement records who decided. This step leaves the game side unchanged: `weave`, `branching` and the defaults for new game projects stay as they are.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
