@@ -50,13 +50,13 @@ Why: establish the shared module in the framework repository itself before chang
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-提案，尚未批准。新场景在分支 `REQ-33-dev-module` 上：
+Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 
-- scenarios/todo/dev-shared-by-any-project.py: 需求由上游模块 dev 声明，框架仓库的扩展不再声明任何种类；只启用 dev 的项目和框架仓库用同一组命令把一件事走到完成
-- scenarios/todo/dropped-requirement-says-who.py: 丢弃需求要记是哪个人决定的，Agent 不能自己填名字
+- scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; the framework repository's extension no longer declares any kinds; a project enabling only dev and the framework repository complete work using the same commands
+- scenarios/todo/dropped-requirement-says-who.py: dropping a requirement records which human decided; an Agent cannot fill in the name on its own
 
-需要改动的已批准场景（改动需人授权）：
+Approved scenarios requiring changes (human authorization required):
 
-- scenarios/dropped-branch-archived.py: 丢弃时补上 decided_by，守的行为不变
-- scenarios/todo/supersede-when-newer-done.py（REQ-32，若届时已落地则在 scenarios/ 下）: 同上
+- scenarios/dropped-branch-archived.py: supply decided_by when dropping; the guarded behavior stays unchanged
+- scenarios/todo/supersede-when-newer-done.py (REQ-32; under scenarios/ if already implemented by then): the same change
 
