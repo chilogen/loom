@@ -13,7 +13,8 @@ import re
 import subprocess
 from pathlib import Path
 
-from ..ledger.base import die, git, is_git
+from ..assembly.rules import jitr_setup
+from ..ledger.base import die, git, is_git, main_worktree
 from ..ledger.document import Doc
 from ..ledger.own_branch import branch_name, owns_branch, trunk
 from ..ledger.pipeline import Pipeline
@@ -78,6 +79,13 @@ def cmd_enter(reg: Registry, a):
     enter(reg, d)
 
 
+def _rules(reg: Registry, root: Path):
+    """The workspace carries the project's rules as its main checkout does: jitr applies a profile by the session's directory, and the
+    workspace's own profile is this machine's state, not the repository's, so it is attached here — only when the main checkout has one."""
+    if (main_worktree(reg.root) / ".jitr" / "profile.yaml").is_file() and root.resolve() != main_worktree(reg.root).resolve():
+        jitr_setup(root)
+
+
 def enter(reg: Registry, d: Doc) -> Path:
     """Locate or create d's workspace and bring its branch up to date with main there; returns the workspace. Dies (having created or moved nothing
     of anyone's work, or stopped at a conflict) when it can't. Taking an order calls it too; the caller's checkout is never switched."""
@@ -95,6 +103,7 @@ def enter(reg: Registry, d: Doc) -> Path:
                 _stop(root, d.id, branch, into, files)
             die(f"the rebase of {branch} onto {into} didn't succeed:\n{(r.stderr or r.stdout).strip()}")
     ready(reg, d, root)
+    _rules(reg, root)
     new = created and git("rev-parse", branch, cwd=root).stdout == git("rev-parse", into, cwd=root).stdout
     print(f"{d.id}: workspace {root} on {branch}, {'new from' if new else 'up to date with'} {into}")
     return root
