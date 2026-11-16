@@ -1,7 +1,7 @@
 ---
 id: FIX-13
 title: The shell rule that keeps ledger edits on ./loom covers only pipeline/: sed -i or a redirect into another snapshot directory such as .ledger/requirements/ isn't stopped
-status: open
+status: fixed
 violates: REQ-21
 at:
 repro: With the loom rules pack attached, run a shell command that writes a snapshot file outside pipeline/, e.g. sed -i 's/a/b/' .ledger/requirements/5-REQ-21-ledger-ref.md or echo x >> .ledger/requirements/5-REQ-21-ledger-ref.md: every pattern of core/rules/loom.ledger-shell.md requires 'pipeline/' after the optional '.ledger/' prefix, so none matches (checked against the unit's regexes 2026-11-16) and nothing is delivered. Expected per REQ-21: ./loom is the only path that writes the ledger and .ledger/ is a read-only snapshot, so a shell write to any snapshot file is stopped, as FIX-10 now does for file tools. Found while fixing FIX-10; in the framework repository deliverables live in .ledger/requirements/, so the shell rule never fires here.
