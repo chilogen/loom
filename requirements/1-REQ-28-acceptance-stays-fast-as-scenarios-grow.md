@@ -92,9 +92,13 @@ Why: deterministic reporting and the existing full-suite condition are useful in
 
 main changes only by landing. A requirement's or a defect's branch reaches main through the completion entry (REQ-5): it takes the completion lock, the branch must already contain the latest main, the full suite runs on exactly that, and only when it passes is the branch squashed onto main; then the lock is released. A failed acceptance releases the lock too, lands nothing, and leaves the item in implementation; the next attempt accepts afresh. That is the whole release path, and acceptance happens in it once.
 
-So every commit on main is a version that was accepted, and `./loom upgrade` cuts a version there without running the suite again: loom-dev's `release` acceptance hook is removed. Fixing something directly on main without a deliverable is no longer part of the practice — a small problem is a defect (FIX), which lands the same way; the sentence allowing it leaves the practice's AGENTS text.
+So a commit landed on main is a version that was accepted, and `./loom upgrade` cuts a version there without running the suite again: loom-dev's `release` acceptance hook is removed. In its place upgrade makes one cheap check, running no scenario: the commit it would cut a version on is one landed by the completion entry. If it isn't, upgrade refuses and says to land the change as a deliverable.
+
+Fixing something directly on main without a deliverable is no longer part of the practice — a small problem is a defect (FIX), which lands the same way; the sentence allowing it leaves the practice's AGENTS text. Nothing stops a commit or merge on main at the moment it is made: no rule guards git there. A landing that follows such a commit accepts it along with everything else, since the branch contains the latest main; one left at the tip is caught by upgrade's check.
 
 No acceptance result is stored or looked up: there is no evidence store, no commit-keyed reuse and no cleanliness protocol for one. The developer's own full run before submitting is not a step of the flow; while building, the scenarios at hand are run by name.
+
+Why no guard on main: telling a landing from a hand commit, a local merge or a merge of main into a feature branch at the moment of the git command is hard to get right, and with one developer merging locally before pushing it isn't needed; the check at upgrade covers the only case that matters (quantuzo, 2026-11-16).
 
 Why: the completion lock already makes "what was accepted" and "what is on main" the same thing, so a second run at upgrade verifies an identical tree, and a cache to skip it is machinery for a problem the flow no longer has (quantuzo, 2026-11-16). This replaces the earlier decision to reuse results per clean commit (Q-1).
 
