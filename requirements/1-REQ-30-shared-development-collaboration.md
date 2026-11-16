@@ -142,4 +142,12 @@ REQ-32 提供取代关联和 `trace`。REQ-5 提供工作区和串行完成，�
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+提案，尚未批准。四个新场景在需求分支 `REQ-30-shared-development-collaboration` 上：
+
+- scenarios/todo/dev-same-in-framework-and-game.py: 新建的游戏仓库和框架仓库用同一组命令把一件事从想要走到完成，两边启用同一个 dev 模块、都过两关、都在 main 上落一个提交；游戏仓库没有线程，旧的游戏实践和分支模块不存在
+- scenarios/todo/modules-leave-git-to-engine.py: 任何模块 tools/ 下的代码都不建、不切、不合、不变基分支，也不碰工作区
+- scenarios/todo/game-starts-without-prototype-or-playtest.py: 新游戏仓库只带 dev 和 game-dev，没有原型、构建和试玩也能把需求走到完成；启用试玩能力后多出构建，但需求不多出步骤
+- scenarios/todo/game-acceptance-is-the-projects-own.py: 游戏仓库里丢弃需求要记是哪个人决定的；怎样验收是项目自己的，项目扩展加的检查不过就不能完成，过了就能，不涉及 scenarios/run
+
+已批准的现有场景中约一半建立在旧游戏实践的词上，本需求落地时必须改写或退役它们；改哪些、怎么改需要人另行授权，清单在批准前补到这里。
 
