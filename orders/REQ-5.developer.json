@@ -1,6 +1,10 @@
 {
   "id": "REQ-5",
   "as": "developer",
-  "token": "9f4e51ef7be530e2",
-  "issued": 1794723774.8703938
+  "token": "4af0cef406875322",
+  "issued": 1794825693.2782075,
+  "issued_from": {
+    "harness": "claude",
+    "session": "9d9fd37c-4b7a-4dea-8f7c-8e4efa4a1f46"
+  }
 }

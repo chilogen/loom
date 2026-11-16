@@ -9,7 +9,7 @@ design_by: quantuzo
 scenarios_by: quantuzo
 from: []
 created: 2026-11-12
-updated: 2026-11-15
+updated: 2026-11-16
 depends_on: [REQ-27]
 basis_design: 259edb8dbf53123b
 basis_scenarios: d259e8cc94fce1dc
