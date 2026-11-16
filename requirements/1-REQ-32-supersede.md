@@ -68,6 +68,19 @@ Changing or narrowing part of an earlier deliverable stays `from`: the rest of t
 
 Why: a partly superseded deliverable would need the ledger to say which sentences still hold, and that is the newer design's text, not a field.
 
+
+### Finding what landed in a path is a loom command: `./loom trace <path>…`
+
+Given files or directories, it lists every deliverable that landed a change there on main, oldest first: ID, kind's status, title, and what superseded it if anything. The deliverable is read from the pointer each commit on main carries (`Loom-Id`), not from its title. Commits that touched the paths but carry no pointer are listed as such, not left out. It reads only main's committed history and the ledger, and writes nothing.
+
+It lists candidates and stops there. Whether each one is replaced whole (`supersedes`), changed in part (`from`), or only passed through the same file is the human's judgment when confirming the newer design.
+
+Why a command: the code's history says which deliverable changed a path, and the ledger says where that deliverable stands now; the answer needs both, and joining the two histories is the engine's job (`design/two-histories.md`). Why from the code and not from `from` or `about`: one commit per deliverable on main is a fact the engine wrote itself, while the relations are filled by hand and can be missing. Why it doesn't choose: a path shared by ten deliverables says nothing about which of them the replacement withdraws.
+
+### Not verified
+
+- A file that was renamed keeps its earlier history under the old path; whether `trace` should follow renames, and what that costs on directories, hasn't been tried.
+
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 
