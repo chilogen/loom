@@ -6,7 +6,7 @@ violates: REQ-1
 at:
 repro: Read project/extensions/loom-dev/rules/loom-dev.design-doc.md (delivered as loom/loom-dev.design-doc on writes to design/*.md): its first paragraph says drafts go in sessions/<date>-<short-name>/design.md and are git mv'd into design/ once confirmed. REQ-1 retired sessions/ (plan step 5; scenario framework-own-engine asserts the directory doesn't exist), and the developer role says the design goes into the requirement's Design section or a file in design/. Expected: the rule names where designs live now. Found while fixing FIX-11, 2026-11-16.
 owner: developer
-caused_by:
+caused_by: REQ-1
 decided_by:
 from: []
 created: 2026-11-16
