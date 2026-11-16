@@ -34,6 +34,21 @@ depends_on: REQ-33
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+依据 REQ-30 已确认的设计，本需求落其中两节：「项目流程是对工作项的增补，不是另一套工作项」（`game-dev` 部分）和「不做迁移」。
+
+### `game-dev` 只带脚手架和介绍
+
+它不声明种类、关或角色，依赖 `dev`。脚手架和示例项目从 `weave` 搬来并改写成用需求讲；示例数据直接改写，不保留旧 ID。
+
+### 场景换地基，不换它守的行为
+
+`scenarios/run` 建的新游戏仓库用新的默认，示例项目改用 `game-dev` 的示例。借线程、任务验引擎行为的场景，把词换成需求和它的状态与关；每个场景头上那句「守什么」不变，变了的要单独指出来请人判断。
+
+为什么放在这一步而不是退役那一步：先让所有场景离开旧实践并全部通过，之后删除旧实践时就没有场景会因它而失败，那一步只剩删除和重组。
+
+### 这一步的边界
+
+不删除 `weave` 和 `branching`，不重组原型、试玩、素材和性能模块。只验旧实践自身行为的场景（任务合入线程、`start` 建工作区、驱动派单）这一步不动，留给 REQ-35。
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
