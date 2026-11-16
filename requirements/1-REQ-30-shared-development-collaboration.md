@@ -45,7 +45,7 @@ updated: 2026-11-16
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-方向由 quantuzo 于 2026-11-16 在对话中确定：共享部分放上游模块、`game-dev` 只做薄增补、不保留线程集成分支、不做迁移。共享默认带确认设计、批准验收两关，丢弃记是谁决定的。共享模块的名字还没定（见开放问题），整节尚未确认。
+方向由 quantuzo 于 2026-11-16 在对话中确定：共享部分放上游模块、`game-dev` 只做薄增补、不保留线程集成分支、不做迁移。共享默认带确认设计、批准验收两关，丢弃记是谁决定的。共享模块名为 `dev`，游戏增补模块名为 `game-dev`。
 
 ### 本质
 
@@ -55,7 +55,7 @@ updated: 2026-11-16
 
 ### 一个共享开发模块，Loom 自己也用
 
-把可复用的部分从 `project/extensions/loom-dev` 抽成上游模块（暂名 `development`）。它声明需求（想要 → 在做 → 完成）、认领、工作记录的条目、默认的开发角色，并给 core 的缺陷加上分支与落地行为。框架仓库和游戏仓库启用的是同一个模块。引擎仍然不认识"需求"这个词。
+把可复用的部分从 `project/extensions/loom-dev` 抽成上游模块 `dev`。它声明需求（想要 → 在做 → 完成）、认领、工作记录的条目、默认的开发角色，并给 core 的缺陷加上分支与落地行为。框架仓库和游戏仓库启用的是同一个模块。引擎仍然不认识"需求"这个词。
 
 为什么放模块而不放 core：`design/project.md` 的第一条原则不用改写，而且 core 的缺陷本来就是这个形状，即 core 声明、实践用扩展加行为。
 
@@ -113,7 +113,7 @@ updated: 2026-11-16
 - `weave` 的原型（目录、调参记录、禁止引用原型的规则）：独立能力模块，挂在需求的细化阶段，不是状态。
 - `weave` 的构建、反馈、分诊关、`report`：与 `playtest-kit` 合成一个试玩能力，反馈的去向是需求或缺陷。
 - `asset-pipeline`、`perf-budget`、`release-assets`：保留，钩子改挂到四个接点，不再依赖旧的协作实践。
-- `loom-dev`：可复用部分上移到 `development`，其余留在框架仓库。
+- `loom-dev`：可复用部分上移到 `dev`，其余留在框架仓库。
 
 为什么：重复的是协作，原型、试玩、素材和性能是游戏项目真正要解决的问题。
 
