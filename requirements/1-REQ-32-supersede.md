@@ -2,7 +2,7 @@
 id: REQ-32
 title: A requirement can supersede another: the old one stays done, and defects are pointed at the new one
 status: wanted
-priority:
+priority: high
 about: [ledger, requirement, defect, judgment]
 owner:
 design_by:
