@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [ledger, requirement, defect, judgment]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-16
+basis_design: a706f89b0046a894
 ---
 
 # REQ-32 A requirement can supersede another: the old one stays done, and defects are pointed at the new one
