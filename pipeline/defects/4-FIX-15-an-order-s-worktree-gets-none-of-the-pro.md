@@ -11,6 +11,8 @@ decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+scenario_by: quantuzo
+basis_guard: b01b857c61058a4f
 ---
 
 # FIX-15 An order's worktree gets none of the project's rules: jitr applies a profile by the session's directory, and the worktree that order and enter prepare has no jitr profile of its own
