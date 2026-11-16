@@ -35,6 +35,35 @@ Wanted: a third relation, written on the new requirement and pointing at the one
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+### Superseding is a third relation, written on the newer one
+
+A deliverable can say `supersedes: <ID>`: it takes the whole place of an earlier one. It is a ledger word beside `from` and `depends_on`, added to the list in `design/engine-words.md`, and like them it holds for any kind and is written only on the later deliverable. The earlier one's file and status are never touched: it stays done, because it was.
+
+Why: the ledger doesn't rewrite what happened. The other two relations already point backwards from the later deliverable and let the engine compute the forward direction, and a third relation with a different shape would be a second way to do the same thing.
+
+### It takes effect when the newer one is done, and is computed
+
+An earlier deliverable is superseded exactly while some deliverable that names it is in its kind's done status. Nothing records this on the earlier one. Before the newer one is done, what the earlier one says still stands; if the newer one is dropped, it never took effect and there is nothing to undo. When the newer one is itself superseded, the answer follows the chain to the last one.
+
+Why: until the replacement lands, the product still does what the earlier judgment says, so that judgment is still the one to hold it to. What can be computed isn't written, so a dropped replacement leaves no stale mark behind.
+
+### Only what is done can be superseded, and only a human says so
+
+`supersedes` can name only a deliverable in its kind's done status, and is filled only by a human, the same way as priority.
+
+Why: superseding withdraws a judgment a human made, which is itself a judgment. Something not yet done has nothing standing to withdraw; a human drops it.
+
+### A superseded deliverable says so, and no longer takes defects
+
+Wherever the earlier deliverable is shown with its chains, it shows what superseded it. Opening a defect that cites it is refused, and the refusal names the deliverable that replaced it. The engine answers "is this superseded, and by what"; core's defect condition asks it through the same entry point every module uses. Defects opened before it took effect are left as they are, and `./loom check` calls them out for a human to decide.
+
+Why: a relation with no behavior is `from` under another name; `depends_on` earns its own word by holding work back, and this one earns it by saying which judgment currently stands. A defect is the product not doing what a human judged it should, so it has to cite a judgment that still stands. Where an existing defect goes (dropped, or cited against the newer one) depends on whether the replacement still promises that behavior, which the engine can't know.
+
+### Whole replacement only
+
+Changing or narrowing part of an earlier deliverable stays `from`: the rest of the earlier one still stands and can still be cited. Taking the replaced product out of main is the newer deliverable's own work, accepted like any other.
+
+Why: a partly superseded deliverable would need the ledger to say which sentences still hold, and that is the newer design's text, not a field.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
