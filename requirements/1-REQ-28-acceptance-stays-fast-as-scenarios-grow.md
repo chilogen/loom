@@ -6,12 +6,13 @@ priority: high
 about: [scenario, acceptance]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: []
 created: 2026-11-14
 updated: 2026-11-17
-basis_design: 5707cb039e77f253
+basis_design: dfc645a016c20855
 depends_on: [REQ-5]
+basis_scenarios: 06d15ffbd8017c3c
 ---
 
 # REQ-28 Acceptance stays fast as scenarios grow
