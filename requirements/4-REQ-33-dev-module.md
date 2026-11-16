@@ -64,6 +64,7 @@ This step does not introduce game-dev, change the default game practice, retire 
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 
 - scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; the framework repository's extension no longer declares any kinds; a project enabling only dev and the framework repository complete work using the same commands
@@ -72,5 +73,11 @@ Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 Approved scenarios requiring changes (human authorization required):
 
 - scenarios/dropped-branch-archived.py: supply decided_by when dropping; the guarded behavior stays unchanged
-- scenarios/todo/supersede-when-newer-done.py (REQ-32; under scenarios/ if already implemented by then): the same change
+- scenarios/supersede-when-newer-done.py (REQ-32, now implemented): the same change
+
+Preparation required before scenario approval (no approved scenario files changed by this refinement):
+
+- Update the new proposal scripts to continue in order.workspace, not assume order switches the caller. All commands and work-record writes use that workspace; inspect completion from a surviving checkout where appropriate.
+- Cover dev-only initialization and guidance: no mandatory Python/scenarios/run, usable generic role and writable scope, with the full framework-specific instructions and acceptance still supplied when loom-dev is present.
+- Verify the two gate bases independently and that the framework's full acceptance and FIX guard gate are preserved. Reuse existing approved coverage where sufficient; list any required edits explicitly before approval.
 
