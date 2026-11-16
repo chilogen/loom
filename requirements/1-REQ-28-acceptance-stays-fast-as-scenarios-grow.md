@@ -35,6 +35,7 @@ Wanted: a full acceptance run stays short as scenarios accumulate, without weake
 - 2026-11-15 好的，帮我开一个独立的subagent，尽可能的给他同步需求背景，让它一起一次性做完需求28和需求5的设计 (quantuzo)
 - 2026-11-16 需求28减少场景验收次数的设计是怎么样的，我感觉现在时序很有问题，我理解只需要验收一次，就是代码合并入main的时候，这个是不是标done的时候?这里有锁吧?如果验收失败则退回实现，这是合理的，在main上升级以及实现过程中先验收在合并的流程都感觉有点多余 (quantuzo)
 - 2026-11-16 这个允许不开需求直接在main上修小问题的假设要去掉，这个不是一个好的实践。每个分支实现完成，执行合并main的动作，要带一把互斥锁，合并的过程中就在跑CICD，也就是我们的场景验收，完成后合并，释放锁，如果验收失败，也释放锁，回退到实现阶段修复，下次合并重新验收，这就是一个完整的发布流程，发布完成之后的升级命令，就能确保是在一个验收过的版本，这个时候的升级就不应该拦截了 (quantuzo)
+- 2026-11-16 upgrade 留一个便宜的检查。不直接改main这件事怎么加，git commit 不能在main上吗，还是不能merge to main，或者main merge feature. 因为现在只是我一个人开发，确实是在本地合并main之后再推送远端的，感觉这个判断很难做也没必要 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Which clean committed version may reuse full-suite passing evidence, and where is that evidence kept for upgrade? → Human decision: reuse program-recorded full-suite success only for the exact same clean commit, with source clean and commit unchanged at acceptance start, completion and reuse; cleanliness includes untracked source read by the runner. Store the result locally outside the repository. Dirty, partial, failed and interrupted runs produce no reusable proof; a changed commit or missing/invalid result triggers normal full acceptance. Accept a conservative miss after done creates a new commit. This resolves Q-1 only; the revised Design and executable Scenarios still need their own approvals.
