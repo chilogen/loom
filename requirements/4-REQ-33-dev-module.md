@@ -73,17 +73,14 @@ This step does not change this repository's configuration, introduce game-dev, c
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
+Proposed, not approved. Review package: scenarios/todo/REQ-33-review.md on branch REQ-33-dev-module, workspace ../loom_worktree/REQ-33.
 
-- scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; a project enabling only dev takes a requirement from wanted to done with the same commands as this repository, without Python scenarios or scenarios/run
-- scenarios/todo/dropped-requirement-says-who.py: dropping a requirement records which human decided; an Agent cannot fill in the name on its own
+- scenarios/todo/dev-shared-by-any-project.py: dev-only and framework repositories complete the same requirement workflow, continuing in order.workspace and landing one commit.
+- scenarios/todo/dropped-requirement-says-who.py: only a human-authorized, attributed drop is allowed.
+- scenarios/todo/dev-guidance-and-independent-gates.py: generic guidance and writable scope, independent gate invalidation, claim leaves status wanted, ledger/work separation.
+- scenarios/todo/framework-retains-acceptance-and-guard.py: framework-specific failed acceptance blocks done and the FIX guard still needs human approval.
 
-No approved scenario changes in this step: this repository keeps loom-dev until REQ-34, which carries the changes to dropped-branch-archived, supersede-when-newer-done and the scenarios depending on loom-dev's declarations.
+scenarios/todo/REQ-33-approved-scenario-changes.patch contains the concrete proposed edits to dropped-branch-archived.py and supersede-when-newer-done.py: supply decided_by for human-authorized explicit drops. Approval headers in the proposed changed versions are cleared. Active approved originals are unchanged.
 
-Preparation required before scenario approval:
-
-- Update the new proposal scripts to continue in order.workspace, not assume order switches the caller.
-- Cover dev-only initialization and guidance: no mandatory Python/scenarios/run, usable generic role, the verify setting (empty: no check; set: failing refuses done, passing records the evidence).
-- Verify the two gate bases independently.
-- A later module's same-named role continues the earlier one in ./loom role and in the order's role text.
+All four proposals were run exclusively through scenarios/run against current workspace source. Baseline: 1 pass (framework-preservation), 3 expected failures (missing dev and the currently absent human-drop requirement). These results do not accept an implementation. See scenarios/todo/REQ-33-validation.txt. Python syntax and patch applicability were checked. Human confirmation of design and approval of these scenarios remain pending.
 
