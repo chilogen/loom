@@ -26,3 +26,7 @@ updated: 2026-11-16
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+
+## Said <!-- @said -->
+- 2026-11-16 worktree是哪个需求加上的，这是它的设计实现问题 算个bug吧？ (quantuzo)
+- 2026-11-16 可以，这是合理的，登记吧 (quantuzo)
