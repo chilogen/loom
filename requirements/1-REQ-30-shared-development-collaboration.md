@@ -42,7 +42,7 @@ updated: 2026-11-16
 ## Open questions <!-- @questions -->
 - [x] Q-1 共享开发模块默认带哪些人的关？ → 确认设计、批准验收两关，可一起通过；丢弃记是谁决定的 (quantuzo)
 - [x] Q-2 game-dev 要不要自带玩过了这一关，还是放进试玩模块？ → 不自带；确认结果和分诊放进试玩模块，启用了才有 (quantuzo)
-- [ ] Q-3 共享开发模块的名字（暂名 development）
+- [x] Q-3 共享开发模块的名字（暂名 development） → dev (quantuzo)
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
