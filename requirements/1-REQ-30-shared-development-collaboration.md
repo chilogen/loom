@@ -48,6 +48,7 @@ Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a u
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Direction established by quantuzo in conversation on 2026-11-16: put the shared parts in an upstream module, keep `game-dev` a thin addition, retain no thread integration branches, and perform no migration. The shared defaults include design confirmation and acceptance approval, and dropping a requirement records who decided. The shared module is named `dev`; the game addition is named `game-dev`.
 
 ### One essential distinction
@@ -140,6 +141,16 @@ REQ-32 provides supersession links and `trace`. REQ-5 provides workspaces and se
 
 - A large feature split into requirements that land on main separately leaves a partial feature on main between merges. Checks must ensure that "everything on main can be built"; this has not been tried in a real project.
 - The overall approach has not been used in a medium or large game project.
+
+### Clarification after splitting into REQ-33/34/35 (proposal, 2026-11-17)
+
+This record retains the overall motivation, architectural boundaries and decision history; implementation and executable acceptance are split into REQ-33 -> REQ-34 -> REQ-35 (REQ-35 also depends on REQ-5). It does not currently have independent scenario files. Its lifecycle after the split is unresolved; do not infer done, dropped or an approved aggregate gate from the children or this refinement request.
+
+Project selection uses existing init/configuration: dev-only software uses --practice dev; game creation uses --practice game-dev and the new default, with dev dependency enabled in one invocation; this framework uses dev plus its local loom-dev extension. Existing repositories read their committed configuration. Daily commands stay shared. No source-type autodetection, new profile command or profile inheritance mechanism.
+
+REQ-33 now specifies shared vs framework-only roles, templates, records, gates, defect extensions and declared writable scope. REQ-34's reviewed acceptance plan preserves generic custom practices, negative cases, dual-gate identity and ledger/source checks, adds temporary legacy fixtures and the REQ-5 run-is-retired case. REQ-35 retains useful capabilities and removes legacy-only fixtures only with approved retirement; its missing behavioral scenarios remain preparation work, not approval already given.
+
+These refinements are awaiting human confirmation and scenario approval. The earlier design_by value is historical and does not approve this revised basis.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
