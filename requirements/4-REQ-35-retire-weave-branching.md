@@ -65,9 +65,9 @@ Before scenario approval, specify observable acceptance for prototype isolation/
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-35-retire-weave-branching`:
 
-- scenarios/todo/modules-leave-git-to-engine.py: code under any module's tools/ neither creates, switches, merges nor rebases branches, and does not manipulate workspaces
 - scenarios/todo/old-game-practice-gone.py: weave and branching no longer exist and their commands are unrecognized; enabling playtesting in a game repository adds builds without adding steps to requirements
 
 Approved scenarios to retire (the behaviors they guard disappear with the old practice; retirement requires human authorization):
