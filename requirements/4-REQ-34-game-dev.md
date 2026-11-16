@@ -9,7 +9,7 @@ design_by:
 scenarios_by:
 from: [REQ-30]
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-17
 depends_on: REQ-33
 ---
 
@@ -21,11 +21,11 @@ depends_on: REQ-33
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-提出：quantuzo，2026-11-16（REQ-30 拆出的第二步）
+Raised by quantuzo on 2026-11-16 (the second step split out of REQ-30).
 
-现状：新建项目不选实践时得到的是 `weave`，带线程、任务、六角色和原型目录。验收用的两个环境（新游戏仓库、示例项目）也都建立在 `weave` 和 `branching` 上，所以约一半已批准的场景是借线程和任务来验引擎行为的。
+Current state: creating a project without choosing a practice gives it `weave`, including threads, tasks, six roles and a prototype directory. Both acceptance environments (a new game repository and the example project) are also built on `weave` and `branching`, so roughly half the approved scenarios use threads and tasks to test engine behavior.
 
-想要：新游戏仓库默认启用 `dev` 和一个薄的 `game-dev`：有游戏仓库的脚手架和用需求来讲的项目介绍，没有线程、任务、原型和试玩，照样能把一个需求走到完成；怎样验收由项目自己加。验收的两个环境改建在 `dev` 和 `game-dev` 上，借线程验引擎行为的场景改用需求来验，守的行为不变。这一步之后 `weave` 和 `branching` 仍然存在、可以启用，只是不再是默认，也没有场景站在它们上面。
+Wanted: new game repositories enable `dev` and a thin `game-dev` by default, with game repository scaffolding and a project introduction expressed in terms of requirements. They can complete a requirement without threads, tasks, prototypes or playtesting; each project adds its own acceptance checks. Rebuild the two acceptance environments on `dev` and `game-dev`, and rewrite scenarios that use threads to test engine behavior to use requirements while preserving the behaviors they guard. After this step, `weave` and `branching` still exist and can be enabled, but are no longer the defaults or the foundation for scenarios.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
