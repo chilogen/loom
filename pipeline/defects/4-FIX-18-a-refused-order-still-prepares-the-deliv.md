@@ -27,3 +27,7 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios/todo/refused-order-leaves-workspace.py: with REQ-1 taken and its branch carrying a commit, and main moved on, ordering REQ-1 again is refused ("already taken"), and so is --takeover under the limit; afterwards REQ-1's worktree HEAD and branch are unchanged (not rebased onto main), its workspace:ready hook did not run again, the main checkout's HEAD, branch and status are unchanged, and the original order's token still posts (nothing claimed or taken over).
+
+Verified through scenarios/run against unfixed source (8c83525): FAIL at the worktree HEAD check — the refused order had already rebased the branch onto main.
+
