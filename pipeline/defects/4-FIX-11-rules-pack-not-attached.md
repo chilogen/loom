@@ -6,7 +6,7 @@ violates: REQ-1
 at:
 repro: In this repository (or a fresh clone) with jitr e1a57a8 installed, run ./loom setup: it prints 'jitr pack add failed' naming loom-dev.design-doc, loom-dev.from-scratch, loom.conventions and loom.gate-human; jitr pack list shows only the builtin core pack and the committed .jitr/profile.yaml lists only core. Failing examples: design-doc expects a hit on sessions/…/design.md (trigger: design/*.md); from-scratch on migrations/0004-rename.py (trigger: loom.py, loomkit/**, core/**, modules/**); conventions on project/tech-stack.md (trigger: project/AGENTS.project.md, project/extensions/*/rules/**); gate-human on 'loom set … approved_by=director' (approved_by is not a gate field of this practice). Expected per REQ-1: the rules moved into the practice's rules/ are delivered by jitr after ./loom setup. Observed 2026-11-16.
 owner: developer
-caused_by:
+caused_by: REQ-1
 decided_by:
 from: [REQ-13]
 created: 2026-11-16
