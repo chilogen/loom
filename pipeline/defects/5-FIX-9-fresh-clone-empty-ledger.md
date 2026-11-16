@@ -14,6 +14,7 @@ updated: 2026-11-16
 about: [ledger, clone]
 scenario_by: quantuzo
 basis_guard: 386b5de4dbac6d40
+merged: main@9f5892b52f2a
 ---
 
 # FIX-9 With push = false a fresh clone silently creates an empty ledger instead of fetching the remote's, and ledger sync reports success
