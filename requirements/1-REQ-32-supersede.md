@@ -1,9 +1,9 @@
 ---
 id: REQ-32
-title: A requirement can supersede another: the old one stays done, and defects are pointed at the new one
+title: A requirement can supersede others, in whole or in part, and loom can list what landed in a path
 status: building
 priority: high
-about: [ledger, requirement, defect, judgment]
+about: [ledger, requirement, judgment]
 owner:
 design_by: quantuzo
 scenarios_by: quantuzo
