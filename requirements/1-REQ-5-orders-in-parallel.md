@@ -47,6 +47,7 @@ Remove loom run's development orchestration entry. Keep next, orders, human judg
 - 2026-11-15 我有一个问题，默认位置是主工作区的.worktrees/<ID>/，和放在 ../loom_worktree哪个更好 (quantuzo)
 - 2026-11-15 可以，换成../loom_worktree，还有为什么这个设计和场景都是中文的，之前都是英文版本 (quantuzo)
 - 2026-11-15 预计会更新迁移哪些旧的场景 (quantuzo)
+- 2026-11-16 这些场景我都同意，刚刚那个req5support我也同意你的说法 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 How does a requirement get its own worktree: an option on REQ-27's ./loom enter, or worktrees designed into enter from the start? → an option on enter: ./loom enter <ID> --worktree, added on top of REQ-27; REQ-27 stays one workspace (quantuzo). Superseded by Q-2.
