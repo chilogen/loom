@@ -22,11 +22,11 @@ depends_on: [REQ-5]
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-Raised by: quantuzo, 2026-11-14
+Raised by: quantuzo, 2026-11-14; narrowed 2026-11-17.
 
-Current state: `scenarios/run` runs the 48 scenarios one after another, so a full run takes several minutes. Each scenario rebuilds its whole world from scratch. Every scenario builds the example project, though only 12 use it, and 21 each copy, initialise and set up a fresh framework repository; one simple framework scenario takes about 2.4 s, of which `loom init` is 0.35 s. The same code is also verified twice: `done` runs the full suite, and cutting a version (`./loom upgrade`) runs it again on an identical tree. Every new requirement adds scenarios, so this keeps growing. Nothing records how long each scenario takes or which ones have ever caught a regression, so a later decision about which scenarios matter most would be a guess.
+Current state: a full `scenarios/run` of 71 scenarios takes about 2–4 minutes. It took about 32 minutes until 2026-11-17: almost all of it was jitr asking a remote model, on every framework scenario's `./loom setup`, whether rule pairs conflict — with a stale key that was rejected every time. jitr no longer re-checks an unchanged pack, caches answers and stops calling a backend that rejects the key, and the stale key is gone from the shell; so speed is no longer the problem. What remains: the same code is accepted twice — once when it lands (`done`/`fixed`) and again when a version is cut (`./loom upgrade`) on the identical tree; and acceptance still inherits whatever model keys the shell has, so with a valid key it would call a remote service again from inside the scenarios.
 
-Wanted: a full acceptance run stays short as scenarios accumulate, without weakening "it reaches done only when all scenarios pass". The facts needed for any later decision about splitting scenarios into tiers are recorded from now on.
+Wanted: code is accepted once, when it lands on main; cutting a version on a landed commit doesn't run the suite again. Acceptance depends on nothing outside the machine.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
