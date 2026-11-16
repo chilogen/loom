@@ -6,7 +6,7 @@ violates: REQ-21
 at:
 repro: In a project with a ledger and the loom rules pack attached, use the edit or write tool on the body of a deliverable under .ledger/ (e.g. a section of .ledger/pipeline/threads/THREAD-1-*.md, or in this repository .ledger/requirements/<REQ>.md). The snapshot files are r--r--r-- but their directories are writable, and these tools replace the file by rename, so the write succeeds; core/rules/loom.ledger-cli.md and loom.entries-cli.md fire only for status, gate-field and entry changes under .ledger/pipeline/**, so nothing is delivered. The edit is not posted and the next export overwrites it. Observed 2026-11-16: the Wanted section of REQ-31 was written into the snapshot with the Edit tool and lost.
 owner: developer
-caused_by:
+caused_by: REQ-21
 decided_by:
 from: []
 created: 2026-11-16
