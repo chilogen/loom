@@ -12,14 +12,13 @@ created: 2026-11-16
 updated: 2026-11-17
 ---
 
-# REQ-33 A shared dev module declares the requirement, and the framework repository uses it
+# REQ-33 A shared dev module declares the requirement for any project
 
 <!-- One requirement = the full record of one thing from wanted to done.
      wanted ⟨Confirm design⟩⟨Approve scenarios⟩ → building → done; dropped. Claiming only records who (owner), in wanted or building.
      priority (what goes first) is set only by humans; about lists which concepts it's about, using words already in the design and deliverables. -->
 
 ## Wanted <!-- @want -->
-<!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by quantuzo on 2026-11-16 (the first step split out of REQ-30).
 
@@ -73,10 +72,6 @@ After this step, `loom init my-tool --practice dev` creates a dev-only software 
 This step does not change this repository's configuration, introduce game-dev, change the default game practice, retire weave/branching, or rewrite game-based engine scenarios. Approved scenarios stay unchanged. Dependency resolution and game initialization belong to REQ-34.
 
 ## Scenarios <!-- @scenarios -->
-<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 

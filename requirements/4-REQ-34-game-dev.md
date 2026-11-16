@@ -21,7 +21,6 @@ depends_on: REQ-33
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-<!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by quantuzo on 2026-11-16 (the second step split out of REQ-30).
 
 Current state: creating a project without choosing a practice gives it `weave`, including threads, tasks, six roles and a prototype directory. Both acceptance environments (a new game repository and the example project) are also built on `weave` and `branching`, so roughly half the approved scenarios use threads and tasks to test engine behavior.
@@ -39,7 +38,6 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 ## Open questions <!-- @questions -->
 
 ## Design <!-- @design -->
-<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Based on REQ-30's direction and the 2026-11-17 scenario review. Proposed revision; neither this refinement request nor the review constitutes design confirmation or scenario approval. Depends on REQ-33.
 
@@ -78,7 +76,6 @@ The scenario-by-scenario plan lives in Scenarios below. Scenario summaries may u
 Do not delete weave/branching or reorganize prototype/playtest/assets/performance here. Preserve REQ-5's run-is-retired guarantees on the new foundation; it is not an obsolete driver scenario to delete. REQ-35 owns retirement of the temporary legacy fixtures alongside the old practice after its replacements are accepted.
 
 ## Scenarios <!-- @scenarios -->
-<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not approved. The existing branch REQ-34-game-dev contains only three new proposal files, not the approved-scenario rewrites described below. This is a reviewed change plan, not a claim that the changes or acceptance have run.
 
