@@ -78,6 +78,7 @@ Do not delete weave/branching or reorganize prototype/playtest/assets/performanc
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not approved. The existing branch REQ-34-game-dev contains only three new proposal files, not the approved-scenario rewrites described below. This is a reviewed change plan, not a claim that the changes or acceptance have run.
 
 ### New proposal files and required preparation
@@ -86,7 +87,8 @@ Proposed, not approved. The existing branch REQ-34-game-dev contains only three 
 - scenarios/todo/game-starts-thin.py: default game project uses only core/dev/game-dev and completes a requirement without prototype/build/playtest obligations.
 - scenarios/todo/game-acceptance-is-the-projects-own.py: a project-owned failing check blocks done; a passing check permits it, with no scenarios/run imposed on the game. Its simulated compile flag tests hook enforcement, not actual Unity compilation.
 
-Adapt all proposal scripts to order.workspace; add or extend coverage for explicit --practice game-dev, default initialization, dev-only and arbitrary custom practice creation, and one-invocation dependency setup. Prepare concrete proposed changes to approved scripts before requesting approval.
+Adapt all proposal scripts to order.workspace; add or extend coverage for explicit --practice game-dev, default initialization, dev-only and arbitrary custom practice creation, and refusal of a module-directory practice whose required module is not enabled.
+- scenarios/todo/framework-runs-on-dev.py: this repository enables dev, loom-dev declares no kinds, a framework requirement still needs both gates, runs scenarios/run at done and the developer role carries the framework instructions. Prepare concrete proposed changes to approved scripts before requesting approval.
 
 ### Existing scenario review: before -> after; guarantees to preserve
 
@@ -104,7 +106,7 @@ Adapt all proposal scripts to order.workspace; add or extend coverage for explic
 12. terminal-statuses-sink: BUILD triaged and TASK cancelled -> custom module with uncommon first/later terminal names. Preserve tiers 5/6 without only using done/dropped. Existing summary also promises wrong-tier detection but script lacks that case: propose it explicitly as additional coverage, not silently claim it already exists.
 13. claim-moves-when-declared: weave TASK todo -> doing on claim -> custom kind explicitly declaring claim.to. Preserve owner and actual status advance; dev's non-advancing claim is not an equivalent substitute.
 14. stale-order-rejected: task takeover rejects old token and accepts new -> requirement workspace takeover, ledger/work entries chosen explicitly; retain both refusal and success.
-15. order-complete: task role/context/AC/writable/model/token/posting/todo -> equivalent meaningful requirement basis, scope, model, token, posting and ownership checks, using returned workspace. Do not drop writable assertions because branching no longer supplies them.
+15. order-complete: task role/context/AC/writable/model/token/posting/todo -> equivalent meaningful requirement basis, model, token, posting and ownership checks; the old writable assertion becomes an assertion that the order returns the requirement's own workspace.
 16. defect-any-practice: refuse unjudged thread pointer, accept judged pointer and refuse missing pointer -> unjudged/judged requirement equivalents in a game project; retain all negative cases.
 17. extends-adds-conditions: thread review requires sound_by -> requirement building gains a required field. Meet design/acceptance prerequisites first, assert refusal specifically cites the added field, then success.
 18. extends-only-adds: alpha/beta merge conflict naming both, one extension works, structural edit/unknown status refused -> custom kind without an existing merge. Direct conversion to dev requirement would fail on dev/alpha before testing alpha/beta.
@@ -119,6 +121,12 @@ Adapt all proposal scripts to order.workspace; add or extend coverage for explic
 27. page-offline: locally served HTML and referenced assets, no external loads -> same assertions; no intrinsic script rewrite needed.
 28. page-data-is-cli-data: pending thread card and /doc/THREAD-2 -> nonempty, explicitly identified pending requirement card and its document; retain judgments/schema/doc equality, board contents and unknown-ID 404 with reason. Equal empty cards/boards are insufficient.
 29. run-is-retired (added by REQ-5; omitted from the earlier list): preserve absent run command, inert old launch settings/environment, direct orders through rejection/fix/resubmission/done, human waiting information and surviving scenarios/run. Use an explicit custom review fixture where needed; do not silently remove the review cycle or the non-gate human waiting assertion because dev does not provide old task states.
+
+### Changes from switching this repository to dev
+
+- scenarios/lib.py verify(): writes dev's verify setting instead of [module.loom-dev]; every scenario using it keeps its assertions.
+- dropped-branch-archived and supersede-when-newer-done (REQ-32): supply decided_by when dropping; the guarded behavior stays unchanged.
+- extension-ahead-of-engine and lock-latest-version edit loom-dev files: rerun after the switch and adapt only if loom-dev's remaining content breaks them, keeping their assertions.
 
 ### Acceptance infrastructure and retained legacy tests
 
