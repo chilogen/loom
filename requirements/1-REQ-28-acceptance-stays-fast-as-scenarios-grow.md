@@ -1,6 +1,6 @@
 ---
 id: REQ-28
-title: Acceptance stays fast as scenarios grow
+title: Code is accepted once, when it lands, and acceptance reaches nothing outside the machine
 status: wanted
 priority: high
 about: [scenario, acceptance]
