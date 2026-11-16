@@ -34,19 +34,33 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Based on the confirmed design of REQ-30, this requirement implements only three sections: "One shared development module, used by Loom itself", "Two shared default gates; record who decided to drop work", and "No module manages branches, workspaces or merging" (`dev` itself observes this rule).
+Based on REQ-30's overall direction. This revision is a proposal for human confirmation, not an approval inferred from the discussion.
 
-### Scope of this step
+### Shared dev: the development contract
 
-`dev` takes the requirement kind and its statuses, claims, merge declarations, entries, two gates, default developer role and templates, and the extensions that give defects branching and landing behavior. `loom-dev` retains scenario file conventions, `scenarios/run` acceptance, the guarding-scenario gate for defects, engine source rules and release hooks. Keep the section and field names `scenarios` and `scenarios_by`.
+Create upstream module `dev`, usable by a software project without any game or framework-specific module. It declares requirement (`REQ`) states wanted/building/done/dropped, claims from wanted and building without changing status, requirement templates, default developer role, human to-dos and developer inboxes, and the design and acceptance gates. Both gates must pass before building; each binds to its own section so changing one basis expires only that judgment. Dropping a requirement requires the human decision and `decided_by`.
 
-Why keep the names: more than a dozen approved scenarios already use them. More generic names would change only the wording while requiring another acceptance rewrite.
+Keep anchors/fields `scenarios` and `scenarios_by` for existing callers. In shared guidance they mean the project's approved acceptance criteria, not necessarily Python scripts. A template must not tell every project to create scenarios/todo/ or run scenarios/run.
 
-### What stays unchanged after implementation
+Shared records include said, questions and their resolutions, thoughts, changes, results and left-undone entries. Preserve their storage contract: shared decisions and requirement basis are ledger content; thought/change/result/left work entries travel on the executor's branch in records/<ID>.md. Preserve routing of unresolved work, and the rule that completion cannot silently discard it.
 
-The game practice and its scenarios stay unchanged. Except for the two listed below, existing scenarios pass without changes.
+The default developer role explains requirement refinement, waiting for both human approvals before implementation, executing the project's acceptance, recording evidence and handling loose ends. Remove framework-only Python, runner and source instructions from the shared role; the framework's extension supplies those instructions in addition. Orders must still provide usable role/context/model/token and declared writable scope for the returned workspace, without relying on branching's TASK-specific scope. Use existing role/guide/rule composition; do not add a profile inheritance system.
 
-Why: establish the shared module in the framework repository itself before changing the game side, so any problems can only come from this step.
+### Core defects and engine responsibilities stay where they are
+
+Core continues to declare FIX, violates/repro/caused_by/Guard requirements and their generic checks. dev extends core defects with landing behavior and retains the reusable defect work-record entries. dev declares requirement done -> main and defect fixed -> main. It does not execute Git branch/worktree/rebase/merge operations. The engine prepares and returns the workspace and performs landing; callers continue there. Taking an order is claiming, not human approval.
+
+### Framework-only loom-dev
+
+The framework repository enables dev and keeps project/extensions/loom-dev as its automatically loaded local extension. loom-dev declares no kinds of its own. It retains executable Python scenario conventions (standard library, scenarios/lib.py, headers and human approval, todo-to-active movement, run exclusively via scenarios/run), the FIX guarding-scenario approval gate, full scenarios/run checks on requirement:done and defect:fixed with program-produced evidence, engine source/layering/delivery rules and release checks. Its role/guide/rule additions must make these requirements visible to framework developers without duplicating the shared requirement declaration.
+
+Thus enabling dev alone does not impose Loom's Python harness, regression-scenario approval policy, source layout or engine release procedure. Enabling both dev and loom-dev preserves all of those protections in this repository.
+
+### Project selection and scope
+
+After this step, `loom init my-tool --practice dev` creates a dev-only software project. Existing Loom checkouts use modules = ["dev"] plus the local loom-dev extension. The project reads committed configuration; it does not infer a profile from source files, and daily new/order/write/set commands stay the same. dev is not mandatory for custom non-development practices such as the newspaper test module.
+
+This step does not introduce game-dev, change the default game practice, retire weave/branching, or rewrite game-based engine scenarios. Framework acceptance stays unchanged except for explicitly reviewed adaptations needed by the new human drop condition. Dependency resolution and game initialization belong to REQ-34.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
