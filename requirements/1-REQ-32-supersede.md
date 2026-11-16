@@ -24,12 +24,11 @@ basis_scenarios: 1c1d57fa2ad777ba
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by: quantuzo, 2026-11-16 (while discussing REQ-30's design)
 
-Current state: a requirement can point at others in two ways. `from` says what it derives from; `depends_on` says what it waits for, and holds it back until that one is done. There is no way to say that a later requirement takes an earlier one's place. When a landed feature is later removed or replaced, the old requirement stays done with nothing showing that its judgment no longer stands, and a defect can still be opened against it.
+Current state: a requirement can point at others in two ways. `from` says what it derives from; `depends_on` says what it waits for, and holds it back until that one is done. There is no way to say that a later requirement overrides something an earlier one said. When a landed feature is later removed or changed, the old requirement stays done with nothing showing that part of it no longer stands.
 
-Wanted: a third relation, written on the new requirement and pointing at the one it replaces. The old requirement stays done, because it was. Once the new one is done, looking at the old one shows what replaced it, and a new defect against the old one is refused and pointed at the new one. It means the whole requirement is replaced; changing part of an earlier requirement stays `from`.
+Wanted: a third relation, written on the new requirement and pointing at the ones it supersedes, in whole or in part. The old requirement stays done, because it was. Once the new one is done, looking at the old one shows what superseded it, so whoever reads it knows to read the newer one too. Which part is withdrawn is said in the newer one's design.
 
-
-Deciding what a replacement supersedes starts from the code being taken out, and today that means reading git by hand. Wanted as well: one loom command that, given paths in the repository, lists the deliverables that landed changes there, each with its current status and whether it has been superseded. It lists candidates; which of them are replaced stays a human's call.
+Deciding what a replacement supersedes starts from the code being taken out, and today that means reading git by hand. Wanted as well: one loom command that, given paths in the repository, optionally with a line range, lists the deliverables that landed changes there, each with its current status and whether it has been superseded. It lists candidates; which of them are superseded stays a human's call.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
