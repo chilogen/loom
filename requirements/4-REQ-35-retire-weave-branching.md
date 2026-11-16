@@ -34,6 +34,15 @@ depends_on: [REQ-34, REQ-5]
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+依据 REQ-30 已确认的设计，本需求落其中四节：「线程就是需求，任务层级取消」「任何模块都不碰分支、工作区、合入」「管线只在四个已有接点挂上协作」「删重复，不删能力」。各项去向以「删重复，不删能力」的清单为准。
+
+### 先后
+
+依赖 REQ-34：场景已经不站在旧实践上。依赖 REQ-5：`branching` 的工作区和准备步骤要有引擎里的去处，才能删。
+
+### 这一步的边界
+
+不做 Unity 模块。不做下掉功能的机制（REQ-32）。构建和试玩记录标明源码版本、人的观察标明玩的是哪个版本，按「管线只在四个已有接点挂上协作」落在试玩能力里；出处的一般机制归 REQ-12。
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
