@@ -20,11 +20,12 @@ updated: 2026-11-17
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+<!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
 Raised by quantuzo on 2026-11-16 (the first step split out of REQ-30).
 
 Current state: the requirement work item is declared in the framework repository's own project extension, `loom-dev`, and is unavailable to other projects. Game projects have a separate set of threads and tasks.
 
-Wanted: an upstream module, `dev`, declares requirements and can be enabled by any project. The framework repository switches to it, keeping only framework-specific development concerns in its own extension. A project enabling only `dev` can take work from wanted to done using the same commands. Dropping a requirement records who decided. This step leaves the game side unchanged: `weave`, `branching` and the defaults for new game projects stay as they are.
+Wanted: an upstream module, `dev`, declares requirements and can be enabled by any project. A project enabling only `dev` can take work from wanted to done using the same commands, and decides by a setting what acceptance runs at done. Dropping a requirement records who decided. This step leaves the framework repository on `loom-dev` and the game side unchanged; the framework repository switches to `dev` in REQ-34, after a version containing `dev` is released.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
