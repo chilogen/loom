@@ -77,60 +77,22 @@ Do not delete weave/branching or reorganize prototype/playtest/assets/performanc
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Proposed, not approved. The existing branch REQ-34-game-dev contains only three new proposal files, not the approved-scenario rewrites described below. This is a reviewed change plan, not a claim that the changes or acceptance have run.
+Proposed, not approved. Concrete package: scenarios/todo/REQ-34-review.md on branch REQ-34-game-dev, workspace ../loom_worktree/REQ-34.
 
-### New proposal files and required preparation
+New proposal files:
 
-- scenarios/todo/dev-same-in-framework-and-game.py: framework and new game projects share dev, the two gates, commands and one-commit landing.
-- scenarios/todo/game-starts-thin.py: default game project uses only core/dev/game-dev and completes a requirement without prototype/build/playtest obligations.
-- scenarios/todo/game-acceptance-is-the-projects-own.py: a project-owned failing check blocks done; a passing check permits it, with no scenarios/run imposed on the game. Its simulated compile flag tests hook enforcement, not actual Unity compilation.
+- scenarios/todo/dev-same-in-framework-and-game.py
+- scenarios/todo/game-starts-thin.py
+- scenarios/todo/game-acceptance-is-the-projects-own.py
+- scenarios/todo/init-selects-project-composition.py (default/explicit game-dev plus dev-only initialization; one command enables a valid dependency set)
 
-Adapt all proposal scripts to order.workspace; add or extend coverage for explicit --practice game-dev, default initialization, dev-only and arbitrary custom practice creation, and refusal of a module-directory practice whose required module is not enabled.
-- scenarios/todo/framework-runs-on-dev.py: this repository enables dev, loom-dev declares no kinds, a framework requirement still needs both gates, runs scenarios/run at done and the developer role carries the framework instructions. Prepare concrete proposed changes to approved scripts before requesting approval.
+scenarios/todo/req34/ contains concrete proposed copies of all 29 previously reviewed existing scenarios, a workspace-aware helper, proposed runner and exact new example data. scenarios/todo/REQ-34-existing-scenarios.patch packages those changes for human review and application after approval. The existing approved scripts and active runner are untouched. Proposed changed versions have blank approval headers.
 
-### Existing scenario review: before -> after; guarantees to preserve
+The example is explicitly three items: REQ-1 wanted dash, REQ-2 wanted parry, REQ-3 human-dropped retired idea. Manifest, count and individual-ID checks prevent success on empty data. Tests establish their own approvals. The runner supplies explicit weave/branching fixtures only for one-task-one-commit and order-then-start until REQ-35 retirement.
 
-1. init-with-practice: default weave/thread/game scaffold -> default dev+game-dev/requirement/game scaffold; keep custom newspaper selection, no game leakage and custom PIECE creation.
-2. fresh-game: fresh game/example check clean and sync current -> same assertions on new environments; no intrinsic script rewrite needed.
-3. example-checks-clean: seven valid old example deliverables -> an explicitly enumerated, nonempty valid new example with an exact expected count. Never reduce this to "0 errors" on an empty example.
-4. practice-swapped: core-only then custom newspaper lifecycle -> retain the custom workflow, all module-independence checks, dependency refusal, routing, human gate and role behavior. Do not replace PIECE with REQ.
-5. by-hand: page approves thread finalization -> page approves the identified requirement gate; preserve field updates, by-hand provenance and disappearance of that specific card.
-6. said-in-chat: order posts thread approval for a human -> requirement/developer equivalent; preserve by-proxy provenance and absence of by-hand. Identify the specific gate.
-7. judgment-binds-version: edit approved thread basis -> edit an approved requirement gate basis; preserve invalidation, reappearing card and blocked advancement/held behavior. Do not confuse a still-pending second gate with invalidation.
-8. judgment-self-sufficient: first thread card has its basis and consequences -> locate requirement card by ID+gate; require the actual basis text and consequences, not an empty card or arbitrary first card.
-9. priority-by-human: thread ideation ordering -> requirement dev ordering; retain refusal of agent-set/invalid priority, human-set ordering, filename tiers and actor history.
-10. find-by-concept: thread about queries -> requirement about queries; preserve related/unrelated/absent concepts, counts, create-time related-item hints and subsequent updates.
-11. no-loose-ends: custom CHORE unresolved/resolved/routed entries -> keep CHORE and all completion/drop refusal and success assertions; no intrinsic conversion required.
-12. terminal-statuses-sink: BUILD triaged and TASK cancelled -> custom module with uncommon first/later terminal names. Preserve tiers 5/6 without only using done/dropped. Existing summary also promises wrong-tier detection but script lacks that case: propose it explicitly as additional coverage, not silently claim it already exists.
-13. claim-moves-when-declared: weave TASK todo -> doing on claim -> custom kind explicitly declaring claim.to. Preserve owner and actual status advance; dev's non-advancing claim is not an equivalent substitute.
-14. stale-order-rejected: task takeover rejects old token and accepts new -> requirement workspace takeover, ledger/work entries chosen explicitly; retain both refusal and success.
-15. order-complete: task role/context/AC/writable/model/token/posting/todo -> equivalent meaningful requirement basis, model, token, posting and ownership checks; the old writable assertion becomes an assertion that the order returns the requirement's own workspace.
-16. defect-any-practice: refuse unjudged thread pointer, accept judged pointer and refuse missing pointer -> unjudged/judged requirement equivalents in a game project; retain all negative cases.
-17. extends-adds-conditions: thread review requires sound_by -> requirement building gains a required field. Meet design/acceptance prerequisites first, assert refusal specifically cites the added field, then success.
-18. extends-only-adds: alpha/beta merge conflict naming both, one extension works, structural edit/unknown status refused -> custom kind without an existing merge. Direct conversion to dev requirement would fail on dev/alpha before testing alpha/beta.
-19. module-answers-by-code: custom CHORE next/entry/creation/context/check hooks -> retain the custom kind and all five public hook checks. Supply its own role if the old implementer role disappears; no requirement conversion needed.
-20. checkpoint-reads-only: thread FR ledger writes by two sessions -> requirement ledger writes (such as said); retain unchanged ledger ref, repeatability, session exclusion, fresh session and author fallback, and reconciliation guidance.
-21. checkpoint-matches-source-session: same session ID across Claude/Codex -> same cases on requirement ledger writes; retain harness separation, explicit-session fallback, no-session fallback and no writes.
-22. posting-source-metadata: source combinations on thread FR writes -> requirement ledger writes; preserve every explicit/unknown/ambiguous/custom/fallback combination and trailers. Do not use branch-only thought records.
-23. snapshot-edits-stopped: thread snapshot file -> actual requirement snapshot path; retain body/status/full-write/new-file denial plus ordinary-file allowance. Test hook events, not destructive operations.
-24. reminder-when-named: existing THREAD triggers reminder -> existing REQ triggers reminder; retain ordinary chat, unrelated ID-shaped words and nonexistent work-item negative cases.
-25. page-knows-engine-words-only: vocabulary from old game environments -> new schema plus a custom practice vocabulary sample; preserve no hardcoded module kinds/prefixes/gates in static page files. Two dev-only schemas are not diverse evidence.
-26. page-work-record: TASK approach/evidence absent from ledger but exported -> REQ thought/change/result in returned workspace; preserve no work sections/content in ledger and actual content in export.
-27. page-offline: locally served HTML and referenced assets, no external loads -> same assertions; no intrinsic script rewrite needed.
-28. page-data-is-cli-data: pending thread card and /doc/THREAD-2 -> nonempty, explicitly identified pending requirement card and its document; retain judgments/schema/doc equality, board contents and unknown-ID 404 with reason. Equal empty cards/boards are insufficient.
-29. run-is-retired (added by REQ-5; omitted from the earlier list): preserve absent run command, inert old launch settings/environment, direct orders through rejection/fix/resubmission/done, human waiting information and surviving scenarios/run. Use an explicit custom review fixture where needed; do not silently remove the review cycle or the non-gate human waiting assertion because dev does not provide old task states.
+The detailed 29-item before/after review remains in Design. The copies preserve custom newspaper/CHORE tests, advancing claims, uncommon terminal names, alpha/beta merge conflicts and specific refusals, independent judgment-card identity, source/session metadata on ledger entries, declared order scope, page neutrality and no-run direct-order review/resubmission. Added wrong-tier detection is marked as new coverage. No existing behavior is retired by this package.
 
-### Changes from switching this repository to dev
+All 33 scenario proposals were run exclusively through scenarios/run. Baseline: 10 generic/preserved cases pass; 23 fail on the old default modules, absent dev/game-dev and absent new example requirements/data. The new-practice paths require REQ-33/34 implementation and the proposed harness; current failures are not acceptance. Subsequent paths behind missing dependencies cannot yet be runtime-validated. See scenarios/todo/REQ-34-validation.txt. Python syntax and complete patch applicability were checked.
 
-- scenarios/lib.py verify(): writes dev's verify setting instead of [module.loom-dev]; every scenario using it keeps its assertions.
-- dropped-branch-archived and supersede-when-newer-done (REQ-32): supply decided_by when dropping; the guarded behavior stays unchanged.
-- extension-ahead-of-engine and lock-latest-version edit loom-dev files: rerun after the switch and adapt only if loom-dev's remaining content breaks them, keeping their assertions.
-
-### Acceptance infrastructure and retained legacy tests
-
-- scenarios/run: new GAME/defaults and new game-dev example; preserve workspace-source engine isolation, ledger setup, per-scenario isolation, error reporting and full-suite execution.
-- scenarios/lib.py: replace implicit thread_in_review with explicitly named requirement-basis/gate helpers; preserve HTTP by-hand and command/refusal diagnostics. Add workspace-aware execution and isolated old-practice setup where required.
-- one-task-one-commit and order-then-start remain active on explicit legacy fixtures until REQ-35's human-approved retirement; do not fail them by changing the global default fixture or delete them early.
-
-No approved acceptance files have been edited during this design refinement. Concrete diffs, exact new example data/counts and the missing/new cases must be prepared before scenario approval. All active scenarios must pass before done.
+Human design confirmation and scenario approval remain pending, including the concrete old-scenario rewrites and explicitly added coverage. Full active-suite passing remains required for done.
 
