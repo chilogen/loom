@@ -48,98 +48,98 @@ Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a u
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-方向由 quantuzo 于 2026-11-16 在对话中确定：共享部分放上游模块、`game-dev` 只做薄增补、不保留线程集成分支、不做迁移。共享默认带确认设计、批准验收两关，丢弃记是谁决定的。共享模块名为 `dev`，游戏增补模块名为 `game-dev`。
+Direction established by quantuzo in conversation on 2026-11-16: put the shared parts in an upstream module, keep `game-dev` a thin addition, retain no thread integration branches, and perform no migration. The shared defaults include design confirmation and acceptance approval, and dropping a requirement records who decided. The shared module is named `dev`; the game addition is named `game-dev`.
 
-### 本质
+### One essential distinction
 
-协作和管线是两个独立的问题。协作回答"谁在做哪件事、依据什么、在哪做、怎么落到 main"，换项目不变。管线回答"这个产品怎么造出来、怎么知道它是好的"，换项目就变。
+Collaboration and pipelines are independent concerns. Collaboration answers "who is doing what, on what basis, where, and how it lands on main"; this stays the same across projects. A pipeline answers "how this product is made and how we know it is good"; this varies by project.
 
-现在的重叠是历史造成的：`branching` 写在引擎还不管分支的时候，REQ-27 之后同一件事有了两个实现。`weave` 则把工作项的形状、流程默认值、游戏生产能力捆成了一个实践。
+The current overlap is historical: `branching` was written before the engine managed branches, leaving two implementations of the same thing after REQ-27. `weave` bundled the shape of work items, workflow defaults and game production capabilities into one practice.
 
-### 一个共享开发模块，Loom 自己也用
+### One shared development module, used by Loom itself
 
-把可复用的部分从 `project/extensions/loom-dev` 抽成上游模块 `dev`。它声明需求（想要 → 在做 → 完成）、认领、工作记录的条目、默认的开发角色，并给 core 的缺陷加上分支与落地行为。框架仓库和游戏仓库启用的是同一个模块。引擎仍然不认识"需求"这个词。
+Extract the reusable parts of `project/extensions/loom-dev` into upstream module `dev`. It declares requirements (wanted → building → done), claims, work record entries and the default developer role, and extends core defects with branching and landing behavior. Framework and game repositories enable the same module. The engine still does not know the word "requirement".
 
-为什么放模块而不放 core：`design/project.md` 的第一条原则不用改写，而且 core 的缺陷本来就是这个形状，即 core 声明、实践用扩展加行为。
+Why a module rather than core: the first principle in `design/project.md` remains intact, and core defects already follow this pattern: core declares them, and practices add behavior through extensions.
 
-### 任何模块都不碰分支、工作区、合入
+### No module manages branches, workspaces or merging
 
-这些只在引擎里。模块能做的是声明哪个状态合入、合到哪，以及在引擎给的时刻回答问题。
+These belong exclusively to the engine. Modules may declare which status triggers a merge, its target, and answer questions at the moments provided by the engine.
 
-为什么：防止再长出第二套协作的是这条不变量，而不是需求住在哪个模块里。
+Why: this invariant prevents a second collaboration implementation from growing back; the module that houses requirements does not.
 
-### 线程就是需求，任务层级取消
+### Threads become requirements; remove the task hierarchy
 
-一件事大到要并行，就拆成几个互相依赖的需求，各自落 main。合入目标只有 main，没有集成分支。
+When a piece of work is large enough to need parallel development, split it into mutually dependent requirements, each landing on main. The only merge target is main; there are no integration branches.
 
-为什么：`design/weave.md` 自己说线程只有一个会话的大小，REQ-27 也定了并行只在需求之间。任务合入线程分支是 `branching` 存在的唯一理由。
+Why: `design/weave.md` itself says a thread is only one session in size, and REQ-27 limits parallelism to separate requirements. Merging tasks into a thread branch is the sole reason for `branching` to exist.
 
-### 下掉是一件新的事
+### Removing a feature is new work
 
-拿掉已经落地的东西，就是开一个新需求，用 `supersedes` 指向它推翻的那些需求，同样要人确认，同样落成 main 上的一个提交；候选用 `./loom trace` 找。这两样由 REQ-32 提供。
+To remove something already landed, open a new requirement and use `supersedes` to point to the requirements it overturns. It still needs human confirmation and lands as one commit on main. Find candidates with `./loom trace`. REQ-32 provides both mechanisms.
 
-为什么：做到一半发现不要，和做完了决定下掉，是同一件事，所有项目都会遇到。线程分支只解决其中最窄的一种，即一行都没进 main 之前就放弃。不确定的方向由原型挡在前面：原型留在需求自己的分支上，确认设计之前不进 main。
+Why: deciding against something halfway through and deciding to remove it after completion are the same kind of work, encountered in every project. Thread branches cover only the narrowest case: abandoning work before any of it reaches main. Prototypes address uncertain directions first: they stay on the requirement's own branch and do not enter main before design confirmation.
 
-### 项目流程是对工作项的增补，不是另一套工作项
+### Project workflows extend work items rather than introduce another set
 
-项目用现有的扩展通道声明三样：开工前人要判断什么、完成要什么证据、要不要分角色。
+Projects use existing extension channels to declare three things: what humans must judge before work starts, what evidence completion requires, and whether work needs separate roles.
 
-`loom-dev` 留在框架仓库的项目扩展里，只剩可执行场景的约定、`scenarios/run` 验收、引擎源码规则和发版钩子。
+`loom-dev` stays in the framework repository's project extensions, retaining only executable scenario conventions, `scenarios/run` acceptance, engine source rules and release hooks.
 
-`game-dev` 是上游模块，因为多个游戏仓库共用。它只放游戏仓库的脚手架、`AGENTS.md` 里对游戏项目的介绍，以及"人只判断玩得出来的东西"这类指引。它不声明工作项，不带六角色和三循环，也不强带原型和试玩。
+`game-dev` is an upstream module because several game repositories share it. It contains only game repository scaffolding, the game project introduction in `AGENTS.md`, and guidance such as "humans judge only what can be played". It declares no work items, includes neither six roles nor three loops, and does not require prototypes or playtesting.
 
-为什么：`weave` 退役后新游戏项目的脚手架没有着落，需要有东西接；但它一旦带上流程，就又成了必经之路。
+Why: retiring `weave` leaves new game project scaffolding needing a home. Once that home includes a workflow, however, it becomes mandatory again.
 
-### 共享默认带两关，丢弃记是谁决定的
+### Two shared default gates; record who decided to drop work
 
-需求从想要到在做要过两关：确认设计（要做的是不是这个、为什么这么做）和批准验收（怎样算做完）。两关各有各的依据，可以一句话同时通过；改了其中一处，只需要重新过那一关。需求被丢弃要记下是谁决定的，和缺陷一致。
+A requirement passes two gates from wanted to building: confirm design (is this what we want, and why do it this way?) and approve acceptance (what counts as done?). Each has its own basis, and one sentence may approve both. Changing one basis requires passing only that gate again. Dropping a requirement records who decided, as with defects.
 
-验收的形式归项目。共享模块只要求有一节写明怎样算做完，并且人批准过。框架仓库规定它是 `scenarios/` 里的 Python 文件且全部通过；游戏项目可以是自动检查，加上在某个场景里玩起来应当是什么样。
+The project chooses the form of acceptance. The shared module requires only a section stating what counts as done and human approval of it. The framework repository requires Python files in `scenarios/` and a full passing run. A game project may use automated checks alongside a description of how playing a particular scene should feel.
 
-完成前由人确认结果、试玩反馈的分诊，都不是共享默认。它们属于试玩能力，启用了才有：体验确认可以每个需求玩一次，也可以攒成一个构建统一试玩，选哪种是项目的判断。
+Human confirmation of results before completion and triage of playtest feedback are not shared defaults. They belong to the playtest capability and exist only when it is enabled. Experience confirmation may happen once per requirement or in a combined playtest of a build; the project decides.
 
-为什么：开工前人要确认做什么和怎样算做完，换成游戏也成立，这也是开发 Loom 现在的体验。场景必须是 Python、必须全量通过，才是框架仓库自己的。两关分开而不合成一关，是因为合成后改任何一处都要整个重新确认。
+Why: humans confirming what to build and what counts as done before work starts applies equally to games, and matches the current Loom development experience. Requiring Python scenarios and a full passing run belongs to the framework repository itself. Keeping the gates separate avoids having to reconfirm everything whenever either basis changes.
 
-### 管线只在四个已有接点挂上协作
+### Pipelines connect to collaboration at only four existing points
 
-工作区就绪（导入资源、装依赖）；进入某状态的条件（编译、测试、性能，证据由程序产生）；人的关（试玩、体验确认）；管线自己的交付物（构建，指向 main 上的提交）。
+Workspace readiness (import assets, install dependencies); conditions for entering a status (compilation, tests, performance, with evidence produced by programs); human gates (playtesting, experience confirmation); and the pipeline's own deliverables (builds pointing to commits on main).
 
-构建和试玩记录标明确切的源码版本，人的观察标明实际玩的是哪个版本，之后的改动不继承之前的判断。引擎不为管线加新概念，不做管线语言、调度器或产物平台。选了 Unity 不等于每个需求都多出构建、截图或试玩的步骤。
+Build and playtest records identify the exact source version, and human observations identify the version actually played. Later changes do not inherit earlier judgments. The engine adds no pipeline concepts, pipeline language, scheduler or artifact platform. Choosing Unity does not add build, screenshot or playtest steps to every requirement.
 
-为什么：检查挂在接点上而不挂在流程步骤上，流程怎么改它都会跑。`design/weave.md` 对经线已经是这么说的。
+Why: attaching checks to these points rather than workflow steps ensures they run however the workflow changes. `design/weave.md` already says this about warp.
 
-### 删重复，不删能力
+### Remove duplication; retain capabilities
 
-- `branching`：整个退役。工作区与准备归引擎（REQ-5），丢弃归档引擎已有，"main 只收 loom 的合入"规则进 core，发版标签随构建走。
-- `weave` 的线程、任务、六角色、三循环、决策：删除。
-- `weave` 的脚手架和游戏指引：进 `game-dev`。
-- `weave` 的原型（目录、调参记录、禁止引用原型的规则）：独立能力模块，挂在需求的细化阶段，不是状态。
-- `weave` 的构建、反馈、分诊关、`report`：与 `playtest-kit` 合成一个试玩能力，反馈的去向是需求或缺陷。
-- `asset-pipeline`、`perf-budget`、`release-assets`：保留，钩子改挂到四个接点，不再依赖旧的协作实践。
-- `loom-dev`：可复用部分上移到 `dev`，其余留在框架仓库。
+- `branching`: retire entirely. Workspaces and preparation belong to the engine (REQ-5); the engine already archives dropped branches. Move the "main accepts only loom merges" rule to core. Release tags follow builds.
+- `weave` threads, tasks, six roles, three loops and decisions: remove.
+- `weave` scaffolding and game guidance: move to `game-dev`.
+- `weave` prototypes (directories, tuning records, the rule prohibiting references to prototypes): a standalone capability module attached to requirement refinement, not a status.
+- `weave` builds, feedback, triage gate and `report`: combine with `playtest-kit` into one playtest capability; feedback leads to requirements or defects.
+- `asset-pipeline`, `perf-budget`, `release-assets`: retain, attaching their hooks to the four points and removing dependencies on the old collaboration practice.
+- `loom-dev`: move reusable parts upstream to `dev`; keep the rest in the framework repository.
 
-为什么：重复的是协作，原型、试玩、素材和性能是游戏项目真正要解决的问题。
+Why: collaboration is duplicated; prototypes, playtesting, assets and performance are real problems game projects need to solve.
 
-### 不做迁移
+### No migration
 
-直达终态，`modules/weave/examples/` 的示例数据直接改写，旧的线程和任务 ID 不保留。
+Go directly to the final state. Rewrite example data in `modules/weave/examples/` directly; retain no old thread or task IDs.
 
-为什么：`loom-dev.from-scratch` 规定第一个游戏项目接入之前不写迁移、不留兼容，而要开始的 Unity 项目就是第一个。
+Why: `loom-dev.from-scratch` requires no migrations or compatibility before the first game project joins, and the upcoming Unity project is the first.
 
-### 边界
+### Boundaries
 
-REQ-32 提供取代关联和 `trace`。REQ-5 提供工作区和串行完成，退役 `branching` 依赖它先落地。REQ-28 管验收速度，REQ-4 管角色认领资格，REQ-26 管主动交接，REQ-12 管出处（审查归它），REQ-6 管经线。本需求不重复实现它们，也不假定它们已经存在。Unity 模块只是一个使用四个接点的能力模块，另开需求。
+REQ-32 provides supersession links and `trace`. REQ-5 provides workspaces and serialized completion; retiring `branching` depends on it landing first. REQ-28 covers acceptance speed, REQ-4 role and claim eligibility, REQ-26 active handoff, REQ-12 provenance (including review), and REQ-6 warp. This requirement neither duplicates their implementations nor assumes they already exist. A Unity module is simply a capability module using the four points, to be covered by a separate requirement.
 
-### 检验
+### Verification
 
-- 同一段脚本（开需求 → 接单 → 完成）在框架式项目和游戏项目里都跑通，两边只有启用的模块不同。
-- 任何模块里都找不到分支、工作区或合入的 git 操作。
-- 一个不启用原型和试玩模块的游戏项目，能把一个需求走到完成。
+- The same script (create requirement → take order → complete) works in both a framework-style project and a game project, differing only in enabled modules.
+- No module contains git operations for branches, workspaces or merging.
+- A game project can complete a requirement without enabling prototype or playtest modules.
 
-### 未验证
+### Unverified
 
-- 大功能分几个需求逐个落 main，中间状态的 main 上有半个功能。"main 上的东西都可出构建"改由检查保证，没有在真实项目上试过。
-- 整套做法没有在中大型游戏项目上用过。
+- A large feature split into requirements that land on main separately leaves a partial feature on main between merges. Checks must ensure that "everything on main can be built"; this has not been tried in a real project.
+- The overall approach has not been used in a medium or large game project.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
