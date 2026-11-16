@@ -5,6 +5,7 @@ from ..ledger.base import die
 from ..ledger.document import Doc
 from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
+from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
 from ..ledger.work import entry_docs, record_path, rel
 
@@ -30,10 +31,12 @@ def cmd_show(reg: Registry, a):
     if ctx := context_of(reg, d):
         print(ctx)
     print("# Chains")
-    for key in ("from", "depends_on", "resolved_by"):
+    for key in RELATIONS:
         for u in d.lst(key):
             ud = pl.docs.get(u)
             print(f"  ↑ {key:<11} {u} [{ud.status if ud else 'missing'}] {ud.meta.get('title', '') if ud else ''}")
+    for dd in pl.superseded_by(d.id):
+        print(f"  ↓ superseded by {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
     for dd in pl.downstream(d.id):
         print(f"  ↓ {dd.kind:<11} {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
 

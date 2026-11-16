@@ -31,6 +31,12 @@ The engine knows only ledger words (deliverable, status, entry, gate, claim, ord
 
 The names module code can use after `import loom` are listed in a block at the top of `loom.py`, and only those; renames inside the engine don't affect modules.
 
+## Deliverable relations and path history
+
+Every kind can use `from` (derivation), `depends_on` (wait for completion), and `supersedes` (withdraw earlier completed behavior, in whole or in part). Supersession is judged by a human and takes effect when the newer deliverable is done. Earlier records and statuses stay unchanged; CLI and page chains compute the completed replacements. The newer design explains which part it replaces.
+
+`./loom trace <path>…` joins main commits’ `Loom-Id` pointers to current ledger status and supersession, oldest first. `<path>:<start>-<end>` follows the history of the current main lines; unpointed commits are visible too. It supplies candidates for a human decision. Posting examples are in `./loom guide`.
+
 ## Format
 
 The single source for a module's directory structure, the keys of `module.toml`, hook points and the runtime environment is the skill [`core/skills/extend/SKILL.md`](../skills/extend/SKILL.md). In game projects it's output by `./loom guide extend` (the Claude adapter also generates it into `.claude/skills/loom-extend/`): extensions are written by Agents, and the engine isn't in the project so they can't read it, so the format must be where they can read it. When changing the format, change only that one place.

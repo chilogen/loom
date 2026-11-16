@@ -21,3 +21,8 @@ What the human wants is a way of working ("I want to manage levels", "I want an 
 
 ## Priority and duplicate checks
 What goes first is set by humans: once a human says so, `LOOM_GATE_BY=<human> ./loom set <ID> priority=high|mid|low`, and `./loom next` sorts by it. Before writing a new deliverable, `./loom about <concept>` to see if the same thing exists; when creating, state what it's about with `--set about=<concept>,<concept>`.
+
+## Replacing landed behavior
+`./loom trace <path>…` lists deliverables that changed those paths on main, oldest first, with their current status and what superseded them. Use `<path>:<start>-<end>` for the whole history of a text file's current main lines. Commits without a `Loom-Id` pointer appear too. The command reads committed main history and the ledger without posting anything.
+
+When the human decides that a newer deliverable withdraws all or part of earlier completed ones, `LOOM_GATE_BY=<human> ./loom set <new-ID> supersedes=<old-ID>,<old-ID>`. Explain which part in the newer design. The relation takes effect when the newer deliverable reaches its kind's done status; the earlier record and status stay as they were, and defects can still cite it. `./loom show` and the page's chains show the completed replacements. Path history supplies candidates; the human decides what is superseded.

@@ -20,6 +20,7 @@ Deliverables
   loom export [ID ...] [--schema]       deliverable → block tree JSON (blocks by anchor, for the UI)
   loom history <ID> | --since <date> | --event <event> | --by <person>
                                         timeline: ledger commits + code commits (read-only); filter across deliverables by event and by person; consecutive entries of the same kind folded into one line
+  loom trace <path>[:<start>-<end>] ...   list what landed in paths or current main line ranges, oldest first (read-only)
   loom checkpoint                       session wrap-up (read-only): list the deliverables this session wrote and where each kind of decision is written back
   loom claim <ID> --as <agent> [--takeover]   --takeover: take over a claim suspected interrupted
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting;
@@ -82,6 +83,7 @@ from loomkit.commands.setup import cmd_setup  # noqa: E402,F401
 from loomkit.commands.show import cmd_show  # noqa: E402,F401
 from loomkit.commands.sync import cmd_sync  # noqa: E402,F401
 from loomkit.commands.upgrade import cmd_upgrade  # noqa: E402,F401
+from loomkit.commands.trace import cmd_trace  # noqa: E402,F401
 from loomkit.commands.version import cmd_version  # noqa: E402,F401
 from loomkit.ledger.base import DEFAULT_ROOT  # noqa: E402
 from loomkit.ledger.orders import check_token  # noqa: E402
@@ -150,6 +152,8 @@ def main(argv=None):
     s.add_argument("--since", metavar="YYYY-MM-DD")
     s.add_argument("--event", metavar="event", help="only this kind of ledger event: new status claim order gate entry section field merge …")
     s.add_argument("--by", metavar="person", help="only ledger writes this person made or judged")
+    s = sub.add_parser("trace", help="list deliverables that changed paths on main, optionally path:start-end")
+    s.add_argument("paths", nargs="+", metavar="path[:start-end]")
     sub.add_parser("checkpoint", help="end-of-session reconciliation")
     s = sub.add_parser("role", help="role descriptions")
     s.add_argument("name", nargs="?")

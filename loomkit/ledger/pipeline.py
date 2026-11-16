@@ -13,6 +13,7 @@ from .registry import Registry
 from .gates import basis_digest, digest_key
 from .orders import close_orders
 from .standing import check_standing, filename_number
+from .relations import check_supersedes, superseded_by
 from .work import entry_docs
 
 
@@ -63,6 +64,9 @@ class Pipeline:
     def downstream(self, id_: str) -> list[Doc]:
         return [d for d in self.docs.values()
                 if id_ in d.lst("from") or id_ in d.lst("depends_on") or id_ in d.lst("resolved_by")]
+
+    def superseded_by(self, id_: str) -> list[Doc]:
+        return superseded_by(self.reg, self.docs, id_)
 
     def next_id(self, kind: str) -> str:
         k = self.reg.kinds[kind]
@@ -153,6 +157,7 @@ class Pipeline:
         """Change fields; if the status changes, check entry conditions (fields, sections, gates: all listed at once), and only when they hold
         run the <kind>:<status> hooks, stopping at the first refusal: cheap checks first, so a missing section doesn't wait on a full verification run."""
         check_standing(doc.id, updates, doc.meta)
+        check_supersedes(self.reg, self.docs, doc.id, updates, doc.meta)
         if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():
             die(f"{', '.join(theirs)} is only filled by a human. If the human decided in this conversation, "
                 f"LOOM_GATE_BY=<human> ./loom set {doc.id} " + " ".join(f"{f}=<human>" for f in theirs) +

@@ -14,7 +14,7 @@ This design is about how the engine itself is laid out. What the ledger is about
 
 ### Ledger words belong to the engine; practice words belong to the module that declares them
 
-The engine knows only ledger words: deliverable, kind, status, entry, destination, chain, dependency, blocked, open question, gate, judgment, claim, order, to-do and whose it is, priority, about, role, module. These words hold whatever the ledger is about. Status names all belong to the practice; the engine only needs to know which status of a kind counts as finished, declared by the kind. thread, task, build, feedback, fix, snag, loop names, and what some file in the project is called are practice words, appearing only in the module that declares them; the engine sees them only through the registry, seeing "some kind", "some entry", not their names.
+The engine knows only ledger words: deliverable, kind, status, entry, destination, chain, dependency, supersedes, blocked, open question, gate, judgment, claim, order, to-do and whose it is, priority, about, role, module. These words hold whatever the ledger is about. Status names all belong to the practice; the engine only needs to know which status of a kind counts as finished, declared by the kind. thread, task, build, feedback, fix, snag, loop names, and what some file in the project is called are practice words, appearing only in the module that declares them; the engine sees them only through the registry, seeing "some kind", "some entry", not their names.
 
 There's only one test: swap the whole practice modules declare for another vocabulary, and every engine command works as usual.
 

@@ -7,6 +7,7 @@ from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.gates import outdated
 from ..ledger.merge import stray_pointers
+from ..ledger.relations import RELATIONS, supersession_problems
 from ..ledger.pipeline import Pipeline
 from ..ledger.standing import filename_number
 from ..ledger.work import work_anchors
@@ -38,10 +39,12 @@ def cmd_check(reg: Registry, a) -> int:
                 E(f"{f}={v!r} is invalid; valid values: {' '.join(allowed)}")
         for msg in pl.entry_problems(d, d.status):
             E(f"status {d.status}: {msg}")
-        for key in ("from", "depends_on", "resolved_by"):
+        for key in RELATIONS:
             for x in d.lst(key):
                 if x not in pl.docs:
                     E(f"{key} references a nonexistent {x}")
+        for msg in supersession_problems(reg, pl.docs, d.id, d.lst("supersedes")):
+            E(msg)
         if k["from_prefixes"] and not any(x.rsplit("-", 1)[0] in k["from_prefixes"] for x in d.lst("from")):
             E(f"from must include at least one {'/'.join(p + '-' for p in k['from_prefixes'])}")
         for g in outdated(reg, d):

@@ -8,6 +8,7 @@ from ..ledger.base import loom_version
 from ..ledger.document import Doc, strip_comments
 from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
+from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
 from ..ledger.work import read_work, rel
 
@@ -16,7 +17,8 @@ from ..ledger.work import read_work, rel
 def export_doc(reg: Registry, pl: "Pipeline", d: Doc) -> dict:
     """A deliverable → block tree JSON (UI, board etc. read only this and never parse Markdown themselves).
     work: its work record (how it was made), found the way read_work finds it — this workspace, else the deliverable's branch; null if there is none."""
-    links = {k: d.lst(k) for k in ("from", "depends_on", "resolved_by") if d.lst(k)}
+    links = {k: d.lst(k) for k in RELATIONS if d.lst(k)}
+    links["superseded_by"] = [x.id for x in pl.superseded_by(d.id)]
     links["downstream"] = [x.id for x in pl.downstream(d.id)]
     w = read_work(reg, d) if reg.ledger.enabled else None
     return {"id": d.id, "kind": d.kind, "title": d.meta.get("title", ""), "status": d.status,

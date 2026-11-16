@@ -12,6 +12,7 @@ from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, artifact_stem, parse_kv, slugify
 from ..ledger.standing import about_of, check_standing
+from ..ledger.relations import check_supersedes
 from ..ledger.work import drop_sections, entry_docs, resolve, work_anchors
 
 
@@ -29,6 +30,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     id_ = pl.next_id(a.kind)
     sets = dict(parse_kv(x) for x in a.set or [])
     check_standing(id_, sets)
+    check_supersedes(reg, pl.docs, id_, sets)
     slug = a.slug if a.slug is not None else slugify(a.title)
     stable_stem = f"{id_}-{slug}" if slug else id_
     stem = artifact_stem(id_, slug, sets.get("priority"))
