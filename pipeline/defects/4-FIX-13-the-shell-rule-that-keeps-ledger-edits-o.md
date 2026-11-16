@@ -26,3 +26,9 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Proposed, awaiting human approval. On branch `FIX-13-the-shell-rule-that-keeps-ledger-edits-o`:
+
+- scenarios/todo/snapshot-shell-writes-stopped.py: after framework setup, shell write attempts to relative and absolute requirement snapshot paths, a custom snapshot directory, the snapshot root and the existing pipeline/ layout are blocked and directed to ./loom write. Covers sed/perl in-place edits, redirects, tee, copy/move destinations, removal, touch, truncate and Python writes. Reading or copying out of the snapshot, posting through ./loom and ordinary project edits remain allowed. Only jitr tool events are submitted; destructive commands are never executed.
+
+Verified through scenarios/run scenarios/todo/snapshot-shell-writes-stopped.py against unfixed source: FAIL because multiple write attempts outside pipeline/ are not blocked; the check also exposes tee delivering guidance without blocking. No production code or existing approved scenario was changed.
+
