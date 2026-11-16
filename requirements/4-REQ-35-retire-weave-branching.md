@@ -40,37 +40,16 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Based on the confirmed design of REQ-30, this requirement implements four sections: "Threads become requirements; remove the task hierarchy", "No module manages branches, workspaces or merging", "Pipelines connect to collaboration at only four existing points", and "Remove duplication; retain capabilities". The list in "Remove duplication; retain capabilities" determines where each capability goes.
+Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and no longer leans on REQ-30's design. Starts after REQ-34 has landed.
 
-### No compatibility for existing game projects
+**Invariant (as REQ-33): how work goes from wanted to landed is one module, dev. A game production capability is an optional module that attaches to that collaboration only at four engine points — a workspace becoming ready, conditions for entering a status, human gates, and its own deliverables — never as steps of its own workflow.** Why: attached there, a capability keeps working however collaboration changes, and enabling one adds nothing to a requirement that doesn't touch it.
 
-There are no game projects using weave or branching (quantuzo, 2026-11-17). Deleting them needs no migration, upgrade refusal or compatibility path.
-
-### Prerequisites
-
-Depends on REQ-34: scenarios no longer rest on the old practice. Depends on REQ-5: the workspace and preparation steps in `branching` need a home in the engine before they can be deleted.
-
-### Scope of this step
-
-Do not implement a Unity module or the mechanism for removing features (REQ-32). Build and playtest records identify the source version, and human observations identify the version played. Implement this in the playtest capability as specified in "Pipelines connect to collaboration at only four existing points". The general provenance mechanism belongs to REQ-12.
-
-### Revision after REQ-34 acceptance review (proposal, 2026-11-17)
-
-Project specialization is module composition, not a new profile engine: dev supplies shared collaboration; game-dev stays scaffolding/introduction only; optional prototype/playtest/assets/performance modules supply product capabilities. Keep engine source/scenario/release policy in the framework's local loom-dev. No module regains branch/workspace/merge management.
-
-REQ-34 keeps legacy-only acceptance on explicit fixtures during the transition. This step removes those fixtures only together with approved retirement or replacement of the old behavior. Preserve custom-practice engine tests for advancing claims, uncommon terminal names and extension conflict rules; those capabilities do not disappear with weave.
-
-REQ-5 has already removed loom run and retired run-survives-rejection/run-until-human. They are no longer work to retire here. Keep the replacement run-is-retired scenario and all its guarantees, including direct orders and review/resubmission behavior; do not treat it as obsolete driver dispatch.
-
-Before scenario approval, specify observable acceptance for prototype isolation/use, asset/performance integration without the old practice, and exact source-version binding of builds and playtest judgments. A source regex scan alone is insufficient evidence that these capabilities still work. Existing proposal scripts also need adaptation to returned workspaces. No approved scripts or production code change in this refinement.
-
-### Proposed concrete interfaces for acceptance (awaiting human confirmation)
-
-Use prototype-kit as the optional prototype module name. `./loom prototype <REQ>` creates/reuses prototypes/<REQ>-*/ in that requirement workspace without managing branches or adding a lifecycle status. `./loom add <REQ> tuning change=... said=...` preserves tuning and the human observation; the prototype reference rule remains an independently delivered rule.
-
-Use playtest-kit for optional builds, feedback and triage. A ready build pins a full valid commit already on main and cannot later change that commit; a changed artifact/source is a new build. A build play entry `commit=<sha> text=<observation> by=<human>` identifies the version actually experienced and refuses mismatches. A new build inherits no previous play judgment; changing triaged feedback invalidates that judgment. These are proposed interfaces making the version-binding requirement executable, not an approval inferred from this scenario-writing request.
-
-Preserve report with a `new requirement` suggestion replacing `new thread`; human-authorized feedback derivation produces a core defect with violates/repro or a new requirement, with back-links to the build feedback entry. Keep resources/performance optional. The deterministic metric and local storage fixtures verify enforcement without claiming real performance measurements or external publishing.
+1. **weave and branching are deleted, with no migration**: no project uses them (quantuzo, 2026-11-17). Threads, tasks, the six roles, three loops and decisions go; requirements and defects cover that work.
+2. **branching's remaining duties find owners.** Git branches, workspaces and landing are the engine's already (REQ-5). The per-workspace preparation command becomes dev's `prepare` setting, run when a workspace becomes ready, as `verify` runs on done. The check that every commit on main came from landing moves to core.
+3. **Prototypes become an optional module.** A prototype lives in its requirement's workspace, so it reaches main only by landing; tuning records and the rule that production code doesn't reference prototypes come along. Why: a prototype answers an uncertain direction before the design is confirmed; it isn't a status.
+4. **Builds, feedback, triage, report and build release tags join playtest-kit**, one playtest capability. A build pins a commit already on main and never changes it; an observation names the commit actually played; a judgment never carries over to another build or to changed feedback. Feedback becomes a defect or a requirement, and a human decides which. Why: what was played is the evidence; a judgment about one version says nothing about another.
+5. **asset-pipeline, perf-budget and release-assets stay**, requiring only what they use (core, and dev where they cite requirements), attached at the four points.
+6. **Acceptance that existed only for the old practice goes with it**: the weave/branching fixtures REQ-34 left, and scenarios whose sole guarantee was branching's behavior.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
