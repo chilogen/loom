@@ -13,6 +13,7 @@ updated: 2026-11-17
 basis_design: dfc645a016c20855
 depends_on: [REQ-5]
 basis_scenarios: 06d15ffbd8017c3c
+merged: main@c23e7ea38f85
 ---
 
 # REQ-28 Acceptance stays fast as scenarios grow
