@@ -35,6 +35,7 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Based on the confirmed design of REQ-30, this requirement implements four sections: "Threads become requirements; remove the task hierarchy", "No module manages branches, workspaces or merging", "Pipelines connect to collaboration at only four existing points", and "Remove duplication; retain capabilities". The list in "Remove duplication; retain capabilities" determines where each capability goes.
 
 ### Prerequisites
@@ -44,6 +45,16 @@ Depends on REQ-34: scenarios no longer rest on the old practice. Depends on REQ-
 ### Scope of this step
 
 Do not implement a Unity module or the mechanism for removing features (REQ-32). Build and playtest records identify the source version, and human observations identify the version played. Implement this in the playtest capability as specified in "Pipelines connect to collaboration at only four existing points". The general provenance mechanism belongs to REQ-12.
+
+### Revision after REQ-34 acceptance review (proposal, 2026-11-17)
+
+Project specialization is module composition, not a new profile engine: dev supplies shared collaboration; game-dev stays scaffolding/introduction only; optional prototype/playtest/assets/performance modules supply product capabilities. Keep engine source/scenario/release policy in the framework's local loom-dev. No module regains branch/workspace/merge management.
+
+REQ-34 keeps legacy-only acceptance on explicit fixtures during the transition. This step removes those fixtures only together with approved retirement or replacement of the old behavior. Preserve custom-practice engine tests for advancing claims, uncommon terminal names and extension conflict rules; those capabilities do not disappear with weave.
+
+REQ-5 has already removed loom run and retired run-survives-rejection/run-until-human. They are no longer work to retire here. Keep the replacement run-is-retired scenario and all its guarantees, including direct orders and review/resubmission behavior; do not treat it as obsolete driver dispatch.
+
+Before scenario approval, specify observable acceptance for prototype isolation/use, asset/performance integration without the old practice, and exact source-version binding of builds and playtest judgments. A source regex scan alone is insufficient evidence that these capabilities still work. Existing proposal scripts also need adaptation to returned workspaces. No approved scripts or production code change in this refinement.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
