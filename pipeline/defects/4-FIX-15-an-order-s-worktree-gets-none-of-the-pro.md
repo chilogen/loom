@@ -6,7 +6,7 @@ violates: REQ-1
 at:
 repro: With the REQ-5 engine (main e6037d1): ./loom order REQ-n --as developer creates ../<project>_worktree/REQ-n; there jitr unit list shows 0 loom/ units (23 in the main checkout) and jitr profile list shows every profile applies=false → expected the rules delivered there as in the main checkout (REQ-1: the framework repository's rules are delivered by jitr), saw none: e.g. a write into the ledger snapshot or a gate field filled by an Agent is not stopped in the workspace the order names.
 owner: developer
-caused_by:
+caused_by: REQ-5
 decided_by:
 from: []
 created: 2026-11-17
