@@ -58,6 +58,7 @@ Before scenario approval, specify observable acceptance for prototype isolation/
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-35-retire-weave-branching`:
 
 - scenarios/todo/modules-leave-git-to-engine.py: code under any module's tools/ neither creates, switches, merges nor rebases branches, and does not manipulate workspaces
@@ -67,7 +68,9 @@ Approved scenarios to retire (the behaviors they guard disappear with the old pr
 
 - one-task-one-commit (merging a task into a thread; done-one-commit already guards one commit per piece of work)
 - order-then-start (branching's start creates a branch and workspace)
-- run-survives-rejection, run-until-human (driver dispatch; REQ-5's design also removes loom run, so whichever lands first retires them)
+- run-survives-rejection and run-until-human were already retired by REQ-5; do not retire them again. Preserve their active replacement scenarios/run-is-retired.py (adaptation belongs to REQ-34).
 
 Scenarios still missing and required before approval: the prototype capability, behavior after reconnecting the asset and performance modules, and version binding for build and playtest records.
+
+Review prerequisites (2026-11-17): coordinate removal of temporary legacy fixtures with the two old-practice scenario retirements above; preserve generic custom-practice coverage; update proposal scripts to work in order.workspace. Prepare missing behavioral scenarios and concrete approved-scenario retirement/replacement diffs for human review before requesting approval.
 
