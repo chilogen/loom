@@ -5,7 +5,7 @@ status: open
 violates: REQ-5
 at:
 repro: With v0.0.11 (8c83525): take ./loom order REQ-n --as developer, move main, then from another session run ./loom order REQ-n --as developer again (refused: 'already been taken', or --takeover under the 2h limit). Seen: before refusing, cmd_order ran enter(), which caught the branch up to main inside REQ-n's worktree, attached jitr and ran workspace:ready hooks — in the worktree another session is working in. Expected per REQ-5 (several orders at once): an order that is refused changes nothing — neither the claim nor the workspace. Cause: loomkit/commands/order.py prepares the workspace before issue() checks whether the order can be taken; the take-ability check is read-only and can run first. Reproduced 2026-11-17 by script in scratchpad/fix17.
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
