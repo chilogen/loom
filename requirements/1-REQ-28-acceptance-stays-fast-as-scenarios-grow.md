@@ -38,6 +38,7 @@ Wanted: code is accepted once, when it lands on main; cutting a version on a lan
 - 2026-11-16 upgrade 留一个便宜的检查。不直接改main这件事怎么加，git commit 不能在main上吗，还是不能merge to main，或者main merge feature. 因为现在只是我一个人开发，确实是在本地合并main之后再推送远端的，感觉这个判断很难做也没必要 (quantuzo)
 - 2026-11-17 REQ 28的问题，在修复完成JITR后，设计师不是需要改动，因为需要优化的目标变了，现在可能不需要并行，场景验收也可以执行的很快 (quantuzo)
 - 2026-11-17 是的改一下吧，这样的话这个需求就很小了吧，一个弱模型也能完成开发 (quantuzo)
+- 2026-11-17 好的直接代替我批准这些设计和场景 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Which clean committed version may reuse full-suite passing evidence, and where is that evidence kept for upgrade? → Human decision: reuse program-recorded full-suite success only for the exact same clean commit, with source clean and commit unchanged at acceptance start, completion and reuse; cleanliness includes untracked source read by the runner. Store the result locally outside the repository. Dirty, partial, failed and interrupted runs produce no reusable proof; a changed commit or missing/invalid result triggers normal full acceptance. Accept a conservative miss after done creates a new commit. This resolves Q-1 only; the revised Design and executable Scenarios still need their own approvals.
