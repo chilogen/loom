@@ -73,19 +73,17 @@ This step does not change this repository's configuration, introduce game-dev, c
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 
-- scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; the framework repository's extension no longer declares any kinds; a project enabling only dev and the framework repository complete work using the same commands
+- scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; a project enabling only dev takes a requirement from wanted to done with the same commands as this repository, without Python scenarios or scenarios/run
 - scenarios/todo/dropped-requirement-says-who.py: dropping a requirement records which human decided; an Agent cannot fill in the name on its own
 
-Approved scenarios requiring changes (human authorization required):
+No approved scenario changes in this step: this repository keeps loom-dev until the switching step, which carries the changes to dropped-branch-archived, supersede-when-newer-done and the scenarios depending on loom-dev's declarations.
 
-- scenarios/dropped-branch-archived.py: supply decided_by when dropping; the guarded behavior stays unchanged
-- scenarios/supersede-when-newer-done.py (REQ-32, now implemented): the same change
+Preparation required before scenario approval:
 
-Preparation required before scenario approval (no approved scenario files changed by this refinement):
-
-- Update the new proposal scripts to continue in order.workspace, not assume order switches the caller. All commands and work-record writes use that workspace; inspect completion from a surviving checkout where appropriate.
-- Cover dev-only initialization and guidance: no mandatory Python/scenarios/run, usable generic role and writable scope, with the full framework-specific instructions and acceptance still supplied when loom-dev is present.
-- Verify the two gate bases independently and that the framework's full acceptance and FIX guard gate are preserved. Reuse existing approved coverage where sufficient; list any required edits explicitly before approval.
+- Update the new proposal scripts to continue in order.workspace, not assume order switches the caller.
+- Cover dev-only initialization and guidance: no mandatory Python/scenarios/run, usable generic role, the verify setting (empty: no check; set: failing refuses done, passing records the evidence).
+- Verify the two gate bases independently.
 
