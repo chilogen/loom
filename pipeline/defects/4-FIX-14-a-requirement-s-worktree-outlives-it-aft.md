@@ -5,12 +5,12 @@ status: open
 violates: REQ-27
 at:
 repro: With the REQ-5 engine (main e6037d1): ./loom new requirement x; ./loom enter REQ-n (creates ../<project>_worktree/REQ-n); LOOM_GATE_BY=<human> ./loom set REQ-n status=dropped → expected the branch moved to refs/loom/archive/ and gone from git branch (REQ-27 'A dropped requirement's branch is kept out of sight'), saw '! … is checked out in …: not archived' and the branch still listed. Likewise after ./loom set REQ-n status=done the worktree stays at ../<project>_worktree/REQ-n on a detached HEAD.
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # FIX-14 A requirement's worktree outlives it: after dropped the branch is never archived, and after done or fixed the worktree is left behind detached
