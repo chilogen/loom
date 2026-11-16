@@ -6,5 +6,6 @@
   "issued_from": {
     "harness": "claude",
     "session": "164dd703-009f-42ae-9cdc-acf3f301ca3c"
-  }
+  },
+  "closed": true
 }
