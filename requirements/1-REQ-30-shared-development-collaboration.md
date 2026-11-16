@@ -143,11 +143,11 @@ REQ-32 provides supersession links and `trace`. REQ-5 provides workspaces and se
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-本需求拆成三步落地，验收即这三个需求各自的场景：
+This requirement is implemented in three steps, with acceptance defined by each step's own scenarios:
 
-- REQ-33：抽出共享模块 dev，框架仓库改用它
-- REQ-34：新游戏仓库默认用 dev 和 game-dev，场景换到它们上面
-- REQ-35：退役 weave 和 branching，原型、试玩等成为可选能力（依赖 REQ-5）
+- REQ-33: extract shared module dev and use it in the framework repository
+- REQ-34: make dev and game-dev the defaults for new game repositories, and move scenarios onto them
+- REQ-35: retire weave and branching; make prototypes, playtesting and other capabilities optional (depends on REQ-5)
 
-本需求自己没有场景文件；分支 `REQ-30-shared-development-collaboration` 上最初的四个提案已分到上面三个需求里。
+This requirement has no scenario files of its own. The four original proposals on branch `REQ-30-shared-development-collaboration` have been distributed among the three requirements above.
 
