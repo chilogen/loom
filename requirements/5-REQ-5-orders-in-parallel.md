@@ -13,6 +13,7 @@ updated: 2026-11-16
 depends_on: [REQ-27]
 basis_design: 259edb8dbf53123b
 basis_scenarios: d259e8cc94fce1dc
+merged: main@e6037d1dff2d
 ---
 
 # REQ-5 Several orders running at once
