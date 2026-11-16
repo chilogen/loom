@@ -50,20 +50,27 @@ def order_context(reg: Registry, d: Doc) -> str:
     return text
 
 
-def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
-    """Issue an order (called inside a ledger transaction). Dies if it can't be taken."""
+def takeable(reg: Registry, id_: str, as_: str, takeover=False):
+    """Dies if the order can't be taken: the same order is still in someone else's hands, and only a suspected interruption can be taken over. Read-only."""
     pl = Pipeline(reg)
     d = pl.get(id_)
-    role = pick(roles(reg), as_, "role", "role")
     name = short(as_)
     old = read_order(reg, id_, name)
-    if active(old):                                   # the same order is still in someone else's hands: only a suspected interruption can be taken over
+    if active(old):
         idle = time.time() - max(last_activity(pl, d), float(old.get("issued", 0)))
         limit = stale_after(reg)
         if not takeover:
             die(f"the order handing {d.id} to {name} has already been taken (activity {idle_text(idle)} ago); add --takeover once you're sure it was interrupted")
         if idle < limit:
             die(f"{d.id}'s order had activity {idle_text(idle)} ago, less than {idle_text(limit)}; can't take over")
+
+
+def issue(reg: Registry, id_: str, as_: str, takeover=False) -> dict:
+    """Issue an order (called inside a ledger transaction). Dies if it can't be taken."""
+    takeable(reg, id_, as_, takeover)                 # checked again here: another order may have been taken since the check before preparing
+    d = Pipeline(reg).get(id_)
+    role = pick(roles(reg), as_, "role", "role")
+    name = short(as_)
     c = reg.kinds[d.kind].get("claim")
     if c and d.status in claimable(c):                # taking an order is claiming
         claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True))
@@ -100,6 +107,7 @@ def cmd_order(reg: Registry, a):
     with contextlib.redirect_stdout(sys.stderr):      # stdout is only the order's JSON; hints from entering, claiming and hooks go to stderr
         if not replaying() and is_git(reg.root):       # its work happens in its own workspace: prepare that first; a refused preparation claims nothing
             reg.ledger.refresh()
+            takeable(reg, a.id, a.as_, a.takeover)     # a refused order touches no workspace either
             if owns_branch(reg, d := Pipeline(reg).get(a.id)):
                 where = {"workspace": str(enter(reg, d)), "branch": branch_name(d)}
         order = reg.ledger.write(lambda: issue(reg, a.id, a.as_, a.takeover), "order", a.id, f"order {short(a.as_)}")
