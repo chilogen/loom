@@ -11,6 +11,7 @@ from: [REQ-1, REQ-27]
 created: 2026-11-15
 updated: 2026-11-17
 basis_design: 7d9cf7a14bb8728f
+decided_by: quantuzo
 ---
 
 # REQ-30 All projects share development collaboration; game pipelines are project capabilities
