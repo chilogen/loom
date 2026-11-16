@@ -12,6 +12,7 @@ created: 2026-11-16
 updated: 2026-11-16
 basis_design: bb60d8e16ed6035d
 basis_scenarios: 1c1d57fa2ad777ba
+merged: main@e979a331fdcd
 ---
 
 # REQ-32 A requirement can supersede another: the old one stays done, and defects are pointed at the new one
