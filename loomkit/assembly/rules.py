@@ -88,25 +88,22 @@ def _jitr(root: Path, *args) -> subprocess.CompletedProcess | None:
     return subprocess.run([exe, *args], cwd=root, capture_output=True, text=True) if exe else None
 
 
-def jitr_profile(root: Path) -> str:
-    f = root / ".jitr" / "profile.yaml"
-    m = re.search(r"^name:\s*(\S+)", f.read_text(encoding="utf-8"), re.M) if f.is_file() else None
-    return m.group(1) if m else ""
+def jitr_has_pack(root: Path) -> bool:
+    """Whether this directory's jitr profile already carries the rules pack. jitr is always asked about "the profile of this directory", never by name: names repeat across checkouts of one repository."""
+    r = _jitr(root, "pack", "list", "--json")
+    return bool(r) and r.returncode == 0 and any(p.get("name") == "loom" for p in json.loads(r.stdout).get("data", []))
 
 
 def jitr_refresh(root: Path):
     """After the rules pack changes, make jitr reconfirm (jitr only delivers content that was tested and not changed since)."""
-    name = jitr_profile(root)
-    if not name or not (r := _jitr(root, "pack", "list", "--profile", name, "--json")) or r.returncode:
+    if not (root / ".jitr" / "profile.yaml").is_file() or not jitr_has_pack(root):
         return
-    if not any(p.get("name") == "loom" for p in json.loads(r.stdout).get("data", [])):
-        return
-    r = _jitr(root, "pack", "update", "loom", "--profile", name)
+    r = _jitr(root, "pack", "update", "loom")
     print("  ~ jitr rules pack updated" if r.returncode == 0 else f"  ! jitr pack update loom failed:\n{(r.stderr or r.stdout).strip()}")
 
 
 def jitr_setup(root: Path):
-    """Attach the rules pack to the project's jitr profile: if there is no profile, create and register one."""
+    """Attach the rules pack to this directory's jitr profile: if there is no profile, create and register one. The profile and jitr's lock are this machine's state, not the repository's (core's gitignore)."""
     if not shutil.which("jitr"):
         print("  ! jitr isn't installed: process rules won't be delivered automatically (run ./loom setup again after installing)")
         return
@@ -117,7 +114,6 @@ def jitr_setup(root: Path):
         name = slugify(root.name) or "game"
         prof.write_text(f"name: {name}\npacks:\n  - name: core\n    source: builtin\nsettings: {{}}\n", encoding="utf-8")
         print(f"  + .jitr/profile.yaml (jitr profile {name})")
-    name = jitr_profile(root)
     r = _jitr(root, "profile", "list", "--json")
     registered = r and r.returncode == 0 and any(
         Path(x.get("path", "")).resolve() == prof.parent.resolve() for x in json.loads(r.stdout).get("data", []))
@@ -126,16 +122,11 @@ def jitr_setup(root: Path):
         if r.returncode:
             print(f"  ! jitr profile register failed: {(r.stderr or r.stdout).strip()}")
             return
-    if re.search(r"^\s*- name: loom\s*$", prof.read_text(encoding="utf-8"), re.M):
+    if jitr_has_pack(root):
         jitr_refresh(root)
         return
-    r = _jitr(root, "pack", "add", str(root / RULES_PACK), "--profile", name)
+    r = _jitr(root, "pack", "add", str(root / RULES_PACK))
     if r.returncode:
         print(f"  ! jitr pack add failed:\n{(r.stderr or r.stdout).strip()}")
         return
-    # jitr records absolute paths; change it to "loom" relative to the profile so the repository works on any machine
-    abs_src = str((root / RULES_PACK).resolve())
-    for f in (prof, prof.parent / "jitr.lock"):
-        if f.is_file():
-            f.write_text(f.read_text(encoding="utf-8").replace(f"source: {abs_src}", "source: loom"), encoding="utf-8")
     print("  + jitr rules pack loom attached (see it with jitr unit list)")

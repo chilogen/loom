@@ -6,7 +6,7 @@ name = "core"
 version = "0.3.0"
 summary = "the ledger's rules: deliverables are posted only through ./loom, judgment belongs to humans; when the engine is missing a piece, open a snag (SNAG)"
 docs = ["docs/20-modules.md"]
-gitignore = [".ledger/", "/orders/"]   # /orders/: without the ledger enabled, order files land in the project root as local claim records, kept out of the code repository. Written into the project .gitignore's managed block
+gitignore = [".ledger/", "/orders/", ".jitr/profile.yaml", ".jitr/jitr.lock"]   # /orders/: without the ledger enabled, order files land in the project root as local claim records, kept out of the code repository. .jitr/profile.yaml, .jitr/jitr.lock: this machine's jitr state, made by ./loom setup. Written into the project .gitignore's managed block
 
 # Fields only humans may fill, beyond gates: confirmation of team conventions (rule loom.conventions reminds at write time); who dropped a defect
 human_fields = ["convention_by", "decided_by"]

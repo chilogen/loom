@@ -10,7 +10,7 @@ deliver:
 topic: loom-dev.compat
 examples:
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [migrations/0004-rename.py], content: "\"\"\"Migrate entries from the old format to the new one. Idempotent.\"\"\"\nimport sys\n"}
+    event: {kind: tool, tool: write, effect: write, paths: [loomkit/migrations/0004-rename.py], content: "\"\"\"Migrate entries from the old format to the new one. Idempotent.\"\"\"\nimport sys\n"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/ledger/document.py], content: "        # compatibility with the old form: take blocks by heading\n        top, _, sub = name.partition('/')"}
   - expect: hit

@@ -9,7 +9,7 @@ deliver:
 topic: loom.gate
 examples:
   - expect: hit
-    event: {kind: tool, tool: shell, shell: './loom set THREAD-1 status=production approved_by=director'}
+    event: {kind: tool, tool: shell, shell: './loom set THREAD-1 status=production convention_by=director'}
   - expect: hit
     event: {kind: tool, tool: shell, shell: './loom snag send SNAG-1'}
   - expect: hit
@@ -17,7 +17,7 @@ examples:
   - expect: miss
     event: {kind: tool, tool: shell, shell: './loom set TASK-3 status=review'}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, finalize with `./loom set THREAD-1 approved_by=x`\nEOF"}
+    event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, finalize with `./loom set THREAD-1 convention_by=x`\nEOF"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: './loom new snag "start doesn''t say where task branches grow from" --from TASK-3'}
 ---

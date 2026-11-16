@@ -9,7 +9,7 @@ deliver:
 topic: loom.conventions
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [project/tech-stack.md], content: "run the formatter before committing"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [project/AGENTS.project.md], content: "run the formatter before committing"}
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [project/extensions/levels/rules/levels.naming.md], content: "---\ntitle: Level naming\n---"}
   - expect: miss

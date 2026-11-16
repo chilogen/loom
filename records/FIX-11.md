@@ -1,0 +1,20 @@
+---
+id: FIX-11
+title: The framework repository's rules pack can't be attached to jitr: four generated units' examples contradict their own triggers, so none of Loom's rules are delivered here
+---
+# FIX-11 The framework repository's rules pack can't be attached to jitr: four generated units' examples contradict their own triggers, so none of Loom's rules are delivered here: work record
+
+<!-- How it was made: travels with the branch, reviewed with the code and merged into main with it. Written only via ./loom add / resolve.The deliverable itself (status, judgments, basis) is in the ledger: ./loom show FIX-11 -->
+
+## Thoughts <!-- @thoughts -->
+- 2026-11-16 developer: Cause: REQ-1 made this repository a Loom project under the loom-dev practice, but four rule examples kept naming things that practice doesn't have: the old sessions/ and top-level migrations/ layout (loom-dev rules), and the game practice's tech-stack.md convention file and approved_by gate field (core rules). The generator is not at fault: it renders triggers from the enabled practice, so an example in a core rule must hold under core's own defaults (conventions = project/AGENTS.project.md + extension rules; human fields convention_by, decided_by), which every practice includes. Dropped: making examples practice-specific via placeholders — more mechanism than four examples need.
+- 2026-11-16 developer: Fixing the four examples let setup attach the pack for the first time, and the first full run showed two more reasons it couldn't be relied on: (1) the engine named the jitr profile (--profile loom-dev), and every checkout of this repository has the same name, so a second checkout sharing a jitr registry got 'pack loom already in profile'; (2) setup rewrote tracked .jitr/profile.yaml and .jitr/jitr.lock (timestamps, absolute paths), leaving the tree dirty and blocking landing. The human decided both: the engine asks jitr about this directory's profile, never by name; the two files are this machine's state and aren't tracked. With them untracked, rewriting jitr's absolute pack path to a relative one has no reason left and is removed. Dropped: a JITR_HOME per scenario (fixes only the suite, not two real clones); committing the profile with the pack attached (pack update still rewrites the lock).
+
+## Changes <!-- @changes -->
+- Rule examples agree with their triggers under any practice: core's loom.conventions and loom.gate-human examples use only core's own convention file and human fields; loom-dev.from-scratch's migration example sits under loomkit/; loom-dev.design-doc drops the example for the removed sessions/ layout. .jitr/loom regenerated from these sources.
+- The engine runs jitr in the project directory and no longer passes a profile name; .jitr/profile.yaml and .jitr/jitr.lock are ignored (core's gitignore block, every project) and untracked here; setup creates the profile; the absolute-to-relative path rewrite is gone. core/docs/30-upgrade.md lists the two files as machine state.
+
+## Results <!-- @results -->
+- 2026-11-16 In an isolated copy of the workspace source (own JITR_HOME and engine cache), ./loom setup printed 'jitr rules pack loom attached', jitr pack list showed loom with 23 units ok, and the guard's PreToolUse Write was blocked (exit 2) by loom/loom.ledger-cli; before the change the same copy printed 'jitr pack add failed' naming the four units. A fresh game project (weave practice) set up with the workspace engine also attached its pack (17 units ok).
+- 2026-11-16 First full run through status=fixed (TMPDIR symlinked): 64 pass, 4 fail — the guard and acceptance-refusal-keeps-failure-details for the two reasons above, engine-by-lock and enter-creates-branch only because TMPDIR was a symlink. After the engine change, in isolated copies: two profiles named the same in one jitr registry both took pack add and pack update from their own directory; two framework copies sharing one registry both attached (23 units), their trees stayed clean after setup and after a second setup (pack updated), sync --check clean.
+- 2026-11-16 All scenarios pass (`scenarios/run`, run by the program on entering done)

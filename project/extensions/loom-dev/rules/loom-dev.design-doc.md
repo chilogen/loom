@@ -12,8 +12,6 @@ examples:
     event: {kind: tool, tool: write, effect: write, paths: [design/posting.md], content: "# Only what is posted counts\n\nStatus: draft"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [design/weave.md], content: "### Warp checks run at posting time"}
-  - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [sessions/2026-11-11-engine-readable-in-parts/design.md], content: "# One word, one home\n\nStatus: draft."}
   - expect: miss
     event: {kind: tool, tool: write, effect: write, paths: [requirements/1-high-readable-page.md], content: "# The human's page should be comfortable to read"}
   - expect: miss
