@@ -116,7 +116,7 @@ Four core scenarios and two existing-script adjustment proposals cover the simpl
 
 The three existing enter scenarios' caller-directory assertions and the two run scenarios' automatic-dispatch promises need adjustment according to this requirement's decisions; the core scenarios preserve their still-applicable guards. Other fixture-only cwd adjustments retain existing assertions. Follow the current discussion-and-authorization practice for any change in acceptance meaning, without a new migration process or archive. No approved script has been modified.
 
-Parallel acceptance, a separate publication protocol, automatic landing recovery, concurrent release and cross-practice workspace refactoring are outside REQ-5. Their unapproved proposals have been removed. req5_support supplies only fixture commands and bounded child-process barriers for the existing runner, not product infrastructure.
+Parallel acceptance, a separate publication protocol, automatic landing recovery, concurrent release and cross-practice workspace refactoring are outside REQ-5. Their unapproved proposals have been removed.
 
 ### Expected impact on existing scenarios
 
