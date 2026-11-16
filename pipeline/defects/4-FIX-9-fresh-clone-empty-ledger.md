@@ -6,7 +6,7 @@ violates: REQ-21
 at:
 repro: In a repository whose loom.toml has [ledger] push = false and whose remote has refs/loom/ledger: git clone it, run ./loom setup (or any ./loom command). loomkit/ledger/branch.py ensure() skips the fetch because _online() is false, creates an 'init ledger' commit; ./loom next prints 'No to-dos', ./loom ledger sync prints 'Ledger synced' with nothing synced, ./loom check reports every Loom-Ledger pointer on main as outside the ledger. Observed 2026-11-16 on fresh clones of this repository with engine v0.0.8.
 owner: developer
-caused_by:
+caused_by: REQ-21
 decided_by:
 from: []
 created: 2026-11-16
