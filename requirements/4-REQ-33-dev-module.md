@@ -76,12 +76,13 @@ This step does not change this repository's configuration, introduce game-dev, c
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+<!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Proposed, not yet approved. New scenarios are on branch `REQ-33-dev-module`:
 
 - scenarios/todo/dev-shared-by-any-project.py: upstream module dev declares requirements; a project enabling only dev takes a requirement from wanted to done with the same commands as this repository, without Python scenarios or scenarios/run
 - scenarios/todo/dropped-requirement-says-who.py: dropping a requirement records which human decided; an Agent cannot fill in the name on its own
 
-No approved scenario changes in this step: this repository keeps loom-dev until the switching step, which carries the changes to dropped-branch-archived, supersede-when-newer-done and the scenarios depending on loom-dev's declarations.
+No approved scenario changes in this step: this repository keeps loom-dev until REQ-34, which carries the changes to dropped-branch-archived, supersede-when-newer-done and the scenarios depending on loom-dev's declarations.
 
 Preparation required before scenario approval:
 
