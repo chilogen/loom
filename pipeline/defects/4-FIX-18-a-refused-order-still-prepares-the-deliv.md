@@ -11,6 +11,8 @@ decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+scenario_by: quantuzo
+basis_guard: d9d8813c329c1699
 ---
 
 # FIX-18 A refused order still prepares the deliverable's workspace: it rebases the branch, attaches jitr and runs workspace:ready before finding the order is taken
