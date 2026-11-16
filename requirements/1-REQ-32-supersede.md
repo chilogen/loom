@@ -45,34 +45,35 @@ Deciding what a replacement supersedes starts from the code being taken out, and
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 ### Superseding is a third relation, written on the newer one
 
-A deliverable can say `supersedes: <ID>`: it takes the whole place of an earlier one. It is a ledger word beside `from` and `depends_on`, added to the list in `design/engine-words.md`, and like them it holds for any kind and is written only on the later deliverable. The earlier one's file and status are never touched: it stays done, because it was.
+A deliverable can say `supersedes: <ID>…`: it overrides what one or more earlier deliverables said, in whole or in part. It is a ledger word beside `from` and `depends_on`, added to the list in `design/engine-words.md`, and like them it holds for any kind and is written only on the later deliverable. The earlier one's file and status are never touched: it stays done, because it was.
+
+`from` says the later one grew out of the earlier one, and the earlier one can be read on its own. `supersedes` says something the earlier one says no longer holds, so whoever reads the earlier one has to read the later one too.
 
 Why: the ledger doesn't rewrite what happened. The other two relations already point backwards from the later deliverable and let the engine compute the forward direction, and a third relation with a different shape would be a second way to do the same thing.
 
 ### It takes effect when the newer one is done, and is computed
 
-An earlier deliverable is superseded exactly while some deliverable that names it is in its kind's done status. Nothing records this on the earlier one. Before the newer one is done, what the earlier one says still stands; if the newer one is dropped, it never took effect and there is nothing to undo. When the newer one is itself superseded, the answer follows the chain to the last one.
+An earlier deliverable is superseded by every deliverable that names it and is in its kind's done status. Nothing records this on the earlier one. Before the newer one is done, what the earlier one says still stands; if the newer one is dropped, it never took effect and there is nothing to undo. Several deliverables can each supersede a part of the same one.
 
-Why: until the replacement lands, the product still does what the earlier judgment says, so that judgment is still the one to hold it to. What can be computed isn't written, so a dropped replacement leaves no stale mark behind.
+Why: until the replacement lands, the product still does what the earlier judgment says. What can be computed isn't written, so a dropped replacement leaves no stale mark behind.
 
-### Only what is done can be superseded, and only a human says so
+### Only what is done can be superseded, and a human decides it
 
-`supersedes` can name only a deliverable in its kind's done status, and is filled only by a human, the same way as priority.
+`supersedes` can name only deliverables in their kind's done status. It is a human's judgment, filled the same way as priority: by the human, or by an Agent on their behalf naming who decided.
 
-Why: superseding withdraws a judgment a human made, which is itself a judgment. Something not yet done has nothing standing to withdraw; a human drops it.
+Why: superseding withdraws something a human judged, which is itself a judgment. Something not yet done has nothing standing to withdraw; its own design is changed and confirmed again, or a human drops it.
 
-### A superseded deliverable says so, and no longer takes defects
+### A superseded deliverable says so, and nothing else about it changes
 
-Wherever the earlier deliverable is shown with its chains, it shows what superseded it. Opening a defect that cites it is refused, and the refusal names the deliverable that replaced it. The engine answers "is this superseded, and by what"; core's defect condition asks it through the same entry point every module uses. Defects opened before it took effect are left as they are, and `./loom check` calls them out for a human to decide.
+Wherever the earlier deliverable is shown with its chains, it shows every deliverable that superseded it. That is the whole behavior: its status, and whether a defect can cite it, stay as they were.
 
-Why: a relation with no behavior is `from` under another name; `depends_on` earns its own word by holding work back, and this one earns it by saying which judgment currently stands. A defect is the product not doing what a human judged it should, so it has to cite a judgment that still stands. Where an existing defect goes (dropped, or cited against the newer one) depends on whether the replacement still promises that behavior, which the engine can't know.
+Why: the reader needs to know where to look next, and that is all the engine can know. Usually only part of the earlier deliverable is withdrawn, and the rest still stands and can still be cited.
 
-### Whole replacement only
+### Which part is superseded is the newer design's text
 
-Changing or narrowing part of an earlier deliverable stays `from`: the rest of the earlier one still stands and can still be cited. Taking the replaced product out of main is the newer deliverable's own work, accepted like any other.
+There is no field for how much of the earlier deliverable is withdrawn. The newer deliverable's design says it, and a human confirms that design. Taking the replaced product out of main is the newer deliverable's own work, accepted like any other.
 
-Why: a partly superseded deliverable would need the ledger to say which sentences still hold, and that is the newer design's text, not a field.
-
+Why: saying which sentences of an earlier design still hold is prose about that design, and a field can't carry it.
 
 ### Finding what landed in a path is a loom command: `./loom trace <path>…`
 
@@ -80,7 +81,7 @@ Given files or directories, it lists every deliverable that landed a change ther
 
 A path can carry a line range, `<path>:<start>-<end>`, counted in the file as it is on main now. The answer is then every deliverable that shaped those lines over their history, not only the last one to change them. A range applies to text files; files with no stable lines (scenes, binary assets) are traced by path.
 
-It lists candidates and stops there. Whether each one is replaced whole (`supersedes`), changed in part (`from`), or only passed through the same file is the human's judgment when confirming the newer design.
+It lists candidates and stops there. Whether each one is superseded, in whole or in part (`supersedes`), built upon (`from`), or only passed through the same file is the human's judgment when confirming the newer design.
 
 Why a command: the code's history says which deliverable changed a path, and the ledger says where that deliverable stands now; the answer needs both, and joining the two histories is the engine's job (`design/two-histories.md`). Why from the code and not from `from` or `about`: one commit per deliverable on main is a fact the engine wrote itself, while the relations are filled by hand and can be missing. Why a line range: what gets taken out is often one function in a file many deliverables passed through, and by file alone most candidates are noise. Why the lines' whole history: the deliverable that introduced a piece of code is as much a candidate as the one that last edited it. Why it doesn't choose: a path shared by ten deliverables says nothing about which of them the replacement withdraws.
 
