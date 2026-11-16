@@ -35,21 +35,21 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-依据 REQ-30 已确认的设计，本需求落其中两节：「项目流程是对工作项的增补，不是另一套工作项」（`game-dev` 部分）和「不做迁移」。
+Based on the confirmed design of REQ-30, this requirement implements two sections: "Project workflows extend work items rather than introduce another set" (the `game-dev` part) and "No migration".
 
-### `game-dev` 只带脚手架和介绍
+### `game-dev` contains only scaffolding and an introduction
 
-它不声明种类、关或角色，依赖 `dev`。脚手架和示例项目从 `weave` 搬来并改写成用需求讲；示例数据直接改写，不保留旧 ID。
+It declares no kinds, gates or roles and depends on `dev`. Move scaffolding and the example project from `weave` and rewrite them in terms of requirements. Rewrite example data directly without retaining old IDs.
 
-### 场景换地基，不换它守的行为
+### Change the foundation of scenarios, preserving the behavior they guard
 
-`scenarios/run` 建的新游戏仓库用新的默认，示例项目改用 `game-dev` 的示例。借线程、任务验引擎行为的场景，把词换成需求和它的状态与关；每个场景头上那句「守什么」不变，变了的要单独指出来请人判断。
+The new game repository created by `scenarios/run` uses the new defaults; the example project uses the `game-dev` example. Scenarios using threads and tasks to test engine behavior switch to requirements and their statuses and gates. Each scenario's opening statement of what it guards stays unchanged; any change must be identified separately for human judgment.
 
-为什么放在这一步而不是退役那一步：先让所有场景离开旧实践并全部通过，之后删除旧实践时就没有场景会因它而失败，那一步只剩删除和重组。
+Why do this now rather than during retirement: first move all scenarios off the old practice and get them passing. Removing the old practice then causes no scenario failures, leaving only deletion and reorganization for that step.
 
-### 这一步的边界
+### Scope of this step
 
-不删除 `weave` 和 `branching`，不重组原型、试玩、素材和性能模块。只验旧实践自身行为的场景（任务合入线程、`start` 建工作区、驱动派单）这一步不动，留给 REQ-35。
+Do not delete `weave` or `branching`, or reorganize prototype, playtest, asset or performance modules. Scenarios that test only the old practice's own behavior (merging tasks into threads, `start` creating workspaces, driver dispatch) stay unchanged in this step and belong to REQ-35.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
