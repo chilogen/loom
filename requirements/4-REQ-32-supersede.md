@@ -28,6 +28,8 @@ Wanted: a third relation, written on the new requirement and pointing at the one
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-16 需求之间是要有关联的，包括衍生需求，替代需求，依赖需求，现在我看已经有depends_on字段了 (quantuzo)
+- 2026-11-16 好的开一个小需求，优先级定位高，我们可以先做它 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
