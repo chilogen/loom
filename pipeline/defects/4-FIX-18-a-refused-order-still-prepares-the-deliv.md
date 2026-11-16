@@ -31,3 +31,5 @@ updated: 2026-11-17
 
 Verified through scenarios/run against unfixed source (8c83525): FAIL at the worktree HEAD check — the refused order had already rebased the branch onto main.
 
+## Said <!-- @said -->
+- 2026-11-17 This is simple; approve the design and the guarding scenario on my behalf. (Given to the coordinator on 2026-11-17 and relayed to the developer; the guard approval below is by proxy on that instruction.) (quantuzo)
