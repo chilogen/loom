@@ -1,16 +1,17 @@
 ---
 id: REQ-32
 title: A requirement can supersede another: the old one stays done, and defects are pointed at the new one
-status: wanted
+status: building
 priority: high
 about: [ledger, requirement, defect, judgment]
 owner:
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-16
-basis_design: a706f89b0046a894
+basis_design: bb60d8e16ed6035d
+basis_scenarios: 1c1d57fa2ad777ba
 ---
 
 # REQ-32 A requirement can supersede another: the old one stays done, and defects are pointed at the new one
