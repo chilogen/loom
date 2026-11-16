@@ -53,15 +53,15 @@ Do not delete `weave` or `branching`, or reorganize prototype, playtest, asset o
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-提案，尚未批准。新场景在分支 `REQ-34-game-dev` 上：
+Proposed, not yet approved. New scenarios are on branch `REQ-34-game-dev`:
 
-- scenarios/todo/dev-same-in-framework-and-game.py: 新建的游戏仓库和框架仓库用同一组命令把一件事走到完成，两边启用同一个 dev、都过两关、都落一个提交；游戏仓库没有线程和任务
-- scenarios/todo/game-starts-thin.py: 新游戏仓库只带 dev 和 game-dev，game-dev 不声明任何种类；有脚手架和用需求讲的介绍，没有原型、构建和试玩，需求照样走到完成
-- scenarios/todo/game-acceptance-is-the-projects-own.py: 游戏仓库里怎样验收是项目自己的：项目扩展加的检查不过就不能完成，过了就能，不涉及 scenarios/run
+- scenarios/todo/dev-same-in-framework-and-game.py: a new game repository and the framework repository complete work using the same commands; both enable the same dev, pass both gates and land one commit; the game repository has no threads or tasks
+- scenarios/todo/game-starts-thin.py: a new game repository includes only dev and game-dev, and game-dev declares no kinds; it has scaffolding and an introduction expressed in terms of requirements, and can complete a requirement without prototypes, builds or playtesting
+- scenarios/todo/game-acceptance-is-the-projects-own.py: acceptance in a game repository belongs to the project; a failing check added by a project extension prevents completion, and a passing one allows it, without involving scenarios/run
 
-需要改动的已批准场景（初步清单，按文件头和用到的词分的，尚未逐个细读；逐个的改法在批准前补全，改动需人授权）：
+Approved scenarios requiring changes (preliminary list based on file headers and vocabulary, not yet read individually; complete the changes for each before approval; human authorization required):
 
-- 验收环境本身：scenarios/run、scenarios/lib.py
-- 新项目默认是什么：init-with-practice、fresh-game、example-checks-clean、practice-swapped
-- 借线程、任务或示例项目验引擎行为，换词不换行为：by-hand、said-in-chat、judgment-binds-version、judgment-self-sufficient、priority-by-human、find-by-concept、no-loose-ends、terminal-statuses-sink、claim-moves-when-declared、stale-order-rejected、order-complete、defect-any-practice、extends-adds-conditions、extends-only-adds、module-answers-by-code、checkpoint-reads-only、checkpoint-matches-source-session、posting-source-metadata、snapshot-edits-stopped、reminder-when-named、page-knows-engine-words-only、page-work-record、page-offline、page-data-is-cli-data
+- Acceptance environments themselves: scenarios/run, scenarios/lib.py
+- New project defaults: init-with-practice, fresh-game, example-checks-clean, practice-swapped
+- Engine behavior tested using threads, tasks or the example project; change vocabulary while preserving behavior: by-hand, said-in-chat, judgment-binds-version, judgment-self-sufficient, priority-by-human, find-by-concept, no-loose-ends, terminal-statuses-sink, claim-moves-when-declared, stale-order-rejected, order-complete, defect-any-practice, extends-adds-conditions, extends-only-adds, module-answers-by-code, checkpoint-reads-only, checkpoint-matches-source-session, posting-source-metadata, snapshot-edits-stopped, reminder-when-named, page-knows-engine-words-only, page-work-record, page-offline, page-data-is-cli-data
 
