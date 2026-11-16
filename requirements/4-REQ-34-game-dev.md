@@ -35,21 +35,37 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Based on the confirmed design of REQ-30, this requirement implements two sections: "Project workflows extend work items rather than introduce another set" (the `game-dev` part) and "No migration".
+Based on REQ-30's direction and the 2026-11-17 scenario review. Proposed revision; neither this refinement request nor the review constitutes design confirmation or scenario approval. Depends on REQ-33.
 
-### `game-dev` contains only scaffolding and an introduction
+### Choosing the project configuration through the existing CLI
 
-It declares no kinds, gates or roles and depends on `dev`. Move scaffolding and the example project from `weave` and rewrite them in terms of requirements. Rewrite example data directly without retaining old IDs.
+`loom init my-game` defaults to game-dev; explicit `loom init my-game --practice game-dev` produces the same configuration with core, dev and game-dev. Initialization must install/enable dev before or together with game-dev, producing a valid modules list in one invocation. Merely declaring requires = ["dev"] is insufficient with today's CLI; do not leave the new project with a missing dependency. Keep this change limited to the required initialization behavior rather than silently redesigning dependency resolution for every command.
 
-### Change the foundation of scenarios, preserving the behavior they guard
+`loom init my-tool --practice dev` produces core + dev without game scaffolding. Existing framework checkouts use dev in loom.toml and local project/extensions/loom-dev. Existing custom --practice <module-or-directory> behavior remains available and need not use dev. Choice is explicit configuration, never automatic source-type detection. Daily development commands are shared across configurations. No profile command, profile inheritance hierarchy or repeated per-task profile selection is introduced. Document that loom-dev is for developing Loom itself, not every project that uses Loom.
 
-The new game repository created by `scenarios/run` uses the new defaults; the example project uses the `game-dev` example. Scenarios using threads and tasks to test engine behavior switch to requirements and their statuses and gates. Each scenario's opening statement of what it guards stays unchanged; any change must be identified separately for human judgment.
+### Thin game-dev and its example
 
-Why do this now rather than during retirement: first move all scenarios off the old practice and get them passing. Removing the old practice then causes no scenario failures, leaving only deletion and reorganization for that step.
+Upstream game-dev depends on dev and contributes game scaffolding, a requirement-based introduction and example data. It declares no kinds, gates or roles. It does not automatically require prototype, builds, playtesting or a Unity toolchain. Game acceptance is chosen by the project; project checks can refuse completion without using Loom's own scenarios/run. This step does not implement Unity compilation.
 
-### Scope of this step
+Rewrite example data directly in terms of requirements; no retained old thread/task identifiers or user-project migration. Provide explicit nonempty example contents, known counts and useful judged/unjudged states so example validation and page tests cannot pass on empty data. A successful check alone does not prove acceptance happened.
 
-Do not delete `weave` or `branching`, or reorganize prototype, playtest, asset or performance modules. Scenarios that test only the old practice's own behavior (merging tasks into threads, `start` creating workspaces, driver dispatch) stay unchanged in this step and belong to REQ-35.
+### Scenario environments and the transition
+
+scenarios/run's default GAME and EXAMPLE move to dev + game-dev. Adapt lib.py with explicit helpers for setting up a requirement with the required basis/gates and for executing in its returned workspace. Avoid global implicit chdir assumptions or hiding failed operations.
+
+Until REQ-35 retires approved old-practice behavior, the remaining legacy-only scenarios explicitly construct isolated weave/branching fixtures. Keep those fixtures separate from the default new-project path. This is temporary acceptance setup, not product compatibility/migration. REQ-34 must pass the complete active suite without prematurely deleting old scenarios.
+
+### Preserve the assertion, not just the vocabulary
+
+Use requirements for engine tests where equivalent. Retain custom-practice fixtures where they prove the engine is generic. In particular keep CHORE/newspaper tests, use uncommon terminal status names, and explicitly test claim declarations that do advance status. Do not replace these with dev defaults, which would stop testing those capabilities.
+
+For two-gate requirements identify judgment cards by (deliverable ID, gate ID), not first-card position or ID absence. Satisfy unrelated entry conditions before exercising an added condition and check the actual refusal reason. Store source/session probes as ledger entries (for example said), not branch-only work records. Keep order role/context/model/token/writable coverage and use order.workspace. For merge-extension conflict tests use a kind without a pre-existing merge declaration, preserving both the named conflict and the single-extension success.
+
+The scenario-by-scenario plan lives in Scenarios below. Scenario summaries may update old example vocabulary, but their underlying guarantees and negative cases stay intact. No approved scripts are changed merely by approving the overall architecture; prepare concrete proposed edits for human scenario approval. Any actual behavioral change or additional missing coverage is identified separately.
+
+### Boundaries
+
+Do not delete weave/branching or reorganize prototype/playtest/assets/performance here. Preserve REQ-5's run-is-retired guarantees on the new foundation; it is not an obsolete driver scenario to delete. REQ-35 owns retirement of the temporary legacy fixtures alongside the old practice after its replacements are accepted.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
