@@ -45,77 +45,16 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Based on REQ-30's direction and the 2026-11-17 scenario review. Proposed revision; neither this refinement request nor the review constitutes design confirmation or scenario approval. Depends on REQ-33.
+Draft, awaiting human confirmation. Supersedes the earlier proposal in full. Starts after REQ-33 has landed and `./loom upgrade` has released a version containing dev.
 
-### Choosing the project configuration through the existing CLI
+**Invariant (as REQ-33): how work goes from wanted to landed is one module, dev; a kind of project adds configuration or a module that continues dev, never a second set of work items.** This step makes both existing kinds of project stand on it, and with them the acceptance.
 
-`loom init my-game` defaults to game-dev; explicit `loom init my-game --practice game-dev` produces the same configuration with core, dev and game-dev. This needs no new dependency mechanism: init already takes the module list from the practice's scaffold loom.toml (weave does this today), so game-dev's scaffold lists dev and game-dev; only the --practice default changes. A practice given as a module directory that requires a module its project does not enable is refused at init with a message naming the missing module, not left as a broken project. Dependency resolution for other commands stays as it is.
-
-`loom init my-tool --practice dev` produces core + dev without game scaffolding. Existing custom --practice <module-or-directory> behavior remains available and need not use dev. Choice is explicit configuration, never automatic source-type detection. Daily development commands are shared across configurations. No profile command, profile inheritance hierarchy or repeated per-task profile selection is introduced. Document that loom-dev is for developing Loom itself, not every project that uses Loom.
-
-### This repository switches to dev
-
-REQ-33 lands and ./loom upgrade releases a version containing dev before this starts, so this requirement's workspace can enable it. This repository's loom.toml enables dev and sets dev's verify to scenarios/run; loom-dev declares no kinds, keeps the framework-only conventions listed in REQ-33 "What remains framework-only", and adds its framework instructions to dev's developer role by the role continuation REQ-33 adds. Requirements already dropped carry decided_by (REQ-13 and REQ-15 were filled by quantuzo on 2026-11-17). The framework scenario fixture copies this workspace's source, so approved scenarios and scenarios/lib.py that depend on loom-dev declaring the requirement or its settings are adapted here, under scenario approval.
-
-### Thin game-dev and its example
-
-Upstream game-dev depends on dev and contributes game scaffolding, a requirement-based introduction and example data. It declares no kinds, gates or roles. It does not automatically require prototype, builds, playtesting or a Unity toolchain. Game acceptance is chosen by the project; project checks can refuse completion without using Loom's own scenarios/run. This step does not implement Unity compilation.
-
-Rewrite example data directly in terms of requirements; no retained old thread/task identifiers or user-project migration. Provide explicit nonempty example contents, known counts and useful judged/unjudged states so example validation and page tests cannot pass on empty data. A successful check alone does not prove acceptance happened.
-
-### Scenario environments and the transition
-
-scenarios/run's default GAME and EXAMPLE move to dev + game-dev. Adapt lib.py with explicit helpers for setting up a requirement with the required basis/gates and for executing in its returned workspace. Avoid global implicit chdir assumptions or hiding failed operations.
-
-Until REQ-35 retires approved old-practice behavior, the remaining legacy-only scenarios explicitly construct isolated weave/branching fixtures. Keep those fixtures separate from the default new-project path. This is temporary acceptance setup, not product compatibility/migration. REQ-34 must pass the complete active suite without prematurely deleting old scenarios.
-
-### Preserve the assertion, not just the vocabulary
-
-Use requirements for engine tests where equivalent. Retain custom-practice fixtures where they prove the engine is generic. In particular keep CHORE/newspaper tests, use uncommon terminal status names, and explicitly test claim declarations that do advance status. Do not replace these with dev defaults, which would stop testing those capabilities.
-
-For two-gate requirements identify judgment cards by (deliverable ID, gate ID), not first-card position or ID absence. Satisfy unrelated entry conditions before exercising an added condition and check the actual refusal reason. Store source/session probes as ledger entries (for example said), not branch-only work records. Keep order role/context/model/token coverage and use order.workspace; for requirements the returned workspace is the writable scope (REQ-33), so writable assertions become workspace assertions. For merge-extension conflict tests use a kind without a pre-existing merge declaration, preserving both the named conflict and the single-extension success.
-
-The scenario-by-scenario plan lives in Scenarios below. Scenario summaries may update old example vocabulary, but their underlying guarantees and negative cases stay intact. No approved scripts are changed merely by approving the overall architecture; prepare concrete proposed edits for human scenario approval. Any actual behavioral change or additional missing coverage is identified separately.
-
-### Boundaries
-
-Do not delete weave/branching or reorganize prototype/playtest/assets/performance here. Preserve REQ-5's run-is-retired guarantees on the new foundation; it is not an obsolete driver scenario to delete. REQ-35 owns retirement of the temporary legacy fixtures alongside the old practice after its replacements are accepted.
-
-### Concrete scenario review package
-
-The 29 before/after decisions are now implemented as proposed copies in scenarios/todo/req34/ and the review patch listed in Scenarios. Existing active scripts remain unchanged pending approval. The exact example has three declared IDs/states; custom CHORE modules explicitly declare their own production loop and role so they do not accidentally depend on weave.
-
-### Existing scenario review: before -> after; guarantees to preserve
-
-1. init-with-practice: default weave/thread/game scaffold -> default dev+game-dev/requirement/game scaffold; keep custom newspaper selection, no game leakage and custom PIECE creation.
-2. fresh-game: fresh game/example check clean and sync current -> same assertions on new environments; no intrinsic script rewrite needed.
-3. example-checks-clean: seven valid old example deliverables -> an explicitly enumerated, nonempty valid new example with an exact expected count. Never reduce this to "0 errors" on an empty example.
-4. practice-swapped: core-only then custom newspaper lifecycle -> retain the custom workflow, all module-independence checks, dependency refusal, routing, human gate and role behavior. Do not replace PIECE with REQ.
-5. by-hand: page approves thread finalization -> page approves the identified requirement gate; preserve field updates, by-hand provenance and disappearance of that specific card.
-6. said-in-chat: order posts thread approval for a human -> requirement/developer equivalent; preserve by-proxy provenance and absence of by-hand. Identify the specific gate.
-7. judgment-binds-version: edit approved thread basis -> edit an approved requirement gate basis; preserve invalidation, reappearing card and blocked advancement/held behavior. Do not confuse a still-pending second gate with invalidation.
-8. judgment-self-sufficient: first thread card has its basis and consequences -> locate requirement card by ID+gate; require the actual basis text and consequences, not an empty card or arbitrary first card.
-9. priority-by-human: thread ideation ordering -> requirement dev ordering; retain refusal of agent-set/invalid priority, human-set ordering, filename tiers and actor history.
-10. find-by-concept: thread about queries -> requirement about queries; preserve related/unrelated/absent concepts, counts, create-time related-item hints and subsequent updates.
-11. no-loose-ends: custom CHORE unresolved/resolved/routed entries -> keep CHORE and all completion/drop refusal and success assertions; no intrinsic conversion required.
-12. terminal-statuses-sink: BUILD triaged and TASK cancelled -> custom module with uncommon first/later terminal names. Preserve tiers 5/6 without only using done/dropped. Existing summary also promises wrong-tier detection but script lacks that case: propose it explicitly as additional coverage, not silently claim it already exists.
-13. claim-moves-when-declared: weave TASK todo -> doing on claim -> custom kind explicitly declaring claim.to. Preserve owner and actual status advance; dev's non-advancing claim is not an equivalent substitute.
-14. stale-order-rejected: task takeover rejects old token and accepts new -> requirement workspace takeover, ledger/work entries chosen explicitly; retain both refusal and success.
-15. order-complete: task role/context/AC/writable/model/token/posting/todo -> equivalent meaningful requirement basis, scope, model, token, posting and ownership checks, using returned workspace. Do not drop writable assertions because branching no longer supplies them.
-16. defect-any-practice: refuse unjudged thread pointer, accept judged pointer and refuse missing pointer -> unjudged/judged requirement equivalents in a game project; retain all negative cases.
-17. extends-adds-conditions: thread review requires sound_by -> requirement building gains a required field. Meet design/acceptance prerequisites first, assert refusal specifically cites the added field, then success.
-18. extends-only-adds: alpha/beta merge conflict naming both, one extension works, structural edit/unknown status refused -> custom kind without an existing merge. Direct conversion to dev requirement would fail on dev/alpha before testing alpha/beta.
-19. module-answers-by-code: custom CHORE next/entry/creation/context/check hooks -> retain the custom kind and all five public hook checks. Supply its own role if the old implementer role disappears; no requirement conversion needed.
-20. checkpoint-reads-only: thread FR ledger writes by two sessions -> requirement ledger writes (such as said); retain unchanged ledger ref, repeatability, session exclusion, fresh session and author fallback, and reconciliation guidance.
-21. checkpoint-matches-source-session: same session ID across Claude/Codex -> same cases on requirement ledger writes; retain harness separation, explicit-session fallback, no-session fallback and no writes.
-22. posting-source-metadata: source combinations on thread FR writes -> requirement ledger writes; preserve every explicit/unknown/ambiguous/custom/fallback combination and trailers. Do not use branch-only thought records.
-23. snapshot-edits-stopped: thread snapshot file -> actual requirement snapshot path; retain body/status/full-write/new-file denial plus ordinary-file allowance. Test hook events, not destructive operations.
-24. reminder-when-named: existing THREAD triggers reminder -> existing REQ triggers reminder; retain ordinary chat, unrelated ID-shaped words and nonexistent work-item negative cases.
-25. page-knows-engine-words-only: vocabulary from old game environments -> new schema plus a custom practice vocabulary sample; preserve no hardcoded module kinds/prefixes/gates in static page files. Two dev-only schemas are not diverse evidence.
-26. page-work-record: TASK approach/evidence absent from ledger but exported -> REQ thought/change/result in returned workspace; preserve no work sections/content in ledger and actual content in export.
-27. page-offline: locally served HTML and referenced assets, no external loads -> same assertions; no intrinsic script rewrite needed.
-28. page-data-is-cli-data: pending thread card and /doc/THREAD-2 -> nonempty, explicitly identified pending requirement card and its document; retain judgments/schema/doc equality, board contents and unknown-ID 404 with reason. Equal empty cards/boards are insufficient.
-29. run-is-retired (added by REQ-5; omitted from the earlier list): preserve absent run command, inert old launch settings/environment, direct orders through rejection/fix/resubmission/done, human waiting information and surviving scenarios/run. Use an explicit custom review fixture where needed; do not silently remove the review cycle or the non-gate human waiting assertion because dev does not provide old task states.
+1. **This repository switches to dev.** loom.toml enables dev with `verify = "scenarios/run"`; loom-dev declares no kind and keeps only what is Loom's own: Python scenarios run through `scenarios/run` and approved by humans, the defect's guarding-scenario gate, engine source rules, the release check. It continues dev's developer role and entry guide by name. Why: loom-dev then says only what dev can't, and every protection this repository has today survives.
+2. **A new game repository is dev plus a thin `game-dev`.** `loom init` defaults to game-dev, whose scaffold enables dev with it; game-dev brings game scaffolding and the introduction, and declares no work item, gate or role. The game project's acceptance is its own `verify`. Why: making a game is the same collaboration; what is specifically game work is optional capabilities (REQ-35).
+3. **A practice is chosen once, explicitly, at init.** `--practice` names what the project is; the modules it needs come from its scaffold, and a practice whose required modules can't be enabled is refused before anything is created. No detection from source files, no profile command.
+4. **The example project is rewritten as requirements**, with content that a check on empty data can't pass. No old IDs (loom-dev.from-scratch).
+5. **Acceptance stands on what projects actually use.** Every approved scenario keeps its guarantee and its negative cases; only the vocabulary moves. A scenario that used threads or tasks merely as some work item now uses requirements; one that proves the engine is practice-neutral keeps its own custom practice and stops leaning on weave; behavior that exists only in weave or branching keeps an explicit weave/branching fixture, which REQ-35 retires with them. Why: a rewrite that weakens an assertion silently loses acceptance a human approved.
+6. **Optional game capabilities wait for REQ-35.** asset-pipeline, perf-budget, playtest-kit and release-assets still require weave, so a new game repository starts without them; no game project exists yet, so nothing is lost.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
