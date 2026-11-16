@@ -29,6 +29,8 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-16 那拆3个需求和场景吧，但是之前这些场景是不是都得改一遍，这件事在哪干 (quantuzo)
+- 2026-11-17 详细解释一下REQ-33中放入dev和留在loom-dev的部分 (quantuzo)
+- 2026-11-17 结合我们刚刚的聊天，你更新一下这几个需求的设计，然后回报当前状态是否还有需要我决定的内容 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
