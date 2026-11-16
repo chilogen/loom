@@ -13,6 +13,7 @@ created: 2026-11-16
 updated: 2026-11-17
 scenario_by: quantuzo
 basis_guard: 05b8389675c81926
+merged: main@60b4aee48be2
 ---
 
 # FIX-12 The design-doc rule still tells Agents to draft designs in the retired sessions/ directory
