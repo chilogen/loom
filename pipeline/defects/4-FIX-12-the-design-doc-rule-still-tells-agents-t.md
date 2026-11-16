@@ -26,3 +26,9 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Proposed, awaiting human approval. On branch `FIX-12-the-design-doc-rule-still-tells-agents-t`:
+
+- scenarios/todo/design-guidance-current-location.py: after setup in a framework repository, writing a draft design triggers the jitr design rule; the delivered guidance names the requirement and design/ and does not direct drafts through the retired sessions/ directory.
+
+Verified through scenarios/run scenarios/todo/design-guidance-current-location.py against the unfixed workspace source: FAIL because the delivered rule still says drafts go in sessions/<date>-<short-name>/design.md. No production code or existing approved scenario was changed.
+
