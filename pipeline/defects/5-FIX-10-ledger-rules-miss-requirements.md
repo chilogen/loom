@@ -14,6 +14,7 @@ updated: 2026-11-16
 about: [ledger, rule]
 scenario_by: quantuzo
 basis_guard: 784f9f511bbd6761
+merged: main@e02f0721f185
 ---
 
 # FIX-10 The rules that keep ledger writes on ./loom don't cover the framework repository's requirements, so editing the read-only snapshot is never stopped
