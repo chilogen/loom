@@ -21,6 +21,11 @@ depends_on: [REQ-34, REQ-5]
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+提出：quantuzo，2026-11-16（REQ-30 拆出的第三步）
+
+现状：`branching` 自己实现了一套开始、合入、丢弃和工作区，与引擎已有的重复；`weave` 把线程、任务、六角色、三循环和原型、构建、试玩捆在一起，素材、性能、试玩几个模块都依赖它。
+
+想要：删除 `branching` 和 `weave`。它们里面属于游戏生产的能力保留下来，各自成为可以单独启用的模块：原型、构建与试玩（含反馈分诊）、素材、性能、大文件存储，都挂在需求和 main 上的提交上，不再依赖旧的协作实践。任何模块都不再自己做分支、工作区或合入。启用其中一个能力不给每个需求增加步骤。
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
