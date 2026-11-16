@@ -6,6 +6,29 @@ from lib import *
 import urllib.error
 
 framework()
+
+
+def land(title, change):
+    """A requirement from wanted to one commit on main, through its own workspace."""
+    id = loom("new", "requirement", title).split()[0]
+    wt = Path(json.loads(loom("order", id, "--as", "developer"))["workspace"])
+    loom("write", id, "design", input=f"{title}.")
+    loom("write", id, "scenarios", input="- scenarios/todo/x.py")
+    loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", "status=building",
+         env={"LOOM_GATE_BY": "quantuzo"})
+    change(wt)
+    git("add", "-A", cwd=wt)
+    git("commit", "-qm", title, cwd=wt)
+    loom("set", id, "status=done", cwd=wt)
+    return id
+
+
+def append(path, text):
+    def change(wt):
+        p = Path(wt) / path
+        p.write_text(p.read_text() + text)
+    return change
+
 verify("true")
 loom("new", "requirement", "readable page")
 loom("write", "REQ-1", "design", input="Cards are self-contained.\n")
@@ -31,9 +54,7 @@ def http(method, path, body=None):
 assert http("GET", "/judgments")[0] == 200
 
 # A new engine version is cut, and the lock (latest) now points to it.
-p = Path("loomkit/__init__.py")
-p.write_text(p.read_text() + "\n# a new version\n")
-git("commit", "-qam", "change engine")
+land("change engine", append("loomkit/__init__.py", "\n# a new version\n"))
 loom("upgrade")
 
 status, out = http("GET", "/judgments")

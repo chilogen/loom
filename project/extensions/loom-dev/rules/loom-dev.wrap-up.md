@@ -19,7 +19,7 @@ git -C "$r" status --porcelain -- loom.py loomkit core modules scenarios project
 ```
 Framework content has uncommitted changes. Before wrapping up, confirm, ignoring any already done:
 
-- `scenarios/run` passes in full (it also runs when the requirement enters done, and only that run is recorded in the ledger).
+- The scenarios at hand pass, run by name through `scenarios/run`; the full suite runs once, when the deliverable lands (done / fixed), and only that run counts.
 - Implemented a scenario from `scenarios/todo/`: move it to `scenarios/`; write the results into the sources that get generated out (the practice's `AGENTS.base.md`, roles, guides, rules), and sync the module's `docs/`.
 - This time's said words, thoughts, changes and results were recorded in this work's requirement (`./loom add <REQ> said|thought|change|result …`); what's left undone or undecided was recorded as its "Left undone", each with a destination — another requirement.
-- The engine changed, all scenarios pass, and it's committed: for this repository itself to use the new version, `./loom upgrade` cuts a new version on this commit (cut only at a moment the human knows about).
+- The engine changed and landed: for this repository itself to use the new version, `./loom upgrade` cuts a new version on the landed commit without running the scenarios again (cut only at a moment the human knows about).

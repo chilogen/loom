@@ -1,10 +1,31 @@
-# Scenario: the framework repository's lock says "use the latest version" once, with no VERSION file; upgrading means cutting an annotated tag on a commit where all scenarios pass and generated files were assembled by that version, with no extra commit on main; another machine uses it once it gets the tag; rolling back is also cutting a new tag
+# Scenario: the framework repository's lock says "use the latest version" once, with no VERSION file; upgrading means cutting an annotated tag on a commit that landed (its scenarios passed when it landed) and whose generated files were assembled by that version, with no extra commit on main; another machine uses it once it gets the tag; rolling back is also cutting a new tag
 # Checks: design/two-histories.md "Versions are tags, the lock doesn't write itself"
 # Approved: quantuzo
 from lib import *
 import re
 
 framework()
+def land(title, change):
+    """A requirement from wanted to one commit on main, through its own workspace."""
+    id = loom("new", "requirement", title).split()[0]
+    wt = Path(json.loads(loom("order", id, "--as", "developer"))["workspace"])
+    loom("write", id, "design", input=f"{title}.")
+    loom("write", id, "scenarios", input="- scenarios/todo/x.py")
+    loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", "status=building",
+         env={"LOOM_GATE_BY": "quantuzo"})
+    change(wt)
+    git("add", "-A", cwd=wt)
+    git("commit", "-qm", title, cwd=wt)
+    loom("set", id, "status=done", cwd=wt)
+    return id
+
+
+def append(path, text):
+    def change(wt):
+        p = Path(wt) / path
+        p.write_text(p.read_text() + text)
+    return change
+
 lock = Path("loom.lock").read_text()
 assert not re.search("[0-9a-f]{40}", lock)
 assert not Path("VERSION").exists()
@@ -15,21 +36,14 @@ git("remote", "add", "origin", remote)
 git("push", "-q", "origin", "main", "--tags")
 other = str(GAME) + ".second"
 git("clone", "-q", remote, other)
-with open("loomkit/__init__.py", "a") as f:
-    f.write("# a new version\n")
-git("commit", "-q", "-am", "change engine")
-contains(loom("version"), "0.1.0")
-verify("false")
-contains(refused(loom, "upgrade"), "scenario")
-assert len(git("tag").splitlines()) == 1
 verify("true")
-with open("project/extensions/loom-dev/AGENTS.base.md", "a") as f:
-    f.write("This version has one more sentence of introduction.\n")
-git("commit", "-q", "-am", "changed the source of generated files without assembling")
+land("change engine", append("loomkit/__init__.py", "# a new version\n"))
+contains(loom("version"), "0.1.0")
+land("changed the source of generated files without assembling",
+     append("project/extensions/loom-dev/AGENTS.base.md", "This version has one more sentence of introduction.\n"))
 contains(refused(loom, "upgrade"), "generated")
 assert len(git("tag").splitlines()) == 1
-git("checkout", "-q", "HEAD~1", "--", "project/extensions/loom-dev/AGENTS.base.md")
-git("commit", "-q", "-am", "revert")
+land("revert", lambda wt: git("checkout", "-q", "HEAD~1", "--", "project/extensions/loom-dev/AGENTS.base.md", cwd=wt))
 head = git("rev-parse", "HEAD")
 loom("upgrade")
 assert git("rev-parse", "HEAD") == head

@@ -208,9 +208,9 @@ run = "{python} {module}/tools/verify.py"
 description = "all scenarios pass"
 quiet = true
 
-# Before cutting a new version (./loom upgrade when the lock says latest): cut only if all scenarios pass
+# Before cutting a new version (./loom upgrade when the lock says latest): only on a commit that landed — its scenarios passed when it landed, so they don't run again
 [[hooks]]
 on = "release"
-run = "{python} {module}/tools/verify.py"
-description = "all scenarios pass"
+run = "{python} {module}/tools/landed.py"
+description = "landed, its scenarios passed when it landed"
 quiet = true

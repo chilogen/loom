@@ -60,7 +60,7 @@ Why: commits on main are for people reading code, and the unit of reading is one
 
 An engine version is an annotated tag named with the version number, recording the date, who and the basis. The engine's version number is the name of the tag it was fetched by; the repository doesn't store another copy.
 
-The framework repository's lock is written once: use the latest version in this repository. Upgrading is cutting a new tag on a commit where all scenarios pass and generated files are assembled by that version, and every machine uses it on its next run; rolling back is also cutting a new tag. A game repository's lock names a specific upstream version and its commit, erroring if the fetched commit doesn't match the lock; upgrading is changing that line.
+The framework repository's lock is written once: use the latest version in this repository. Upgrading is cutting a new tag on a commit that landed (its scenarios passed when it landed, and don't run again) and whose generated files are assembled by that version, and every machine uses it on its next run; rolling back is also cutting a new tag. A game repository's lock names a specific upstream version and its commit, erroring if the fetched commit doesn't match the lock; upgrading is changing that line.
 
 Why: the framework repository's lock points into its own history, so writing a specific commit is self-referential, and a commit can't contain its own hash. A tag lives outside commits, so choosing a version no longer needs a commit; and a tag is a point that doesn't move like a branch, so you can see which points were chosen and when. Game repositories can't say "latest": every upstream release would switch the engine of every game repository without anyone deciding.
 

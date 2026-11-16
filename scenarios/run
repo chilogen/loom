@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -50,26 +51,30 @@ def main():
         # must not turn a scenario's no-session call into a known-session call.
         for key in ('LOOM_ORDER','LOOM_ID','LOOM_DOC','LOOM_ENGINE','LOOM_VERSION','LOOM_COMMIT',
                     'LOOM_HARNESS','LOOM_SESSION','LOOM_AGENT','LOOM_GATE_BY','LOOM_BY_HAND',
-                    'CLAUDECODE','CLAUDE_CODE_SESSION_ID','CODEX_THREAD_ID'):
+                    'CLAUDECODE','CLAUDE_CODE_SESSION_ID','CODEX_THREAD_ID',
+                    # Acceptance reaches nothing outside the machine: no model keys, so jitr asks no remote model.
+                    'TYPESAFE_API_KEY','OPENAI_API_KEY'):
             env.pop(key,None)
         run(['git','init','-q','-b','main'],cwd=upstream,env=env)
         run(['git','add','-A'],cwd=upstream,env=env)
         run(['git','commit','-q','-m','workspace source'],cwd=upstream,env=env)
-        failed=0
+        failed=0; began=time.monotonic()
         for number,p in enumerate(paths):
             name=p.stem; game=tmp/f'{number}-{name}'; ex=tmp/f'{number}-{name}.example'
+            start=time.monotonic()
             try:
                 run([sys.executable,upstream/'loom.py','init',game],env=env)
                 example(ex,env)
                 scenario_env=dict(env,LOOM=str(upstream),GAME=str(game),EXAMPLE=str(ex),
                                   LOOM_SCENARIO_RUN='1',PYTHONPATH=str(upstream/'scenarios'))
                 run([sys.executable,p],cwd=game,env=scenario_env)
-                print(f'PASS {name}',flush=True)
+                print(f'PASS {name} {time.monotonic()-start:.1f}s',flush=True)
             except subprocess.CalledProcessError as e:
-                failed=1; print(f'FAIL {name}',flush=True)
+                failed=1; print(f'FAIL {name} {time.monotonic()-start:.1f}s',flush=True)
                 for line in p.read_text().splitlines():
                     if line.startswith(('# Scenario:','# Checks:')): print(line)
                 print(e.stdout or str(e),flush=True)
+        print(f'{len(paths)} scenarios in {time.monotonic()-began:.1f}s',flush=True)
         return failed
 if __name__ == '__main__':
     sys.exit(main())

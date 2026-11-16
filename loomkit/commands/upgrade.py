@@ -149,10 +149,10 @@ def release(reg: Registry, a, source: str):
         if target == latest_commit:
             print(f"the current commit is already the latest version {latest}; nothing to cut")
             return
+        if fails := reg.run_hooks("release", quiet=True):         # the practice's conditions on the commit, e.g. that it landed
+            die("no new version cut:\n" + "\n".join(fails))
         if stale := _assembled_by(repo, target):
             die(f"the generated files weren't assembled by this version, so no new version was cut: first sync with this version's engine (python3 loom.py --root . sync) and commit\n{stale}")
-        if fails := reg.run_hooks("release", quiet=True):
-            die("no new version cut:\n" + "\n".join(fails))
         checks = ["generated files assembled by this version"] + [h.get("description", h["run"]) for _, h, _, _ in reg.hooks_at("release", None, None)]
         basis = ", ".join(checks)
     name = a.name or _bump(latest)
