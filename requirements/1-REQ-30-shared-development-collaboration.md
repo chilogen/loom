@@ -42,9 +42,9 @@ Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a u
 - 2026-11-16 那拆3个需求和场景吧，但是之前这些场景是不是都得改一遍，这件事在哪干 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [x] Q-1 共享开发模块默认带哪些人的关？ → 确认设计、批准验收两关，可一起通过；丢弃记是谁决定的 (quantuzo)
-- [x] Q-2 game-dev 要不要自带玩过了这一关，还是放进试玩模块？ → 不自带；确认结果和分诊放进试玩模块，启用了才有 (quantuzo)
-- [x] Q-3 共享开发模块的名字（暂名 development） → dev (quantuzo)
+- [x] Q-1 Which human gates should the shared development module include by default? → Confirm design and approve acceptance, which may be passed together; record who decided to drop a requirement (quantuzo)
+- [x] Q-2 Should game-dev include a gate confirming that someone has played it, or should that belong to the playtest module? → Do not include it by default; result confirmation and triage belong to the playtest module and are present only when it is enabled (quantuzo)
+- [x] Q-3 Name of the shared development module (provisionally development) → dev (quantuzo)
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
