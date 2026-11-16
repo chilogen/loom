@@ -37,7 +37,12 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Based on the confirmed design of REQ-30, this requirement implements four sections: "Threads become requirements; remove the task hierarchy", "No module manages branches, workspaces or merging", "Pipelines connect to collaboration at only four existing points", and "Remove duplication; retain capabilities". The list in "Remove duplication; retain capabilities" determines where each capability goes.
+
+### No compatibility for existing game projects
+
+There are no game projects using weave or branching (quantuzo, 2026-11-17). Deleting them needs no migration, upgrade refusal or compatibility path.
 
 ### Prerequisites
 
