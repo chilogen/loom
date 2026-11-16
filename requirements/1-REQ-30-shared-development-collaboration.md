@@ -40,6 +40,8 @@ Related: REQ-1 (shared engine and practice boundaries), REQ-27 (branches and a u
 - 2026-11-16 带两关，现在loom也是这两关，一起通过就好了听你的建议带前两个，加上丢 (quantuzo)
 - 2026-11-16 dev，同时我确认设计，你写场景提案吧 (quantuzo)
 - 2026-11-16 那拆3个需求和场景吧，但是之前这些场景是不是都得改一遍，这件事在哪干 (quantuzo)
+- 2026-11-17 需求30现在是一个空需求吗，只是指引到了三个子需求？ (quantuzo)
+- 2026-11-17 结合我们刚刚的聊天，你更新一下这几个需求的设计，然后回报当前状态是否还有需要我决定的内容 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Which human gates should the shared development module include by default? → Confirm design and approve acceptance, which may be passed together; record who decided to drop a requirement (quantuzo)
