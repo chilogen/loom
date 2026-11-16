@@ -14,6 +14,7 @@ updated: 2026-11-16
 about: [rule]
 scenario_by: quantuzo
 basis_guard: e31cf90a779b9d54
+merged: main@8552309d0c39
 ---
 
 # FIX-11 The framework repository's rules pack can't be attached to jitr: four generated units' examples contradict their own triggers, so none of Loom's rules are delivered here
