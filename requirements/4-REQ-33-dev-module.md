@@ -39,11 +39,11 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Based on REQ-30's overall direction. This revision is a proposal for human confirmation, not an approval inferred from the discussion.
 
-### Landing order: ship dev first, switch this repository after the upgrade
+### Landing order: ship dev first; this repository switches in REQ-34
 
 The engine and upstream modules come from the version tag the lock points to, while project extensions are read from the workspace. So this repository cannot stop declaring the requirement in loom-dev and enable dev in the same commit that adds dev: until a tag contains dev, ./loom there refuses to start (nonexistent module), and dev and loom-dev cannot both declare the requirement (kind conflict). This requirement therefore only adds upstream dev and its acceptance; this repository keeps using loom-dev unchanged until it lands and ./loom upgrade cuts a version containing dev.
 
-Switching this repository to dev (loom.toml, loom-dev declaring no kinds, backfilling decided_by on requirements already dropped, adapting approved scenarios and scenarios/lib.py that depend on loom-dev declaring the requirement or its settings) is the next step. It changes approved acceptance, so it is carried by its own requirement, not done as a small fix.
+Switching this repository to dev (loom.toml, loom-dev declaring no kinds, backfilling decided_by on requirements already dropped, adapting approved scenarios and scenarios/lib.py that depend on loom-dev declaring the requirement or its settings) is the next step. It changes approved acceptance, so it needs scenario approval and is carried by REQ-34, which already rebuilds acceptance on dev and starts after this lands.
 
 ### Shared dev: the development contract
 
@@ -61,9 +61,9 @@ The default developer role explains requirement refinement, waiting for both hum
 
 Core continues to declare FIX, violates/repro/caused_by/Guard requirements and their generic checks. dev extends core defects with landing behavior and retains the reusable defect work-record entries. dev declares requirement done -> main and defect fixed -> main. It does not execute Git branch/worktree/rebase/merge operations. The engine prepares and returns the workspace and performs landing; callers continue there. Taking an order is claiming, not human approval.
 
-### What remains framework-only (applied in the switching step)
+### What remains framework-only (applied in REQ-34)
 
-After the switch, loom-dev declares no kinds of its own. It retains executable Python scenario conventions (standard library, scenarios/lib.py, headers and human approval, todo-to-active movement, run exclusively via scenarios/run), the FIX guarding-scenario approval gate, verify = "scenarios/run", engine source/layering/delivery rules and release checks. Enabling dev alone does not impose Loom's Python harness, regression-scenario approval policy, source layout or engine release procedure; enabling both preserves all of those protections in this repository. This requirement must keep that split possible but does not perform it.
+After the switch, loom-dev declares no kinds of its own. It retains executable Python scenario conventions (standard library, scenarios/lib.py, headers and human approval, todo-to-active movement, run exclusively via scenarios/run), the FIX guarding-scenario approval gate, engine source/layering/delivery rules and release checks. Enabling dev alone does not impose Loom's Python harness, regression-scenario approval policy, source layout or engine release procedure; enabling both, with this repository's loom.toml setting dev's verify to scenarios/run, preserves all of those protections in this repository. This requirement must keep that split possible but does not perform it.
 
 ### Project selection and scope
 
