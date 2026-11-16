@@ -1,7 +1,7 @@
 ---
 id: REQ-28
 title: Code is accepted once, when it lands, and acceptance reaches nothing outside the machine
-status: wanted
+status: building
 priority: high
 about: [scenario, acceptance]
 owner: developer
