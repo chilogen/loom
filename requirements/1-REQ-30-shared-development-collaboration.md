@@ -5,11 +5,12 @@ status: wanted
 priority: high
 about: [practice, workflow, branch, order, module, acceptance]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: [REQ-1, REQ-27]
 created: 2026-11-15
 updated: 2026-11-16
+basis_design: 7d9cf7a14bb8728f
 ---
 
 # REQ-30 All projects share development collaboration; game pipelines are project capabilities
