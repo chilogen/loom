@@ -32,6 +32,20 @@ Wanted: the header is gone — from every scenario file and from every rule, rec
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Draft, awaiting human confirmation.
+
+Principle (the human's, standing): the repository keeps no duplicates and no compatibility. A fact lives in one place; retiring a concept removes it entirely.
+
+1. **Approval lives only in the ledger.** The deliverable whose Scenarios or Guard section names the file by file name, its scenarios_by / scenario_by, and the basis digest of that section. A judgment binds the text it saw there; a hand-copied name in the file binds nothing and is never checked, so it can only drift.
+2. **Finding who approved a scenario file is the existing commands, nothing new.** `./loom trace scenarios/<name>.py` lists the deliverables that landed changes to it; `./loom show <ID>` shows the section naming it and who approved it. A change approved outside a section (e.g. a resolved entry, as in FIX-14) is in that deliverable's record. No new command or field: that would be the duplicate again in another form.
+3. **What goes, all at once, in this requirement:**
+   - the `# Approved:` line in every file under `scenarios/` (and the one `# Proposed:` variant, the same concept under another name);
+   - in `loom-dev.scenario-human.md`: "write their name in the `# Approved:` header" and the third header line in Format — approval is the gate, nothing is written into the file;
+   - loom-dev's `reconcile` in module.toml (its only line is this one; dev's reconcile already says where an approval goes);
+   - the regenerated `.jitr/loom/units/loom-dev.scenario-human.md` via `./loom sync`.
+   The wrap-up rule, roles, guides, AGENTS.base.md and `.claude/` don't mention the header; nothing to change there. `records/` keep their mentions: they are history of what was done, not instructions.
+4. **No compatibility.** Nothing tolerates or strips the line at run time. Work in flight (REQ-35's scenarios/todo files) drops the line when it rebases onto this, and whichever lands second does so.
+5. **`# Scenario:` and `# Checks:` stay.** They aren't in the ledger: they describe what the file is (the behavior it guards, the design principle it checks), change with the file, and `scenarios/run` prints them when a scenario fails. The section's one sentence per scenario is the approved text at approval time; the header is the file's own current statement — not the same fact.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
