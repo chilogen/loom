@@ -21,6 +21,9 @@ updated: 2026-11-17
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Today `./loom show <ID>` prints the whole document: the ledger copy, then the work record, then module context and the Chains. An Agent that needs one section copies the whole output, cuts a piece out itself and writes it back; the cut can run past the section's end and carry other sections with it (FIX-22: REQ-35's Scenarios section was written back with the work record attached). Nothing actually needs the full text.
+
+Wanted: `./loom show <ID>` alone answers "what is this and where does it stand" — its front matter (status, owner, who judged, …), the list of its sections and its chains — with no body text. To read content you name the sections, one or several in one call, and each comes back clearly marked with which section it is and whether it is in the ledger or the work record. The whole-document output is gone, with no compatibility path.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
