@@ -23,6 +23,7 @@ updated: 2026-11-17
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+`loom init` records the engine source in the new project's loom.lock (when the checkout has no origin remote) as the symlink-resolved path of the engine, because it writes `LOOM_DIR`, which is built from `Path(__file__).resolve()`. REQ-20 (and its approved scenario engine-by-lock.py) expects the lock to name the upstream as it was given. Seen whenever the path init runs through contains a symlink, e.g. TMPDIR=/tmp/bm1000/… → /home/a/.cache/botmux/session-tmp/…, where engine-by-lock.py fails. Human decision: fix the code, not the scenario — init records the path it was invoked through (absolute, symlinks not resolved); LOOM_DIR's other uses stay resolved.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
