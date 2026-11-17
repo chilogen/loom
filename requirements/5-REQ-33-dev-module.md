@@ -12,6 +12,7 @@ created: 2026-11-16
 updated: 2026-11-17
 basis_scenarios: d7ef3de27cdaed2a
 basis_design: 0f7f1eca429742c1
+merged: main@6c2b5be54022
 ---
 
 # REQ-33 A shared dev module declares the requirement for any project
