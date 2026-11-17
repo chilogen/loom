@@ -6,7 +6,7 @@ violates: REQ-20
 at:
 repro: TMPDIR=/tmp/link-to-elsewhere scenarios/run engine-by-lock (here TMPDIR=/tmp/bm1000/... → /home/a/.cache/botmux/session-tmp/...): AssertionError expected '/tmp/bm1000/.../0-engine-by-lock.lock/upstream' in lock '/home/a/.cache/.../0-engine-by-lock.lock/upstream v0.1.0 <sha>'. Fails on main e6037d1 too; passes with TMPDIR set to its resolved path.
 owner: developer
-caused_by:
+caused_by: REQ-1
 decided_by:
 from: []
 created: 2026-11-17
