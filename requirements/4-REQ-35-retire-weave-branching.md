@@ -11,7 +11,7 @@ from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-17
 depends_on: [REQ-34, REQ-5]
-basis_scenarios: 9ea5fbebb7048053
+basis_scenarios: 4aabcb9c5aabbdf7
 basis_design: 1be95f65578d4d85
 ---
 
