@@ -1,5 +1,5 @@
 # Scenario: in the framework repository a fixed defect lands like a done requirement: entering it gives it its own branch, and fixed squashes that branch into one commit "[FIX-n] <title>" on main and deletes it
-# Checks: REQ-25 Design "loom-dev uses it for defects" (merge added to core's defect by an extension)
+# Checks: REQ-25 Design "loom-dev uses it for defects" (merge added to core's defect by an extension); REQ-37 Design 2 (open → fixing → fixed)
 # Approved: quantuzo
 from lib import *
 
@@ -26,6 +26,7 @@ git("commit", "-qm", "fix the card")
 git("commit", "-q", "--allow-empty", "-m", "second step")
 loom("write", "FIX-1", "guard", input="- scenarios/todo/card.py")
 loom("set", "FIX-1", "scenario_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
+loom("set", "FIX-1", "status=fixing")
 loom("set", "FIX-1", "status=fixed", "caused_by=REQ-1")
 os.chdir(fw)
 assert (

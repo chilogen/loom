@@ -40,7 +40,7 @@ The following capabilities are provided by enabled modules and project extension
 - Guides (`./loom guide <name>`): `loom`
 - **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
-- **Approve guarding scenario** (human gate): defect `open → fixed` — Does this guard what the cited requirement already says?
+- **Approve guarding scenario** (human gate): defect `open → fixing` — Does this guard what the cited requirement already says?
 - Hook `requirement:done`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
 - Hook `defect:fixed`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
 

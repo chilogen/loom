@@ -1,5 +1,5 @@
 # Scenario: fixing a defect from its own clean workspace lands its work on main and removes that workspace instead of leaving it detached
-# Checks: FIX-14; REQ-27 Design (branch lifecycle); REQ-25 Design "loom-dev uses it for defects"
+# Checks: FIX-14; REQ-27 Design (branch lifecycle); REQ-25 Design "loom-dev uses it for defects"; REQ-37 Design 2 (open → fixing → fixed)
 # Approved: quantuzo
 from lib import *
 
@@ -17,6 +17,7 @@ e = {"LOOM_ORDER": order["token"]}
 os.chdir(workspace)
 loom("write", "FIX-1", "guard", input="- scenarios/todo/card-basis.py", env=e)
 loom("set", "FIX-1", "scenario_by=quantuzo", env=dict(e, LOOM_GATE_BY="quantuzo"))
+loom("set", "FIX-1", "status=fixing", env=e)
 write("card.txt", "repaired\n")
 git("add", "-A")
 git("commit", "-qm", "card repair")

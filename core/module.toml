@@ -63,11 +63,11 @@ prefix = "FIX"
 dir = "pipeline/defects"
 template = "templates/defect.md"
 loop = "fix"
-statuses = ["open", "fixed", "dropped"]
+statuses = ["open", "fixing", "fixed", "dropped"]
 terminal = ["fixed", "dropped"]
 required = { open = ["violates", "repro"], fixed = ["caused_by"], dropped = ["decided_by"] }
 required_sections = { fixed = ["@guard"] }
-claim = { from = ["open"] }
+claim = { from = ["open", "fixing"] }
 
 [[hooks]]
 on = "new:defect"

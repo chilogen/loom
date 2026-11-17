@@ -1,5 +1,5 @@
 # Scenario: the framework repository stands on dev: a requirement lands only when scenarios/run passes; a defect is fixed only after a human approves its guarding scenario; the repository enables core, dev and loom-dev, and the requirement is dev's, not loom-dev's; the developer role and the entry guide carry both dev's text and loom-dev's
-# Checks: REQ-36 Design 1 "This repository enables dev with verify = scenarios/run; loom-dev declares no kind" and 2 "loom-dev keeps only what dev can't say for every project"
+# Checks: REQ-36 Design 1 "This repository enables dev with verify = scenarios/run; loom-dev declares no kind" and 2 "loom-dev keeps only what dev can't say for every project"; REQ-37 Design 2 (open → fixing → fixed)
 # Approved: quantuzo
 from lib import *
 import shlex
@@ -43,7 +43,7 @@ shown = loom("show", "REQ-1")
 contains(shown, "status: done")
 contains(shown.split("## Results", 1)[1], "scenarios/run")
 
-# A defect is fixed only after a human approves its guarding scenario.
+# A defect is worked on (fixing), and so fixed, only after a human approves its guarding scenario.
 loom("new", "defect", "a page lost its heading",
      "--set", "violates=REQ-1", "--set", "repro=open a page → no heading")
 e = taken("FIX-1")
@@ -51,9 +51,10 @@ loom("write", "FIX-1", "guard", input="- page-keeps-heading.py: fails before the
 write("page.txt", "# page\n")
 git("add", "-A")
 git("commit", "-q", "-m", "[FIX-1] a page lost its heading")
-contains(refused(loom, "set", "FIX-1", "status=fixed", "caused_by=REQ-1", env=e), "scenario_by")
+contains(refused(loom, "set", "FIX-1", "status=fixing", env=e), "scenario_by")
 contains(loom("show", "FIX-1"), "status: open")
 loom("set", "FIX-1", "scenario_by=quantuzo", env=human)
+loom("set", "FIX-1", "status=fixing", env=e)
 loom("set", "FIX-1", "status=fixed", "caused_by=REQ-1", env=e)
 os.chdir(fw)
 contains(loom("show", "FIX-1"), "status: fixed")

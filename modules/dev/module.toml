@@ -133,7 +133,7 @@ line = "- [ ] {id} {text}"
 routed = true
 
 # ------------------------------------------------------------------ human gates
-# The two gates guard the same status transition (wanted → building), each bound to its own section; only with both can it go to building.
+# A gate guards the moment work starts: the two requirement gates sit on wanted → building, the defect's on open → fixing; the statuses after (done, fixed) are reached only through them.
 # A judgment only holds for the section as seen at the time; if it changes, it must be confirmed again.
 [[gates]]
 id = "design"
@@ -168,12 +168,13 @@ id = "guard"
 name = "Approve guarding scenario"
 kind = "defect"
 from = "open"
-to = ["fixed"]
+to = ["fixing"]
+after = ["fixed"]
 fields = ["scenario_by"]
 question = "Does this guard what the cited requirement already says?"
 basis = ["@guard"]
 options = [
-  { name = "Approve guarding scenario", set = { scenario_by = "" }, then = "the guarding scenario is approved. The defect can be fixed once all entry conditions hold; if the Guard section changes later, this card shows up again" },
+  { name = "Approve guarding scenario", set = { scenario_by = "" }, then = "the guarding scenario is approved. The fix can start (status=fixing), and fixed lands once acceptance passes; if the Guard section changes later, this card shows up again" },
 ]
 
 # ------------------------------------------------------------------ to-dos
@@ -198,6 +199,12 @@ kind = "defect"
 statuses = ["open"]
 unclaimed = true
 role = "developer"
+
+[[inbox]]
+who = "dev"
+title = "Fixing: it can reach fixed only when acceptance passes"
+kind = "defect"
+statuses = ["fixing"]
 
 # ------------------------------------------------------------------ computed
 [[hooks]]

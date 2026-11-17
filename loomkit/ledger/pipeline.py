@@ -154,11 +154,15 @@ class Pipeline:
         return any(f in updates for f in gate.get("fields", []))
 
     def refusals(self, doc: Doc, status: str, updates: dict | None = None) -> list[str]:
-        """Why doc can't enter status right now, by what can be declared: entry conditions, and judgments whose basis changed since."""
+        """Why doc can't enter status right now, by what can be declared: entry conditions, a gate skipped, and judgments whose basis changed since.
+        A gate guards the moment work starts: its after statuses are entered only from its to (or after) statuses, never around it."""
         updates = updates or {}
-        return ["  - " + p for p in self.entry_problems(doc, status)] + [
+        through = [g for g in self.reg.gates if g["kind"] == doc.kind and status in g.get("after", [])]
+        skipped = sorted({t for g in through if doc.status not in g.get("to", []) + g.get("after", []) for t in g.get("to", [])})
+        return ["  - " + p for p in self.entry_problems(doc, status)] + (
+            [f"  - {status} is entered only through {' or '.join(skipped)} (./loom set {doc.id} status={skipped[0]} first)"] if skipped else []) + [
             f"  - {g.get('name', g['id'])}: the basis changed after the judgment, waiting for a human to judge again (./loom next human)"
-            for g in self.gates_of(doc) if status in g.get("to", []) and not self.judged_now(g, updates)
+            for g in self.gates_of(doc) if status in g.get("to", []) + g.get("after", []) and not self.judged_now(g, updates)
             and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
 
     def transition(self, doc: Doc, updates: dict, hooks=True, propose=False):

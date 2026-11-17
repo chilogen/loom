@@ -1,5 +1,5 @@
 # Scenario: in a project with nothing but dev, what acceptance runs is a setting: a failing verify refuses done (and fixed) and keeps the status; a passing one records its evidence in Results; with none set, done goes through and Results says no program checked it
-# Checks: REQ-33 Design 3 "Acceptance is a setting, its evidence comes from a program"
+# Checks: REQ-33 Design 3 "Acceptance is a setting, its evidence comes from a program"; REQ-37 Design 2 (open → fixing → fixed)
 # Approved: quantuzo
 from lib import *
 
@@ -68,7 +68,8 @@ e = {"LOOM_ORDER": order["token"]}
 os.chdir(order["workspace"])
 loom("write", "FIX-1", "guard", input="- the heading check fails before the fix\n", env=e)
 loom("set", "FIX-1", "scenario_by=quantuzo", env=human)
+loom("set", "FIX-1", "status=fixing", env=e)
 acceptance(NO)
 contains(refused(loom, "set", "FIX-1", "status=fixed", f"caused_by={second}", env=e),
          "acceptance-said-no")
-contains(loom("show", "FIX-1"), "status: open")
+contains(loom("show", "FIX-1"), "status: fixing")
