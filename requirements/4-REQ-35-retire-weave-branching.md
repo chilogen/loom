@@ -57,15 +57,15 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Planned, not yet written: the files are written after the design is confirmed, then shown for approval. Unless said otherwise each runs in a new game repository (core, dev, game-dev) with the named capability enabled.
+Written for approval; each runs in a new game repository (core, dev, game-dev) with the named capability enabled. None revises an approved scenario.
 
-- scenarios/todo/old-practice-gone.py: weave and branching can't be enabled or chosen at init, and no module runs git branch, worktree, rebase or merge itself.
-- scenarios/todo/capabilities-add-no-steps.py: with every game capability enabled, a requirement that touches none of them lands exactly as without them.
-- scenarios/todo/prepare-runs-in-a-new-workspace.py: dev's `prepare` runs when an order prepares a workspace; when it fails, nothing is claimed.
-- scenarios/todo/prototype-stays-in-its-requirement.py: a prototype is made in its requirement's workspace, keeps its tuning record, is absent from main until the requirement lands, and production code referencing it is flagged.
-- scenarios/todo/build-pins-a-landed-commit.py: a build refuses to become ready on a commit not on main, and its commit can't change once ready.
-- scenarios/todo/release-only-a-cleared-build.py: a release tag is refused for an untriaged build and for one with critical feedback, and otherwise lands on the build's commit.
-- scenarios/todo/playtest-judges-the-version-played.py: an observation naming another commit is refused; a new build and changed feedback both need judging again.
-- scenarios/todo/feedback-becomes-shared-work.py: a human sends a feedback item to a new defect or requirement, which links back to it.
-- scenarios/todo/assets-and-performance-without-old-practice.py: art approval, license and generation records, the performance budget refusing a build, and assets pulled into a newly prepared workspace (local backend) all work without weave.
+- old-practice-gone.py: weave and branching can't be enabled, aren't listed and can't be chosen at init (refused, no directory left); no module's code runs git branch, worktree, rebase, merge, checkout or switch itself.
+- capabilities-add-no-steps.py: with prototype, playtest-kit, asset-pipeline, perf-budget and release-assets all enabled, requirements and defects keep dev's statuses and gates, and a requirement touching none of them lands with dev's steps alone as one commit.
+- prepare-runs-in-a-new-workspace.py: dev's `prepare` runs inside the workspace an order prepares; when it fails the order is refused with its output and nobody is claimed; fixed, the same order goes through.
+- prototype-stays-in-its-requirement.py: a prototype under prototypes/ and its tuning record (change and the human's words, in the work record) stay off main until the requirement lands and are on main after; production code referencing prototypes/ fails ./loom check, naming the file.
+- build-pins-a-landed-commit.py: a build with no commit, or a requirement's unlanded commit, can't become ready; on a commit on main it can, and from then on `./loom set <BUILD> commit=…` is refused.
+- release-only-a-cleared-build.py: `./loom release <version> <BUILD>` refuses an untriaged build and a triaged one with critical feedback, tagging nothing; a triaged build without critical feedback is tagged at its own commit even after main moves on.
+- playtest-judges-the-version-played.py: a build whose observation names another commit can't enter feedback, naming that commit; one build's triage doesn't carry over to a new build; feedback added after triage brings the triage card back and blocks release until a human triages again.
+- feedback-becomes-shared-work.py: deriving a defect or a requirement from a feedback item is refused without a human's decision and posts nothing; with one, the new defect and requirement name the build and each item's line points to them.
+- assets-and-performance-without-old-practice.py: an asset for a requirement is produced only after the art direction is confirmed, needs its generation record and a license, and is approved only by a human; a build over the performance budget can't become ready, one within can; an asset pushed to a local store is pulled into a newly prepared workspace.
 
