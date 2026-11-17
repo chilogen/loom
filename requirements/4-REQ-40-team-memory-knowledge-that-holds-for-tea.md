@@ -21,6 +21,11 @@ updated: 2026-11-17
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Knowledge an Agent learns that holds for teammates, other machines and other harnesses must not live in one person's harness memory: there nobody else sees it, nothing reviews it, and nobody notices when it goes stale (2026-11-17: a "shared checkout" memory and a "scenario runs are expensive" memory sat outdated in one local memory directory after FIX-18 and REQ-28 had made them obsolete). Wanted: a mechanism where team knowledge is visible to everyone and reviewable, and personal preferences stay personal.
+
+One direction raised (not decided): hook the harness's memory writes (jitr already intercepts them by path), let the memory declare personal or team scope, write team memory into the project (the ledger, which needs no landing) and load it back into every Agent's context.
+
+Priority low, decided by quantuzo: making team memory visible and reviewable is a complex mechanism (scope declaration, where it lives, loading it back, human confirmation, every harness), while today the gap costs little — the few team-valid lessons can still be written into the project by hand through a requirement's design.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
