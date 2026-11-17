@@ -1,7 +1,7 @@
 ---
 id: FIX-16
 title: engine-by-lock fails when TMPDIR is a symlink: the lock records the resolved upstream path, the scenario expects the path as given
-status: open
+status: fixed
 violates: REQ-20
 at:
 repro: TMPDIR=/tmp/link-to-elsewhere scenarios/run engine-by-lock (here TMPDIR=/tmp/bm1000/... → /home/a/.cache/botmux/session-tmp/...): AssertionError expected '/tmp/bm1000/.../0-engine-by-lock.lock/upstream' in lock '/home/a/.cache/.../0-engine-by-lock.lock/upstream v0.1.0 <sha>'. Fails on main e6037d1 too; passes with TMPDIR set to its resolved path.
