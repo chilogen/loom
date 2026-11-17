@@ -29,6 +29,7 @@ Priority low, decided by quantuzo: making team memory visible and reviewable is 
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-17 Team memory needs a mechanism everyone can see and review, but that is complex; record it as a requirement with low priority, and record why it is low.
 
 ## Open questions <!-- @questions -->
 
