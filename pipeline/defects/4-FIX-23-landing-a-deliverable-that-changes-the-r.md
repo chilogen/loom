@@ -31,3 +31,5 @@ framework-rules-delivered.py and workspace-rules-delivered.py check only a fresh
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
 - landed-rules-delivered.py: after a requirement that changes a rule lands, the main checkout's jitr reports the rules pack ok and blocks with the changed rule's new wording, with no setup or jitr command run there after landing.
 
+## Said <!-- @said -->
+- 2026-11-17 Fix: commit the lock. Remove .jitr/jitr.lock from .gitignore; the lock travels with the rule change and lands with it, so main's lock matches main's pack and no setup or re-verification is needed. A conflict on the lock when two branches both change rules is correct: the second one must re-verify the combined pack. (quantuzo)
