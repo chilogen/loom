@@ -13,6 +13,7 @@ created: 2026-11-16
 updated: 2026-11-17
 scenario_by: quantuzo
 basis_guard: 54b071e145e0085f
+merged: main@fc885eecb389
 ---
 
 # FIX-14 A requirement's worktree outlives it: after dropped the branch is never archived, and after done or fixed the worktree is left behind detached
