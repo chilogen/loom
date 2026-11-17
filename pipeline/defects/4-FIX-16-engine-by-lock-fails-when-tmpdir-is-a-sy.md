@@ -27,3 +27,9 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Proposed, awaiting human approval. On branch `FIX-16-engine-by-lock-fails-when-tmpdir-is-a-sy`:
+
+- init-lock-path-as-given.py: copies the workspace source into a git upstream under `<dir>/real/`, makes `<dir>/link → <dir>/real`, runs `loom init` through `<dir>/link/upstream/loom.py`, and asserts the lock's source is exactly `<dir>/link/upstream` (the path as invoked, not resolved), and that `./loom version` in the new project names that path. The symlink is made inside the scenario, so it reproduces regardless of whether the machine's TMPDIR is a symlink.
+
+Verified through scenarios/run against unfixed source: FAIL (lock records `…/real/upstream`, expected `…/link/upstream`), both with the symlinked TMPDIR and with TMPDIR set to its resolved path. No production code or approved scenario changed.
+
