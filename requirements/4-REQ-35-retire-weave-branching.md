@@ -68,5 +68,10 @@ Planned, not yet written: the files are written after the design is confirmed, t
 - scenarios/todo/feedback-becomes-shared-work.py: a human sends a feedback item to a new defect or requirement, which links back to it.
 - scenarios/todo/assets-and-performance-without-old-practice.py: art approval, license and generation records, the performance budget refusing a build, and assets pulled into a newly prepared workspace (local backend) all work without weave.
 
-Retired: one-task-one-commit, order-then-start and the weave/branching fixture in scenarios/run.
+
+
+# Chains
+  ↑ from        REQ-30 [dropped] All projects share development collaboration; game pipelines are project capabilities
+  ↑ depends_on  REQ-34 [wanted] A new game repository starts on dev and game-dev, and the scenarios stand on them
+  ↑ depends_on  REQ-5 [done] Several orders running at once
 
