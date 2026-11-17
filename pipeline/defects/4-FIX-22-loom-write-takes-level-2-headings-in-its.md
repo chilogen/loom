@@ -27,3 +27,5 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- write-keeps-headings-in-its-section.py: text written into a section, including plain or anchored level-2 headings, stays in that section with no new section appearing, and rewriting the section without them removes them.
+
