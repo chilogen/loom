@@ -72,28 +72,41 @@ Draft, awaiting human confirmation. Starts after REQ-33 has landed and `./loom u
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Planned, not yet written: the files are written after the design is confirmed, then shown for approval with the exact before → after of every existing scenario that changes.
+Written from the approved plan, one file per planned item; awaiting approval of the files. They sit in scenarios/todo/; a revised file replaces the approved scenario of the same name when it lands. The example project is a contract the files state: REQ-1 done with both judgments, REQ-2 wanted with design and scenarios written and neither judged, REQ-3 wanted with nobody on it, REQ-4 dropped by a human.
 
 New:
-- scenarios/todo/game-starts-on-dev.py: `loom init` (default and `--practice game-dev`) gives core, dev and game-dev with game scaffolding; a requirement lands with no thread, task, prototype or playtest, refused by the project's own failing `verify`.
-- scenarios/todo/practice-refused-before-creating.py: a practice whose required module can't be enabled is refused and leaves no directory behind.
+- game-starts-on-dev.py: `loom init` (default and `--practice game-dev`) gives core, dev and game-dev, game scaffolding (game/, assets/, project/vision.md, no prototypes/) and a README in terms of requirements; kinds, gates and roles are exactly a dev-only project's; a requirement lands as one commit on main with no thread, task, prototype or playtest, refused while the project's own `verify` fails.
+- practice-refused-before-creating.py: a practice requiring a module that can't be enabled, or an unknown practice, is refused naming it and leaves no directory behind; the same practice requiring dev, which its scaffold enables, is created.
 
-Existing, guarantees unchanged:
-- scenarios/run: the default game and example repositories are dev + game-dev.
-- Scenarios using a thread, task or build only as some work item move to requirements (by-hand, said-in-chat, judgment-binds-version, judgment-self-sufficient, priority-by-human, find-by-concept, checkpoint-*, posting-source-metadata, replay-preserves-posting-source, history-keeps-posting-sessions, stale-order-rejected, order-complete, order-source-is-initial, defect-any-practice, extends-adds-conditions, snapshot-edits-stopped, reminder-when-named, run-is-retired, page-*, example-checks-clean, init-with-practice); the exact set is confirmed when the files are written.
-- Scenarios proving the engine is practice-neutral (practice-swapped, claim-moves-when-declared, terminal-statuses-sink, extends-only-adds, module-answers-by-code, no-loose-ends) keep their custom practices, made self-sufficient.
-Retired (quantuzo agreed in Said, 2026-11-17; still part of this section's approval): one-task-one-commit (covered by done-one-commit, blame included) and order-then-start (covered by order-workspace).
+Runner:
+- run: the example repository is modules/game-dev/examples on dev + game-dev (its requirements moved into the ledger); the game repository stays a plain `loom init`, so it follows the new default.
 
+Moved from threads/tasks to requirements, guarantee and negative cases unchanged (before → after):
+- by-hand.py: THREAD-2 finalization approved on the page → REQ-2's design confirmed on the page; recorded by hand, only the scenarios card still waits.
+- said-in-chat.py: THREAD-2 → production by proxy → REQ-2 both judgments + building by proxy, never "by hand".
+- judgment-binds-version.py: spec edited after approval → design edited after both judgments: the design card is back and building is refused.
+- judgment-self-sufficient.py: card basis shows AC-1 → the design card's basis shows the design text.
+- checkpoint-matches-source-session.py, checkpoint-reads-only.py: `fr` on THREAD-1/2 → `said` on REQ-3/REQ-2.
+- posting-source-metadata.py: `fr` on THREAD-1 → `said` on REQ-2.
+- defect-any-practice.py: violates an unapproved THREAD-2 refused / finalized THREAD-1 posted → violates REQ-2 (nobody judged) refused / REQ-1 (confirmed, done) posted.
+- extends-adds-conditions.py: thread needs sound_by to enter review → requirement needs sound_by to enter building.
+- order-complete.py: TASK-4 order as implementer, context has AC-, owner shown in `next production` → REQ-3 order as developer, context has its Wanted text, owner shown on the board.
+- stale-order-rejected.py: TASK-4 implementer takeover → REQ-3 developer takeover.
+- run-is-retired.py: TASK-4 implement / reject in review / fix / pass → REQ-3 developed, landing refused by the project's verify, fixed, landed done; no ./loom run, launch settings start nothing.
+- page-work-record.py: a task's approach → a requirement's thought: absent from the ledger copy, present in export.
+- page-data-is-cli-data.py: /doc/THREAD-2 → /doc/REQ-2.
+- snapshot-edits-stopped.py, reminder-when-named.py, priority-by-human.py, find-by-concept.py: threads → requirements (`next ideation` → `next dev`, .ledger/pipeline/threads → .ledger/requirements).
+- init-with-practice.py: default is dev + game-dev and AGENTS.md speaks of requirements; the custom practice still gets none of it.
+- example-checks-clean.py: 7 weave deliverables → the 4 requirements above, each in its state, file tiers 5/4/4/6, 0 errors.
 
-# Chains
-  ↑ from        REQ-30 [dropped] All projects share development collaboration; game pipelines are project capabilities
-  ↑ depends_on  REQ-33 [wanted] A shared dev module declares the requirement for any project
-  ↓ requirement REQ-35 [wanted] Retire weave and branching; prototype and playtest become optional capabilities
-  ↓ requirement REQ-36 [wanted] The framework repository stands on dev; loom-dev keeps only what is Loom's own
+Practice-neutral, kept on their own custom practices and made self-sufficient:
+- claim-moves-when-declared.py: weave task todo → doing → a project extension's chore declared open → doing.
+- terminal-statuses-sink.py: weave build triaged (tier 5) / task cancelled (tier 6) → a project extension's piece printed (tier 5) / spiked (tier 6), still not the words done/dropped.
+- extends-only-adds.py: extends weave's task → extends a chore kind its own extension declares (dev's requirement already merges).
+- module-answers-by-code.py, no-loose-ends.py: declare their own production loop (and implementer role) instead of borrowing weave's.
+- practice-swapped.py: what must vanish after swapping is dev's vocabulary (requirement, REQ, the two gates) instead of weave's.
 
+In the planned list but unchanged, since they use no thread or task: replay-preserves-posting-source, history-keeps-posting-sessions, order-source-is-initial (framework fixture; "THREAD" there is only CODEX_THREAD_ID), page-offline, page-knows-engine-words-only.
 
-# Chains
-  ↑ from        REQ-30 [dropped] All projects share development collaboration; game pipelines are project capabilities
-  ↑ depends_on  REQ-33 [wanted] A shared dev module declares the requirement for any project
-  ↓ requirement REQ-35 [wanted] Retire weave and branching; prototype and playtest become optional capabilities
+Retired (quantuzo agreed in Said, 2026-11-17): one-task-one-commit (covered by done-one-commit, blame included) and order-then-start (covered by order-workspace); deleted when this lands.
 
