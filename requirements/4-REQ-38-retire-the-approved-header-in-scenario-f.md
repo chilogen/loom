@@ -4,7 +4,7 @@ title: Retire the # Approved: header in scenario files
 status: wanted
 priority:
 about: []
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 decided_by:
