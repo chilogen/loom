@@ -23,6 +23,9 @@ updated: 2026-11-17
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+jitr pins a rules pack by one hash over its whole directory (jit-rules internal/profile/resolve.go collectPacks: `pack.Hash(dir) != locked.Hash` → the pack is skipped with "包 loom 已被修改或缺失"). Loom re-pins only in `jitr_refresh` (loomkit/assembly/rules.py), which runs from `./loom setup`, from `enter`/`order` in a workspace, and from `sync` only when sync itself rewrote `.jitr/loom`. Landing (loomkit/ledger/merge.py `land`) squashes the branch into the main checkout with `git merge --squash`, so the main checkout's `.jitr/loom` changes by git and nothing re-pins its profile. From that moment every Loom rule (core and loom-dev, 21 units) is off for every session in the main checkout, without any message to the Agent; only `jitr status`/`jitr check` show it. Workspaces are not affected today (enter/order re-pin them), but would be after any rebase not done through `./loom enter`.
+
+framework-rules-delivered.py and workspace-rules-delivered.py check only a freshly set-up repository; no scenario lands a change to the rules pack and then asks whether rules are still delivered in the main checkout.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
