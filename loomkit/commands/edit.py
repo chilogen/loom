@@ -6,7 +6,7 @@ import os
 import sys
 
 from ..ledger.base import die, git, is_git, today
-from ..ledger.document import Doc, format_value, save_doc
+from ..ledger.document import ANCHOR_ANYWHERE_RE, Doc, format_value, save_doc
 from ..ledger.entries import entry_add, entry_items
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
@@ -181,9 +181,14 @@ def _leading_comment(lines: list[str]) -> list[str]:
 
 
 def _write(reg: Registry, a, text: str):
-    """Replace a whole section of free text (design, scenarios, body) with the given content; the section name may be an anchor or a heading. The explanatory comment at the start of the section is kept, once: if the text starts with it, as a section read back from ./loom show does, that copy isn't added again."""
+    """Replace a whole section of free text (design, scenarios, body) with the given content; the section name may be an anchor or a heading, and only the deliverable's own sections can be named.
+    The text stays entirely in that section: headings in it are its body, and text carrying a section anchor (<!-- @x -->, the engine's own syntax) is refused.
+    The explanatory comment at the start of the section is kept, once: if the text starts with it, as a section read back from ./loom show does, that copy isn't added again."""
     pl = Pipeline(reg)
     d = pl.get(a.id)
+    if anchors := list(dict.fromkeys(ANCHOR_ANYWHERE_RE.findall(text))):
+        die(f"{d.id}: nothing written: the text carries section anchors ({' '.join('@' + x for x in anchors)}); anchors mark a deliverable's sections and are the engine's own. "
+            f"Write only the content of {a.section!r}, without them")
     name = a.section.lstrip("@")
     b = next((b for b in d.blocks() if b.anchor == name), None) or next((b for b in d.blocks() if b.title == name), None)
     if not b or not b.anchor:

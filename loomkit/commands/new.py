@@ -91,7 +91,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     print(f"{id_}  {pl.rel(out)}")
     if code:
         print(f"code  {code}")
-    doc = load_doc(out, a.kind)
+    doc = load_doc(out, a.kind, owned=reg.owned(a.kind))
     pl.docs[id_] = doc
     for doc_id, entry_id in routes:
         src = pl.docs[doc_id]

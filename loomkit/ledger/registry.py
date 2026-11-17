@@ -201,6 +201,24 @@ class Registry:
     def entries_of(self, kind: str) -> list["Entry"]:
         return [e for e in self.entries if e.kind == kind]
 
+    def owned(self, kind: str, work: bool = False) -> frozenset:
+        """Anchors of the sections a deliverable of this kind owns: its template's and its enabled entries'. With a ledger, the work-record sections
+        (entries declared record = "work", with their sub-blocks) belong to the work record (work=True), the rest to the ledger copy (work=False)."""
+        cache = self.__dict__.setdefault("_owned", {})
+        if (kind, work) not in cache:
+            blocks = {b.anchor: b for b in parse_blocks(split_front(self.template(kind).read_text(encoding="utf-8"))[1].splitlines())}
+            elsewhere = {e.anchor for e in self.entries_of(kind) if e.work} if self.ledger.enabled else set()
+
+            def in_work(a: str) -> bool:
+                while a:
+                    if a in elsewhere:
+                        return True
+                    a = blocks[a].parent if a in blocks else ""
+                return False
+            anchors = set(blocks) | {e.anchor for e in self.entries_of(kind)}
+            cache[(kind, work)] = frozenset(a for a in anchors if in_work(a) == work)
+        return cache[(kind, work)]
+
     def entry(self, kind: str, name: str) -> "Entry":
         for e in self.entries_of(kind):
             if name in (e.name, e.label, e.prefix):

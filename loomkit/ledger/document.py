@@ -16,6 +16,7 @@ class Doc:
     meta: dict
     body: str
     raw_meta_lines: list[str] = field(default_factory=list)
+    owned: frozenset | None = None   # anchors of the sections this document owns (Registry.owned); None: every anchored heading is its own
 
     @property
     def id(self) -> str:
@@ -36,8 +37,8 @@ class Doc:
         return self.body.splitlines()
 
     def blocks(self) -> list["Block"]:
-        """Blocks of the body (flattened in order of appearance); for anchors see parse_blocks."""
-        return parse_blocks(self.lines)
+        """Blocks of the body (flattened in order of appearance), its own sections only; for anchors see parse_blocks."""
+        return parse_blocks(self.lines, self.owned)
 
     def block(self, anchor: str) -> "Block | None":
         return next((b for b in self.blocks() if b.anchor == anchor), None)
@@ -60,6 +61,7 @@ HEADING_RE = re.compile(r"^(#{2,4})\s+(.+?)\s*$")
 
 
 ANCHOR_RE = re.compile(r"\s*<!--\s*@([A-Za-z0-9_.-]+)\s*-->\s*$")
+ANCHOR_ANYWHERE_RE = re.compile(r"<!--\s*@([A-Za-z0-9_.-]+)\s*-->")
 
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
@@ -88,18 +90,24 @@ def parse_heading(line: str) -> tuple[int, str, str] | None:
     return len(m.group(1)), (text[:a.start()].strip() if a else text), (a.group(1) if a else "")
 
 
-def parse_blocks(lines: list[str]) -> list[Block]:
-    """Split into blocks by level 2–4 headings; # inside code blocks is not a heading."""
+def parse_blocks(lines: list[str], owned: frozenset | set | None = None) -> list[Block]:
+    """Split into blocks by anchored level 2–4 headings: a section is only what an anchor marks; a heading without one is body text, and # inside code blocks is not a heading.
+    With owned, an anchored heading whose anchor isn't in it (a section left by a module since removed) still ends every block before it, but is no block:
+    it and what follows up to the next anchored heading belong to no section, so nothing reads, lists or writes it."""
     heads, fence = [], False
     for i, line in enumerate(lines):
         if FENCE_RE.match(line):
             fence = not fence
-        elif not fence and (h := parse_heading(line)):
+        elif not fence and (h := parse_heading(line)) and h[2]:
             heads.append((i, *h))
+    foreign = lambda a: owned is not None and a not in owned  # noqa: E731
     out: list[Block] = []
     stack: list[Block] = []
     for j, (i, lvl, title, anchor) in enumerate(heads):
-        end = next((k for k, l2, *_ in heads[j + 1:] if l2 <= lvl), len(lines))
+        if foreign(anchor):
+            stack.clear()
+            continue
+        end = next((k for k, l2, _, a2 in heads[j + 1:] if l2 <= lvl or foreign(a2)), len(lines))
         own_end = heads[j + 1][0] if j + 1 < len(heads) and heads[j + 1][0] < end else end
         while stack and stack[-1].level >= lvl:
             stack.pop()
@@ -131,15 +139,15 @@ def split_front(text: str):
     return None, text
 
 
-def load_doc(path: Path, kind: str, text: str | None = None) -> Doc:
-    """Read a deliverable; if text is given, use it (for example the copy already committed on a branch); path is only its location."""
+def load_doc(path: Path, kind: str, text: str | None = None, owned: frozenset | None = None) -> Doc:
+    """Read a deliverable; if text is given, use it (for example the copy already committed on a branch); path is only its location; owned: see Doc.owned."""
     fm, body = split_front(path.read_text(encoding="utf-8") if text is None else text)
     meta = {}
     for line in fm or []:
         if line.strip() and not line.lstrip().startswith("#") and ":" in line:
             k, v = line.split(":", 1)
             meta[k.strip()] = parse_value(v)
-    return Doc(path, kind, meta, body, fm or [])
+    return Doc(path, kind, meta, body, fm or [], owned)
 
 
 def save_doc(doc: Doc, updates: dict):

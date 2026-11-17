@@ -49,7 +49,7 @@ def work_doc(reg: "Registry", d: Doc) -> Doc:
     """d's work record (the copy in the executor's workspace); if there is none yet, start one from the work-record sections of the template (not written to disk)."""
     p = record_path(reg, d.id)
     if p.is_file():
-        return load_doc(p, d.kind)
+        return load_doc(p, d.kind, owned=reg.owned(d.kind, work=True))
     anchors = {e.anchor for e in reg.entries_of(d.kind) if e.work}
     body_lines = split_front(reg.template(d.kind).read_text(encoding="utf-8"))[1].splitlines()
     parts = [f"# {d.id} {d.meta.get('title', '')}: work record", "",
@@ -62,7 +62,7 @@ def work_doc(reg: "Registry", d: Doc) -> Doc:
                 parts.append("")
     # entries declared on a kind whose template has no block for them bring their own section, appended when first written (entry_add)
     return Doc(p, d.kind, {"id": d.id, "title": d.meta.get("title", "")}, "\n".join(parts) + "\n",
-               [f"id: {d.id}", f"title: {d.meta.get('title', '')}"])
+               [f"id: {d.id}", f"title: {d.meta.get('title', '')}"], reg.owned(d.kind, work=True))
 
 
 def entry_doc(reg: "Registry", d: Doc, e: Entry) -> Doc:
@@ -83,19 +83,19 @@ def read_work(reg: "Registry", d: Doc) -> Doc | None:
     or what's committed on the branch; once landed, in its landing commit. Whoever reviews a task on main can see the approach and evidence on the task branch."""
     p = record_path(reg, d.id)
     if p.is_file():
-        return load_doc(p, d.kind)
+        return load_doc(p, d.kind, owned=reg.owned(d.kind, work=True))
     rel_path = p.relative_to(reg.root).as_posix()
     if branch := str(d.meta.get("branch") or ""):
         wt = worktree_of(reg.root, branch)
         if wt and (wt / rel_path).is_file():
-            return load_doc(wt / rel_path, d.kind)
+            return load_doc(wt / rel_path, d.kind, owned=reg.owned(d.kind, work=True))
         r = git("show", f"refs/heads/{branch}:{rel_path}", cwd=reg.root, check=False)
         if r.returncode == 0:
-            return load_doc(p, d.kind, r.stdout)
+            return load_doc(p, d.kind, r.stdout, owned=reg.owned(d.kind, work=True))
     if landed := str(d.meta.get("merged") or "").partition("@")[2]:     # landed: its workspace and branch are gone, the record is in the landing commit
         r = git("show", f"{landed}:{rel_path}", cwd=reg.root, check=False)
         if r.returncode == 0:
-            return load_doc(p, d.kind, r.stdout)
+            return load_doc(p, d.kind, r.stdout, owned=reg.owned(d.kind, work=True))
     return None
 
 

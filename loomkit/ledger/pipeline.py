@@ -43,7 +43,7 @@ class Pipeline:
             for p in sorted(d.glob("*.md")):
                 if not re.search(rf"(?:^|-){re.escape(k['prefix'])}-\d+", p.stem):
                     continue
-                doc = load_doc(p, kind)
+                doc = load_doc(p, kind, owned=reg.owned(kind))
                 if not doc.meta:
                     self.bad.append((p, "missing frontmatter"))
                 elif not doc.id.startswith(k["prefix"] + "-"):
