@@ -35,3 +35,4 @@ framework-rules-delivered.py and workspace-rules-delivered.py check only a fresh
 
 ## Said <!-- @said -->
 - 2026-11-17 Fix: commit the lock. Remove .jitr/jitr.lock from .gitignore; the lock travels with the rule change and lands with it, so main's lock matches main's pack and no setup or re-verification is needed. A conflict on the lock when two branches both change rules is correct: the second one must re-verify the combined pack. (quantuzo)
+- 2026-11-17 Guard approved; proceed: commit profile (source: loom) and a cleaned lock, setup only registers (already registered = success) and confirms once the first time, sync keeps its refresh, caused_by honestly. jit-rules drops the lock timestamps separately (a693656): commit a lock written by the new jitr, no hand edits. (quantuzo)
