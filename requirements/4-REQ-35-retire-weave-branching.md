@@ -41,6 +41,7 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 - 2026-11-17 这是之前写了错误的设计的AGent对你的设计的评价，你看看，一定要小心不要完全听信它的，他经常容易看似合理的把事情做的不必要的复杂和防守，仅供参考 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Design 4 says a build's commit can't change once ready, and the invariant allows only four engine points (workspace ready, entering a status, gates, own deliverables). The landed engine refuses only status entries; nothing refuses a field change, and a refused status entry even saves the other fields. How should 'commit can't change' hold? (a) recommended: a kind declares fields that are fixed from a status on (e.g. fixed = { ready = ["commit"] }), checked by the engine on every set, as part of the deliverable's own declaration; build-pins-a-landed-commit.py is written this way (set commit=… refused). (b) put the commit into the triage gate's basis: a change is allowed but makes the triage stale. (c) only ./loom check flags it. The same constraint shapes playtest-judges-the-version-played.py: an observation naming another commit is refused when the build enters feedback, not when it is added, since there is no hook on adding an entry.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
