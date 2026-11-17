@@ -5,13 +5,14 @@ status: wanted
 priority:
 about: [practice, module, scenario, acceptance]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-17
 depends_on: REQ-33
 basis_scenarios: 53b3c6a2cdbfc017
+basis_design: 1b2a9937bc392b48
 ---
 
 # REQ-34 A new game repository starts on dev and game-dev, and the scenarios stand on them
