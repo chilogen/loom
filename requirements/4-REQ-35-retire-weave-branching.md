@@ -64,17 +64,10 @@ Planned, not yet written: the files are written after the design is confirmed, t
 - scenarios/todo/old-practice-gone.py: weave and branching can't be enabled or chosen at init, and no module runs git branch, worktree, rebase or merge itself.
 - scenarios/todo/capabilities-add-no-steps.py: with every game capability enabled, a requirement that touches none of them lands exactly as without them.
 - scenarios/todo/prepare-runs-in-a-new-workspace.py: dev's `prepare` runs when an order prepares a workspace; when it fails, nothing is claimed.
-- scenarios/todo/main-only-by-landing.py: `./loom check` names a commit on main that didn't come from landing.
 - scenarios/todo/prototype-stays-in-its-requirement.py: a prototype is made in its requirement's workspace, keeps its tuning record, is absent from main until the requirement lands, and production code referencing it is flagged.
-- scenarios/todo/build-pins-a-landed-commit.py: a build refuses a commit not on main, its commit can't change once ready, and a release tag lands on that commit.
+- scenarios/todo/build-pins-a-landed-commit.py: a build refuses to become ready on a commit not on main, and its commit can't change once ready.
+- scenarios/todo/release-only-a-cleared-build.py: a release tag is refused for an untriaged build and for one with critical feedback, and otherwise lands on the build's commit.
 - scenarios/todo/playtest-judges-the-version-played.py: an observation naming another commit is refused; a new build and changed feedback both need judging again.
 - scenarios/todo/feedback-becomes-shared-work.py: a human sends a feedback item to a new defect or requirement, which links back to it.
 - scenarios/todo/assets-and-performance-without-old-practice.py: art approval, license and generation records, the performance budget refusing a build, and assets pulled into a newly prepared workspace (local backend) all work without weave.
-
-
-
-# Chains
-  ↑ from        REQ-30 [dropped] All projects share development collaboration; game pipelines are project capabilities
-  ↑ depends_on  REQ-34 [wanted] A new game repository starts on dev and game-dev, and the scenarios stand on them
-  ↑ depends_on  REQ-5 [done] Several orders running at once
 
