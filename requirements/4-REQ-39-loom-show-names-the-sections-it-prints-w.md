@@ -54,4 +54,17 @@ Principles (the human's, standing): no duplication, no compatibility. The whole-
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Planned, awaiting human approval of the design first; files come after.
+
+New:
+- show-gives-the-overview.py: `./loom show <ID>` prints the front matter, every nameable part with its document (ledger or work record) and whether it holds anything, and the chains — and none of the sections' text.
+- show-prints-named-sections.py: naming sections from the ledger and the work record and an entry id in one call prints each, in the order named, under a header saying which deliverable, which part and which document, with the content exactly as stored; a section holding `##` headings or a copy of a header line still comes back whole and nothing after it is taken into it.
+- show-refuses-unknown-name.py: one unknown name among several refuses the call, prints none of the parts, and lists what can be named.
+- show-names-module-context.py: a module's context for a deliverable appears in the overview as a part named `context` and is read by naming it (folded into module-answers-by-code.py instead, if that reads better once written).
+
+Revised existing (migration to named sections, nothing asserting the old output is gone):
+- 51 scenario files call `./loom show` 125 times. About 95 calls (in ~35 files) check front matter or chains (`status:`, `owner:`, `merged:`, `supersedes`, …): unchanged, the overview carries them.
+- About 30 calls in 18 files read section text (Said, Results, Design, Scenarios, Wanted, module context) by grepping or `.split("## …")` the whole output: each becomes `show <ID> <section>` on the section it means — acceptance-refusal-keeps-failure-details, completion-is-serial, defect-fixed-guarded, dev-acceptance-is-a-setting, dev-speaks-to-any-project, framework-stands-on-dev, ledger-not-a-branch, ledger-offline-replay, ledger-trailers, module-answers-by-code, order-source-is-initial, order-workspace, page-follows-lock, requirement-to-done, run-is-retired, scenarios-listed-by-name, work-record-on-branch, write-back-what-show-printed (`REQ-1#design` → `REQ-1 design`, first line is now the header).
+- order-complete.py: only if Q-1 is answered (a) — the context check reads the Wanted text with `show REQ-3 want`.
+- FIX-22's write-keeps-headings-in-its-section.py (in flight): migrated by whichever lands second.
 
