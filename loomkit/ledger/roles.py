@@ -13,7 +13,7 @@ from .document import split_front
 
 @dataclass
 class Role:
-    name: str            # loom-planner: the same name in every harness
+    name: str            # loom-developer: the same name in every harness
     description: str
     body: str            # the body with frontmatter removed
     text: str            # original text (frontmatter name already changed to name)

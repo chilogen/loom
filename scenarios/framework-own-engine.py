@@ -28,10 +28,6 @@ def append(path, text):
 
 loom("check")
 loom("sync", "--check")
-assert not any(
-    Path(p).exists() for p in (".loom", "requirements", "sessions", ".jitr/units")
-)
-refused(loom, "new", "thread", "parry")
 contains(loom("new", "requirement", "readable page"), "REQ-1")
 with open("loomkit/__init__.py", "a") as f:
     f.write('raise SystemExit("engine broken")\n')

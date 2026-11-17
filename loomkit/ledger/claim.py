@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 import time
 
-from .base import die, git, is_git, worktree_of
+from .base import die, git
 from .document import Doc
 from .registry import Registry
 from .pipeline import Pipeline
@@ -18,8 +18,7 @@ from .work import record
 
 # ---------------------------------------------------------------- claim activity
 def last_activity(pl: Pipeline, d: Doc) -> float:
-    """When the claimant last left a trace (Unix seconds): the last write to this document in the ledger, the last commit on its branch,
-    uncommitted changes in a worktree that has it checked out, taking the latest of the three. No separate heartbeat — these are traces naturally left by doing the work."""
+    """When the claimant last left a trace (Unix seconds): the last write to this document in the ledger. No separate heartbeat — it's a trace naturally left by doing the work."""
     reg, ts = pl.reg, []
     if reg.ledger.enabled:
         out = git("log", "-1", "--format=%ct", reg.ledger.ref, "--", d.path.relative_to(reg.ledger.path).as_posix(),
@@ -27,16 +26,6 @@ def last_activity(pl: Pipeline, d: Doc) -> float:
         ts += [int(out)] if out else []
     else:
         ts.append(d.path.stat().st_mtime)
-    branch = str(d.meta.get("branch") or "")
-    if branch and is_git(reg.root):
-        out = git("log", "-1", "--format=%ct", f"refs/heads/{branch}", "--", cwd=reg.root, check=False).stdout.strip()
-        ts += [int(out)] if out else []
-        wt = worktree_of(reg.root, branch)
-        if wt:
-            for line in git("status", "--porcelain", cwd=wt, check=False).stdout.splitlines():
-                p = wt / line[3:].split(" -> ")[-1].strip('"')
-                if p.exists():
-                    ts.append(p.stat().st_mtime)
     return max(ts, default=0.0)
 
 

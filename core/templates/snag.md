@@ -20,7 +20,7 @@ updated: {{date}}
 <!-- Role, the deliverable ID at hand, the step to complete. -->
 
 ## What I need to know <!-- @need -->
-<!-- One concrete question, such as "which branch does a task start from and merge back to", "how to write [[entries]] in module.toml". -->
+<!-- One concrete question, such as "which branch does a workspace grow from and land on", "how to write [[entries]] in module.toml". -->
 
 ## Entry points already tried <!-- @tried -->
 <!-- One by one: the command run or file read → what came of it (key output excerpted verbatim). -->

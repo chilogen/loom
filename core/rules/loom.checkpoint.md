@@ -8,7 +8,7 @@ deliver:
 topic: loom.checkpoint
 examples:
   - expect: hit
-    event: {kind: stop, content: "Done: THREAD-1's parry window is now 0.2 s, as you said."}
+    event: {kind: stop, content: "Done: REQ-1's parry window is now 0.2 s, as you said."}
   - expect: miss
     event: {kind: stop, content: "OK, the dash distance is now 4 tiles."}
   - expect: miss

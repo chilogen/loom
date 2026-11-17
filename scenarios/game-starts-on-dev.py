@@ -1,7 +1,6 @@
-# Scenario: loom init, by default and with --practice game-dev, gives core, dev and game-dev with game scaffolding and an introduction in terms of requirements; game-dev adds no work item, gate or role of its own; a requirement lands with no thread, task, prototype or playtest, refused while the project's own verify fails
+# Scenario: loom init, by default and with --practice game-dev, gives core, dev and game-dev with game scaffolding and an introduction in terms of requirements; game-dev adds no work item, gate or role of its own; a requirement lands, refused while the project's own verify fails
 # Checks: REQ-34 Design 1 "A new game repository is dev plus a thin game-dev"
 from lib import *
-import re
 
 
 def enabled():
@@ -25,15 +24,11 @@ for game in (GAME, named):
     assert enabled() == {"core", "dev", "game-dev"}, enabled()
     assert Path("game").is_dir() and Path("assets").is_dir(), "no game scaffolding"
     assert Path("project/vision.md").is_file(), "no project vision"
-    assert not Path("prototypes").exists(), "a prototype directory was laid down"
     intro = Path("README.md").read_text()
     contains(intro, "requirement")
-    assert not re.search(r"thread|THREAD|TASK|BUILD|prototype|playtest", intro), intro
     # game-dev declares no work item, gate or role: kinds, gates and roles are dev's.
     assert schema() == dev_schema, (schema(), dev_schema)
     assert loom("role") == dev_roles
-    refused(loom, "new", "thread", "parry")
-    refused(loom, "new", "task", "parry")
     loom("check")
     loom("sync", "--check")
 

@@ -1,7 +1,7 @@
 name = "asset-pipeline"
 version = "0.2.0"
 summary = "asset production line: asset requests, origin and license tracking, the art direction gate"
-requires = ["core", "weave"]
+requires = ["core", "dev"]
 docs = ["README.md"]
 setup = "fill in project/art-direction.md; asset production can only start after a human confirms it (status: confirmed)"
 
@@ -10,10 +10,10 @@ name = "asset"
 prefix = "ASSET"
 dir = "pipeline/assets"
 template = "templates/asset.md"
-loop = "production"
+loop = "dev"
 statuses = ["requested", "producing", "review", "approved", "rejected", "replaced"]
 terminal = ["approved", "rejected", "replaced"]
-from_prefixes = ["THREAD", "TASK", "BUILD"]
+from_prefixes = ["REQ", "FIX", "BUILD"]
 enums = { type = ["model", "texture", "sprite", "animation", "sfx", "music", "vfx", "ui", "font", "data"], source = ["handmade", "ai-generated", "licensed", "purchased"] }
 required = { review = ["source", "files"], approved = ["source", "files", "license"] }
 
@@ -28,7 +28,7 @@ fields = ["approved_by"]
 question = "Does this asset match the art direction?"
 
 [[inbox]]
-who = "production"
+who = "dev"
 title = "Assets to produce"
 kind = "asset"
 statuses = ["requested", "producing"]

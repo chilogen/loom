@@ -17,6 +17,9 @@ reconcile = """
 # What runs for acceptance when a requirement enters "done" or a defect "fixed": set it in loom.toml [module.dev] verify = "<command>".
 # Failure refuses with its output; success records it in "Results". Unset, done goes through and "Results" says no program checked it.
 verify = ""
+# What runs inside a workspace when it becomes ready (an order or ./loom enter prepares it): dependency install, engine import… set it in loom.toml [module.dev] prepare = "<command>".
+# It runs every time a workspace is prepared, so it must be repeatable; failure refuses the order with its output, and nobody is claimed.
+prepare = ""
 
 [who]
 dev = "development"
@@ -207,6 +210,12 @@ kind = "defect"
 statuses = ["fixing"]
 
 # ------------------------------------------------------------------ computed
+[[hooks]]
+on = "workspace:ready"
+run = "{python} {module}/tools/prepare.py"
+description = "the project's preparation command runs in the workspace (loom.toml [module.dev] prepare)"
+quiet = true
+
 [[hooks]]
 on = "requirement:done"
 run = "{python} {module}/tools/verify.py"

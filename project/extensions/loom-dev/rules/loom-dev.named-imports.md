@@ -16,6 +16,6 @@ examples:
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/commands/check.py], content: "from .base import die, git"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [modules/branching/tools/flow.py], content: "from gitops import *"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [modules/release-assets/tools/assets.py], content: "from gitops import *"}
 ---
 What was just written into the engine uses `import *`. Every name a file in the engine uses must show where it comes from within that file (`design/engine-words.md` "A name points to its home"): change it to `from .<file> import <name>, …`, importing only what's used. Names meant for module code go into the list at the top of `loom.py`, not leaked out through wholesale imports.

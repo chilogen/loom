@@ -37,7 +37,7 @@ def active(order: dict) -> bool:
 
 def close_orders(reg: Registry, id_: str):
     """A deliverable's status changed: all orders on it end and can be issued again right away. Tokens stay — the executor still has to wrap up after handing it over
-    (./loom finish after the reviewer sets done); a token lapses only when replaced by a new token or when the claim is taken over."""
+    (landing after its status moved); a token lapses only when replaced by a new token or when the claim is taken over."""
     d = reg.ledger_root / ORDERS_DIR
     for f in sorted(d.glob(f"{id_}.*.json")) if d.is_dir() else []:
         o = json.loads(f.read_text(encoding="utf-8"))

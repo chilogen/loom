@@ -16,7 +16,7 @@ ref = "ledger"
 remote = "origin"
 push = true
 
-# [roles.reviewer]            # per-role override: which model this role uses (default tier: see model in ./loom order output)
+# [roles.developer]           # per-role override: which model this role uses (default tier: see model in ./loom order output)
 # model = "<model name or tier>"
 
 # [settings]

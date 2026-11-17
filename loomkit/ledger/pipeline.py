@@ -165,12 +165,27 @@ class Pipeline:
             for g in self.gates_of(doc) if status in g.get("to", []) + g.get("after", []) and not self.judged_now(g, updates)
             and doc.meta.get(digest_key(g)) and doc.meta[digest_key(g)] != basis_digest(doc, g)]
 
+    def check_fixed(self, doc: Doc, updates: dict):
+        """A kind's fixed declaration: from the named status on (that status and those after it), the listed fields keep the value they had."""
+        k = self.reg.kinds[doc.kind]
+        if doc.status not in k["statuses"]:
+            return
+        reached = k["statuses"].index(doc.status)
+        for status, fields in k["fixed"].items():
+            if status not in k["statuses"] or k["statuses"].index(status) > reached:
+                continue
+            for f in fields:
+                if f in updates and str(updates[f] or "") != str(doc.meta.get(f) or ""):
+                    die(f"{doc.id}'s {f} is fixed from {status} on ({f}: {doc.meta.get(f) or '(empty)'}); "
+                        f"what it records can't change. If it should be another, make a new {doc.kind}")
+
     def transition(self, doc: Doc, updates: dict, hooks=True, propose=False):
         """Change fields; if the status changes, check entry conditions (fields, sections, gates: all listed at once), and only when they hold
         run the <kind>:<status> hooks, stopping at the first refusal: cheap checks first, so a missing section doesn't wait on a full verification run.
         A completion (commands/edit.py) splits this in three so that a long acceptance never holds the ledger: propose=True saves the other fields and
         checks the entry conditions without entering the status; the hooks then run outside any ledger transaction; hooks=False enters without running them again."""
         check_standing(doc.id, updates, doc.meta)
+        self.check_fixed(doc, updates)
         check_supersedes(self.reg, self.docs, doc.id, updates, doc.meta)
         if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():
             die(f"{', '.join(theirs)} is only filled by a human. If the human decided in this conversation, "

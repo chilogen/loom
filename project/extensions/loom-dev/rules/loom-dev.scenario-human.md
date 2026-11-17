@@ -9,7 +9,7 @@ deliver:
 topic: loom-dev.scenario-human
 examples:
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [scenarios/gate-by-hand.py], content: "# Scenario: finalization can only be approved by a human by hand\nfrom lib import *\nrefused(loom, 'set', 'THREAD-1', 'status=production')\n"}
+    event: {kind: tool, tool: write, effect: write, paths: [scenarios/gate-by-hand.py], content: "# Scenario: a design can only be confirmed by a human by hand\nfrom lib import *\nrefused(loom, 'set', 'REQ-1', 'design_by=director')\n"}
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [scenarios/fresh-game.py], content: "loom('check')"}
   - expect: miss

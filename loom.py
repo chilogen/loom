@@ -47,6 +47,7 @@ Capability modules
 
 Creating and upgrading
   loom init <dir> [--practice <practice>]  generate a project (run by the installed loom command); the practice defaults to the bundled one for making games, or give another module's name or directory
+  loom release <version> [<commit>] [--dry-run]   tag a commit on main (main's tip by default) as a version, once every module's release condition accepts it
   loom upgrade [--source URL|PATH] [--ref REF] [--dry-run]   change the lock: make the project use another engine version (default: the source's newest version)
   loom upgrade [--ref version] [--name version]    when the lock says latest (the framework repository itself): cut a new version on the current commit; --ref with an existing version = rollback
   loom version                          which engine version is in use (loom.lock: source, version, commit) and which modules are enabled
@@ -79,6 +80,7 @@ from loomkit.commands.new import cmd_new  # noqa: E402,F401
 from loomkit.commands.next import cmd_next  # noqa: E402,F401
 from loomkit.commands.open import cmd_open  # noqa: E402,F401
 from loomkit.commands.order import cmd_order  # noqa: E402,F401
+from loomkit.commands.release import cmd_release  # noqa: E402,F401
 from loomkit.commands.role import cmd_guide, cmd_role  # noqa: E402,F401
 from loomkit.commands.setup import cmd_setup  # noqa: E402,F401
 from loomkit.commands.show import cmd_show  # noqa: E402,F401
@@ -101,6 +103,7 @@ from loomkit.ledger.entries import ID_LIKE_RE, entry_add, entry_items, entry_res
 from loomkit.ledger.merge import pointers  # noqa: E402,F401
 from loomkit.ledger.pipeline import Pipeline  # noqa: E402,F401
 from loomkit.ledger.registry import Registry  # noqa: E402
+from loomkit.ledger.release import trunk_of  # noqa: E402,F401
 from loomkit.ledger.todo import fmt, row  # noqa: E402,F401
 from loomkit.ledger.work import record  # noqa: E402,F401
 
@@ -205,6 +208,10 @@ def main(argv=None):
     s.add_argument("--source", help="where the engine comes from (default: what the lock records)")
     s.add_argument("--ref", help="version, branch or commit (default: the source's newest version); when the lock says latest, giving an existing version = rolling back to it")
     s.add_argument("--name", help="when the lock says latest: the new version's name (default: the latest version with its last number plus one)")
+    s.add_argument("--dry-run", action="store_true")
+    s = sub.add_parser("release", help="tag a commit on main as a version, once every module's release condition accepts it")
+    s.add_argument("version")
+    s.add_argument("commit", nargs="?", help="default: main's tip")
     s.add_argument("--dry-run", action="store_true")
     sub.add_parser("version", help="version info")
     sub.add_parser("setup", help="initialize the local environment (ledger + module setup hooks)")

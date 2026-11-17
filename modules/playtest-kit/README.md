@@ -1,10 +1,15 @@
-# playtest-kit — playtest toolkit
+# playtest-kit — playtesting
 
-Let people who don't know development facilitate an effective playtest, and let AI organize casual notes into the build's `## Playtest log`.
+What was played is the evidence: a judgment about one version says nothing about another. playtest-kit makes that hold on dev, and adds no step to any requirement.
 
 | Capability | Content |
 |---|---|
-| Guide `loom-playtest-prep` | generate a playtest facilitation guide from the build: opening remarks, observation checklist, **non-leading** questioning, exit interview questions |
-| Guide `loom-playtest-notes` | organize voice transcripts, chat logs and scattered notes into one playtest log in the build, keeping people's own words |
-| hook `build:feedback` | refuses entering feedback if any playtest session didn't answer all PQs |
-| Template | `skills/playtest-prep/session-guide.md` facilitation guide template (output by `./loom guide playtest-prep session-guide.md`; the Claude adapter also generates it into `.claude/skills/loom-playtest-prep/`) |
+| Deliverable | `BUILD-`, a playable version of one commit on main (`builds/` in the ledger): building → ready → feedback ⟨triage gate⟩ → triaged; broken |
+| Entries | `observation`: a playtest session, naming the commit actually played; `fb`: one feedback item, its destination a human's triage |
+| Human gate | triage (`triage`): where each feedback item goes — a defect or a requirement derived from it, or ignore; changed feedback brings the card back |
+| Conditions | `build:ready`: the commit is on main, and from then on can't change; `build:feedback`: every observation names the build's own commit |
+| Release condition | `./loom release <version> [<commit>]` cuts only on a triaged build's commit, with its triage current and no critical feedback |
+| Guides | `loom-playtest-prep` (a facilitation guide: observation checklist, **non-leading** questioning, exit interview); `loom-playtest-notes` (scattered notes into observations, the playtest log and feedback, keeping people's own words) |
+| Template | `skills/playtest-prep/session-guide.md` (output by `./loom guide playtest-prep session-guide.md`) |
+
+A build is made of a commit on main: `./loom new build "v0.1.0"`, then `./loom set BUILD-x commit=<commit on main> status=ready`.

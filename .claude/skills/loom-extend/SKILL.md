@@ -47,17 +47,18 @@ name = "level"
 prefix = "LEVEL"              # ID prefix, globally unique
 dir = "pipeline/levels"       # location in the ledger
 template = "templates/level.md"   # headings written as `## Spec <!-- @spec -->`: the anchor is a contract, validated by check
-loop = "production"
+loop = "levels"
 statuses = ["draft", "review", "approved"]
 terminal = ["approved"]
-from_prefixes = ["THREAD"]    # from contains at least one of these
+from_prefixes = ["REQ"]       # from contains at least one of these
 enums = { size = ["s", "m", "l"] }
 required = { review = ["files"] }             # fields required to enter the status
 required_sections = { review = ["@spec"] }    # blocks (anchors) that must have content to enter the status
 no_open_questions = ["review"]
 claim = { from = "draft", to = "review", log = "note" }   # optional: claimable (./loom claim, taking an order). from: the status (or list) it can be claimed in; to (optional): the status claiming moves it to — leave it out and claiming only records who (owner); log: the entry name logged when taken over (optional)
 done = "approved"             # optional, default "done": those depending on it (depends_on) wait for it to enter this status
-parts = "task"                # optional: which kind of deliverable composes it (those with it in from). Timelines and {{from.list}} include them
+parts = "asset"               # optional: which kind of deliverable composes it (those with it in from). Timelines and {{from.list}} include them
+fixed = { review = ["files"] }   # optional: fields that can't change once the deliverable has reached that status (it and the statuses after it in statuses)
 merge = { at = "done", into = "main" }   # optional: on entering at, the executor's branch is squashed into one commit on into with pointers (Loom-Id/Loom-Ledger/Loom-Session), the branch is deleted, and the ledger records it
 
 [[extends]]                 # add practice-specific conditions or branch behavior to a kind another enabled module declares
@@ -96,7 +97,7 @@ options = [                   # optional: options on the judgment card (./loom n
 ]
 
 [[inbox]]                     # to-dos for ./loom next
-who = "production"            # human, or a loop some module's [who] declares (core: ideation | production | playtest)
+who = "levels"                # human, or a loop some module's [who] declares (dev: dev)
 title = "Levels to make → loom-level-builder"
 kind = "level"
 statuses = ["draft"]
@@ -131,9 +132,8 @@ What declarations can express uses the declarations above; what needs computing 
 | `context` | `./loom show <ID>` and an order's overview list it as the part `context` when there is an answer; `./loom show <ID> context` prints it. `LOOM_ID` is that deliverable | stdout: what someone taking it over needs to see besides the deliverable itself (no output for unrelated kinds); it must not carry section anchors (`<!-- @x -->`) |
 | `check` | `./loom check` | lines starting with `WARN ` count as warnings; with a non-zero exit, the rest of the output counts as errors |
 | `setup` | `./loom setup` | non-zero = report failure |
-| `release` | `./loom upgrade` when the lock says latest: before cutting a new version on the current commit | non-zero = don't cut, with the output as the reason; `description` is recorded in the version's basis |
-| `workspace:ready` | after `./loom start` checks out, inside that worktree | non-zero = start fails |
-| `branch:finish` | before `./loom finish` merges | non-zero = refuse the merge |
+| `release` | `./loom release <version> [<commit>]` (and `./loom upgrade` cutting the framework's own version): before tagging the commit. `LOOM_RELEASE_VERSION`, `LOOM_RELEASE_COMMIT` | non-zero = don't tag, with the output as the reason; `description` is recorded in the version's basis. Modules add conditions here, never a release command of their own |
+| `workspace:ready` | when a deliverable's workspace becomes ready (`./loom order`, `./loom enter`), inside that workspace | non-zero = the order is refused and nothing is claimed |
 | custom name | `./loom hook <name> [--id ID]` | returns non-zero |
 
 Scripts run at the project root; env vars `LOOM_ROOT` `LOOM_LEDGER` (ledger directory) `LOOM_MODULE_DIR` `LOOM_POINT` `LOOM_CFG_<key>`, plus `LOOM_ID` `LOOM_DOC` when targeting a deliverable; `{python}` and `{module}` are substituted. When a transition hook runs, other fields are already written; hooks run inside the ledger transaction, so don't call `./loom new/set/claim` in them. Failure output should state the reason and how to fix it — it's shown directly to the Agent.
@@ -145,9 +145,7 @@ In scripts, after `import loom`, only these can be used:
 - Entries: `reg.entries_of(kind)` `reg.entry(kind, name)`; `loom.entry_items(doc, entry)` `loom.entry_add` `loom.entry_resolve` `loom.ID_LIKE_RE`.
 - Writing: `reg.ledger.write(function, "commit message")` opens a ledger transaction; `loom.create(reg, kind, title, from_=…, sets=…, gate_by=…)` creates a deliverable (called inside the transaction).
 - A to-do line: `loom.row(doc, note)` `loom.fmt(doc, note)`; claim activity: `loom.last_activity(pl, doc)` `loom.stale_after(reg)` `loom.idle_text(seconds)`.
-- Others: `loom.die` `loom.git` `loom.is_git` `loom.read_lock` `loom.today` `loom.actor` `loom.write_gitignore_block` `loom.guard_main`.
-
-Relations within the game-making practice (which thread a task belongs to, where feedback went) live on the weave module's side (if you depend on it, write `requires = ["core", "weave"]`): `from modules.weave.tools.thread_links import thread_of, tasks_of, task_fbs`.
+- Others: `loom.die` `loom.git` `loom.is_git` `loom.read_lock` `loom.today` `loom.actor` `loom.write_gitignore_block` `loom.guard_main` `loom.trunk_of(reg)` (the branch work lands on) `loom.filled` `loom.outdated` (a gate's judgment made / gone stale).
 
 ## Rules
 Before writing, run `jitr guide` and follow it. Rule files can use assembly-time placeholders: `{{cfg.<key>}}`, `{{gate_fields}}`, `{{include:<path under rules/>}}`, with filters `|py` (Python literal) and `|alt` (regex alternation). When a judgment must read runtime state such as the ledger, call out to a `hidden` command implemented with `loom.guard_main({"name": function}, "name")` (exceptions and die become exit code 2: delivered anyway, not blocked).

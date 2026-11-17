@@ -3,7 +3,7 @@ name = "loom-dev"
 version = "0.1.0"
 summary = "the framework's own practice on top of dev: Python scenarios run through scenarios/run and approved by humans, engine source rules, and a version is cut only on what landed"
 
-# Before cutting a new version (./loom upgrade when the lock says latest): only on a commit that landed — its scenarios passed when it landed, so they don't run again
+# A condition on every release (./loom release, and ./loom upgrade cutting the framework's version): only on a commit that landed — its scenarios passed when it landed, so they don't run again
 [[hooks]]
 on = "release"
 run = "{python} {module}/tools/landed.py"

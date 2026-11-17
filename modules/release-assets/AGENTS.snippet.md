@@ -1,1 +1,1 @@
-**Assets (release-assets)**: `./loom start` pulls assets into the worktree; after switching branches without start (the auto-pull git hook may not be installed), run `./loom assets pull`.
+**Assets (release-assets)**: a workspace an order prepares has its assets pulled; after switching branches by hand (the auto-pull git hook may not be installed), run `./loom assets pull`. Push added or changed assets (`./loom assets push`) and commit `assets.manifest` with the code.

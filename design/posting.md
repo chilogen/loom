@@ -30,7 +30,7 @@ Why: "the framework is a black box to Agents" extends to "the framework is a bla
 
 "Handing to a role" is one complete unit, called an order. `./loom` gives each order everything it needs: role description, context slice, boundaries (where it may write, which credentials it may use), model tier, and the identity it posts with. An order lives as long as its claim: when the claim lapses, the identity lapses with it, and the old executor can no longer post. A session is only the order's current executor; if it breaks, another can pick up, so everything needed to pick up must already be posted. Orders are peers; they answer only to the ledger, not to each other; how an order uses sub-Agents inside is the harness's own business.
 
-Why: "instructions give only an ID", "claiming is the only lock" and "the deliverable is the only context" used to stand separately, but they are three faces of one unit. Capability boundaries depend on the ID (an implementer may only write the worktree of the task it claimed), so they can only be given per order, not per role. Parent-child sessions would pass conclusions back up the session tree, a channel of facts outside the ledger.
+Why: "instructions give only an ID", "claiming is the only lock" and "the deliverable is the only context" used to stand separately, but they are three faces of one unit. Capability boundaries depend on the ID (a developer may only write the workspace of the requirement it claimed), so they can only be given per order, not per role. Parent-child sessions would pass conclusions back up the session tree, a channel of facts outside the ledger.
 
 ### Doing and judging each have their own entry
 
@@ -91,7 +91,7 @@ dsh (DeepSeek Harness, `github.com/deepseek-ai/deepseek-harness`) is all plugins
 
 `./loom open` opens the human's conversation per project config, with Loom's page beside it: the top of the page is always "waiting on you", with the board computed from the ledger below. Whose window the outer layer is depends on the harness's interface capabilities (in dsh it's dsh's window, with the page docked in the sidebar); humans type the same command in any harness, because which harness is used is set by the project, not chosen by the human each time.
 
-The human states an idea, plays the prototype, talks about feel, says "this is it". The finalization card waits for the human: the human approves on the card, or says so in conversation and an Agent posts it by proxy. From then on production moves on its own: planning, several implementations in parallel each in its own worktree, review, integration, until a playable build appears on the board. The human plays, jots things down, and picks a destination for each item on the triage card.
+The human states an idea, tries a prototype if the direction is uncertain, talks about feel, says "this is it". The design and scenario cards wait for the human: the human approves on the card, or says so in conversation and an Agent posts it by proxy. From then on the work moves on its own: several requirements in parallel each in its own workspace, each landing once its acceptance passes, until a playable build appears on the board. The human plays, jots things down, and picks a destination for each item on the triage card.
 
 The human closes the laptop and nothing is lost; a teammate's machine or a server carries on. Tomorrow, opening it in another harness, the board, cards and ledger are all the same; the only difference is that a few paths went from "absent" to "blocked", and the ledger says so.
 
@@ -101,7 +101,7 @@ With no conversation open, the human's entry still works: judgments waiting on a
 
 The ledger, entry conditions, gates, claims, the rules engine. These are the ledger, and the engine knows only them.
 
-thread, loops, roles and how work is split are the practice, declared by modules, and the engine knows none of these words; the practice is in `design/weave.md`, and it can be replaced wholesale mid-project with the ledger still holding together. The two designs have only one point of contact: checks the practice declares are run at posting time.
+requirements, loops, roles and how work is split are the practice, declared by modules, and the engine knows none of these words; what a practice is is in `design/project.md`, and it can be replaced wholesale mid-project with the ledger still holding together. The two designs have only one point of contact: checks the practice declares are run at posting time.
 
 The entry guide is just what the human's conversation looks like when it hasn't taken any order; it isn't another role. Claude Code usage is kept in full.
 

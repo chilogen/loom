@@ -9,15 +9,15 @@ deliver:
 topic: loom.ledger
 examples:
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/tasks/TASK-3-dash.md], content: "status: review"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/defects/FIX-3-dash.md], content: "status: fixing"}
   - expect: hit
-    event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/threads/THREAD-9-x.md], content: "---\nid: THREAD-9\nstatus: sketch\n---\n"}
+    event: {kind: tool, tool: write, effect: write, paths: [.ledger/pipeline/snags/SNAG-9-x.md], content: "---\nid: SNAG-9\nstatus: open\n---\n"}
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/pipeline/threads/THREAD-2-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
+    event: {kind: tool, tool: edit, effect: edit, paths: [.ledger/requirements/REQ-2-x.md], content: "### Experience\nThe player dashes through the bullet curtain at the last moment."}
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [.ledger/requirements/REQ-3-x.md], content: "# REQ-3\n"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [pipeline/threads/THREAD-2-x.md], content: "### Experience goals\nThe player dashes through the bullet curtain at the last moment."}
+    event: {kind: tool, tool: edit, effect: edit, paths: [pipeline/defects/FIX-2-x.md], content: "## What's wrong\nThe dash goes through walls."}
   - expect: miss
     event: {kind: tool, tool: edit, effect: edit, paths: [game/player.gd], content: "status: review"}
 ---
@@ -46,4 +46,4 @@ for raw in ev.get("paths") or []:
             sys.exit(0)                                     # changed the status, or filled in a human gate field on someone's behalf
 sys.exit(1)
 ```
-Deliverable status transitions, creation and human gate fields (approved_by, triaged_by, decided_by) go through commands: `./loom set <ID> status=…`, `./loom new <kind> "<title>"`, which check entry conditions and run hooks. With a ledger, `.ledger/` is a read-only snapshot: editing it directly isn't posted, and the next `./loom` overwrites it; write the body with `./loom write <ID> <section>` (content from stdin, replacing the whole section). Without a ledger (deliverables in the workspace's `pipeline/`), the body can be edited directly, leaving these frontmatter items as they are.
+Deliverable status transitions, creation and human gate fields (design_by, scenarios_by, triaged_by, decided_by) go through commands: `./loom set <ID> status=…`, `./loom new <kind> "<title>"`, which check entry conditions and run hooks. With a ledger, `.ledger/` is a read-only snapshot: editing it directly isn't posted, and the next `./loom` overwrites it; write the body with `./loom write <ID> <section>` (content from stdin, replacing the whole section). Without a ledger (deliverables in the workspace's `pipeline/`), the body can be edited directly, leaving these frontmatter items as they are.

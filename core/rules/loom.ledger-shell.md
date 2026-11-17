@@ -16,17 +16,17 @@ deliver:
 topic: loom.ledger
 examples:
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "sed -i 's/status: doing/status: review/' .ledger/pipeline/tasks/TASK-3-dash.md"}
+    event: {kind: tool, tool: shell, shell: "sed -i 's/status: open/status: fixing/' .ledger/pipeline/defects/FIX-3-dash.md"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "echo '- FB-4 [major] x' >> .ledger/pipeline/builds/BUILD-2-v0-2-0.md"}
+    event: {kind: tool, tool: shell, shell: "echo '- FB-4 [major] x' >> .ledger/builds/BUILD-2-v0-2-0.md"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "cat > pipeline/threads/THREAD-9-x.md <<'EOF'\n---\nid: THREAD-9\n---\nEOF"}
+    event: {kind: tool, tool: shell, shell: "cat > pipeline/snags/SNAG-9-x.md <<'EOF'\n---\nid: SNAG-9\n---\nEOF"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "python3 - <<'EOF'\np='.ledger/pipeline/threads/THREAD-1-a.md'; s=open(p).read(); open(p,'w').write(s.replace('[ ]','[x]'))\nEOF"}
+    event: {kind: tool, tool: shell, shell: "python3 - <<'EOF'\np='.ledger/pipeline/defects/FIX-1-a.md'; s=open(p).read(); open(p,'w').write(s.replace('[ ]','[x]'))\nEOF"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=next(Path('pipeline/builds').glob('*-BUILD-1*')); p.write_text(p.read_text() + 'x')\nPY"}
+    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=next(Path('pipeline/defects').glob('*-FIX-1*')); p.write_text(p.read_text() + 'x')\nPY"}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: "rm /repo/.ledger/pipeline/tasks/TASK-4-x.md"}
+    event: {kind: tool, tool: shell, shell: "rm /repo/.ledger/pipeline/defects/FIX-4-x.md"}
   - expect: hit
     event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' .ledger/requirements/5-REQ-21-ledger-ref.md"}
   - expect: hit
@@ -36,23 +36,23 @@ examples:
   - expect: miss
     event: {kind: tool, tool: shell, shell: "cp .ledger/requirements/5-REQ-21-ledger-ref.md /tmp/r.md"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "./loom add BUILD-2 fb severity=major text=x suggest=to-fix why=y"}
+    event: {kind: tool, tool: shell, shell: "./loom add BUILD-2 fb severity=major text=x"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "jitr unit replay x --json | python3 -c \"import re,sys; s=sys.stdin.read(); print([m.start() for m in re.finditer(r'pipeline/', s)], s.replace('\\n',' ')[:80])\""}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "python3 -c \"print(open('.ledger/pipeline/tasks/TASK-1-a.md').read())\""}
+    event: {kind: tool, tool: shell, shell: "python3 -c \"print(open('.ledger/pipeline/defects/FIX-1-a.md').read())\""}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "grep -n status .ledger/pipeline/tasks/*.md | head"}
+    event: {kind: tool, tool: shell, shell: "grep -n status .ledger/pipeline/defects/*.md | head"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "cp .ledger/pipeline/builds/BUILD-1-a.md /tmp/b.md"}
+    event: {kind: tool, tool: shell, shell: "cp .ledger/pipeline/defects/FIX-1-a.md /tmp/b.md"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "cat > README.md <<'EOF'\nDon't rm deliverables; the ledger is under `pipeline/`\nEOF"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\np='loom.py'; s=open(p).read().replace('a', '\"pipeline/BOARD.md\"'); open(p,'w').write(s)\nPY"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\np='rules/x.md'; s=open(p).read(); s=s.replace('a', 'cp .ledger/pipeline/builds/B.md /tmp'); open(p,'w').write(s)\nPY"}
+    event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\np='rules/x.md'; s=open(p).read(); s=s.replace('a', 'cp .ledger/pipeline/defects/F.md /tmp'); open(p,'w').write(s)\nPY"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' docs/examples/pipeline/threads/THREAD-1-dash-parry.md"}
+    event: {kind: tool, tool: shell, shell: "sed -i 's/a/b/' docs/examples/pipeline/defects/FIX-1-dash-parry.md"}
   - expect: miss
     event: {kind: tool, tool: shell, shell: "python3 - <<'PY'\nfrom pathlib import Path\np=Path('docs/20-modules.md'); t=p.read_text()\nt=t.replace('a', 'dir = \"pipeline/assets\"'); p.write_text(t)\nPY"}
   - expect: miss

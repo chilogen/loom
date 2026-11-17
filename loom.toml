@@ -1,6 +1,6 @@
 # Project config of the Loom framework repository itself: it is a Loom project using the "framework development" practice. Run ./loom sync after editing
 
-# Enabled upstream modules: dev, the development practice (one thing is one requirement). The game-making practice (weave) is a product of this repository, not its own practice.
+# Enabled upstream modules: dev, the development practice (one thing is one requirement). Making games (game-dev and the game capabilities) is a product of this repository, not its own practice.
 # What only Loom needs continues dev in the project extension project/extensions/loom-dev/ (enabled by existing).
 modules = ["dev"]
 

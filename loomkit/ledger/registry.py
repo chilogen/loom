@@ -71,6 +71,7 @@ class Registry:
                 k.setdefault("required", {})
                 k.setdefault("no_open_questions", [])
                 k.setdefault("required_sections", {})
+                k.setdefault("fixed", {})         # {status: [fields]}: fields that can't change once the deliverable has reached that status
                 k.setdefault("done", "done")      # those depending on it wait for it to enter this status
                 self.kinds[k["name"]] = k
             self.gates += [dict(g, module=m.name) for g in m.data.get("gates", [])]

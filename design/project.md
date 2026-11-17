@@ -8,13 +8,13 @@ A Loom project consists of three things: one locked engine version, one practice
 
 Developing Loom and developing games with Loom are currently done two ways, because this sentence fails in two places. core is always enabled yet holds the game-making practice, so projects that don't make games can't use Loom. The engine lives in the project: a game repository has a copy, and the framework repository has the source being changed, with no version of the engine separate from the source, so hand-maintained files stand in for the ledger. The first two principles below each fix one place; the last two follow from the fixes.
 
-This design is about what a project consists of. How the engine itself is laid out is in `design/engine-words.md`, how posting works is in `design/posting.md`, and the game-making practice is in `design/weave.md`.
+This design is about what a project consists of. How the engine itself is laid out is in `design/engine-words.md`, and how posting works is in `design/posting.md`.
 
 ## Principles
 
 ### core is the ledger's module; the practice is a module the project enables
 
-core keeps only what still holds when the practice is swapped: the rules for posting (deliverables go through `./loom`, gate fields belong to humans, generated files aren't edited by hand), adapters, the entry guide, how to write extensions, snags — the engine missing a piece happens under any practice — and defects — code not doing what a human already judged it should happens under any practice. thread, task, build, decision, the two gates, six roles, three loops, problem reports and the game repository scaffold combine into one practice module, enabled by the project like any other module.
+core keeps only what still holds when the practice is swapped: the rules for posting (deliverables go through `./loom`, gate fields belong to humans, generated files aren't edited by hand), adapters, the entry guide, how to write extensions, snags — the engine missing a piece happens under any practice — and defects — code not doing what a human already judged it should happens under any practice. The requirement, its two gates and its role are one practice module, dev, enabled by the project like any other module; the game repository scaffold continues it (game-dev), and game capabilities (prototypes, playtests, assets, performance) are optional modules attached to it.
 
 The test is the same one the engine uses: does it still hold with another practice? What holds belongs to core; what doesn't belongs to the practice.
 

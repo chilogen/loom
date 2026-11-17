@@ -15,6 +15,7 @@ from pathlib import Path
 from ..ledger.base import LATEST, VERSION_TAGS, die, git, loom_version, read_lock, today, write_lock
 from ..ledger.branch import actor
 from ..ledger.registry import Registry
+from ..ledger.release import cut
 from ..assembly.sync import WRAPPER_FILE
 
 
@@ -131,16 +132,26 @@ def _assembled_by(root: Path, commit: str) -> str:
 
 
 def release(reg: Registry, a, source: str):
+    """Cut the framework's next version on the current commit, through the same release as ./loom release (ledger/release.py):
+    the modules' release conditions decide, and this adds only what an engine version needs — generated files assembled by it."""
     repo = _local(reg.root, source)
     if repo is None:
         die(f"the lock says use the latest version of {source}: versions can only be cut inside this repository itself")
     vs = versions(reg.root, source)
     latest, latest_commit = vs[0] if vs else ("", "")
+    name = a.name or _bump(latest)
+    if name in dict(vs):
+        die(f"version {name} already exists")
     if a.ref:                                                   # rollback: cut a new version pointing to an existing one
         if a.ref not in dict(vs):
             die(f"{a.ref} isn't an existing version. New versions are only cut on the current commit; giving an existing version to --ref rolls back to it")
         target = dict(vs)[a.ref]
+        print(f"version {latest or '(none)'} → {name} ({target[:12]})")
+        if a.dry_run:
+            print("(--dry-run) nothing changed")
+            return
         basis = f"rollback to {a.ref} ({target[:12]}), already verified when it was cut"
+        git("tag", "-a", name, "-m", f"Loom {name}\n\nDate: {today()}\nWho: {actor()}\nBasis: {basis}\n", target, cwd=repo)
     else:
         dirty = git("status", "--porcelain", "--untracked-files=no", cwd=repo).stdout.strip()
         if dirty:
@@ -149,19 +160,10 @@ def release(reg: Registry, a, source: str):
         if target == latest_commit:
             print(f"the current commit is already the latest version {latest}; nothing to cut")
             return
-        if fails := reg.run_hooks("release", quiet=True):         # the practice's conditions on the commit, e.g. that it landed
-            die("no new version cut:\n" + "\n".join(fails))
         if stale := _assembled_by(repo, target):
             die(f"the generated files weren't assembled by this version, so no new version was cut: first sync with this version's engine (python3 loom.py --root . sync) and commit\n{stale}")
-        checks = ["generated files assembled by this version"] + [h.get("description", h["run"]) for _, h, _, _ in reg.hooks_at("release", None, None)]
-        basis = ", ".join(checks)
-    name = a.name or _bump(latest)
-    if name in dict(vs):
-        die(f"version {name} already exists")
-    print(f"version {latest or '(none)'} → {name} ({target[:12]})")
-    if a.dry_run:
-        print("(--dry-run) nothing changed")
-        return
-    msg = f"Loom {name}\n\nDate: {today()}\nWho: {actor()}\nBasis: {basis}\n"
-    git("tag", "-a", name, "-m", msg, target, cwd=repo)
+        print(f"version {latest or '(none)'} → {name} ({target[:12]})")
+        cut(reg, name, target, checked=["generated files assembled by this version"], dry_run=a.dry_run)
+        if a.dry_run:
+            return
     print(f"cut {name}: this machine uses it the next time ./loom runs; after pushing the tag (git push origin {name}), other machines use it once they get it")

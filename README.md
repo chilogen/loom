@@ -19,7 +19,7 @@ Then open an Agent in the project (say `/loom` in Claude Code; have other Agents
 ```
 loom.py  loomkit/   the engine (Python 3.11+ standard library): knows only ledger words, one file one thing, three layers importing downward only (ledger/ ← assembly/ ← commands/ with one file per command); names module code can use are listed at the top of loom.py
 core/               the ledger's module, always enabled: rules for posting, the Claude adapter, the entry guide, how to write extensions, snags
-modules/            modules projects enable. dev is the development practice (requirement, two gates, one role); game-dev adds the game repository scaffold and examples on it; weave and branching remain only because the optional game capabilities (the rest) still require them
+modules/            modules projects enable. dev is the development practice (requirement, two gates, one role); game-dev adds the game repository scaffold and examples on it; the rest are optional game capabilities a project enables on dev (prototype, playtest-kit, asset-pipeline, perf-budget, release-assets)
 design/             design documents: principles and the why of each
 scenarios/          Python scenarios: executable acceptance criteria approved by humans; scenarios/run runs them all; todo/ holds the approved but not yet implemented
 project/extensions/loom-dev/   the framework development practice: this repository is itself a Loom project, and this module belongs only to it
@@ -47,13 +47,13 @@ scenarios/run by-hand        # selected scenario; always use this runner
 
 ## Rules
 
-Rules have only one source: modules' `rules/`, assembled into the `.jitr/loom/` rules pack by `./loom sync`, and attached to the project's jitr profile by `./loom setup`. Those that still hold when the practice is swapped are in `core/rules/`; those that hold only for making games are in modules like `modules/weave/rules/`; those that hold only for framework development are in `project/extensions/loom-dev/rules/`.
+Rules have only one source: modules' `rules/`, assembled into the `.jitr/loom/` rules pack by `./loom sync`, and attached to the project's jitr profile by `./loom setup`. Those that still hold when the practice is swapped are in `core/rules/`; those that hold only with a capability enabled are in that module, like `modules/prototype/rules/`; those that hold only for framework development are in `project/extensions/loom-dev/rules/`.
 
 ## Readers
 
 Nobody reads the engine in a project: humans only talk with Agents and make judgments; Agents only use `./loom` commands (including `./loom role`, `./loom guide`), the generated AGENTS.md and adapter output (such as `.claude/`), and the rules delivered to them. So whatever Agents need to know must be written into the sources that get generated out (the practice's `AGENTS.base.md`, `*/agents/`, `*/skills/`, `*/rules/`, command output), not a module's `docs/`.
 
-- The full picture of making games `modules/weave/docs/00-overview.md`; the module mechanism `core/docs/20-modules.md` (the single source of the format is `core/skills/extend/SKILL.md`); engine, lock and upgrades `core/docs/30-upgrade.md`; branches and the ledger `modules/branching/docs/40-branches.md`.
+- Making a game on dev `modules/game-dev/README.md`; the module mechanism `core/docs/20-modules.md` (the single source of the format is `core/skills/extend/SKILL.md`); engine, lock and upgrades `core/docs/30-upgrade.md`.
 - Snag: an issue a project opens upstream, titled `[SNAG-xxxx]`; proven fixed by its own "Acceptance" section.
 
 What you need to know while developing is placed by "when it's needed", one place each, without repetition:

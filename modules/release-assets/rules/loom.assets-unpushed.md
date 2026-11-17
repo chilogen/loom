@@ -1,5 +1,5 @@
 ---
-title: Remind to upload added or changed assets before finishing
+title: Remind to upload added or changed assets before stopping
 trigger:
   events: [stop]
 deliver:
@@ -17,4 +17,4 @@ r=$(git rev-parse --show-toplevel 2>/dev/null) || exit 1
 [ -x "$r/loom" ] || { echo "$r/loom not found" >&2; exit 2; }
 exec "$r/loom" assets dirty
 ```
-The workspace has added or changed assets not yet uploaded: run `./loom assets push`, then commit `assets.manifest` with the related code, or others and other worktrees can't get them.
+The workspace has added or changed assets not yet uploaded: run `./loom assets push`, then commit `assets.manifest` with the related code, or others and other workspaces can't get them.

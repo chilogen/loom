@@ -11,11 +11,11 @@ examples:
   - expect: hit
     event: {kind: tool, tool: write, effect: write, paths: [design/posting.md], content: "# Only what is posted counts\n\nStatus: draft"}
   - expect: hit
-    event: {kind: tool, tool: edit, effect: edit, paths: [design/weave.md], content: "### Warp checks run at posting time"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [design/two-histories.md], content: "### Pointers are written at landing time"}
   - expect: miss
     event: {kind: tool, tool: write, effect: write, paths: [requirements/1-high-readable-page.md], content: "# The human's page should be comfortable to read"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [modules/weave/docs/00-overview.md], content: "three loops"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [modules/playtest-kit/README.md], content: "one build per commit"}
 ---
 Design documents: the design goes into the requirement's Design section; a long one goes into a file in `design/`, with the Design section pointing to its sections — `design/` holds the principles every later change must follow, so what a human hasn't confirmed is marked as a draft. After the first line, write the status (draft / confirmed by a human); the body is the principles that decide the essence, each followed by its why; implementation, interfaces, file lists and cases that follow from the principles aren't enumerated. A design should have only one invariant, with the other principles as its consequences; when two principles seem to say separate things, first find the unit they share.
 
@@ -29,6 +29,6 @@ Resolve conflicts yourself: when two requirements contradict, think until it's s
 
 Test: later questions ("does it still hold with another harness?") should be answerable from the principles. If answering needs a new table of cases, the essence hasn't been written yet.
 
-Concept names must be distinctive: say what it is (thread, warp, order, snag), not words like workflow or manager that fit anywhere.
+Concept names must be distinctive: say what it is (requirement, order, snag, build), not words like workflow or manager that fit anywhere.
 
 Once the design is confirmed, turn it into scenarios for a human to approve (written into `scenarios/todo/`, listed in the requirement's "Scenarios" section by file name alone); for parts without scenarios yet, open a requirement each (`./loom new requirement`).

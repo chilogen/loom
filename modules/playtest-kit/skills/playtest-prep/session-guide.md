@@ -8,7 +8,7 @@
 - Start screen recording; have a timer ready
 
 ## Observation checklist
-<!-- Turn each PQ into observable behavior; don't ask the playtester directly during the playtest. -->
+<!-- Turn each question in the build's Playtest focus into observable behavior; don't ask the playtester directly during the playtest. -->
 
 ## Facilitation principles
 - No demonstrating, no hints, no explaining. When a playtester asks "what should I do?", ask back "what do you think?"

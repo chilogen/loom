@@ -43,7 +43,7 @@ The framework repository is itself a project, and its lock is written once: `. l
 git push origin --tags         # other machines get the tag and use it on their next run
 ```
 
-Cut only on such a commit: the workspace is clean; generated files were assembled by this commit's engine (`sync --check` uses its own engine); hooks attached to `release` all pass (the framework development practice attaches "all scenarios pass"). The basis is recorded on the tag.
+Cut only on such a commit: the workspace is clean; generated files were assembled by this commit's engine (`sync --check` uses its own engine); hooks attached to `release` all pass (the framework development practice attaches "landed, its scenarios passed when it landed"). It is the same release as `./loom release <version> [<commit>]` in any project, where modules' `release` hooks are the only conditions. The basis is recorded on the tag.
 
 ## Collaboration: upstream ⇄ project
 

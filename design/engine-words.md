@@ -6,19 +6,19 @@ Status: confirmed by a human (quantuzo, 2026-11-12).
 
 Every word in the engine has only one home, and wherever it's used can reach that home. What you need to read to change one place is the few places reachable from it by following names, no more.
 
-Reading the whole engine before starting was needed because this was broken once at each of three scales. A name is used here, but you can't tell where it's defined without paging through everything upstream. A practice word (thread, task, build) is declared once in a module and hard-coded again in the engine, so changing a practice means reading both. One file holds eight unrelated things, so finding one means paging through the other seven. The three symptoms share one root cause, and the three principles below are the same sentence said at three scales.
+Reading the whole engine before starting was needed because this was broken once at each of three scales. A name is used here, but you can't tell where it's defined without paging through everything upstream. A practice word (requirement, build, feedback) is declared once in a module and hard-coded again in the engine, so changing a practice means reading both. One file holds eight unrelated things, so finding one means paging through the other seven. The three symptoms share one root cause, and the three principles below are the same sentence said at three scales.
 
-This design is about how the engine itself is laid out. What the ledger is about is in `design/weave.md`, how posting works is in `design/posting.md`; both say "every word in the practice is declared by modules, and the engine doesn't know them", and this one brings that down to the engine's structure.
+This design is about how the engine itself is laid out. What a project consists of is in `design/project.md`, how posting works is in `design/posting.md`; both say "every word in the practice is declared by modules, and the engine doesn't know them", and this one brings that down to the engine's structure.
 
 ## Principles
 
 ### Ledger words belong to the engine; practice words belong to the module that declares them
 
-The engine knows only ledger words: deliverable, kind, status, entry, destination, chain, dependency, supersedes, blocked, open question, gate, judgment, claim, order, to-do and whose it is, priority, about, role, module. These words hold whatever the ledger is about. Status names all belong to the practice; the engine only needs to know which status of a kind counts as finished, declared by the kind. thread, task, build, feedback, fix, snag, loop names, and what some file in the project is called are practice words, appearing only in the module that declares them; the engine sees them only through the registry, seeing "some kind", "some entry", not their names.
+The engine knows only ledger words: deliverable, kind, status, entry, destination, chain, dependency, supersedes, blocked, open question, gate, judgment, claim, order, to-do and whose it is, priority, about, role, module. These words hold whatever the ledger is about. Status names all belong to the practice; the engine only needs to know which status of a kind counts as finished, declared by the kind. requirement, build, feedback, defect, snag, loop names, and what some file in the project is called are practice words, appearing only in the module that declares them; the engine sees them only through the registry, seeing "some kind", "some entry", not their names.
 
 There's only one test: swap the whole practice modules declare for another vocabulary, and every engine command works as usual.
 
-Why: when a practice word is written again in the engine, it has two homes; whoever changes it must read both, and it's unclear which one counts. The next piece of work is making the framework repository itself a Loom project with a different practice; if the engine knows thread, that can't be done.
+Why: when a practice word is written again in the engine, it has two homes; whoever changes it must read both, and it's unclear which one counts. The next piece of work is making the framework repository itself a Loom project with a different practice; if the engine knows one practice's words, that can't be done.
 
 ### core has no private channel
 
@@ -26,7 +26,7 @@ core is a module, and the channel it uses to talk to the engine is exactly the s
 
 When core needs something the existing channel can't express, the conclusion is that the channel is missing a piece: add it for all modules, rather than opening a branch in the engine for core. Conversely, the engine doesn't grow a new declaration field for one practice; what declarations can't express is code, without inventing a query language.
 
-Why: `core/module.toml` itself says "the format is exactly the same as other modules'", yet derived to-dos, fix evidence, task basis and the spec slices tasks carry are all written in the engine, with a note beside them saying "modules just use declarative rules". When core has capabilities other modules don't, "the engine doesn't know practices" only holds for other modules. Only when the channel suffices for core does it show it suffices for any practice.
+Why: `core/module.toml` itself says "the format is exactly the same as other modules'", yet derived to-dos, evidence checks and the basis of derived work were all written in the engine, with a note beside them saying "modules just use declarative rules". When core has capabilities other modules don't, "the engine doesn't know practices" only holds for other modules. Only when the channel suffices for core does it show it suffices for any practice.
 
 ### A name points to its home
 

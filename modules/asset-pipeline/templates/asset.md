@@ -16,7 +16,7 @@ updated: {{date}}
 # {{id}} {{title}}
 
 ## Need <!-- @need -->
-<!-- Purpose, where it appears, which asset need in which thread spec it corresponds to. -->
+<!-- Purpose, where it appears, which requirement needs it (from). -->
 
 ## Spec <!-- @spec -->
 <!-- Technical specs such as size/resolution/polygons/duration/format/naming/frame count. -->

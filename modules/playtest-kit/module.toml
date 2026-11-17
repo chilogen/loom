@@ -1,10 +1,75 @@
+# playtest-kit — playtesting a game made on dev: builds of commits on main, what was observed playing them, feedback, a human's triage, and a condition on releasing.
+# It attaches to dev only at the engine's points: its own deliverable (build), its conditions on entering a status, the triage gate, and a release condition.
 name = "playtest-kit"
-version = "0.2.0"
-summary = "playtest toolkit: playtest facilitation guide, organizing scattered notes into a build's playtest log, playtest completeness checks"
-requires = ["core", "weave"]
+version = "0.3.0"
+summary = "playtesting: a build (BUILD) of a commit on main, observations naming the commit played, feedback (FB) a human triages into defects or requirements; a version is released only on a cleared build"
+requires = ["core", "dev"]
 docs = ["README.md"]
+
+# Build: a playable version of one commit on main. What was played is the evidence, so its commit can't drift once it's playable.
+[[kinds]]
+name = "build"
+prefix = "BUILD"
+dir = "builds"
+template = "templates/build.md"
+loop = "dev"
+statuses = ["building", "ready", "broken", "feedback", "triaged"]
+terminal = ["triaged", "broken"]
+required = { ready = ["commit"] }
+required_sections = { feedback = ["@observations", "@feedback"] }
+fixed = { ready = ["commit"] }
+
+[[entries]]
+kind = "build"
+name = "observation"
+label = "Observations"
+anchor = "observations"
+line = "- {date} {by} played {commit}: {text}"
+
+[[entries]]
+kind = "build"
+name = "fb"
+label = "Feedback"
+anchor = "feedback"
+prefix = "FB"
+line = "- {id} [{severity}] {text}"
+enums = { severity = ["critical", "major", "minor"] }
+routed = true                 # destination: a defect or requirement derived from it (./loom new … --from BUILD-x#FB-n), or ignore: reason
+human = true                  # where feedback goes is a human's triage: resolving it or deriving from it needs to know who decided
+
+[[gates]]
+id = "triage"
+name = "Triage gate"
+kind = "build"
+from = "feedback"
+to = ["triaged"]
+fields = ["triaged_by"]
+question = "Where does each of these FBs go?"
+basis = ["@feedback"]          # feedback changed after triage: the triage no longer counts until a human triages again
+options = [
+  { name = "Triage done", set = { status = "triaged" }, then = "every FB must have a destination first (a defect or requirement derived from it, or ignore: reason), or it's refused, pointing out which one" },
+]
+
+[[inbox]]
+who = "human"
+title = "Playable: play it, then record what you saw against the commit played (./loom guide playtest-notes)"
+kind = "build"
+statuses = ["ready"]
+
+[[hooks]]
+on = "build:ready"
+run = "{python} {module}/tools/on_main.py"
+description = "a build is made of a commit on main"
+quiet = true
 
 [[hooks]]
 on = "build:feedback"
-run = "{python} {module}/tools/check_pq_answered.py"
-description = "every playtest log must answer every playtest focus (PQ) of the build"
+run = "{python} {module}/tools/played.py"
+description = "every observation names the build's own commit"
+quiet = true
+
+[[hooks]]
+on = "release"
+run = "{python} {module}/tools/cleared.py"
+description = "the commit is a triaged build's, with no critical feedback"
+quiet = true

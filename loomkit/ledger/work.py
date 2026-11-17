@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .base import git, today, worktree_of
+from .base import git, today
 from .document import Doc, load_doc, parse_blocks, save_doc, split_front
 from .entries import Entry, entry_add, entry_items, entry_resolve, template_blocks
 
@@ -79,19 +79,11 @@ def entry_docs(reg: "Registry", d: Doc, e: Entry) -> list[Doc]:
 
 
 def read_work(reg: "Registry", d: Doc) -> Doc | None:
-    """Read d's work record: the one in this workspace; if none, look on the deliverable's own branch (meta branch) — in a worktree that has it checked out,
-    or what's committed on the branch; once landed, in its landing commit. Whoever reviews a task on main can see the approach and evidence on the task branch."""
+    """Read d's work record: the one in this workspace; once landed, the one in its landing commit."""
     p = record_path(reg, d.id)
     if p.is_file():
         return load_doc(p, d.kind, owned=reg.owned(d.kind, work=True))
     rel_path = p.relative_to(reg.root).as_posix()
-    if branch := str(d.meta.get("branch") or ""):
-        wt = worktree_of(reg.root, branch)
-        if wt and (wt / rel_path).is_file():
-            return load_doc(wt / rel_path, d.kind, owned=reg.owned(d.kind, work=True))
-        r = git("show", f"refs/heads/{branch}:{rel_path}", cwd=reg.root, check=False)
-        if r.returncode == 0:
-            return load_doc(p, d.kind, r.stdout, owned=reg.owned(d.kind, work=True))
     if landed := str(d.meta.get("merged") or "").partition("@")[2]:     # landed: its workspace and branch are gone, the record is in the landing commit
         r = git("show", f"{landed}:{rel_path}", cwd=reg.root, check=False)
         if r.returncode == 0:

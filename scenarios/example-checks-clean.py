@@ -29,4 +29,3 @@ cards = {c["gate"] for c in json.loads(ex("next", "human", "--json"))["judgments
 assert cards == {"design", "scenarios"}, cards
 assert field("REQ-3", "status") == "wanted" and not field("REQ-3", "owner")
 assert field("REQ-4", "status") == "dropped" and field("REQ-4", "decided_by")
-absent(Path(EXAMPLE / "README.md").read_text(), "THREAD")

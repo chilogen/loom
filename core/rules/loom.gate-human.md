@@ -9,17 +9,17 @@ deliver:
 topic: loom.gate
 examples:
   - expect: hit
-    event: {kind: tool, tool: shell, shell: './loom set THREAD-1 status=production convention_by=director'}
+    event: {kind: tool, tool: shell, shell: './loom set REQ-1 status=building design_by=director'}
   - expect: hit
     event: {kind: tool, tool: shell, shell: './loom snag send SNAG-1'}
   - expect: hit
-    event: {kind: tool, tool: shell, shell: 'cd game && ./loom set THREAD-2 status=parked decided_by=director'}
+    event: {kind: tool, tool: shell, shell: 'cd game && ./loom set REQ-2 status=dropped decided_by=director'}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: './loom set TASK-3 status=review'}
+    event: {kind: tool, tool: shell, shell: './loom set REQ-3 status=done'}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, finalize with `./loom set THREAD-1 convention_by=x`\nEOF"}
+    event: {kind: tool, tool: shell, shell: "cat > notes.md <<'EOF'\nHand over with `./loom snag send`, confirm with `./loom set REQ-1 convention_by=x`\nEOF"}
   - expect: miss
-    event: {kind: tool, tool: shell, shell: './loom new snag "start doesn''t say where task branches grow from" --from TASK-3'}
+    event: {kind: tool, tool: shell, shell: './loom new snag "order doesn''t say where workspaces grow from" --from REQ-3'}
 ---
 ```python3 jitr-judge
 import json, re, sys
@@ -31,4 +31,4 @@ hit = "LOOM_GATE_BY=" not in cmd and (re.search(CMD + r"snag\s+send\b", cmd) or 
     re.search(CMD + r"set\b[^;&|]*\b" + re.escape(f) + r"=\S", cmd) for f in FIELDS))
 sys.exit(0 if hit else 1)
 ```
-Finalizing, triaging, dropping a thread and confirming a team-wide convention (`convention_by`) are human judgments; so is handing a snag upstream (`./loom snag send`, which opens an issue upstream under the human's GitHub identity). Only if the human said explicitly in this conversation "pass it for me" may you fill it in on their behalf, stating who authorized it before the command: `LOOM_GATE_BY=<human-name> ./loom …`. Without authorization, stop and tell the human the options and your suggestion.
+Confirming a design, approving scenarios, triaging feedback, dropping a requirement and confirming a team-wide convention (`convention_by`) are human judgments; so is handing a snag upstream (`./loom snag send`, which opens an issue upstream under the human's GitHub identity). Only if the human said explicitly in this conversation "pass it for me" may you fill it in on their behalf, stating who authorized it before the command: `LOOM_GATE_BY=<human-name> ./loom …`. Without authorization, stop and tell the human the options and your suggestion.

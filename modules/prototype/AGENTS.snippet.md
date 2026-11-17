@@ -1,0 +1,1 @@
+**Prototypes (prototype)**: try an uncertain direction under `prototypes/<name>/` in the requirement's workspace before its design is confirmed; record each tuning with the human's words (`./loom add <REQ> tuning change="…" said="…"`); production code never references `prototypes/`.

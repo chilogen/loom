@@ -1,0 +1,25 @@
+# prototype — trying an uncertain direction before its design is confirmed: a disposable prototype in the requirement's own workspace.
+# It attaches to dev only through entries on the requirement and a check: a prototype isn't a status, and reaches main only when its requirement lands.
+name = "prototype"
+version = "0.1.0"
+summary = "prototypes: tried in the requirement's workspace under prototypes/, tuned with the human (tuning in the work record), landed only with the requirement; production code doesn't reference them"
+requires = ["core", "dev"]
+docs = ["README.md"]
+
+[config]
+dir = "prototypes"                 # where prototypes live, one directory per prototype
+production = ["game/", "tools/"]   # production code: none of it may reference the prototypes directory
+
+# Tuning: each change made while playing the prototype with the human, and what they said. How it was made, so it goes in the work record and lands with the requirement.
+[[entries]]
+kind = "requirement"
+name = "tuning"
+record = "work"
+label = "Tuning"
+anchor = "tuning"
+line = "| {n} | {date} | {change} | {said} |"
+
+[[hooks]]
+on = "check"
+run = "{python} {module}/tools/boundary.py"
+description = "production code doesn't reference prototypes"

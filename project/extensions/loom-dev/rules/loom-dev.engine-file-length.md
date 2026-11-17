@@ -11,7 +11,7 @@ examples:
   - expect: hit
     event: {kind: tool, tool: edit, effect: edit, paths: [loomkit/ledger/pipeline.py], content: "def parts(self, d):\n    return []\n"}
   - expect: miss
-    event: {kind: tool, tool: edit, effect: edit, paths: [modules/branching/tools/flow.py], content: "def cmd_start():\n    pass\n"}
+    event: {kind: tool, tool: edit, effect: edit, paths: [modules/release-assets/tools/assets.py], content: "def cmd_push():\n    pass\n"}
 ---
 ```python3 jitr-judge
 import json
