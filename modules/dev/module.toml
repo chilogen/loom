@@ -1,0 +1,213 @@
+# dev — the development practice for any software project: one thing is one requirement, from wanted to landed on main.
+# It holds for every software project: what is specific to a kind of project is configuration ([module.dev] in loom.toml), or a later module that continues dev.
+name = "dev"
+version = "0.1.0"
+summary = "the development practice: one thing is one requirement (REQ); the design needs human confirmation and the scenarios human approval; it's done only when acceptance passes"
+
+# End-of-session reconciliation (./loom checkpoint): where each decision from the conversation is written back
+reconcile = """
+  The human said what they want, changed their mind, rejected a proposal      → ./loom add <REQ> said text="<their words>" text="…" by=<human> (all of one turn in one command)
+  Confirmed the design / approved the scenarios                 → LOOM_GATE_BY=<human> ./loom set <REQ> design_by=<human> / scenarios_by=<human>
+  Decided to drop a requirement                       → LOOM_GATE_BY=<human> ./loom set <REQ> status=dropped decided_by=<human>
+  Found code not doing what a confirmed design says             → ./loom new defect "…" --set violates=<REQ> --set repro="…"
+  Raised something new                          → offer it to the human as a requirement; only when they ask: ./loom new requirement "<one sentence>" --set about=<concept>
+"""
+
+[config]
+# What runs for acceptance when a requirement enters "done" or a defect "fixed": set it in loom.toml [module.dev] verify = "<command>".
+# Failure refuses with its output; success records it in "Results". Unset, done goes through and "Results" says no program checked it.
+verify = ""
+
+[who]
+dev = "development"
+
+# Requirement: the full record of one thing from wanted to done. The human's said words, thoughts, changes and results are all its content; the ledger gives the timeline.
+[[kinds]]
+name = "requirement"
+prefix = "REQ"
+dir = "requirements"
+template = "templates/requirement.md"
+loop = "dev"
+statuses = ["wanted", "building", "done", "dropped"]
+terminal = ["done", "dropped"]
+required = { dropped = ["decided_by"] }                         # which human decided to drop it (a human field, declared by core)
+claim = { from = ["wanted", "building"], log = "thought" }     # starting is claiming; claiming only records who (owner), status moves only through the gates
+merge = { at = "done", into = "main" }      # when done, the requirement's branch is squashed into one commit with pointers on main, and the branch is deleted
+no_open_questions = ["building", "done"]
+required_sections = { building = ["@design", "@scenarios"] }
+
+# core declares defects; this practice adds the branch-and-land behavior it needs.
+[[extends]]
+kind = "defect"
+merge = { at = "fixed", into = "main" }
+
+[[entries]]
+kind = "requirement"
+name = "said"
+label = "Said"
+anchor = "said"
+line = "- {date} {text}[? ({by})]"
+
+[[entries]]
+kind = "requirement"
+name = "question"
+label = "Open questions"
+anchor = "questions"
+prefix = "Q"
+line = "- [ ] {id} {text}"
+routed = true
+
+[[entries]]
+kind = "requirement"
+name = "thought"
+record = "work"                # how it was made: goes into the work record on the executor's branch, not the ledger
+label = "Thoughts"
+anchor = "thoughts"
+line = "- {date} {by}: {text}"
+
+[[entries]]
+kind = "requirement"
+name = "change"
+record = "work"
+label = "Changes"
+anchor = "changes"
+line = "- {text}"
+
+[[entries]]
+kind = "requirement"
+name = "result"
+record = "work"
+label = "Results"
+anchor = "results"
+line = "- {date} {text}"
+
+[[entries]]
+kind = "requirement"
+name = "left"
+record = "work"
+label = "Left undone"
+anchor = "left"
+prefix = "L"
+line = "- [ ] {id} {text}"
+routed = true                  # the destination is another requirement: ./loom new requirement "…" --from <REQ>#L-n writes it back automatically
+
+[[entries]]
+kind = "defect"
+name = "said"
+label = "Said"
+anchor = "said"
+line = "- {date} {text}[? ({by})]"
+
+[[entries]]
+kind = "defect"
+name = "thought"
+record = "work"
+label = "Thoughts"
+anchor = "thoughts"
+line = "- {date} {by}: {text}"
+
+[[entries]]
+kind = "defect"
+name = "change"
+record = "work"
+label = "Changes"
+anchor = "changes"
+line = "- {text}"
+
+[[entries]]
+kind = "defect"
+name = "result"
+record = "work"
+label = "Results"
+anchor = "results"
+line = "- {date} {text}"
+
+[[entries]]
+kind = "defect"
+name = "left"
+record = "work"
+label = "Left undone"
+anchor = "left"
+prefix = "L"
+line = "- [ ] {id} {text}"
+routed = true
+
+# ------------------------------------------------------------------ human gates
+# The two gates guard the same status transition (wanted → building), each bound to its own section; only with both can it go to building.
+# A judgment only holds for the section as seen at the time; if it changes, it must be confirmed again.
+[[gates]]
+id = "design"
+name = "Confirm design"
+kind = "requirement"
+from = "wanted"
+to = ["building"]
+after = ["done"]
+fields = ["design_by"]
+question = "Is this design right?"
+basis = ["@design"]
+options = [
+  { name = "Design is right", set = { design_by = "" }, then = "the design is confirmed. Once the scenarios are approved too, it goes to building; if the design changes later, this card shows up again" },
+]
+
+[[gates]]
+id = "scenarios"
+name = "Approve scenarios"
+kind = "requirement"
+from = "wanted"
+to = ["building"]
+after = ["done"]
+fields = ["scenarios_by"]
+question = "Accept against these scenarios — right?"
+basis = ["@scenarios"]
+options = [
+  { name = "Approve scenarios", set = { scenarios_by = "" }, then = "the scenarios become the acceptance criteria. Once the design is confirmed too, it goes to building; if the scenarios change later, this card shows up again" },
+]
+
+[[gates]]
+id = "guard"
+name = "Approve guarding scenario"
+kind = "defect"
+from = "open"
+to = ["fixed"]
+fields = ["scenario_by"]
+question = "Does this guard what the cited requirement already says?"
+basis = ["@guard"]
+options = [
+  { name = "Approve guarding scenario", set = { scenario_by = "" }, then = "the guarding scenario is approved. The defect can be fixed once all entry conditions hold; if the Guard section changes later, this card shows up again" },
+]
+
+# ------------------------------------------------------------------ to-dos
+[[inbox]]
+who = "dev"
+title = "Wanted, nobody on it: take one (taking an order is claiming) → loom-developer"
+kind = "requirement"
+statuses = ["wanted"]
+unclaimed = true
+role = "developer"
+
+[[inbox]]
+who = "dev"
+title = "Building: it can reach done only when acceptance passes"
+kind = "requirement"
+statuses = ["building"]
+
+[[inbox]]
+who = "dev"
+title = "Open defects, nobody on it: take one → loom-developer"
+kind = "defect"
+statuses = ["open"]
+unclaimed = true
+role = "developer"
+
+# ------------------------------------------------------------------ computed
+[[hooks]]
+on = "requirement:done"
+run = "{python} {module}/tools/verify.py"
+description = "acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it"
+quiet = true
+
+[[hooks]]
+on = "defect:fixed"
+run = "{python} {module}/tools/verify.py"
+description = "acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it"
+quiet = true

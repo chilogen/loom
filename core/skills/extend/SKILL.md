@@ -15,7 +15,7 @@ The human only says what they want and signs off on the result; you write the mo
 project/extensions/<name>/      enabled by existing; after changing, ./loom sync, then ./loom check
 ├── module.toml          required
 ├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better)
-├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human, so it stays in the human's own conversation): output by ./loom role, then translated by adapters (Claude: .claude/agents/)
+├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human, so it stays in the human's own conversation): output by ./loom role, then translated by adapters (Claude: .claude/agents/). A role of the same name as one an earlier module declares continues it: its body is appended, the earlier frontmatter holds
 ├── skills/<name>/SKILL.md optional: guide loom-<name>: output by ./loom guide (other files in the directory via ./loom guide <name> <file>), then translated by adapters (Claude: .claude/skills/)
 ├── harnesses/<name>.py    optional: harness adapter; DETECT = [env vars], SESSION = "env var", outputs(roles, flows) -> {path: bytes}; loom.toml harnesses = [...] selects generated files, not source detection
 ├── rules/*.md           optional: jitr judgment units → rules pack .jitr/loom/ (format: jitr guide)

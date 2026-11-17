@@ -21,7 +21,7 @@ def cmd_modules(reg: Registry, a):
             print(f"      rule {r.stem:<26} {rule_title(r)}")
     if cmds := [n for n, c in reg.commands.items() if not c.get("hidden")]:
         print("\nModule commands: " + "  ".join(f"loom {n}" for n in cmds))
-    print("\n● enabled  ○ available (loom enable <name>); extension = a project extension in project/extensions/, always enabled")
+    print("\nLegend: ● enabled  ○ available (loom enable <name>); extension = a project extension in project/extensions/, always enabled")
 
 
 def write_modules_list(root: Path, names: list[str]):

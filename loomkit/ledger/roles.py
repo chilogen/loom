@@ -61,10 +61,14 @@ def roles(reg) -> list[Role]:
     for m in reg.enabled:
         for p in m.agents():
             name = f"loom-{p.stem}"
-            if name in out:
-                die(f"role name conflict: {p.stem} (module {m.name})")
             text = p.read_text(encoding="utf-8")
             meta, body = _front(text)
+            if name in out:                       # a later module's role of the same name continues the earlier one, whose frontmatter holds
+                r = out[name]
+                r.body = f"{r.body.rstrip()}\n\n{body}"
+                fm, _ = split_front(r.text)
+                r.text = r.body if fm is None else "---\n" + "".join(l + "\n" for l in fm) + "---\n" + r.body
+                continue
             out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name,
                              meta.get("model", "").strip() or "balanced", meta.get("interactive", "").strip() == "true")
     return list(out.values())
