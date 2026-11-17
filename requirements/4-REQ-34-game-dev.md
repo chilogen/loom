@@ -4,7 +4,7 @@ title: A new game repository starts on dev and game-dev, and the scenarios stand
 status: wanted
 priority:
 about: [practice, module, scenario, acceptance]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
