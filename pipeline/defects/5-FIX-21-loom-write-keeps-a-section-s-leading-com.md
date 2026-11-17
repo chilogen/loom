@@ -13,6 +13,7 @@ created: 2026-11-17
 updated: 2026-11-17
 scenario_by: quantuzo
 basis_guard: a2c288234f494c33
+merged: main@6d419d1208c7
 ---
 
 # FIX-21 ./loom write keeps a section's leading comment and then adds the copy the text already starts with, so writing back a section as ./loom show printed it doubles the comment every time (REQ-34's design comment is now 13 copies)
