@@ -1,7 +1,7 @@
 ---
 id: REQ-37
 title: A defect can't be worked on before its guarding scenario is approved
-status: wanted
+status: building
 priority:
 about: [defect, gate]
 owner:
