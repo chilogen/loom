@@ -70,17 +70,6 @@ Written for approval; each runs in a new game repository (core, dev, game-dev) w
 - feedback-becomes-shared-work.py: deriving a defect or a requirement from a feedback item is refused without a human's decision and posts nothing; with one, the new defect and requirement name the build and each item's line points to them.
 - assets-and-performance-on-dev.py: an asset for a requirement is produced only after the art direction is confirmed, needs its generation record and a license, and is approved only by a human; a build over the performance budget can't become ready, one within can; an asset pushed to a local store is pulled into a newly prepared workspace.
 
-
-# Work record records/REQ-35.md
-
----
-id: REQ-35
-title: Retire weave and branching; prototype and playtest become optional capabilities
----
-# REQ-35 Retire weave and branching; prototype and playtest become optional capabilities: work record
-
-<!-- How it was made: travels with the branch, reviewed with the code and merged into main with it. Written only via ./loom add / resolve.The deliverable itself (status, judgments, basis) is in the ledger: ./loom show REQ-35 -->
-
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
 - 2026-11-17 developer: Scenarios written against dev and game-dev as landed (REQ-33 6c2b5be, REQ-34 469da05). Branch rebased onto main (10 behind, 3 ahead, only records/REQ-35.md; never pushed). Its 2026-11-17 result line about a 9-file package refers to the proposals withdrawn in 17224f5, not to these files. Surface chosen where the design is silent: module name prototype (prototypes/<free name>/, tuning entry in the work record, reference check in ./loom check); playtest-kit gains build (commit field), entries observation (commit, by, text) and fb (severity, text; the agent's suggestion field dropped, the human's destination is → FIX-n / REQ-n / ignore: reason), the triage gate, and the command release <version> <BUILD>; asset-pipeline takes --from REQ. The scenarios gate was passed on the planned list (10:55); writing the files changes that basis, so it needs approving again.
