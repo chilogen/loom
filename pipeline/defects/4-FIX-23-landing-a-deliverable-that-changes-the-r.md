@@ -29,3 +29,5 @@ framework-rules-delivered.py and workspace-rules-delivered.py check only a fresh
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- landed-rules-delivered.py: after a requirement that changes a rule lands, the main checkout's jitr reports the rules pack ok and blocks with the changed rule's new wording, with no setup or jitr command run there after landing.
+
