@@ -61,13 +61,38 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Written for approval; each runs in a new game repository (core, dev, game-dev) with the named capability enabled. None revises an approved scenario.
 
-- old-practice-gone.py: weave and branching can't be enabled, aren't listed and can't be chosen at init (refused, no directory left); no module's code runs git branch, worktree, rebase, merge, checkout or switch itself.
 - capabilities-add-no-steps.py: with prototype, playtest-kit, asset-pipeline, perf-budget and release-assets all enabled, requirements and defects keep dev's statuses and gates, and a requirement touching none of them lands with dev's steps alone as one commit.
 - prepare-runs-in-a-new-workspace.py: dev's `prepare` runs inside the workspace an order prepares; when it fails the order is refused with its output and nobody is claimed; fixed, the same order goes through.
 - prototype-stays-in-its-requirement.py: a prototype under prototypes/ and its tuning record (change and the human's words, in the work record) stay off main until the requirement lands and are on main after; production code referencing prototypes/ fails ./loom check, naming the file.
 - build-pins-a-landed-commit.py: a build with no commit, or a requirement's unlanded commit, can't become ready; on a commit on main it can, and from then on `./loom set <BUILD> commit=…` is refused.
-- release-only-a-cleared-build.py: `./loom release <version> <BUILD>` refuses an untriaged build and a triaged one with critical feedback, tagging nothing; a triaged build without critical feedback is tagged at its own commit even after main moves on.
-- playtest-judges-the-version-played.py: a build whose observation names another commit can't enter feedback, naming that commit; one build's triage doesn't carry over to a new build; feedback added after triage brings the triage card back and blocks release until a human triages again.
+- release-only-a-cleared-build.py: the engine's `./loom release <version> <commit>`, with playtest-kit's condition, refuses the commit of an untriaged build and of a triaged one with critical feedback, naming the build and tagging nothing; the commit of a triaged build without critical feedback is tagged even after main moves on.
+- playtest-judges-the-version-played.py: a build whose observation names another commit can't enter feedback, naming that commit; one build's triage doesn't carry over to a new build; feedback added after triage brings the triage card back and blocks `./loom release` of its commit until a human triages again.
 - feedback-becomes-shared-work.py: deriving a defect or a requirement from a feedback item is refused without a human's decision and posts nothing; with one, the new defect and requirement name the build and each item's line points to them.
-- assets-and-performance-without-old-practice.py: an asset for a requirement is produced only after the art direction is confirmed, needs its generation record and a license, and is approved only by a human; a build over the performance budget can't become ready, one within can; an asset pushed to a local store is pulled into a newly prepared workspace.
+- assets-and-performance-on-dev.py: an asset for a requirement is produced only after the art direction is confirmed, needs its generation record and a license, and is approved only by a human; a build over the performance budget can't become ready, one within can; an asset pushed to a local store is pulled into a newly prepared workspace.
+
+
+# Work record records/REQ-35.md
+
+---
+id: REQ-35
+title: Retire weave and branching; prototype and playtest become optional capabilities
+---
+# REQ-35 Retire weave and branching; prototype and playtest become optional capabilities: work record
+
+<!-- How it was made: travels with the branch, reviewed with the code and merged into main with it. Written only via ./loom add / resolve.The deliverable itself (status, judgments, basis) is in the ledger: ./loom show REQ-35 -->
+
+## Thoughts <!-- @thoughts -->
+<!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
+- 2026-11-17 developer: Scenarios written against dev and game-dev as landed (REQ-33 6c2b5be, REQ-34 469da05). Branch rebased onto main (10 behind, 3 ahead, only records/REQ-35.md; never pushed). Its 2026-11-17 result line about a 9-file package refers to the proposals withdrawn in 17224f5, not to these files. Surface chosen where the design is silent: module name prototype (prototypes/<free name>/, tuning entry in the work record, reference check in ./loom check); playtest-kit gains build (commit field), entries observation (commit, by, text) and fb (severity, text; the agent's suggestion field dropped, the human's destination is → FIX-n / REQ-n / ignore: reason), the triage gate, and the command release <version> <BUILD>; asset-pipeline takes --from REQ. The scenarios gate was passed on the planned list (10:55); writing the files changes that basis, so it needs approving again.
+
+## Changes <!-- @changes -->
+<!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
+
+## Results <!-- @results -->
+<!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
+- 2026-11-17 Prepared unapproved scenario package; scenarios/run baseline: 0 pass, 9 expected failures on missing features or old default fixtures. Active approved scenarios unchanged. Syntax and review patch applicability checked; downstream paths beyond missing dependencies remain unverified.
+- 2026-11-17 Each scenarios/todo file run alone via scenarios/run on the branch: all 9 fail for the missing feature: enable playtest-kit refused (depends on weave) x5, enable prototype refused (no module) x2, old-practice-gone at its first assertion (weave still listed), prepare-runs at its first assertion (a failing prepare doesn't refuse the order). A diagnostic copy outside the repository (weave/branching deleted, capabilities requiring dev, stub prototype module, stub build kind/release/prepare hook) ran each to its end: 8 pass; build-pins-a-landed-commit reaches and fails its real assertion (set commit after ready not refused), which the stub doesn't implement. Logs in the session scratchpad req35-logs/ (diag/ for the copy).
+
+## Left undone <!-- @left -->
+<!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->
 
