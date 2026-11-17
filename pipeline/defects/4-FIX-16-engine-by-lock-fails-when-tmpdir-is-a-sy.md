@@ -27,11 +27,7 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
-Proposed, awaiting human approval. On branch `FIX-16-engine-by-lock-fails-when-tmpdir-is-a-sy`:
-
-- init-lock-path-as-given.py: copies the workspace source into a git upstream under `<dir>/real/`, makes `<dir>/link → <dir>/real`, runs `loom init` through `<dir>/link/upstream/loom.py`, and asserts the lock's source is exactly `<dir>/link/upstream` (the path as invoked, not resolved), and that `./loom version` in the new project names that path. The symlink is made inside the scenario, so it reproduces regardless of whether the machine's TMPDIR is a symlink.
-
-Verified through scenarios/run against unfixed source: FAIL (lock records `…/real/upstream`, expected `…/link/upstream`), both with the symlinked TMPDIR and with TMPDIR set to its resolved path. No production code or approved scenario changed.
+- init-lock-path-as-given.py: loom init run through a symlinked path records the engine source in the lock as the path it was invoked through (not symlink-resolved), and the new project's ./loom version names that path; the symlink is made inside the scenario, so it reproduces regardless of the machine's TMPDIR (fails before the fix: the lock records …/real/upstream)
 
 ## Said <!-- @said -->
 - 2026-11-17 Fix the code, not the scenario: init records the engine source as the path it was invoked through (absolute, symlinks not resolved). Keep it narrow: don't change LOOM_DIR's other uses; derive the unresolved path only for what's written to the lock. (developer)
