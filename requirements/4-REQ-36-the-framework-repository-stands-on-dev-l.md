@@ -58,4 +58,7 @@ Existing, guarantees unchanged:
 - dropped-branch-archived.py, dropped-workspace-archived.py: `loom("set", "REQ-1", "status=dropped", env=…)` → `loom("set", "REQ-1", "status=dropped", "decided_by=quantuzo", env=…)`.
 - supersede-when-newer-done.py: `loom("set", "REQ-3", "status=dropped", env=…)` → `loom("set", "REQ-3", "status=dropped", "decided_by=quantuzo", env=…)`.
 - stale-approvals-all-reappear.py: header only, `# Checks: project/extensions/loom-dev/module.toml gate "scenarios"…` → `# Checks: modules/dev/module.toml gate "scenarios"…`; no step changes.
+- requirement-to-done.py (Q-1 (a)): refusal `"scenario"` → `"acceptance didn't pass (`false`)"`; Results `"All scenarios pass"` → `"Acceptance passed (`true`"`.
+- defect-fixed-guarded.py (Q-1 (a)): refusal `"scenario"` → `"acceptance didn't pass (`false`)"`; Results `"All scenarios pass"` → `"Acceptance passed (`true`"`.
+- acceptance-refusal-keeps-failure-details.py (Q-1 (a)): refusal `"scenarios didn't all pass"` → `"acceptance didn't pass (`python3 acceptance-output.py`)"`; absent from the record `"All scenarios pass"` → `"Acceptance passed"`. Its check that every line of the command's output is in the refusal is unchanged.
 
