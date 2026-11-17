@@ -4,7 +4,7 @@ title: The framework repository stands on dev; loom-dev keeps only what is Loom'
 status: wanted
 priority:
 about: [practice, module, acceptance]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-34]
