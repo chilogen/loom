@@ -5,13 +5,14 @@ status: wanted
 priority:
 about: [practice, module, branch, workflow]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-17
 depends_on: [REQ-34, REQ-5]
 basis_scenarios: 9ea5fbebb7048053
+basis_design: 883926741e71b9ee
 ---
 
 # REQ-35 Retire weave and branching; prototype and playtest become optional capabilities
