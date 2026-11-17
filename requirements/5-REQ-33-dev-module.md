@@ -1,7 +1,7 @@
 ---
 id: REQ-33
 title: A shared dev module declares the requirement for any project
-status: building
+status: done
 priority:
 about: [practice, module, requirement]
 owner: developer
