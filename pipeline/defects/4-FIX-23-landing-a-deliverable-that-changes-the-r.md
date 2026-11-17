@@ -11,6 +11,8 @@ decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+scenario_by: quantuzo
+basis_guard: 5c75e52dd64182e4
 ---
 
 # FIX-23 Landing a deliverable that changes the rules pack silently turns off all of Loom's rules in the main checkout: the squash rewrites .jitr/loom by git, nothing runs jitr pack update there, and jitr drops the whole pack on the hash mismatch
