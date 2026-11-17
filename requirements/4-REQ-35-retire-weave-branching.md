@@ -1,7 +1,7 @@
 ---
 id: REQ-35
 title: Retire weave and branching; prototype and playtest become optional capabilities
-status: wanted
+status: building
 priority:
 about: [practice, module, branch, workflow]
 owner: developer
