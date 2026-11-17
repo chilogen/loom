@@ -48,12 +48,13 @@ Draft, awaiting human confirmation. Starts after REQ-33 has landed and `./loom u
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Planned, not yet written: the files are written after the design is confirmed, then shown for approval with the exact before → after of every existing scenario that changes.
+Written from the approved plan; awaiting approval of the files. New files go in scenarios/todo/; changed existing ones are listed with their exact before → after.
 
-- scenarios/todo/framework-stands-on-dev.py: the framework repository enables core, dev and loom-dev; loom-dev declares no kind; a requirement lands only when `scenarios/run` passes; a defect still needs its guarding scenario approved; the developer role and entry guide carry both dev's text and loom-dev's.
+- framework-stands-on-dev.py: in the framework repository (scenarios/run replaced by a fixture), a requirement is refused done while scenarios/run fails and lands once it passes, with Results naming scenarios/run; a defect is refused fixed until a human approves its Guard section; `./loom modules` shows exactly core, dev and loom-dev enabled; AGENTS.md lists the requirement (REQ) under dev and no deliverable under loom-dev; `./loom role developer` and `./loom guide loom` contain every line of both dev's and loom-dev's text, and the role names `scenarios/run`.
 
 Existing, guarantees unchanged:
-- lib.py: `verify()` sets dev's setting instead of loom-dev's.
-- Framework scenarios that drop a requirement (dropped-branch-archived, supersede-when-newer-done) supply a human's `decided_by`.
-- Any framework scenario that names loom-dev as the requirement's module; the exact set is confirmed when the files are written.
+- lib.py: `verify()` writes `[module.dev] verify = …` instead of `[module.loom-dev] verify = …`.
+- dropped-branch-archived.py, dropped-workspace-archived.py: `loom("set", "REQ-1", "status=dropped", env=…)` → `loom("set", "REQ-1", "status=dropped", "decided_by=quantuzo", env=…)`.
+- supersede-when-newer-done.py: `loom("set", "REQ-3", "status=dropped", env=…)` → `loom("set", "REQ-3", "status=dropped", "decided_by=quantuzo", env=…)`.
+- stale-approvals-all-reappear.py: header only, `# Checks: project/extensions/loom-dev/module.toml gate "scenarios"…` → `# Checks: modules/dev/module.toml gate "scenarios"…`; no step changes.
 
