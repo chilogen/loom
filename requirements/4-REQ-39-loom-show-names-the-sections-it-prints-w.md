@@ -5,12 +5,13 @@ status: wanted
 priority:
 about: [ledger, order]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+basis_design: 2fcb8f7deabdf7df
 ---
 
 # REQ-39 ./loom show names the sections it prints; without names it shows only the overview
