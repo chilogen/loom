@@ -2,7 +2,7 @@
 id: REQ-40
 title: Team memory: knowledge that holds for teammates is visible to all and reviewable, not kept in one person's harness memory
 status: wanted
-priority:
+priority: low
 about: []
 owner:
 design_by:
