@@ -49,4 +49,5 @@ Principle (the human's, standing): the repository keeps no duplicates and no com
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Planned: no new scenario. The change removes a comment line nothing reads and rule text that asks for it; there is no behavior a human could see change, and the principle forbids asserting the header is absent. Acceptance is the existing suite passing in full (`scenarios/run`) with the line removed from every file — every scenario still runs as before, and `failed-step-names-itself.py` / `scenarios-listed-by-name.py` already write probe scenarios with only the two remaining headers.
 
