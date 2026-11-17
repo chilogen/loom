@@ -29,7 +29,7 @@ Wanted: a defect can't be worked on before its guarding scenario is approved. Th
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Principle 3 (an after-status is entered only from the gate's to-status, and not while the judgment is stale) is engine-wide, so it also closes wanted → Fold the engine-wide rule (a status after a gate is entered only through the gate's to status) into REQ-37. Decided by quantuzo.
-- [ ] Q-2 Principle 1 puts fixing in core's defect statuses. Confirm that, rather than letting a practice's [[extends]] add statuses (which REQ-25 ruled out: what a kind is stays with its declaring module)?
+- [x] Q-2 Principle 1 puts fixing in core's defect statuses. Confirm that, rather than letting a practice's [[extends]] add statuses (which REQ-25 ruled out: what a kind is stays with its declaring module)? → Yes: core declares fixing on the defect kind. Decided by quantuzo.
 - [ ] Q-3 Principle 4 keeps the same strength as requirements: the refused status=fixing step plus fixed only from fixing; nothing stops code edits in the workspace while open. Is that enough, or should landing also check something?
 
 ## Design <!-- @design -->
