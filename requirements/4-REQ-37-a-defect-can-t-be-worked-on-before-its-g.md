@@ -31,6 +31,19 @@ Wanted: a defect can't be worked on before its guarding scenario is approved. Th
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Status: draft, awaiting human confirmation.
+
+Invariant: **a gate guards the moment work starts; the statuses after it are reached only through it.** Everything below follows from this.
+
+1. **`fixing` is declared by core, on its defect kind.** What a kind is (its statuses) stays with the module that declares it (REQ-25); extensions add conditions, never statuses. "Someone is fixing it" holds under any practice, so it passes core's test; where a judgment sits, and whether `fixing` is mandatory, stays with the practice. Under core alone a defect may still go open → fixed directly.
+2. **dev and loom-dev move the guard gate to open → fixing, with fixed after it** — exactly how the requirement gates sit on wanted → building with done after. The defect's acceptance (verify hook, landing on fixed) is unchanged.
+3. **A gate's after-status is entered only from its to-status.** Today `after` only means "the gate fields must still be filled", so wanted → done and open → fixed can skip the moment the gate guards. The engine refuses entering an after-status from anywhere but the gate's to (or after) statuses, and refuses it while that judgment is stale. Engine-wide, since gates are engine words: it closes the same skip for requirements, and every existing `after` (thread production → done, asset approved → replaced) already reads this way.
+4. **Taking the order is not refused while open.** Writing the guarding scenario and proving it fails is refining, done in the defect's own workspace, as writing design and scenarios is for a wanted requirement. "Work can't start" means what it means for requirements: the developer's first step of the fix is `status=fixing`, the engine refuses it until the guard is approved, and fixed is reachable only from fixing. The role text and template say so. Claiming stays possible in open and fixing (core's claim covers both), so an interrupted fix can be taken over.
+5. **No ledger rewrite.** Open defects stay open; one whose guard was approved while open simply enters fixing next (its digest field is the same gate's). Fixed and dropped defects are terminal and untouched. In-flight defects move to the new rule only after this lands and the lock is upgraded.
+6. **A guard change while fixing makes the card reappear and holds fixed until re-approved**, as a design change does while building — computed from the digest, not written as a status.
+7. **dropped stays reachable from fixing**, by a human (decided_by): what was judged can turn out unclear at any point, as a requirement can be dropped from building.
+
+Touched approved scenarios (the step open → fixed becomes open → fixing → fixed; what they guard is unchanged): defect-fixed-guarded, defect-fixed-lands-one-commit, dev-acceptance-is-a-setting, fixed-workspace-cleaned. Changing them needs a human's approval like a new scenario.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
