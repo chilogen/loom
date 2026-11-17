@@ -26,3 +26,6 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+
+## Said <!-- @said -->
+- 2026-11-17 Duplicate of FIX-16 (same TMPDIR-symlink failure of engine-by-lock); FIX-20's repro detail (LOOM_DIR resolved in loomkit/ledger/base.py) belongs there.
