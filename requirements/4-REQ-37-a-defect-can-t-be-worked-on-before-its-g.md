@@ -29,6 +29,7 @@ Wanted: a defect can't be worked on before its guarding scenario is approved. Th
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Principle 3 (an after-status is entered only from the gate's to-status, and not while the judgment is stale) is engine-wide, so it also closes wanted → done for requirements. Fold it into this requirement engine-wide (recommended), or limit this requirement to defects and open another for the engine rule?
+- [ ] Q-2 Principle 1 puts fixing in core's defect statuses. Confirm that, rather than letting a practice's [[extends]] add statuses (which REQ-25 ruled out: what a kind is stays with its declaring module)?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
