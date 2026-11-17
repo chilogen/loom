@@ -23,7 +23,7 @@ updated: 2026-11-17
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
-REQ-22 confirms that a section of free text is written via `./loom write`: the text given becomes the section. `_write` (loomkit/commands/edit.py) instead keeps every comment line at the top of the existing section and puts the given text after them. When the text itself starts with that comment, as it does whenever a section is written back the way `./loom show ID#design` printed it, the stored section gains a copy each round (1 → 2 → 4 → 8), and later writes keep all the copies because they all sit at the top. REQ-34's design now holds 13 copies, REQ-35's 5, REQ-30's 2; REQ-33 reached 6 before a hand fix. The same path stores what `./loom show` generates after the last section: copying the Scenarios section out of a full show takes the `# Chains` trailer with it, so REQ-34 once showed Chains three times.
+REQ-22 confirms that a section of free text is written via `./loom write`: the text given becomes the section. `_write` (loomkit/commands/edit.py) instead keeps every comment line at the top of the existing section and puts the given text after them. When the text itself starts with that comment, as it does whenever a section is written back the way `./loom show ID#design` printed it, the stored section gains a copy each round (1 → 2 → 4 → 8), and later writes keep all the copies because they all sit at the top. REQ-34's design now holds 13 copies, REQ-35's 5, REQ-30's 2; REQ-33 reached 6 before a hand fix.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
