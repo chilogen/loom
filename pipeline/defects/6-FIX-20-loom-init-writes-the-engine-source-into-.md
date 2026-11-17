@@ -1,13 +1,13 @@
 ---
 id: FIX-20
 title: loom init writes the engine source into loom.lock as the symlink-resolved path, so engine-by-lock fails whenever the scenarios' temporary directory sits behind a symlink
-status: open
+status: dropped
 violates: REQ-29
 at:
 repro: With TMPDIR a symlink (here /tmp/bm1000/… → /home/a/.cache/botmux/session-tmp/…), scenarios/run scenarios/engine-by-lock.py on unchanged main (fc885ee) fails at line 25: loom.lock holds /home/a/.cache/…/upstream while the scenario expects the LOOM path it passed (/tmp/bm1000/…/upstream). LOOM_DIR is Path(__file__).resolve() in loomkit/ledger/base.py. With TMPDIR resolved it passes.
 owner:
 caused_by:
-decided_by:
+decided_by: quantuzo
 from: []
 created: 2026-11-17
 updated: 2026-11-17
