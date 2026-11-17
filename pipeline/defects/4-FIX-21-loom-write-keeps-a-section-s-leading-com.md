@@ -26,3 +26,5 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+write-back-what-show-printed.py
+
