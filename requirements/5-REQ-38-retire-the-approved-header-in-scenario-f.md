@@ -13,6 +13,7 @@ created: 2026-11-17
 updated: 2026-11-17
 basis_design: 2c2872ed22a93524
 basis_scenarios: 13790be958423909
+merged: main@3eb7df7000bc
 ---
 
 # REQ-38 Retire the # Approved: header in scenario files
