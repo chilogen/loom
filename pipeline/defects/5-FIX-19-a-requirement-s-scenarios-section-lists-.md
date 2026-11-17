@@ -1,7 +1,7 @@
 ---
 id: FIX-19
 title: A requirement's Scenarios section lists scenarios/todo/ paths, so moving an implemented scenario either voids the approval or leaves a stale path
-status: open
+status: fixed
 violates: REQ-1
 at: design/project.md "the framework development practice": the scenarios gate takes the original text as its basis and a judgment holds for the version seen; approved scenarios stay in scenarios/
 repro: ./loom show REQ-32 → Scenarios lists scenarios/todo/supersede-when-newer-done.py, which no longer exists (moved to scenarios/ per the wrap-up rule); correcting the path would change the @scenarios basis and void the approval. Expected: the section names scenarios so that moving an implemented one changes nothing a human approved.
