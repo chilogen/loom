@@ -10,6 +10,7 @@ scenarios_by:
 from: [REQ-34]
 created: 2026-11-17
 updated: 2026-11-17
+depends_on: REQ-33
 ---
 
 # REQ-36 The framework repository stands on dev; loom-dev keeps only what is Loom's own
