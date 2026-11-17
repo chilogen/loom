@@ -45,4 +45,12 @@ Draft, awaiting human confirmation. Starts after REQ-33 has landed and `./loom u
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Planned, not yet written: the files are written after the design is confirmed, then shown for approval with the exact before → after of every existing scenario that changes.
+
+- scenarios/todo/framework-stands-on-dev.py: the framework repository enables core, dev and loom-dev; loom-dev declares no kind; a requirement lands only when `scenarios/run` passes; a defect still needs its guarding scenario approved; the developer role and entry guide carry both dev's text and loom-dev's.
+
+Existing, guarantees unchanged:
+- lib.py: `verify()` sets dev's setting instead of loom-dev's.
+- Framework scenarios that drop a requirement (dropped-branch-archived, supersede-when-newer-done) supply a human's `decided_by`.
+- Any framework scenario that names loom-dev as the requirement's module; the exact set is confirmed when the files are written.
 
