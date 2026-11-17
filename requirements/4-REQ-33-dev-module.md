@@ -57,9 +57,9 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full.
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
 Planned, not yet written: the files are written after the design is confirmed, then shown for approval. Each runs in a project created by `loom init --practice dev` (core + dev only).
 
-- scenarios/todo/dev-only-project-lands-a-requirement.py: a requirement goes wanted → both human gates → building → done as one commit on main, worked in the workspace the order returns, with the same commands as the framework repository.
+- scenarios/todo/dev-only-project-lands-a-requirement.py: a requirement goes wanted → both human gates → building → done as one commit on main, worked in the workspace the order returns, with the same commands as the framework repository; editing an approved Design brings back only the design card and editing approved Scenarios only the acceptance card; said lands in the ledger while thought, change and result land in the work record.
 - scenarios/todo/dev-speaks-to-any-project.py: the scaffold, AGENTS.md, developer role, entry guide, template and to-dos of a dev-only project mention no Python, `scenarios/` or `scenarios/run`.
 - scenarios/todo/dev-acceptance-is-a-setting.py: a failing `verify` refuses done (and fixed) and keeps the status; a passing one records its evidence in Results; with none set, done goes through and Results says no program checked it.
 - scenarios/todo/dev-drop-says-who.py: dropping a requirement without `decided_by` is refused, an Agent can't supply it, a human can, and the ledger shows who.
-- scenarios/todo/role-continues-by-name.py: a project extension's `developer` role continues dev's in `./loom role` and in an order's role text, under dev's description and model.
+- scenarios/todo/role-continues-by-name.py: a project extension's `developer` role continues dev's in `./loom role`, in an order's role text and in the role file generated for the harness, under dev's description and model.
 
