@@ -65,4 +65,5 @@ Revised (open → fixing → fixed; what each guarantees is unchanged):
 - defect-fixed-lands-one-commit.py: before, approve → status=fixed → after, approve → status=fixing → status=fixed; the one-commit landing checks unchanged
 - dev-acceptance-is-a-setting.py: before, the defect is approved and a failing verify refuses fixed with it still open → after, it enters fixing after approval, and a failing verify refuses fixed with it still fixing
 - fixed-workspace-cleaned.py: before, approve → commit → status=fixed → after, approve → status=fixing → commit → status=fixed; the workspace-removal checks unchanged
+- framework-stands-on-dev.py (approved in REQ-36, landed after these scenarios were approved): before, after approval the defect went open → fixed and the "needs scenario_by" refusal came from status=fixed → after, that refusal comes from status=fixing, and the defect goes fixing → fixed; the other checks unchanged
 
