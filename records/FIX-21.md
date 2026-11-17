@@ -1,0 +1,22 @@
+---
+id: FIX-21
+title: ./loom write keeps a section's leading comment and then adds the copy the text already starts with, so writing back a section as ./loom show printed it doubles the comment every time (REQ-34's design comment is now 13 copies)
+---
+# FIX-21 ./loom write keeps a section's leading comment and then adds the copy the text already starts with, so writing back a section as ./loom show printed it doubles the comment every time (REQ-34's design comment is now 13 copies): work record
+
+<!-- How it was made: travels with the branch, reviewed with the code and merged into main with it. Written only via ./loom add / resolve.The deliverable itself (status, judgments, basis) is in the ledger: ./loom show FIX-21 -->
+
+## Thoughts <!-- @thoughts -->
+- 2026-11-17 developer: Root cause: _write keeps the existing leading comment lines unbounded and prepends them to stdin without looking at what stdin starts with; growth per write = number of comment lines the input starts with, zero for plain text, which is why a later rewrite looked fine but never shrank. Ledger history of REQ-34: 1→2 (efb5dd7), 2→4 (d683a77), 4→7 (185a2eb), 7→13 (67c4d70), each a write design whose Loom-Input began with the comment copies; plain-text writes (06b0403, 8bb3f9c…) left the count alone. Chains: c502ce4 and 2fe2cb8 wrote scenarios with inputs carrying 1 and 2 '# Chains' blocks copied from full show output; show then printed stored+generated = 3; 43fa4f4 wrote plain text and cleared them. Replay and branch merges are not involved: every growth step is the recorded command's own input.
+- 2026-11-17 developer: Proposed fix in _write: keep the section's template comment exactly once (the first leading comment block of the existing section, deduplicated), and drop from the input any leading comment lines identical to it; text after the last level-2 section that is a level-1 heading show generates (# Chains, # Work record) is refused naming it rather than silently cut. Dropped: deduplicating comments anywhere in the section (would touch authored comments); fixing only show's output format (agents also read the .ledger snapshot, which carries the comment too).
+- 2026-11-17 developer: Decision relayed from quantuzo via the coordinator: no refusal or special handling of '# Chains' or any heading (legitimate content could look like that); the fix is a symmetric round-trip: write trims the section's template comment from the start of the input when present and the stored section keeps exactly one copy, so existing duplicates collapse on the next write. This replaces the earlier proposal to refuse show's trailer headings; the guard's Chains half is dropped.
+- 2026-11-17 developer: caused_by REQ-21: ./loom write and its keep-the-leading-comment logic arrived in df2749f [REQ-21] (ledger at refs/loom/ledger, written only by ./loom); the logic kept every leading comment line and never looked at the given text.
+
+## Results <!-- @results -->
+- 2026-11-17 Guard run alone before the fix (scenarios/run scenarios/todo/write-back-what-show-printed.py): FAIL, 'the design comment is stored 8 times' after three show→write round trips. Chains half checked by hand in a scratch project: two copy-backs of the last section from full show give stored 2 / shown 3, the same as REQ-34 at ledger c787322. Logs: ledger-dup-logs/guard-before-fix.log, chains-repro.log in the session scratchpad.
+- 2026-11-17 Revised guard (Chains half removed) run alone before the fix: FAIL, 'the design comment is stored 8 times' after three show#design → write round trips. Log: ledger-dup-logs/guard-before-fix-v2.log in the session scratchpad.
+- 2026-11-17 After the fix, run by name: write-back-what-show-printed, work-record-on-branch, practice-swapped, requirement-to-done, stale-approvals-all-reappear, reapprove-only-selected-gate, ledger-trailers, dev-only-project-lands-a-requirement: 8 PASS. In the scratch project the 8-copy design collapsed to 1 after one show#design → write round trip with the workspace engine.
+- 2026-11-17 All scenarios pass (`scenarios/run`, run by the program on entering done)
+
+## Changes <!-- @changes -->
+- loomkit/commands/edit.py _write: the section keeps only its first leading comment (_leading_comment), and leading copies of that comment at the start of the given text are trimmed before writing; no heading checks. Existing duplicate copies collapse to one on the next write. Guard moved to scenarios/ with Approved: quantuzo.

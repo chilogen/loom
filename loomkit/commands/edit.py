@@ -170,8 +170,18 @@ def cmd_write(reg: Registry, a):
     reg.ledger.write(lambda: _write(reg, a, text))
 
 
+def _leading_comment(lines: list[str]) -> list[str]:
+    """The first comment (<!-- … -->, possibly several lines) at the very start of lines; [] if they don't start with one."""
+    if not lines or not lines[0].strip().startswith("<!--"):
+        return []
+    for i, l in enumerate(lines):
+        if "-->" in l:
+            return lines[:i + 1]
+    return list(lines)
+
+
 def _write(reg: Registry, a, text: str):
-    """Replace a whole section of free text (design, scenarios, body) with the given content; the section name may be an anchor or a heading. The explanatory comment at the start of the section is kept."""
+    """Replace a whole section of free text (design, scenarios, body) with the given content; the section name may be an anchor or a heading. The explanatory comment at the start of the section is kept, once: if the text starts with it, as a section read back from ./loom show does, that copy isn't added again."""
     pl = Pipeline(reg)
     d = pl.get(a.id)
     name = a.section.lstrip("@")
@@ -180,16 +190,11 @@ def _write(reg: Registry, a, text: str):
         avail = " ".join(f"{b.anchor} ({b.title})" for b in d.blocks() if b.anchor and b.level == 2)
         die(f"{d.id} has no section {a.section!r}; available: {avail}")
     lines = d.lines
-    own = lines[b.start + 1:b.end]                   # the whole section, subsections included
-    keep, in_comment = [], False                      # the explanatory comment at the start of a section (<!-- … -->)
-    for l in own:
-        s = l.strip()
-        if in_comment or s.startswith("<!--"):
-            keep.append(l)
-            in_comment = "-->" not in s
-            continue
-        break
-    new = keep + text.rstrip("\n").splitlines() + [""]
+    keep = _leading_comment(lines[b.start + 1:b.end])  # the section's explanatory comment (<!-- … -->), stored once
+    given = text.rstrip("\n").splitlines()
+    while keep and [l.strip() for l in _leading_comment(given)] == [l.strip() for l in keep]:
+        given = given[len(keep):]                     # the text starts with it, as ./loom show printed the section: it isn't written twice
+    new = keep + given + [""]
     d.body = "".join(l + "\n" for l in lines[:b.start + 1] + new + lines[b.end:])
     reg.ledger.note("section", d.id, f"write {b.anchor}", rank=3, Section=b.anchor)
     save_doc(d, {"updated": today()})
