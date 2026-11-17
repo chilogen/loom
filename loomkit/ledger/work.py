@@ -80,21 +80,23 @@ def entry_docs(reg: "Registry", d: Doc, e: Entry) -> list[Doc]:
 
 def read_work(reg: "Registry", d: Doc) -> Doc | None:
     """Read d's work record: the one in this workspace; if none, look on the deliverable's own branch (meta branch) — in a worktree that has it checked out,
-    or what's committed on the branch. Whoever reviews a task on main can see the approach and evidence on the task branch."""
+    or what's committed on the branch; once landed, in its landing commit. Whoever reviews a task on main can see the approach and evidence on the task branch."""
     p = record_path(reg, d.id)
     if p.is_file():
         return load_doc(p, d.kind)
-    branch = str(d.meta.get("branch") or "")
-    if not branch:
-        return None
     rel_path = p.relative_to(reg.root).as_posix()
-    wt = worktree_of(reg.root, branch)
-    if wt and (wt / rel_path).is_file():
-        return load_doc(wt / rel_path, d.kind)
-    r = git("show", f"refs/heads/{branch}:{rel_path}", cwd=reg.root, check=False)
-    if r.returncode != 0:
-        return None
-    return load_doc(p, d.kind, r.stdout)
+    if branch := str(d.meta.get("branch") or ""):
+        wt = worktree_of(reg.root, branch)
+        if wt and (wt / rel_path).is_file():
+            return load_doc(wt / rel_path, d.kind)
+        r = git("show", f"refs/heads/{branch}:{rel_path}", cwd=reg.root, check=False)
+        if r.returncode == 0:
+            return load_doc(p, d.kind, r.stdout)
+    if landed := str(d.meta.get("merged") or "").partition("@")[2]:     # landed: its workspace and branch are gone, the record is in the landing commit
+        r = git("show", f"{landed}:{rel_path}", cwd=reg.root, check=False)
+        if r.returncode == 0:
+            return load_doc(p, d.kind, r.stdout)
+    return None
 
 
 def save_entry_doc(reg: "Registry", d: Doc, target: Doc):

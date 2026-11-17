@@ -3,7 +3,7 @@
 # Approved: quantuzo
 from lib import *
 
-framework()
+fw = framework().resolve()
 loom("new", "requirement", "readable page")
 loom(
     "write",
@@ -73,6 +73,7 @@ contains(refused(fix, "caused_by=REQ-1"), "scenario")
 contains(loom("show", "FIX-1"), "status: open")
 verify("true")
 fix("caused_by=REQ-1")
+os.chdir(fw)
 out = loom("show", "FIX-1")
 for text in ("status: fixed", "caused_by: REQ-1", "All scenarios pass"):
     contains(out, text)

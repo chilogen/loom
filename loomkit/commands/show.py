@@ -7,7 +7,7 @@ from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
-from ..ledger.work import entry_docs, record_path, rel
+from ..ledger.work import entry_docs, read_work, rel
 
 
 def context_of(reg: Registry, d: Doc) -> str:
@@ -25,9 +25,9 @@ def cmd_show(reg: Registry, a):
         return
     print(f"# {pl.rel(d.path)}\n")
     print(d.path.read_text(encoding="utf-8"))
-    if reg.ledger.enabled and (w := record_path(reg, d.id)).is_file():      # work record: the copy on this workspace (branch)
-        print(f"# Work record {rel(reg, w)}\n")
-        print(w.read_text(encoding="utf-8"))
+    if reg.ledger.enabled and (w := read_work(reg, d)):      # work record: this workspace's copy, else its branch's, else the one it landed with
+        print(f"# Work record {rel(reg, w.path)}\n")
+        print("---\n" + "\n".join(w.raw_meta_lines) + "\n---\n" + w.body if w.raw_meta_lines else w.body)
     if ctx := context_of(reg, d):
         print(ctx)
     print("# Chains")

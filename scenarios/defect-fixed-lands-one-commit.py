@@ -27,6 +27,7 @@ git("commit", "-q", "--allow-empty", "-m", "second step")
 loom("write", "FIX-1", "guard", input="- scenarios/todo/card.py")
 loom("set", "FIX-1", "scenario_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 loom("set", "FIX-1", "status=fixed", "caused_by=REQ-1")
+os.chdir(fw)
 assert (
     git("log", "-1", "--format=%s", "main").strip() == "[FIX-1] a card points elsewhere"
 )

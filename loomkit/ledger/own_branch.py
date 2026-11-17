@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .base import git, is_git, worktree_of
+from .base import git, is_git, main_worktree, worktree_of
 from .document import Doc
 
 if TYPE_CHECKING:
@@ -58,18 +58,26 @@ def elsewhere(root: Path, branch: str) -> Path | None:
 
 
 def archive(reg: "Registry", d: Doc):
-    """The deliverable ended without merging: its branch moves to refs/loom/archive/<branch> and is deleted. The work stays reachable, out of git branch and git tag."""
+    """The deliverable ended without merging: its workspace is removed (workspace.retire), its branch moves to refs/loom/archive/<branch> and is deleted.
+    The work stays reachable, out of git branch and git tag."""
+    from .workspace import retire
     root = reg.root
     if not owns_branch(reg, d) or not is_git(root):
         return
     name = branch_name(d)
     if not exists(root, name):
         return
-    if wt := elsewhere(root, name):
+    wt = worktree_of(root, name)
+    if wt and wt.resolve() != main_worktree(root).resolve():
+        if not retire(root, wt):                     # its own workspace ends with it, when nothing there would be lost
+            print(f"  ! {name} is checked out in {wt}: not archived")
+            return
+    elif wt and wt.resolve() != here(root):
         print(f"  ! {name} is checked out in {wt}: not archived; leave it there, then delete it by hand")
         return
-    if current_branch(root) == name:
+    elif wt:
         git("switch", "-q", "--detach", cwd=root)
+    root = main_worktree(root)                       # the caller may have stood in the workspace just removed
     tip = git("rev-parse", f"refs/heads/{name}", cwd=root).stdout.strip()
     git("update-ref", ARCHIVE + name, tip, cwd=root)
     git("branch", "-D", name, cwd=root)

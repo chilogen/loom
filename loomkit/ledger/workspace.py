@@ -5,6 +5,7 @@ computed from the main checkout, never from where the caller stands. A branch al
 older work in the original checkout) is reused where it is. Git's worktree registration is the authority: nothing else records where work lives.
 The caller's own checkout, index and unfinished files are never moved. Completion (./loom set <ID> status=<merge.at>) is serialized
 across all worktrees by one file lock in the git common directory, held through checking, acceptance, landing and registration.
+A workspace ends with its deliverable (landed, or archived when it ends without merging): it is removed only when nothing in it would be lost.
 """
 from __future__ import annotations
 
@@ -121,3 +122,27 @@ def ready(reg: "Registry", d: Doc, path: Path):
     if r.returncode != 0:
         die(f"preparing {d.id}'s workspace {path} failed; its files are kept as they are and nothing was claimed:\n"
             f"{(r.stdout + r.stderr).strip()}")
+
+
+def retire(root: Path, wt: Path) -> bool:
+    """The deliverable is over: remove its workspace wt, never the main checkout, and only when nothing in it would be lost (no uncommitted
+    or untracked files; ignored files are this machine's state). A jitr profile registered there is unregistered first. Returns whether it was removed;
+    when it isn't, says why and leaves everything as it was."""
+    from ..assembly.rules import jitr_forget
+    main = main_worktree(root)
+    if wt.resolve() == main.resolve() or not wt.is_dir():
+        return False
+    if left := git("status", "--porcelain", cwd=wt).stdout.splitlines():
+        print(f"  ! workspace {wt} kept: it has uncommitted or untracked files ({', '.join(l[3:] for l in left[:5])}). "
+              f"Once they're safe elsewhere: git worktree remove {wt}")
+        return False
+    if not jitr_forget(wt):
+        print(f"  ! workspace {wt} kept, so its jitr profile isn't left registered at a path that's gone")
+        return False
+    inside = Path.cwd().resolve().is_relative_to(wt.resolve())
+    r = git("worktree", "remove", str(wt), cwd=main, check=False)
+    if r.returncode != 0:
+        print(f"  ! workspace {wt} kept: {(r.stderr or r.stdout).strip()}")
+        return False
+    print(f"  ✓ workspace {wt} removed" + (f"; continue from {main}" if inside else ""))
+    return True

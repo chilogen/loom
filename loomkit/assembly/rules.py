@@ -102,6 +102,22 @@ def jitr_refresh(root: Path):
     print("  ~ jitr rules pack updated" if r.returncode == 0 else f"  ! jitr pack update loom failed:\n{(r.stderr or r.stdout).strip()}")
 
 
+def jitr_forget(root: Path) -> bool:
+    """Before this directory goes away, unregister the jitr profile registered there: a registered path that no longer exists breaks jitr for every project.
+    True when nothing is left registered there (no profile, no jitr, unregistered, or never registered)."""
+    prof = root / ".jitr"
+    if not (prof / "profile.yaml").is_file() or not shutil.which("jitr"):
+        return True
+    if _jitr(root, "profile", "unregister", str(prof)).returncode == 0:
+        print(f"  - jitr profile {prof} unregistered")
+        return True
+    r = _jitr(root, "profile", "list", "--json")
+    if r.returncode == 0 and not any(Path(x.get("path", "")).resolve() == prof.resolve() for x in json.loads(r.stdout).get("data", [])):
+        return True
+    print(f"  ! jitr profile {prof} couldn't be unregistered: {(r.stderr or r.stdout).strip()}")
+    return False
+
+
 def jitr_setup(root: Path):
     """Attach the rules pack to this directory's jitr profile: if there is no profile, create and register one. The profile and jitr's lock are this machine's state, not the repository's (core's gitignore)."""
     if not shutil.which("jitr"):

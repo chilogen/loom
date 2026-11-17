@@ -13,7 +13,7 @@ from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.merge import due, land, precheck
 from ..ledger.orders import check_token
 from ..ledger.own_branch import archive, merge_rule
-from ..ledger.workspace import completing
+from ..ledger.workspace import completing, retire
 from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc
 
 
@@ -56,6 +56,8 @@ def _complete(reg: Registry, a, status: str):
         reg.ledger.write(lambda: _set(reg, argparse.Namespace(id=a.id, pairs=[f"status={status}"]), hooks=False))
         if sha:                                      # landed and registered: the ledger records the commit on main
             reg.ledger.write(lambda: _merged(reg, a.id, f"{into}@{sha[:12]}"), event="merge", id_=a.id, what="merge", Commit=sha)
+        if branch:                                   # landed: its workspace ends with it, when nothing there would be lost
+            retire(reg.root, reg.root)
 
 
 def _merged(reg: Registry, id_: str, where: str):
