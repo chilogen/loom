@@ -38,6 +38,7 @@ Wanted: new game repositories enable `dev` and a thin `game-dev` by default, wit
 - 2026-11-17 结合当前实际实现，评审一下啊REQ-33 34 35的设计，你看看还有什么不合理或者是不周到的地方吗 (quantuzo)
 - 2026-11-17 这几个需求的设计和场景设计都很有问题，你重新做吧 (quantuzo)
 - 2026-11-17 req33只添加dev那game是怎么做的。为什么还保留了weave的概念，2听你的 (quantuzo)
+- 2026-11-17 可以的，改吧 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Should switching this repository to dev (design point 1) be its own requirement? It doesn't depend on the game side, could land sooner, and keeps this requirement's scenario review smaller. → REQ-36
