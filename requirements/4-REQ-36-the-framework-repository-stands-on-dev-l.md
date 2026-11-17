@@ -34,6 +34,14 @@ Wanted: this repository uses the upstream dev released by REQ-33 for its require
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Draft, awaiting human confirmation. Starts after REQ-33 has landed and `./loom upgrade` has released a version containing dev.
+
+**Invariant (as REQ-33): how work goes from wanted to landed is one module, dev; a kind of project adds configuration or a module that continues dev, never a second set of work items.**
+
+1. **This repository enables dev with `verify = "scenarios/run"`; loom-dev declares no kind.** Why: two modules declaring the requirement is the duplication REQ-33 removes.
+2. **loom-dev keeps only what dev can't say for every project**: Python scenarios run through `scenarios/run` and approved by humans, the defect's guarding-scenario gate, engine source rules, the release check. It continues dev's developer role and entry guide by name. Why: each protection this repository has today survives, and nothing Loom-specific leaks into dev.
+3. **Existing requirements need no rewrite**: dev keeps loom-dev's anchors and field names (REQ-33), and dropped ones already carry `decided_by`.
+4. **Approved scenarios keep their guarantees**; only the parts that assumed loom-dev declares the requirement or holds its settings move to dev.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
