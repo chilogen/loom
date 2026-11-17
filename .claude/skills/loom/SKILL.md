@@ -39,4 +39,4 @@ Work per `./loom role developer`: take the order (`./loom order <ID> --as develo
 Only a human decides it: `LOOM_GATE_BY=<human> ./loom set <ID> status=dropped decided_by=<human>`.
 
 ## In the Loom framework repository
-A requirement's design doc goes in `design/` and its scenario files in `scenarios/todo/`, both written in the requirement's workspace. It can reach done only when all scenarios pass: `scenarios/run`, run once on landing.
+A requirement's design doc goes in `design/` and its scenario files in `scenarios/todo/` (listed in its Scenarios section by file name alone), both written in the requirement's workspace. It can reach done only when all scenarios pass: `scenarios/run`, run once on landing.

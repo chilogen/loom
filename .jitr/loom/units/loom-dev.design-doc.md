@@ -31,4 +31,4 @@ Test: later questions ("does it still hold with another harness?") should be ans
 
 Concept names must be distinctive: say what it is (thread, warp, order, snag), not words like workflow or manager that fit anywhere.
 
-Once the design is confirmed, turn it into scenarios for a human to approve (`scenarios/todo/`, listed in the requirement's "Scenarios" section); for parts without scenarios yet, open a requirement each (`./loom new requirement`).
+Once the design is confirmed, turn it into scenarios for a human to approve (written into `scenarios/todo/`, listed in the requirement's "Scenarios" section by file name alone); for parts without scenarios yet, open a requirement each (`./loom new requirement`).

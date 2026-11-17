@@ -34,7 +34,8 @@ def main():
     for arg in sys.argv[1:]:
         p=Path(arg)
         if not p.exists() and p.suffix != '.sh':
-            p=ROOT/'scenarios'/(arg if arg.endswith('.py') else arg+'.py')
+            name=arg if arg.endswith('.py') else arg+'.py'
+            p=next((d/name for d in (ROOT/'scenarios/todo',ROOT/'scenarios') if (d/name).is_file()),ROOT/'scenarios'/name)
         if p.suffix != '.py' or not p.is_file():
             print(f'only Python scenarios are accepted: {arg}',file=sys.stderr); return 1
         paths.append(p.resolve())
