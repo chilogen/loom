@@ -51,11 +51,17 @@ Touched approved scenarios (the step open → fixed becomes open → fixing → 
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Planned (files not written yet; to be written after the design is confirmed):
-- defect-fixing-needs-approved-guard.py: the order is taken and the guard written while open; open → fixing is refused until a human approves the guard, then goes through
-- defect-fixed-only-from-fixing.py: with the guard approved, open → fixed is refused; fixing → fixed lands when all scenarios pass
-- defect-guard-change-while-fixing.py: changing the Guard section while fixing brings the card back and refuses fixed until a human approves again
-- defect-dropped-from-fixing.py: a human can drop a defect that is fixing; an Agent can't
-- defect-core-only-skips-fixing.py: with only core enabled, a defect may still go open → fixed directly
-- after-status-only-through-gate.py: a requirement with both gates filled can't go wanted → done without passing building
+New (fail today):
+- defect-fixing-needs-approved-guard.py: the order is taken and the guard written while open; open → fixing is refused, naming scenario_by, until a human approves the guard, then goes through and keeps the owner
+- defect-fixed-only-from-fixing.py: with the guard approved, open → fixed is refused, naming fixing; through fixing, fixed lands on main
+- defect-guard-change-while-fixing.py: changing the Guard section while fixing brings the card back, and fixed is refused, naming the gate, until a human approves again
+- defect-dropped-from-fixing.py: a defect that is fixing can't be dropped by an Agent; a human drops it and the timeline says who
+- defect-core-only-skips-fixing.py: in a practice with no gate on defects, a defect may go open → fixed directly, or open → fixing → fixed
+- after-status-only-through-gate.py: a requirement with both gates filled can't go wanted → done without building; while building, a changed design refuses done until a human confirms it again
+
+Revised (open → fixing → fixed; what each guarantees is unchanged):
+- defect-fixed-guarded.py: before, after approval the defect stayed open and was fixed straight from open, and the "needs scenario_by" refusal came from status=fixed → after, that refusal comes from status=fixing; once approved it enters fixing, the guard change and re-approval happen while fixing, and a failing acceptance leaves it fixing instead of open; all other refusals (no guard, no caused_by, unknown caused_by, failing scenarios) unchanged
+- defect-fixed-lands-one-commit.py: before, approve → status=fixed → after, approve → status=fixing → status=fixed; the one-commit landing checks unchanged
+- dev-acceptance-is-a-setting.py: before, the defect is approved and a failing verify refuses fixed with it still open → after, it enters fixing after approval, and a failing verify refuses fixed with it still fixing
+- fixed-workspace-cleaned.py: before, approve → commit → status=fixed → after, approve → status=fixing → commit → status=fixed; the workspace-removal checks unchanged
 
