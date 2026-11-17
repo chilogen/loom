@@ -13,6 +13,7 @@ updated: 2026-11-17
 depends_on: REQ-33
 basis_scenarios: 9a058978ee6a8117
 basis_design: b2da269a94b763bc
+merged: main@4a21276ff4f4
 ---
 
 # REQ-36 The framework repository stands on dev; loom-dev keeps only what is Loom's own
