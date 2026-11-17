@@ -5,11 +5,12 @@ status: wanted
 priority:
 about: [defect, gate]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+basis_design: ed9dc3649407c705
 ---
 
 # REQ-37 A defect can't be worked on before its guarding scenario is approved
