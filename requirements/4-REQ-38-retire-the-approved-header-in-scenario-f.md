@@ -44,7 +44,7 @@ Principle (the human's, standing): the repository keeps no duplicates and no com
    - loom-dev's `reconcile` in module.toml (its only line is this one; dev's reconcile already says where an approval goes);
    - the regenerated `.jitr/loom/units/loom-dev.scenario-human.md` via `./loom sync`.
    The wrap-up rule, roles, guides, AGENTS.base.md and `.claude/` don't mention the header; nothing to change there. `records/` keep their mentions: they are history of what was done, not instructions.
-4. **No compatibility.** Nothing tolerates or strips the line at run time. Work in flight (REQ-35's scenarios/todo files) drops the line when it rebases onto this, and whichever lands second does so.
+4. **No compatibility.** Nothing tolerates or strips the line at run time. Whichever lands second, this or work in flight that adds scenario files (REQ-35's scenarios/todo/), removes the line from those files on rebase.
 5. **`# Scenario:` and `# Checks:` stay.** They aren't in the ledger: they describe what the file is (the behavior it guards, the design principle it checks), change with the file, and `scenarios/run` prints them when a scenario fails. The section's one sentence per scenario is the approved text at approval time; the header is the file's own current statement — not the same fact.
 
 ## Scenarios <!-- @scenarios -->
