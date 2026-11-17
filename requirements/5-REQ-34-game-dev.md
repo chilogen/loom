@@ -1,7 +1,7 @@
 ---
 id: REQ-34
 title: A new game repository starts on dev and game-dev, and the scenarios stand on them
-status: building
+status: done
 priority:
 about: [practice, module, scenario, acceptance]
 owner: developer
