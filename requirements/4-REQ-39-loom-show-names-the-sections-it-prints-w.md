@@ -4,7 +4,7 @@ title: ./loom show names the sections it prints; without names it shows only the
 status: wanted
 priority:
 about: [ledger, order]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 decided_by:
