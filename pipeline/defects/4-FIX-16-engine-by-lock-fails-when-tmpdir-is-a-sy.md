@@ -33,3 +33,5 @@ Proposed, awaiting human approval. On branch `FIX-16-engine-by-lock-fails-when-t
 
 Verified through scenarios/run against unfixed source: FAIL (lock records `…/real/upstream`, expected `…/link/upstream`), both with the symlinked TMPDIR and with TMPDIR set to its resolved path. No production code or approved scenario changed.
 
+## Said <!-- @said -->
+- 2026-11-17 Fix the code, not the scenario: init records the engine source as the path it was invoked through (absolute, symlinks not resolved). Keep it narrow: don't change LOOM_DIR's other uses; derive the unresolved path only for what's written to the lock. (developer)
