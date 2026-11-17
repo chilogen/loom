@@ -10,7 +10,7 @@ scenarios_by: quantuzo
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-17
-basis_scenarios: 75eca381f4cb84f7
+basis_scenarios: d7ef3de27cdaed2a
 basis_design: 0f7f1eca429742c1
 ---
 
