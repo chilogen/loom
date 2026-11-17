@@ -62,14 +62,12 @@ Draft, awaiting human confirmation. Starts after REQ-33 has landed and `./loom u
 Planned, not yet written: the files are written after the design is confirmed, then shown for approval with the exact before → after of every existing scenario that changes.
 
 New:
-- scenarios/todo/framework-stands-on-dev.py: this repository's configuration enables core, dev and loom-dev; loom-dev declares no kind; a requirement lands only when `scenarios/run` passes, and a defect still needs its guarding scenario approved.
 - scenarios/todo/game-starts-on-dev.py: `loom init` (default and `--practice game-dev`) gives core, dev and game-dev with game scaffolding; a requirement lands with no thread, task, prototype or playtest, refused by the project's own failing `verify`.
 - scenarios/todo/practice-refused-before-creating.py: a practice whose required module can't be enabled is refused and leaves no directory behind.
 
 Existing, guarantees unchanged:
-- scenarios/run and lib.py: the default game and example repositories are dev + game-dev; `verify()` sets dev's setting.
-- Scenarios using a thread, task or build only as some work item move to requirements (by-hand, said-in-chat, judgment-binds-version, judgment-self-sufficient, priority-by-human, find-by-concept, checkpoint-*, posting-source-metadata, replay-preserves-posting-source, history-keeps-posting-sessions, stale-order-rejected, order-complete, order-source-is-initial, defect-any-practice, extends-adds-conditions, snapshot-edits-stopped, reminder-when-named, page-*, example-checks-clean, init-with-practice); the exact set is confirmed when the files are written.
+- scenarios/run: the default game and example repositories are dev + game-dev.
+- Scenarios using a thread, task or build only as some work item move to requirements (by-hand, said-in-chat, judgment-binds-version, judgment-self-sufficient, priority-by-human, find-by-concept, checkpoint-*, posting-source-metadata, replay-preserves-posting-source, history-keeps-posting-sessions, stale-order-rejected, order-complete, order-source-is-initial, defect-any-practice, extends-adds-conditions, snapshot-edits-stopped, reminder-when-named, run-is-retired, page-*, example-checks-clean, init-with-practice); the exact set is confirmed when the files are written.
 - Scenarios proving the engine is practice-neutral (practice-swapped, claim-moves-when-declared, terminal-statuses-sink, extends-only-adds, module-answers-by-code, no-loose-ends) keep their custom practices, made self-sufficient.
-- Scenarios dropping a requirement (dropped-branch-archived, supersede-when-newer-done, no-loose-ends) supply a human's `decided_by`.
 - one-task-one-commit and order-then-start, which test only branching, run on an explicit weave/branching fixture until REQ-35.
 
