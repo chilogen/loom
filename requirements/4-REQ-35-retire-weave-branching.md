@@ -42,6 +42,7 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and no longer leans on REQ-30's design. Starts after REQ-34 has landed.
 
 **Invariant (as REQ-33): how work goes from wanted to landed is one module, dev. A game production capability is an optional module that attaches to that collaboration only at four engine points — a workspace becoming ready, conditions for entering a status, human gates, and its own deliverables — never as steps of its own workflow.** Why: attached there, a capability keeps working however collaboration changes, and enabling one adds nothing to a requirement that doesn't touch it.
@@ -51,7 +52,7 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and
 3. **Prototypes become an optional module.** A prototype lives in its requirement's workspace, so it reaches main only by landing; tuning records and the rule that production code doesn't reference prototypes come along. Why: a prototype answers an uncertain direction before the design is confirmed; it isn't a status.
 4. **Builds, feedback, triage, report and build release tags join playtest-kit**, one playtest capability. A build pins a commit already on main and never changes it; an observation names the commit actually played; a judgment never carries over to another build or to changed feedback. Feedback becomes a defect or a requirement, and a human decides which. Why: what was played is the evidence; a judgment about one version says nothing about another.
 5. **asset-pipeline, perf-budget and release-assets stay**, requiring only what they use (core, and dev where they cite requirements), attached at the four points.
-6. **Acceptance that existed only for the old practice goes with it**: the weave/branching fixtures REQ-34 left, and scenarios whose sole guarantee was branching's behavior.
+6. **No scenario stands on the old practice any more** (REQ-34 retired the last ones), so deleting it retires no acceptance.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
