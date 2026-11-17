@@ -18,6 +18,15 @@ except ModuleNotFoundError:  # pragma: no cover
 LOOM_DIR = Path(__file__).resolve().parent.parent.parent
 
 
+def engine_dir_as_invoked() -> Path:
+    """The engine's directory as the path it was invoked through (absolute, symlinks kept), for what is recorded for others to read, such as the lock's source;
+    LOOM_DIR stays resolved for comparisons. Python resolves the script directory itself, so the unresolved path comes from argv[0]."""
+    script = Path(os.path.abspath(sys.argv[0])) if sys.argv and sys.argv[0] else None
+    if script and script.name == "loom.py" and script.resolve() == LOOM_DIR / "loom.py":
+        return script.parent
+    return LOOM_DIR
+
+
 DEFAULT_ROOT = Path.cwd()
 
 
