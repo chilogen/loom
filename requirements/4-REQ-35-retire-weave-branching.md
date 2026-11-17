@@ -72,7 +72,6 @@ Written for approval; each runs in a new game repository (core, dev, game-dev) w
 
 ## Thoughts <!-- @thoughts -->
 <!-- Why it was done this way; approaches considered and dropped, and why; unverified assumptions. ./loom add <ID> thought text="…" by=<who> -->
-- 2026-11-17 developer: Scenarios written against dev and game-dev as landed (REQ-33 6c2b5be, REQ-34 469da05). Branch rebased onto main (10 behind, 3 ahead, only records/REQ-35.md; never pushed). Its 2026-11-17 result line about a 9-file package refers to the proposals withdrawn in 17224f5, not to these files. Surface chosen where the design is silent: module name prototype (prototypes/<free name>/, tuning entry in the work record, reference check in ./loom check); playtest-kit gains build (commit field), entries observation (commit, by, text) and fb (severity, text; the agent's suggestion field dropped, the human's destination is → FIX-n / REQ-n / ignore: reason), the triage gate, and the command release <version> <BUILD>; asset-pipeline takes --from REQ. The scenarios gate was passed on the planned list (10:55); writing the files changes that basis, so it needs approving again.
 
 ## Changes <!-- @changes -->
 <!-- What changed, written as behavior (how it was, how it is now), not a copy of the diff. ./loom add <ID> change text="…" -->
