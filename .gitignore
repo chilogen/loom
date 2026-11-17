@@ -6,6 +6,4 @@ __pycache__/
 # >>> loom:core (generated, do not edit by hand)
 .ledger/
 /orders/
-.jitr/profile.yaml
-.jitr/jitr.lock
 # <<< loom:core

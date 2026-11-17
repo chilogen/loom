@@ -1,0 +1,7 @@
+# 由 jitr 生成。记录哪些单元和包已经生效。不要手动修改。
+version: 1
+units: {}
+packs:
+    loom:
+        source: loom
+        hash: sha256:34944dbdc172a03542196ca9082e94016284c80270d8eb717570fdc8405a7b54

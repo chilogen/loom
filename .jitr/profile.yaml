@@ -1,0 +1,7 @@
+name: loom
+packs:
+  - name: core
+    source: builtin
+  - name: loom
+    source: loom
+settings: {}

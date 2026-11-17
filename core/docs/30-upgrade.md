@@ -21,7 +21,7 @@ For principles and their why, see the framework repository's `design/project.md`
 | `loom.lock` | project | which engine version is used. Changed only by `./loom upgrade` (not changed when it says latest) |
 | `loom.toml` | project | which modules are enabled, module config, the ledger's settings |
 | `AGENTS.md` `CLAUDE.md` `loom` `loom.generated` `.claude/agents/loom-*` `.claude/skills/loom*` `.jitr/loom/` | generated | assembled by `./loom sync`, not edited by hand; `loom.generated` lists these files |
-| `.jitr/profile.yaml` `.jitr/jitr.lock` | machine | this checkout's jitr profile and jitr's record of what is in effect; not tracked. `./loom setup` creates the profile when missing and attaches the rules pack `loom` |
+| `.jitr/profile.yaml` `.jitr/jitr.lock` | project | the jitr profile (the rules pack `loom` by a relative source) and jitr's confirmation of the pack; tracked, so the confirmation lands with the rules it confirms. `./loom setup` writes them the first time and registers each checkout; `./loom sync` reconfirms when it rewrites `.jitr/loom` |
 | `project/extensions/` | project | the project's own modules |
 | Everything else | project | the scaffold the practice laid out and the project's own content, never rewritten by the engine |
 
