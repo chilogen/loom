@@ -1,7 +1,7 @@
 ---
 id: REQ-38
 title: Retire the # Approved: header in scenario files
-status: wanted
+status: building
 priority:
 about: []
 owner: developer
