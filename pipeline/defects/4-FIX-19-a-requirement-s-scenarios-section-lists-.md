@@ -27,3 +27,5 @@ REQ-1 made the Scenarios section the basis of the "Approve scenarios" gate (a ju
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- scenarios-listed-by-name.py: a new requirement's Scenarios guidance no longer asks for scenarios/todo/ paths; a section listing a scenario by file name alone is approved, the scenario runs by that name through scenarios/run from scenarios/todo/ and again after moving to scenarios/, and the section and its approval stay unchanged (fails before the fix: the template asks for scenarios/todo/ paths, and scenarios/run cannot find a bare name in scenarios/todo/)
+
