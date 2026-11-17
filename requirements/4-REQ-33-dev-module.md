@@ -41,6 +41,7 @@ Wanted: an upstream module, `dev`, declares requirements and can be enabled by a
 - 2026-11-17 这是之前写了错误的设计的AGent对你的设计的评价，你看看，一定要小心不要完全听信它的，他经常容易看似合理的把事情做的不必要的复杂和防守，仅供参考 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Four approved scenarios run git commit -q -m first right after loom init --practice dev, but loom init already makes the initial commit, so the step fails with 'nothing to commit' before reaching anything REQ-33 adds. Options: (a) a human approves amending that setup line in the four files (e.g. drop it, or --allow-empty); nothing else changes and all four then pass; (b) change loom init to leave its files uncommitted (changes behavior every project relies on; not suggested). Suggest (a).
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
