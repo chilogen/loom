@@ -128,7 +128,7 @@ What declarations can express uses the declarations above; what needs computing 
 | `<kind>:<status>` | a deliverable is about to enter that status (set / claim), checked together with the declarative conditions | non-zero exit = refuse the transition, with the output as the reason. With `quiet = true`, nothing is printed on pass |
 | `new:<kind>` | this kind of deliverable is about to be created. `LOOM_FROM` is the raw `--from` argument (space-separated) | non-zero exit = creation not allowed |
 | `next` | when `./loom next` or the human's page want to-dos | stdout is a JSON array: `[{"who", "title", "items": [[ID, "one line for humans"], …], "role", "takeover"}]`. `role` and `takeover` may be omitted |
-| `context` | `./loom show <ID>`, and when issuing an order. `LOOM_ID` is that deliverable | stdout: what someone taking it over needs to see besides the deliverable itself (no output for unrelated kinds) |
+| `context` | `./loom show <ID>` and an order's overview list it as the part `context` when there is an answer; `./loom show <ID> context` prints it. `LOOM_ID` is that deliverable | stdout: what someone taking it over needs to see besides the deliverable itself (no output for unrelated kinds); it must not carry section anchors (`<!-- @x -->`) |
 | `check` | `./loom check` | lines starting with `WARN ` count as warnings; with a non-zero exit, the rest of the output counts as errors |
 | `setup` | `./loom setup` | non-zero = report failure |
 | `release` | `./loom upgrade` when the lock says latest: before cutting a new version on the current commit | non-zero = don't cut, with the output as the reason; `description` is recorded in the version's basis |

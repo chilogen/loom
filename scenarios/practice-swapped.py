@@ -156,5 +156,6 @@ for args in (
     ("checkpoint",),
     ("add", "PIECE-2"),
     ("show", "PIECE-2"),
+    ("show", "PIECE-2", "text", "notes", "questions"),
 ):
     assert not re.search(words, loom(*args))

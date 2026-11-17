@@ -19,7 +19,7 @@ loom("new", "requirement", "readable page")
 
 
 def sections():
-    out = refused(loom, "show", "REQ-1#nothing-here")
+    out = refused(loom, "show", "REQ-1", "nothing-here")
     return out.split("Available sections:", 1)[1].split(";", 1)[0].split()
 
 
@@ -28,22 +28,22 @@ listed = "- parry.py: a parry inside the window deflects.\n"
 
 # A plain heading in the text stays in the section it was written to.
 loom("write", "REQ-1", "scenarios", input=listed + "\n## Notes from the playtest\n- the parry window felt short\n")
-shown = loom("show", "REQ-1#scenarios")
+shown = loom("show", "REQ-1", "scenarios")
 contains(shown, "## Notes from the playtest")
 contains(shown, "- the parry window felt short")
 if sections() != before:
     fail(f"writing the section changed the deliverable's sections: {before} → {sections()}")
 
 # A section anchor is the engine's syntax: text carrying one is refused, naming it, and nothing is written.
-whole = loom("show", "REQ-1")
+whole = loom("show", "REQ-1") + loom("show", "REQ-1", *before)
 out = refused(loom, "write", "REQ-1", "scenarios", input=listed + "\n## Thoughts <!-- @thoughts -->\n- copied from the work record\n")
 contains(out, "@thoughts")
-if loom("show", "REQ-1") != whole:
+if loom("show", "REQ-1") + loom("show", "REQ-1", *before) != whole:
     fail("a refused write changed the deliverable")
 
 # Rewriting without the plain heading removes it.
 loom("write", "REQ-1", "scenarios", input=listed)
-absent(loom("show", "REQ-1").split("# Chains", 1)[0], "Notes from the playtest")
+absent(loom("show", "REQ-1", *before), "Notes from the playtest")
 
 
 # The capability's section is written, then the capability is removed: the deliverable no longer owns that section.
@@ -63,13 +63,13 @@ def orphan():
 
 kept = orphan()
 contains(kept, "parry feels late")
-shown = loom("show", "REQ-1#scenarios")
+shown = loom("show", "REQ-1", "scenarios")
 absent(shown, "Remarks")
 absent(shown, "parry feels late")
 if sections() != before:
     fail(f"a section the deliverable doesn't own is listed: {before} → {sections()}")
 refused(loom, "write", "REQ-1", "remarks", input="- rewritten\n")
 loom("write", "REQ-1", "scenarios", input=listed + "- guard.py: a guard blocks the hit.\n")
-contains(loom("show", "REQ-1#scenarios"), "- guard.py: a guard blocks the hit.")
+contains(loom("show", "REQ-1", "scenarios"), "- guard.py: a guard blocks the hit.")
 if orphan() != kept:
     fail(f"rewriting Scenarios changed the orphan section:\n{kept}\n---\n{orphan()}")

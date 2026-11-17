@@ -128,7 +128,7 @@ posts = [start("add", "REQ-6", "said", "text=left lane speaks", cwd=side / "REQ-
          start("add", "REQ-7", "said", "text=right lane speaks", cwd=side / "REQ-7")]
 for r in [finish(p) for p in posts]:
     assert r[0] == 0, r
-contains(loom("show", "REQ-6"), "left lane speaks")
-contains(loom("show", "REQ-7"), "right lane speaks")
+contains(loom("show", "REQ-6", "said"), "left lane speaks")
+contains(loom("show", "REQ-7", "said"), "right lane speaks")
 assert git("branch", "--show-current").strip() == "main"
 assert git("status", "--porcelain") == before

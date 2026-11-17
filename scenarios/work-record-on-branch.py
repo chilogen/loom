@@ -40,10 +40,10 @@ def records():
 w = records()
 assert len(w) == 1
 contains(w[0].read_text(), "the basis switched from pre to")
-contains(loom("show", "REQ-1"), "render with marked")
+contains(loom("show", "REQ-1", "thoughts"), "render with marked")
 git("add", "-A")
 git("commit", "-q", "-m", "[REQ-1] work record")
 os.chdir(fw)
 assert git("branch", "--show-current").strip() == "main"
 assert not records()
-contains(loom("show", "REQ-1"), "the basis as Markdown")
+contains(loom("show", "REQ-1", "design"), "the basis as Markdown")

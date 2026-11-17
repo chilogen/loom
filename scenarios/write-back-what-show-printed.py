@@ -20,7 +20,7 @@ comment = next(l for l in stored().splitlines() if l.startswith("<!-- The princi
 before = stored().split("## Design", 1)[1].split("## Scenarios", 1)[0]
 
 for _ in range(3):  # read the section, write its body back unchanged
-    shown = loom("show", "REQ-1#design")
+    shown = loom("show", "REQ-1", "design")
     loom("write", "REQ-1", "design", input=shown.split("\n", 1)[1])
 after = stored().split("## Design", 1)[1].split("## Scenarios", 1)[0]
 if stored().count(comment) != 1:

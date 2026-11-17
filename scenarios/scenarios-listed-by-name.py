@@ -5,7 +5,7 @@ from lib import *
 
 fw = framework().resolve()
 loom("new", "requirement", "probe by name")
-guidance = loom("show", "REQ-1").split("## Scenarios", 1)[1].split("\n## ", 1)[0]
+guidance = loom("show", "REQ-1", "scenarios")
 absent(guidance, "scenarios/todo/")
 
 listed = "- probe-by-name.py: a probe that passes"
@@ -28,5 +28,5 @@ def run_by_name():
 run_by_name()
 shutil.move(todo, fw / "scenarios/probe-by-name.py")
 run_by_name()
-contains(loom("show", "REQ-1"), listed)
+contains(loom("show", "REQ-1", "scenarios"), listed)
 absent(loom("next", "human"), "REQ-1")

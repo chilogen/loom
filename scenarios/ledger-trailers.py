@@ -58,7 +58,7 @@ loom(
     "text=must be viewable on a phone",
 )
 assert int(git("rev-list", "--count", "refs/loom/ledger")) == n + 1
-out = loom("show", "REQ-2")
+out = loom("show", "REQ-2", "said")
 contains(out, "must be viewable offline")
 contains(out, "must be viewable on a phone")
 contains(git("log", "-1", "--format=%s", "refs/loom/ledger"), "add said")

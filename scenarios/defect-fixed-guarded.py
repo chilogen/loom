@@ -75,6 +75,7 @@ verify("true")
 fix("caused_by=REQ-1")
 os.chdir(fw)
 out = loom("show", "FIX-1")
-for text in ("status: fixed", "caused_by: REQ-1", "Acceptance passed (`true`"):
+for text in ("status: fixed", "caused_by: REQ-1"):
     contains(out, text)
+contains(loom("show", "FIX-1", "results"), "Acceptance passed (`true`")
 absent(loom("next"), "FIX-1")

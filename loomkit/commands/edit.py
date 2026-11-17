@@ -189,9 +189,8 @@ def _write(reg: Registry, a, text: str):
     if anchors := list(dict.fromkeys(ANCHOR_ANYWHERE_RE.findall(text))):
         die(f"{d.id}: nothing written: the text carries section anchors ({' '.join('@' + x for x in anchors)}); anchors mark a deliverable's sections and are the engine's own. "
             f"Write only the content of {a.section!r}, without them")
-    name = a.section.lstrip("@")
-    b = next((b for b in d.blocks() if b.anchor == name), None) or next((b for b in d.blocks() if b.title == name), None)
-    if not b or not b.anchor:
+    b = d.named(a.section)
+    if not b:
         avail = " ".join(f"{b.anchor} ({b.title})" for b in d.blocks() if b.anchor and b.level == 2)
         die(f"{d.id} has no section {a.section!r}; available: {avail}")
     lines = d.lines

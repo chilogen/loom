@@ -242,15 +242,15 @@ class Registry:
             env.update(extra or {})
             yield m, h, h["run"].replace("{module}", str(m.dir)).replace("{python}", sys.executable), env
 
-    def ask(self, point: str, doc: "Doc | None" = None, env: dict | None = None) -> list[str]:
-        """The engine asks a question at the point moment and returns each module's answer (the hook's stdout; empty doesn't count). Stops if one can't answer (non-zero exit code)."""
+    def ask(self, point: str, doc: "Doc | None" = None, env: dict | None = None) -> list[tuple[str, str]]:
+        """The engine asks a question at the point moment and returns each module's answer as (module, the hook's stdout; empty doesn't count). Stops if one can't answer (non-zero exit code)."""
         out = []
         for m, h, cmd, e in self.hooks_at(point, doc, env):
             r = subprocess.run(cmd, shell=True, cwd=self.root, env=e, capture_output=True, text=True)
             if r.returncode != 0:
                 die(f"module {m.name}'s {point} hook couldn't answer:\n{(r.stderr or r.stdout).strip()}")
             if r.stdout.strip():
-                out.append(r.stdout)
+                out.append((m.name, r.stdout))
         return out
 
     def run_hooks(self, point: str, doc: "Doc | None" = None, quiet=False, env: dict | None = None,

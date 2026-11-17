@@ -40,7 +40,7 @@ loom("set", "REQ-1", "status=done", env=e)
 os.chdir(fw)
 shown = loom("show", "REQ-1")
 contains(shown, "status: done")
-contains(shown.split("## Results", 1)[1], "scenarios/run")
+contains(loom("show", "REQ-1", "results"), "scenarios/run")
 
 # A defect is worked on (fixing), and so fixed, only after a human approves its guarding scenario.
 loom("new", "defect", "a page lost its heading",

@@ -1,54 +1,133 @@
-"""./loom show: a deliverable, one of its blocks or entries, plus whatever the modules think its next handler needs to see."""
+"""./loom show: a deliverable's overview (what it is and where it stands: front matter, the parts that can be named, chains), or the parts named.
+
+A part is a section of the ledger copy or the work record, or `context` (what modules answer for a taker). Names are resolved as write resolves them,
+and each part prints as its stored anchored heading followed by its content verbatim, so reading and writing back round-trips."""
 from __future__ import annotations
 
-from ..ledger.base import die
-from ..ledger.document import Doc
+from dataclasses import dataclass
+
+from ..ledger.base import CONTEXT_ANCHOR, die
+from ..ledger.document import ANCHOR_ANYWHERE_RE, Block, Doc, has_content, named
 from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
-from ..ledger.work import entry_docs, read_work, rel
+from ..ledger.work import read_work, rel, work_doc
+
+CONTEXT_HEADING = f"## Context <!-- @{CONTEXT_ANCHOR} -->"
 
 
-def context_of(reg: Registry, d: Doc) -> str:
-    """What someone taking over this deliverable needs to see besides the deliverable itself: modules answer at the context moment (upstream slices, the entry it was derived from…)."""
-    return "\n".join(t.rstrip() + "\n" for t in reg.ask("context", d))
+@dataclass
+class Part:
+    anchor: str
+    title: str
+    doc: Doc | None          # None: context
+    block: Block | None
+    where: str               # which document holds it, for humans
+
+
+def answers(reg: Registry, d: Doc) -> list[tuple[str, str]]:
+    """What modules answer at the context moment for d (upstream slices, the entry it was derived from…), as (module, text).
+    An answer is content under the context heading: one carrying a section anchor would pass for another part, so it is refused, naming the module."""
+    out = reg.ask("context", d)
+    for module, text in out:
+        if found := ANCHOR_ANYWHERE_RE.findall(text):
+            die(f"module {module}'s context answer for {d.id} carries section anchors ({' '.join('@' + x for x in found)}); "
+                "anchors mark a deliverable's sections and are the engine's own")
+    return out
+
+
+def parts(reg: Registry, pl: Pipeline, d: Doc) -> tuple[list[Part], list[tuple[str, str]]]:
+    """Every part of d that can be named, in order: the ledger copy's sections, the work record's, then context when a module answers."""
+    out = [Part(b.anchor, b.title, d, b, "ledger" if reg.ledger.enabled else pl.rel(d.path)) for b in d.blocks()]
+    if reg.ledger.enabled:
+        w = read_work(reg, d) or work_doc(reg, d)
+        out += [Part(b.anchor, b.title, w, b, rel(reg, w.path)) for b in w.blocks()]
+    said = answers(reg, d)
+    if said:
+        out.append(Part(CONTEXT_ANCHOR, "Context", None, None, "modules " + ", ".join(dict.fromkeys(m for m, _ in said))))
+    return out, said
+
+
+def holds(reg: Registry, p: Part) -> str:
+    if p.doc is None:
+        return ""
+    for e in reg.entries_of(p.doc.kind):
+        if e.anchor == p.anchor:
+            n = len(entry_items(p.doc, e))
+            return "empty" if not n else f"{n} entr{'y' if n == 1 else 'ies'}"
+    return "written" if has_content("\n".join(p.block.own(p.doc.lines))) else "empty"
+
+
+def overview(reg: Registry, pl: Pipeline, d: Doc) -> str:
+    ps, _ = parts(reg, pl, d)
+    out = [f"# {pl.rel(d.path)}", "", "---", *d.raw_meta_lines, "---", "",
+           f"# Parts (read them by name: ./loom show {d.id} <name>…)"]
+    wn = max((len(p.anchor) for p in ps), default=0)
+    wt = max((len(p.title) for p in ps), default=0)
+    wd = max((len(p.where) for p in ps), default=0)
+    for p in ps:
+        indent = "  " * ((p.block.level - 2) if p.block else 0)
+        out.append(f"  {indent}{p.anchor:<{wn}}  {p.title:<{wt}}  {p.where:<{wd}}  {holds(reg, p)}".rstrip())
+    out.append("# Chains")
+    for key in RELATIONS:
+        for u in d.lst(key):
+            ud = pl.docs.get(u)
+            out.append(f"  ↑ {key:<11} {u} [{ud.status if ud else 'missing'}] {ud.meta.get('title', '') if ud else ''}")
+    for dd in pl.superseded_by(d.id):
+        out.append(f"  ↓ superseded by {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
+    for dd in pl.downstream(d.id):
+        out.append(f"  ↓ {dd.kind:<11} {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
+    return "\n".join(out) + "\n"
+
+
+def entry_of(reg: Registry, ps: list[Part], name: str) -> tuple[Part, int] | None:
+    """An entry id → (the part holding it, its line)."""
+    for p in ps:
+        for e in (e for e in reg.entries_of(p.doc.kind) if e.prefix and e.anchor == p.anchor) if p.doc else ():
+            for it in entry_items(p.doc, e):
+                if it["fields"].get("id") == name:
+                    return p, it["row"]
+    return None
+
+
+def named_parts(reg: Registry, pl: Pipeline, d: Doc, names: list[str]) -> str:
+    """The parts named, in the order first named, each once: its stored anchored heading, then its content verbatim (or, for entries, their lines).
+    An unknown name refuses the whole call before anything is printed: partial output could pass for complete."""
+    ps, said = parts(reg, pl, d)
+    picked: dict[int, tuple[Part, set | None]] = {}           # id(part) → (part, entry rows; None = whole)
+    unknown = []
+    for name in names:
+        if p := named(ps, name):
+            picked[id(p)] = (p, None)
+        elif hit := entry_of(reg, ps, name):
+            p, row = hit
+            rows = picked.setdefault(id(p), (p, set()))[1]
+            if rows is not None:
+                rows.add(row)
+        else:
+            unknown.append(name)
+    if unknown:
+        ids = [it["fields"]["id"] for p in ps if p.doc for e in reg.entries_of(p.doc.kind) if e.prefix and e.anchor == p.anchor
+               for it in entry_items(p.doc, e) if it["fields"].get("id")]
+        die(f"{d.id} has no part {' '.join(repr(n) for n in unknown)}; nothing printed. Available sections: {' '.join(p.anchor for p in ps)}; "
+            f"or an entry ID{' (' + ' '.join(ids) + ')' if ids else ''}")
+    out = []
+    for p, rows in picked.values():
+        if p.doc is None:
+            text = [CONTEXT_HEADING, *"".join(t.rstrip() + "\n\n" for _, t in said).splitlines()]
+        elif rows is None:
+            text = p.doc.lines[p.block.start:p.block.end]
+        else:
+            text = [p.doc.lines[p.block.start]] + [p.doc.lines[r] for r in sorted(rows)]
+        while text and not text[-1].strip():
+            text.pop()
+        out.append("\n".join(text) + "\n")
+    return "\n".join(out)
 
 
 def cmd_show(reg: Registry, a):
     reg.ledger.refresh()
     pl = Pipeline(reg)
-    doc_id, _, part = a.id.partition("#")
-    d = pl.get(doc_id)
-    if part:
-        print(show_part(reg, d, part))
-        return
-    print(f"# {pl.rel(d.path)}\n")
-    print(d.path.read_text(encoding="utf-8"))
-    if reg.ledger.enabled and (w := read_work(reg, d)):      # work record: this workspace's copy, else its branch's, else the one it landed with
-        print(f"# Work record {rel(reg, w.path)}\n")
-        print("---\n" + "\n".join(w.raw_meta_lines) + "\n---\n" + w.body if w.raw_meta_lines else w.body)
-    if ctx := context_of(reg, d):
-        print(ctx)
-    print("# Chains")
-    for key in RELATIONS:
-        for u in d.lst(key):
-            ud = pl.docs.get(u)
-            print(f"  ↑ {key:<11} {u} [{ud.status if ud else 'missing'}] {ud.meta.get('title', '') if ud else ''}")
-    for dd in pl.superseded_by(d.id):
-        print(f"  ↓ superseded by {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
-    for dd in pl.downstream(d.id):
-        print(f"  ↓ {dd.kind:<11} {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
-
-
-def show_part(reg: Registry, d: Doc, part: str) -> str:
-    """ID#anchor → that block (with sub-blocks); ID#entry-id → that line."""
-    lines = d.lines
-    if b := d.block(part.lstrip("@")):
-        return "\n".join(lines[b.start:b.end]).rstrip() + "\n"
-    for e in reg.entries_of(d.kind):
-        for it in (it for x in entry_docs(reg, d, e) for it in entry_items(x, e)):
-            if it["fields"].get("id") == part:
-                return it["line"].strip()
-    anchors = " ".join(f"#{b.anchor}" for b in d.blocks() if b.anchor and b.level == 2)
-    die(f"{d.id} has no #{part}. Available sections: {anchors}; or an entry ID")
+    d = pl.get(a.id)
+    print(named_parts(reg, pl, d, a.names) if a.names else overview(reg, pl, d), end="")

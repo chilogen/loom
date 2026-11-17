@@ -43,6 +43,9 @@ class Doc:
     def block(self, anchor: str) -> "Block | None":
         return next((b for b in self.blocks() if b.anchor == anchor), None)
 
+    def named(self, name: str) -> "Block | None":
+        return named(self.blocks(), name)
+
     def section(self, anchor: str) -> str:
         """All body text of the block at the anchor (sub-blocks included), e.g. section("@spec.ac"). Empty string if not found."""
         if not anchor.startswith("@"):
@@ -79,6 +82,12 @@ class Block:
 
     def own(self, lines: list[str]) -> list[str]:
         return lines[self.start + 1:self.own_end]
+
+
+def named(parts: list, name: str):
+    """The part a command names (show, write): by its anchor, else by its heading. One resolver, so reading and writing a section never disagree about a name."""
+    name = name.lstrip("@")
+    return next((p for p in parts if p.anchor == name), None) or next((p for p in parts if p.anchor and p.title == name), None)
 
 
 def parse_heading(line: str) -> tuple[int, str, str] | None:

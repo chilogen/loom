@@ -42,7 +42,7 @@ commit = git("commit-tree", tree, "-p", parent, "-m", "historical order fixture"
 git("update-ref", "refs/loom/ledger", commit, parent)
 loom("add", "REQ-1", "said", "text=old order remains usable",
      env={"LOOM_ORDER": order["token"], "LOOM_HARNESS": "claude", "LOOM_SESSION": "legacy-use"})
-contains(loom("show", "REQ-1"), "old order remains usable")
+contains(loom("show", "REQ-1", "said"), "old order remains usable")
 contains(git("log", "-1", "--format=%B", "refs/loom/ledger"), "Loom-Session: legacy-use")
 
 # The established fixture override makes the existing claim eligible for takeover.
@@ -59,5 +59,5 @@ contains(refused(loom, "add", "REQ-1", "said", "text=old token cannot post",
 loom("add", "REQ-1", "said", "text=replacement token can post",
      env={"LOOM_ORDER": replacement["token"], "LOOM_HARNESS": "codex",
           "LOOM_SESSION": "replacement-conversation"})
-contains(loom("show", "REQ-1"), "replacement token can post")
+contains(loom("show", "REQ-1", "said"), "replacement token can post")
 assert json.loads(git("show", issued_commit + ":" + record))["issued_from"] == initial["issued_from"]

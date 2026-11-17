@@ -18,7 +18,10 @@ for name in git("ls-files", "-co", "--exclude-standard", "-z").split("\0"):
 assert "AGENTS.md" in texts, sorted(texts)
 texts["./loom role developer"] = loom("role", "developer")
 texts["./loom guide"] = loom("guide")
-texts["requirement template (./loom show REQ-1)"] = loom("show", "REQ-1")
+texts["requirement overview (./loom show REQ-1)"] = loom("show", "REQ-1")
+texts["requirement template (./loom show REQ-1 <every section>)"] = loom(
+    "show", "REQ-1", "want", "said", "questions", "design", "scenarios", "thoughts", "changes", "results", "left"
+)
 texts["to-dos (./loom next)"] = loom("next")
 texts["to-dos (./loom next dev)"] = loom("next", "dev")
 

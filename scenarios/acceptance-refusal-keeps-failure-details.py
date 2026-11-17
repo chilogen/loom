@@ -35,4 +35,4 @@ for line in [*lines, "acceptance stderr diagnostic"]:
 record = loom("show", "REQ-1")
 contains(record, "status: building")
 absent(record, "merged:")
-absent(record, "Acceptance passed")
+absent(loom("show", "REQ-1", "results"), "Acceptance passed")

@@ -6,7 +6,8 @@ import re
 ex("write", "REQ-3", "want", input="Bullets bounce off the mirror wall.\n")
 order = json.loads(ex("order", "REQ-3", "--as", "developer"))
 assert order["role"]
-contains(order["context"], "Bullets bounce off the mirror wall")
+contains(order["context"], "id: REQ-3")
+contains(ex("show", "REQ-3", "want"), "Bullets bounce off the mirror wall")
 # Where it may write: dev declares no writable paths; the order names the workspace prepared for it.
 assert "writable" in order
 contains(order["workspace"], "REQ-3")

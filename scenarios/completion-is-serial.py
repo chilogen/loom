@@ -84,7 +84,7 @@ assert finish(p, p_out)[0] == 0, said(p_out)
 p, p_out = start(fw, "order", "REQ-3", "--as", "developer")
 assert finish(p, p_out)[0] == 0, said(p_out)
 contains(loom("show", "REQ-3"), "owner: developer")
-contains(loom("show", "REQ-2"), "still writing while the other is accepted")
+contains(loom("show", "REQ-2", "said"), "still writing while the other is accepted")
 absent(log.read_text(), "REQ-2")
 assert a.poll() is None and b.poll() is None
 assert not landed("REQ-1")

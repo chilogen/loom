@@ -36,8 +36,7 @@ def building(title):
 
 
 def results(id):
-    text = loom("show", id)
-    return text.split("## Results", 1)[1].split("\n## ", 1)[0]
+    return loom("show", id, "results")
 
 
 # None set: done goes through, and Results says no program checked it.

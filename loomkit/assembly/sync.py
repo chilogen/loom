@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from ..ledger.base import GENERATED_HEADER, GENERATED_LIST, die, write_gitignore_block
+from ..ledger.base import CONTEXT_ANCHOR, GENERATED_HEADER, GENERATED_LIST, die, write_gitignore_block
 from ..ledger.registry import Registry
 from ..ledger.roles import flow_name
 from .adapters import harness_outputs
@@ -121,6 +121,9 @@ def desired_outputs(reg: Registry) -> dict[str, bytes]:
 def sync(reg: Registry, dry=False) -> list[str]:
     """Assemble generated files; returns the paths that changed (or would change)."""
     root = reg.root
+    for kind in reg.kinds:                       # context is the part modules answer: a section taking its anchor would be read in its place
+        if CONTEXT_ANCHOR in reg.owned(kind) | reg.owned(kind, work=True):
+            die(f"{reg.template(kind)}: @{CONTEXT_ANCHOR} is reserved for what modules answer at the context moment (./loom show <ID> {CONTEXT_ANCHOR}); give the section another anchor")
     want = desired_outputs(reg)
     listed = root / GENERATED_LIST
     before = listed.read_text(encoding="utf-8").split("\n") if listed.is_file() else []

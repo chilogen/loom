@@ -41,7 +41,7 @@ def asked_groups(reg: Registry, pl: Pipeline, who: str) -> list[Todo]:
     {"who", "title", "items": [[ID, one line for humans], …], "role" (optional), "takeover" (optional)}; ask everything at once, taken by who."""
     if not hasattr(pl, "_asked"):
         pl._asked = []
-        for text in reg.ask("next"):
+        for _, text in reg.ask("next"):
             try:
                 pl._asked += json.loads(text)
             except json.JSONDecodeError as e:

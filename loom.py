@@ -7,7 +7,8 @@ Deliverables
   loom next [who]                        who should do what next (who = human or a loop a module declares); next human --json: judgment cards waiting on a human (what to judge, basis, options)
   loom open [--port N] [--no-browser] [--stop]     the human's entry: a local page with what waits on you at the top; clicking an option posts it (the ledger records "by hand")
   loom new <kind> "<title>" [--from ID[#entry] ...] [--slug s] [--set k=v ...]
-  loom show <ID>[#section|#entry]           the whole document + what's needed to take it over + chains; #<anchor>, #<entry-id> take just one block
+  loom show <ID> [<name> ...]              without names: front matter, the parts that can be named (where each lives, whether it holds anything), chains;
+                                        with names (section anchor or heading, entry ID, context): those parts, each under its stored heading, in the order named
   loom set <ID> k=v [k=v ...]          status transitions first check entry conditions and human gates, then run module hooks; before a terminal status, entries must be resolved or have a destination;
                                         the status that merges (done, fixed) is run in the deliverable's workspace: one completion at a time accepts, lands and registers, others wait;
                                         priority=high|mid|low (what goes first) is set only by humans; next sorts by it
@@ -125,8 +126,9 @@ def main(argv=None):
     s.add_argument("--from", dest="from_", nargs="+", metavar="ID")
     s.add_argument("--slug")
     s.add_argument("--set", nargs="+", action="extend", metavar="K=V")
-    s = sub.add_parser("show", help="show a deliverable and its chains")
+    s = sub.add_parser("show", help="a deliverable's overview, or the parts named")
     s.add_argument("id")
+    s.add_argument("names", nargs="*", metavar="name", help="parts to print: section anchor or heading, entry ID, context")
     s = sub.add_parser("set", help="change fields/status")
     s.add_argument("id")
     s.add_argument("pairs", nargs="+", metavar="K=V")

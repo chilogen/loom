@@ -39,8 +39,8 @@ git("-C", ws, "add", "-A")
 git("-C", ws, "commit", "-q", "-m", "[REQ-3] mirror wall")
 at(ws, "set", "REQ-3", "status=done", env=e)
 out = ex("show", "REQ-3")
-for text in ("status: done", "test -f wall.txt"):
-    contains(out, text)
+contains(out, "status: done")
+contains(ex("show", "REQ-3", "results"), "test -f wall.txt")
 absent(ex("next"), "REQ-3")
 assert not started.exists()
 

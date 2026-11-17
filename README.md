@@ -61,7 +61,7 @@ What you need to know while developing is placed by "when it's needed", one plac
 | When it's needed | Where it goes |
 |---|---|
 | The moment of doing some action (writing some kind of file, running some command) | rules in modules' `rules/`, delivered by jitr on the spot |
-| When taking on a particular thing | that requirement: `./loom show <REQ>`, the design sections and scenarios it points to |
+| When taking on a particular thing | that requirement: `./loom show <REQ>` lists its sections, `./loom show <REQ> <section>…` reads them; the design sections and scenarios it points to |
 | Writing a new requirement and wanting to know if there are related ones | `./loom about <concept>` |
 | Want to know what to do next | `./loom next` |
 | Want to know why a line is the way it is | find the commit with `git blame`, and see that work's timeline with `./loom history <REQ>` |

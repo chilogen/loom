@@ -40,8 +40,9 @@ def send(reg, id_):
         loom.die(f"{d.id} can't be handed upstream yet:\n" + "\n".join("  - " + p for p in problems))
     repo = upstream_github(reg)
     if not repo:
+        print(handoff(reg, d))
         loom.die("can't find upstream Loom's GitHub repository (the source in loom.lock isn't a GitHub URL, or the local path has no GitHub origin)."
-                 f"\nhand the content of ./loom show {d.id} to the upstream maintainers, then ./loom set {d.id} status=sent sent_to=<where it went>")
+                 f"\nhand the text above to the upstream maintainers, then ./loom set {d.id} status=sent sent_to=<where it went>")
     if not shutil.which("gh"):
         loom.die("needs the GitHub CLI (gh), logged in with gh auth login")
     # External side effects stay outside the ledger transaction: a rejected ledger push replays the transaction, and the issue must not be opened twice

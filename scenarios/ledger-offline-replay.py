@@ -50,7 +50,7 @@ assert git(
 ) == git("--git-dir=" + remote, "rev-list", "--count", base + "..refs/loom/ledger")
 contains(B("show", "REQ-1"), "alice")
 contains(B("show", "REQ-2"), "bob")
-contains(B("show", "REQ-1"), "recorded by A while offline")
+contains(B("show", "REQ-1", "said"), "recorded by A while offline")
 out = B("show", "REQ-3")
 contains(out, "alice")
 absent(out, "owner: bob")

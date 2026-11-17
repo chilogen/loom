@@ -19,7 +19,7 @@ from ..ledger.claim import claim, claimable, idle_text, last_activity, stale_aft
 from ..ledger.roles import pick, roles
 from ..ledger.own_branch import branch_name, current_branch, owns_branch
 from .enter import enter
-from .show import context_of
+from .show import overview
 
 
 def role_config(reg: Registry, role: str) -> dict:
@@ -44,10 +44,8 @@ def writable_of(reg: Registry, d: Doc) -> list[str]:
 
 
 def order_context(reg: Registry, d: Doc) -> str:
-    text = d.path.read_text(encoding="utf-8")
-    if ctx := context_of(reg, d):
-        text += "\n" + ctx
-    return text
+    """The same overview ./loom show <ID> gives: the taker names the parts it needs next."""
+    return overview(reg, Pipeline(reg), d)
 
 
 def takeable(reg: Registry, id_: str, as_: str, takeover=False):
