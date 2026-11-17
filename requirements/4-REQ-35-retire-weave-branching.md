@@ -78,8 +78,6 @@ Written for approval; each runs in a new game repository (core, dev, game-dev) w
 
 ## Results <!-- @results -->
 <!-- What was verified. "All scenarios pass" is recorded by the program on entering "done". ./loom add <ID> result text="…" -->
-- 2026-11-17 Prepared unapproved scenario package; scenarios/run baseline: 0 pass, 9 expected failures on missing features or old default fixtures. Active approved scenarios unchanged. Syntax and review patch applicability checked; downstream paths beyond missing dependencies remain unverified.
-- 2026-11-17 Each scenarios/todo file run alone via scenarios/run on the branch: all 9 fail for the missing feature: enable playtest-kit refused (depends on weave) x5, enable prototype refused (no module) x2, old-practice-gone at its first assertion (weave still listed), prepare-runs at its first assertion (a failing prepare doesn't refuse the order). A diagnostic copy outside the repository (weave/branching deleted, capabilities requiring dev, stub prototype module, stub build kind/release/prepare hook) ran each to its end: 8 pass; build-pins-a-landed-commit reaches and fails its real assertion (set commit after ready not refused), which the stub doesn't implement. Logs in the session scratchpad req35-logs/ (diag/ for the copy).
 
 ## Left undone <!-- @left -->
 <!-- What's left undone, undecided or uncertain. Before done, each must be resolved or given a destination — another requirement. ./loom add <ID> left text="…" -->
