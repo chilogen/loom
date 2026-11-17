@@ -57,17 +57,33 @@ Principles (the human's, standing): no duplication, no compatibility. The whole-
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Planned, awaiting human approval of the design first; files come after.
+Written for approval. Four are new; eighteen revise approved scenarios by migration only: each check that read section text out of the whole-document output now reads it from the named section; every check, positive and negative, is kept, and nothing asserts the old output is gone. About 100 other show calls (32 more files) check front matter or chains, which the overview carries: unchanged.
 
 New:
-- show-gives-the-overview.py: `./loom show <ID>` prints the front matter, every nameable part with its document (ledger or work record) and whether it holds anything, and the chains — and none of the sections' text.
-- show-prints-named-sections.py: naming sections from the ledger and the work record, an entry id and `context` in one call prints them in the order named; the output is split by the stored anchored headings (an entry under its section's heading, context under `## Context <!-- @context -->`), and each section's content is verbatim — `##` headings without an anchor inside it come back as part of it.
-- show-refuses-unknown-name.py: one unknown name among several refuses the call, prints none of the parts, and lists what can be named.
-- show-names-module-context.py: a module's context for a deliverable appears in the overview as a part named `context` and is read by naming it (folded into module-answers-by-code.py instead, if that reads better once written).
+- show-gives-the-overview.py: `./loom show <ID>` alone prints the front matter, every part that can be named with the document holding it (ledger, or the work record's path) and whether it holds anything (`empty`, `1 entry`), and the chains; the text of the sections, guidance comments included, is not in it.
+- show-prints-named-sections.py: naming work-record and ledger sections and an entry id in one call prints them in the order named; the output is split by the stored anchored headings (an entry under its section's heading) and each section's content is verbatim, a plain `##` heading inside it included; a section named twice, or with one of its entries, prints once and whole.
+- show-refuses-unknown-name.py: an unknown section name or entry id among known ones refuses the call, naming it and listing what can be named, and prints none of the parts.
+- show-names-module-context.py: a module's context answer appears in the overview as the part `context` only once there is an answer, prints under `## Context <!-- @context -->` when named, and is listed in an order's context; an answer carrying a section anchor is refused naming the module, and a template taking the reserved anchor is refused at sync.
 
-Revised existing (migration to named sections, nothing asserting the old output is gone):
-- 51 scenario files call `./loom show` 125 times. About 100 calls (32 files touch nothing else) check front matter or chains (`status:`, `owner:`, `merged:`, `supersedes`, …): unchanged, the overview carries them.
-- About 25 calls in 19 files read section text (Said, Results, Design, Scenarios, Wanted, module context) by grepping or `.split("## …")` the whole output: each becomes `show <ID> <section>` on the section it means — acceptance-refusal-keeps-failure-details, completion-is-serial, defect-fixed-guarded, dev-acceptance-is-a-setting, dev-speaks-to-any-project, framework-stands-on-dev, ledger-not-a-branch, ledger-offline-replay, ledger-trailers, module-answers-by-code, order-source-is-initial, order-workspace, page-follows-lock, practice-swapped (its check that the old practice's words are absent must look at the named sections, or it checks nothing), requirement-to-done, run-is-retired, scenarios-listed-by-name, work-record-on-branch, write-back-what-show-printed (`REQ-1#design` → `REQ-1 design`; the first line is still the section's anchored heading).
-- order-complete.py: the order's context is the overview (Q-1); its check for the Wanted text reads it with `show REQ-3 want`.
-- FIX-22's write-keeps-headings-in-its-section.py (in flight): migrated by whichever lands second.
+Revised (before → after):
+- acceptance-refusal-keeps-failure-details.py: `absent(record, "Acceptance passed")` → `absent(loom("show", "REQ-1", "results"), "Acceptance passed")`.
+- completion-is-serial.py: `contains(loom("show", "REQ-2"), "still writing while the other is accepted")` → `contains(loom("show", "REQ-2", "said"), …)`.
+- defect-fixed-guarded.py: `for text in ("status: fixed", "caused_by: REQ-1", "Acceptance passed (`true`"): contains(out, text)` → the loop over `("status: fixed", "caused_by: REQ-1")`, then `contains(loom("show", "FIX-1", "results"), "Acceptance passed (`true`")`.
+- dev-acceptance-is-a-setting.py: `results(id)` = `loom("show", id).split("## Results", 1)[1].split("\n## ", 1)[0]` → `loom("show", id, "results")`.
+- dev-speaks-to-any-project.py: `texts["requirement template (./loom show REQ-1)"] = loom("show", "REQ-1")` → `texts["requirement overview (./loom show REQ-1)"] = loom("show", "REQ-1")` plus `texts["requirement template (./loom show REQ-1 <every section>)"] = loom("show", "REQ-1", "want", "said", "questions", "design", "scenarios", "thoughts", "changes", "results", "left")`.
+- framework-stands-on-dev.py: `contains(shown.split("## Results", 1)[1], "scenarios/run")` → `contains(loom("show", "REQ-1", "results"), "scenarios/run")`.
+- ledger-offline-replay.py: `contains(B("show", "REQ-1"), "recorded by A while offline")` → `contains(B("show", "REQ-1", "said"), …)`.
+- ledger-trailers.py: `out = loom("show", "REQ-2")` (then the two said texts) → `out = loom("show", "REQ-2", "said")`.
+- module-answers-by-code.py: `contains(loom("show", "CHORE-1"), "split off")` → `contains(loom("show", "CHORE-1", "context"), "split off")`; `contains(loom("order", "CHORE-1", "--as", "implementer"), "split off")` → `assert re.search(r"^\s*context\s", jget(loom("order", "CHORE-1", "--as", "implementer"), "context"), re.M)` (Q-1: the order's context is the overview, which lists the part).
+- order-complete.py: `contains(order["context"], "Bullets bounce off the mirror wall")` → `contains(order["context"], "id: REQ-3")` and `contains(ex("show", "REQ-3", "want"), "Bullets bounce off the mirror wall")` (Q-1).
+- order-source-is-initial.py: `loom("show", "REQ-1")` → `loom("show", "REQ-1", "said")` in the checks for "old order remains usable" and "replacement token can post".
+- order-workspace.py: `loom("show", "REQ-6")` / `loom("show", "REQ-7")` → `loom("show", "REQ-6", "said")` / `loom("show", "REQ-7", "said")` for "left lane speaks" / "right lane speaks".
+- practice-swapped.py: the commands checked free of the old practice's words gain `("show", "PIECE-2", "text", "notes", "questions")` beside `("show", "PIECE-2")`, so the sections' text is still checked.
+- requirement-to-done.py: `contains(loom("show", "REQ-1"), "Acceptance passed (`true`")` → `contains(loom("show", "REQ-1", "results"), …)`.
+- run-is-retired.py: `for text in ("status: done", "test -f wall.txt"): contains(out, text)` → `contains(out, "status: done")` and `contains(ex("show", "REQ-3", "results"), "test -f wall.txt")`.
+- scenarios-listed-by-name.py: `guidance = loom("show", "REQ-1").split("## Scenarios", 1)[1].split("\n## ", 1)[0]` → `guidance = loom("show", "REQ-1", "scenarios")`; `contains(loom("show", "REQ-1"), listed)` → `contains(loom("show", "REQ-1", "scenarios"), listed)`.
+- work-record-on-branch.py: `contains(loom("show", "REQ-1"), "render with marked")` → `contains(loom("show", "REQ-1", "thoughts"), …)`; `contains(loom("show", "REQ-1"), "the basis as Markdown")` → `contains(loom("show", "REQ-1", "design"), …)`.
+- write-back-what-show-printed.py: `shown = loom("show", "REQ-1#design")` → `shown = loom("show", "REQ-1", "design")` (its first line is still the section's anchored heading, dropped before writing back).
+
+Overlap: REQ-35 replaces run-is-retired.py with develop-by-taking-orders.py, which keeps the `test -f wall.txt` check on the whole show; whichever lands second moves that check to `ex("show", "REQ-3", "results")`. FIX-22's write-keeps-headings-in-its-section.py likewise moves to named sections if it lands first.
 
