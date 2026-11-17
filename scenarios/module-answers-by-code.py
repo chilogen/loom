@@ -1,15 +1,17 @@
 # Scenario: a project extension answers what needs computing with its own code — computed to-dos, entry conditions, creation conditions, what the next handler needs to see, checks — written the same way as core
 # Checks: design/engine-words.md "core has no private channel"
-# Approved: quantuzo
+# Approved:
 from lib import *
 import re
 
 m = Path("project/extensions/chores")
 (m / "templates").mkdir(parents=True)
 (m / "tools").mkdir()
+(m / "agents").mkdir()
+write(m / "agents/implementer.md", "---\nname: loom-implementer\ndescription: Does chores\n---\nDo the chore.\n")
 write(
     m / "module.toml",
-    'name = "chores"\nversion = "0.0.1"\nsummary = "chores: big ones split into small ones, and a big one is done only when the small ones are"\nrequires = ["core"]\n\n[[kinds]]\nname = "chore"\nprefix = "CHORE"\ndir = "pipeline/chores"\ntemplate = "templates/chore.md"\nloop = "production"\nstatuses = ["open", "doing", "done"]\nterminal = ["done"]\nclaim = { from = "open", to = "doing" }\n\n[[hooks]]\non = "next"\nrun = "{python} {module}/tools/chores.py next"\ndescription = "chores not split up that can be done directly"\n\n[[hooks]]\non = "chore:done"\nrun = "{python} {module}/tools/chores.py enter"\ndescription = "the chores split off are all done"\n\n[[hooks]]\non = "new:chore"\nrun = "{python} {module}/tools/chores.py new"\ndescription = "a finished chore can\'t be split further"\n\n[[hooks]]\non = "context"\nrun = "{python} {module}/tools/chores.py context"\ndescription = "chores split off"\n\n[[hooks]]\non = "check"\nrun = "{python} {module}/tools/chores.py check"\ndescription = "splitting chores"\n',
+    'name = "chores"\nversion = "0.0.1"\nsummary = "chores: big ones split into small ones, and a big one is done only when the small ones are"\nrequires = ["core"]\n\n[who]\nproduction = "production loop"\n\n[[kinds]]\nname = "chore"\nprefix = "CHORE"\ndir = "pipeline/chores"\ntemplate = "templates/chore.md"\nloop = "production"\nstatuses = ["open", "doing", "done"]\nterminal = ["done"]\nclaim = { from = "open", to = "doing" }\n\n[[hooks]]\non = "next"\nrun = "{python} {module}/tools/chores.py next"\ndescription = "chores not split up that can be done directly"\n\n[[hooks]]\non = "chore:done"\nrun = "{python} {module}/tools/chores.py enter"\ndescription = "the chores split off are all done"\n\n[[hooks]]\non = "new:chore"\nrun = "{python} {module}/tools/chores.py new"\ndescription = "a finished chore can\'t be split further"\n\n[[hooks]]\non = "context"\nrun = "{python} {module}/tools/chores.py context"\ndescription = "chores split off"\n\n[[hooks]]\non = "check"\nrun = "{python} {module}/tools/chores.py check"\ndescription = "splitting chores"\n',
 )
 write(
     m / "templates/chore.md",

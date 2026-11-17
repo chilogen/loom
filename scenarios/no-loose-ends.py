@@ -1,13 +1,13 @@
 # Scenario: a deliverable with unresolved entries can't enter a finished status; resolving them, or writing their destination (another deliverable), allows it. Same for every practice, checked by the engine
 # Checks: design/project.md "Rules that hold on both sides exist only once" (done only with no loose ends)
-# Approved: quantuzo
+# Approved:
 from lib import *
 
 m = Path("project/extensions/chores")
 (m / "templates").mkdir(parents=True)
 write(
     m / "module.toml",
-    'name = "chores"\nversion = "0.0.1"\nsummary = "chores: doing them turns up things left undone or undecided"\n\n[[kinds]]\nname = "chore"\nprefix = "CHORE"\ndir = "pipeline/chores"\ntemplate = "templates/chore.md"\nloop = "production"\nstatuses = ["open", "done", "dropped"]\nterminal = ["done", "dropped"]\n\n[[entries]]\nkind = "chore"\nname = "left"\nlabel = "Left undone"\nanchor = "left"\nprefix = "L"\nline = "- [ ] {id} {text}"\nrouted = true\n',
+    'name = "chores"\nversion = "0.0.1"\nsummary = "chores: doing them turns up things left undone or undecided"\n\n[who]\nproduction = "production loop"\n\n[[kinds]]\nname = "chore"\nprefix = "CHORE"\ndir = "pipeline/chores"\ntemplate = "templates/chore.md"\nloop = "production"\nstatuses = ["open", "done", "dropped"]\nterminal = ["done", "dropped"]\n\n[[entries]]\nkind = "chore"\nname = "left"\nlabel = "Left undone"\nanchor = "left"\nprefix = "L"\nline = "- [ ] {id} {text}"\nrouted = true\n',
 )
 
 write(

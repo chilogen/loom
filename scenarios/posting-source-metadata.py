@@ -1,6 +1,6 @@
 # Scenario: supported harnesses supply their source automatically; explicit, ambiguous and unavailable metadata are recorded honestly without blocking posting or requiring generated harness files
 # Checks: REQ-11 "Read the source metadata already supplied by the caller"
-# Approved: quantuzo
+# Approved:
 from lib import *
 
 for key in (
@@ -15,7 +15,7 @@ absent((EXAMPLE / "loom.toml").read_text(), "harnesses")
 
 
 def source(env, expected_harness, expected_session=""):
-    ex("add", "THREAD-1", "fr", "text=source metadata remains optional", env=env)
+    ex("add", "REQ-2", "said", "text=source metadata remains optional", env=env)
     message = git("-C", EXAMPLE, "log", "-1", "--format=%B", "refs/loom/ledger")
     trailers = {}
     for line in message.splitlines():

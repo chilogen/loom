@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Accept workspace source in isolated game and example repositories."""
+"""Accept workspace source in isolated game and example repositories: both are dev + game-dev (a plain loom init, and modules/game-dev/examples)."""
 import os
 from pathlib import Path
 import shutil
@@ -14,12 +14,12 @@ def run(args, **kw):
     return subprocess.run(list(map(str,args)),check=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,**kw).stdout
 
 def example(dst, env):
-    shutil.copytree(ROOT/'modules/weave/examples',dst)
+    shutil.copytree(ROOT/'modules/game-dev/examples',dst)
     run(['git','init','-q','-b','main'],cwd=dst,env=env)
-    (dst/'loom.toml').write_text('modules = ["weave", "branching"]\n\n[ledger]\nref = "ledger"\npush = false\n')
+    (dst/'loom.toml').write_text('modules = ["dev", "game-dev"]\n\n[ledger]\nref = "ledger"\npush = false\n')
     (dst/'.gitignore').write_text('.ledger/\n.worktrees/\n')
     ledger=Path(str(dst)+'.ledger'); ledger.mkdir()
-    shutil.move(dst/'pipeline',ledger/'pipeline')
+    shutil.move(dst/'requirements',ledger/'requirements')
     run(['git','add','-A'],cwd=dst,env=env)
     run(['git','commit','-q','-m','example project'],cwd=dst,env=env)
     index=dict(env,GIT_INDEX_FILE=str(dst)+'.ledger.index')

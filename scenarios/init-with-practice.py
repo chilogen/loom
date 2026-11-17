@@ -1,13 +1,13 @@
-# Scenario: whichever practice is chosen when creating a project, the scaffold and AGENTS.md come from that practice; not choosing gives the game-making practice, choosing another gives none of the game stuff
+# Scenario: whichever practice is chosen when creating a project, the scaffold and AGENTS.md come from that practice; not choosing gives the game-making practice (dev and game-dev), choosing another gives none of the game stuff
 # Checks: design/project.md "core is the ledger's module; the practice is a module the project enables"
-# Approved: quantuzo
+# Approved:
 from lib import *
 import re
 
-assert re.search(r'^modules = \[.*"weave"', Path("loom.toml").read_text(), re.M)
+assert re.search(r'^modules = \[.*"dev".*"game-dev"', Path("loom.toml").read_text(), re.M)
 assert Path("game").is_dir() and Path("project/vision.md").is_file()
-contains(Path("AGENTS.md").read_text(), "thread")
-contains(loom("new", "thread", "parry"), "THREAD-1")
+contains(Path("AGENTS.md").read_text(), "requirement")
+contains(loom("new", "requirement", "parry"), "REQ-1")
 p = Path(str(GAME) + ".practice/desk")
 (p / "templates").mkdir(parents=True)
 (p / "scaffold/desk").mkdir(parents=True)
@@ -32,9 +32,9 @@ assert Path("desk/style.md").is_file()
 assert not any(Path(x).exists() for x in ("game", "prototypes", "project/vision.md"))
 text = Path("AGENTS.md").read_text()
 contains(text, "This is a newspaper")
-assert not re.search(r"thread|THREAD|TASK|BUILD|\bprototype\b|\bplaytest", text)
+assert not re.search(r"requirement|\bREQ\b|REQ-|\bprototype\b|\bplaytest", text)
 assert Path("project/extensions/desk/module.toml").is_file()
 contains(loom("new", "piece", "front page"), "PIECE-1")
-refused(loom, "new", "thread", "parry")
+refused(loom, "new", "requirement", "parry")
 loom("check")
 loom("sync", "--check")

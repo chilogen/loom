@@ -1,6 +1,6 @@
-# Scenario: a project with only core enabled has no practice, and commands work as usual; then enable another practice (manuscripts, editorial desk, to press, written as a project extension), every ./loom command works as usual, and there are no threads, tasks or builds anywhere
+# Scenario: a project with only core enabled has no practice, and commands work as usual; then enable another practice (manuscripts, editorial desk, to press, written as a project extension), every ./loom command works as usual, and there are no requirements, design or scenario cards anywhere
 # Checks: design/project.md "core is the ledger's module; the practice is a module the project enables"; design/engine-words.md "Ledger words belong to the engine; practice words belong to the module that declares them"
-# Approved: quantuzo
+# Approved:
 from lib import *
 import re
 import re
@@ -15,8 +15,8 @@ t.write_text(
 )
 loom("sync")
 loom("check")
-refused(loom, "new", "thread", "parry")
-words = r"thread|THREAD|\btask\b|TASK|\bbuild\b|BUILD|\bfeedback\b"
+refused(loom, "new", "requirement", "parry")
+words = r"requirement|\bREQ\b|REQ-|Confirm design|Approve scenarios|design_by|scenarios_by|game-dev"
 for args in (
     ("-h",),
     ("next",),
@@ -121,7 +121,7 @@ contains(loom("new", "piece", "front page"), "PIECE-1")
 loom("new", "piece", "supplement", "--set", "depends_on=PIECE-1")
 contains(loom("next"), "editorial desk")
 contains(loom("next", "desk"), "PIECE-1")
-refused(loom, "next", "production")
+refused(loom, "next", "dev")
 token = jget(loom("order", "PIECE-1", "--as", "editor"), "token")
 contains(loom("show", "PIECE-1"), "status: editing")
 contains(refused(loom, "claim", "PIECE-2", "--as", "amy"), "dependencies unfinished")

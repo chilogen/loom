@@ -142,17 +142,6 @@ def verify(cmd):
     git("commit", "-q", "-m", f"acceptance command: {cmd}", "--", "loom.toml")
 
 
-def thread_in_review():
-    ex("add", "THREAD-2", "fr", "text=flash cue 0.2 s before the parry")
-    ex(
-        "add",
-        "THREAD-2",
-        "ac",
-        "text=flash appears 0.2 s before the judgment window (automated test)",
-    )
-    ex("set", "THREAD-2", "status=review")
-
-
 def by_hand(id, *fields):
     port = ex("open", "--no-browser", "--port", "0", "--print-port").strip()
     atexit.register(lambda: ex("open", "--stop"))

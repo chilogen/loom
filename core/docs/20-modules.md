@@ -1,6 +1,6 @@
 # 20 · Capability modules
 
-All of Loom's capabilities are organized as **modules**. core is the ledger's module: the rules that still hold when the practice is swapped; the practice (which deliverables, gates, roles, loops) is a module the project enables, and the one for making games is called weave; new tools, roles, deliverables, gates and rules all mount on as modules.
+All of Loom's capabilities are organized as **modules**. core is the ledger's module: the rules that still hold when the practice is swapped; the practice (which deliverables, gates, roles, loops) is a module the project enables, and the bundled one is dev (game-dev continues it for making games); new tools, roles, deliverables, gates and rules all mount on as modules.
 
 ## Where modules come from
 

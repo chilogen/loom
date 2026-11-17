@@ -1,11 +1,13 @@
-# Scenario: the finalization card waits for a human; once the human approves on the page it counts, and the ledger records it was approved by hand
+# Scenario: the design card waits for a human; once the human confirms on the page it counts, and the ledger records it was confirmed by hand
 # Checks: design/posting.md "Doing and judging each have their own entry"
-# Approved: quantuzo
+# Approved:
 from lib import *
+import re
 
-thread_in_review()
-contains(ex("next", "human"), "THREAD-2")
-by_hand("THREAD-2", "status=production")
-contains(ex("show", "THREAD-2"), "status: production")
-contains(ex("history", "THREAD-2"), "by hand")
-absent(ex("next", "human"), "THREAD-2")
+# The example's REQ-2 has its design and scenarios written, and nobody has judged either.
+contains(ex("next", "human"), "REQ-2")
+by_hand("REQ-2", "design_by=")
+assert re.search(r"^design_by: *\S", ex("show", "REQ-2"), re.M)
+contains(ex("history", "REQ-2"), "by hand")
+cards = {c["gate"] for c in json.loads(ex("next", "human", "--json"))["judgments"] if c["id"] == "REQ-2"}
+assert cards == {"scenarios"}, cards

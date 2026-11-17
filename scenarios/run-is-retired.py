@@ -1,6 +1,6 @@
-# Scenario: there is no ./loom run, and launch settings left in a project's config or environment start nothing; implementing and reviewing by taking orders directly still works through a send-back, a fix, resubmission and done, and what waits on a human is still listed; scenarios/run, the acceptance entry, is still there
+# Scenario: there is no ./loom run, and launch settings left in a project's config or environment start nothing; developing by taking orders directly still works through a refused landing, a fix, a second landing and done, and what waits on a human is still listed; scenarios/run, the acceptance entry, is still there
 # Checks: REQ-5 Design "remove run and keep the remaining boundary small"
-# Approved: quantuzo
+# Approved:
 from lib import *
 
 # No driver: not a command, not in the help.
@@ -11,44 +11,43 @@ absent(ex("-h"), "loom run")
 started = Path(str(EXAMPLE) + ".started")
 launch = f"touch {started}"
 with open(EXAMPLE / "loom.toml", "a") as f:
-    f.write(f'\n[run]\ncommand = "{launch}"\n\n[roles.implementer]\nrun = "{launch}"\n')
+    f.write(f'\n[run]\ncommand = "{launch}"\n\n[roles.developer]\nrun = "{launch}"\n'
+            '\n[module.dev]\nverify = "test -f wall.txt || { echo no-wall-yet; exit 1; }"\n')
+git("-C", EXAMPLE, "commit", "-q", "-m", "launch settings and acceptance", "--", "loom.toml")
 old = {"LOOM_RUN": launch}
-contains(ex("next", env=old), "TASK-4")
+contains(ex("next", env=old), "REQ-3")
 
 
-def order(role):
-    o = json.loads(ex("order", "TASK-4", "--as", role, env=old))
-    return {"LOOM_ORDER": o["token"]}
+def order():
+    o = json.loads(ex("order", "REQ-3", "--as", "developer", env=old))
+    return {"LOOM_ORDER": o["token"]}, Path(o["workspace"])
 
 
-def implement(evidence):
-    e = order("implementer")
-    ex("add", "TASK-4", "approach", "text=update the collision layer when ownership switches", env=e)
-    ex("add", "TASK-4", "evidence", "text=" + evidence, env=e)
-    ex("add", "TASK-4", "fix", "fb=BUILD-1#FB-2", "repro=flies toward the wall after bouncing",
-       "cause=collision layer not updated after ownership switch", "before=regression test fails",
-       "after=regression test passes", env=e)
-    ex("set", "TASK-4", "status=review", env=e)
+def at(where, *args, **kw):
+    return command([sys.executable, LOOM / "loom.py", "--root", where, *args], **kw)
 
 
-# Implemented, sent back by review, fixed, resubmitted, passed.
-implement("tests pass")
-e = order("reviewer")
-ex("add", "TASK-4", "review", "verdict=reject", "text=edge cases not covered", env=e)
-ex("set", "TASK-4", "status=todo", "owner=", env=e)
-contains(ex("next", "production"), "TASK-4")
-implement("edge cases covered")
-e = order("reviewer")
-ex("add", "TASK-4", "review", "verdict=pass", env=e)
-ex("set", "TASK-4", "status=done", env=e)
-out = ex("show", "TASK-4")
-for text in ("reject", "edge cases covered", "status: done"):
+# Developed, refused at landing, fixed, landed.
+e, ws = order()
+at(ws, "write", "REQ-3", "design", input="Bullets bounce off the mirror wall.\n", env=e)
+at(ws, "write", "REQ-3", "scenarios", input="- a bullet comes back off the wall\n", env=e)
+at(ws, "set", "REQ-3", "design_by=amy", "scenarios_by=amy", env={"LOOM_GATE_BY": "amy"})
+at(ws, "set", "REQ-3", "status=building", env=e)
+contains(refused(at, ws, "set", "REQ-3", "status=done", env=e), "no-wall-yet")
+contains(ex("next", env=old), "REQ-3")
+write(ws / "wall.txt", "mirror\n")
+git("-C", ws, "add", "-A")
+git("-C", ws, "commit", "-q", "-m", "[REQ-3] mirror wall")
+at(ws, "set", "REQ-3", "status=done", env=e)
+out = ex("show", "REQ-3")
+for text in ("status: done", "test -f wall.txt"):
     contains(out, text)
-absent(ex("next", "production"), "TASK-4")
+absent(ex("next"), "REQ-3")
 assert not started.exists()
 
-# What waits on a human is still listed.
-contains(ex("next", "human"), "human")
+# What waits on a human is still listed: the example's REQ-2 judgments, and an open question.
+ex("add", "REQ-2", "question", "text=does the cue show in hard mode?")
+contains(ex("next", "human"), "REQ-2")
 assert json.loads(ex("next", "human", "--json"))["others"]
 
 # Acceptance still goes through scenarios/run.

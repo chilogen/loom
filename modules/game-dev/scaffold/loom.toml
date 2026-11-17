@@ -1,0 +1,22 @@
+# Loom project config (owned by the project, edit freely). Run ./loom sync after editing
+
+# Enabled upstream modules (core is always enabled; project extensions under project/extensions/ are enabled automatically). game-dev makes games on dev
+# Run ./loom modules to see available modules; manage them with ./loom enable / disable
+modules = ["dev", "game-dev"]
+
+# Which harnesses' native formats roles and guides are also generated in (adapters, written by ./loom sync).
+# Harnesses not here read AGENTS.md directly and get the same content via ./loom role / ./loom guide; hook-type capabilities go to jitr (jitr install <harness>).
+harnesses = ["claude"]
+
+[ledger]
+# Shared ledger: all deliverables are stored on the git history refs/loom/<ref> (not a branch, written only by ./loom),
+# One copy shared by all branches, all worktrees and Agents; .ledger/ is a read-only snapshot for humans to browse.
+# If left empty, deliverables live directly in pipeline/ in the workspace (not recommended for multiple people/Agents)
+ref = "ledger"
+remote = "origin"
+push = true
+
+# The project's acceptance: what must pass before a requirement reaches done (tests, a headless run, a performance capture…).
+# Unset, done goes through and the requirement's Results says no program checked it.
+# [module.dev]
+# verify = "<test command>"

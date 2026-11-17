@@ -1,12 +1,13 @@
 # Scenario: with the rules pack attached, an AI's attempt to write or edit any file of the read-only ledger snapshot (.ledger/) with its file tools is stopped before it happens and told to use ./loom write — a deliverable's body as much as a status line, an existing file as much as a new one; editing a file outside the snapshot is not stopped
 # Checks: design/two-histories.md "The ledger is nobody's branch, written only by ./loom": ./loom is the only path that writes it; the snapshot is read-only
+# Approved:
 from lib import *
 import re
 
 assert shutil.which("jitr"), "jitr isn't installed"
 loom("setup")
-contains(loom("new", "thread", "parry"), "THREAD-1")
-req = next(Path(".ledger").rglob("*THREAD-1*.md"))
+contains(loom("new", "requirement", "parry"), "REQ-1")
+req = next(Path(".ledger").rglob("*REQ-1-*.md"))
 status = re.search(r"^status: (\S+)", req.read_text(), re.M)[1]
 n = 0
 
@@ -37,12 +38,12 @@ def stopped(tool, path, **tool_input):
 assert stopped(
     "Edit",
     req,
-    old_string="# THREAD-1",
-    new_string="# THREAD-1\nThe parry window is 0.2 s.",
+    old_string="# REQ-1",
+    new_string="# REQ-1\nThe parry window is 0.2 s.",
 )
 assert stopped("Edit", req, old_string="status: " + status, new_string="status: done")
 assert stopped("Write", req, content=req.read_text() + "\nmore\n")
 assert stopped(
-    "Write", req.with_name("THREAD-9-by-hand.md"), content="# THREAD-9\n"
+    "Write", req.with_name("REQ-9-by-hand.md"), content="# REQ-9\n"
 )
 assert not stopped("Edit", "README.md", old_string="Loom", new_string="Loom!")

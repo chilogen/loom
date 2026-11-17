@@ -1,0 +1,7 @@
+# game-dev — making a game on dev: a game repository's scaffolding and introduction, nothing more.
+# Work goes from wanted to landed exactly as in dev; what a game project checks is its own acceptance (loom.toml [module.dev] verify).
+name = "game-dev"
+version = "0.1.0"
+summary = "making a game on dev: game repository scaffolding (game/, assets/, project/vision.md) and an introduction in terms of requirements; no work item, gate or role of its own"
+requires = ["dev"]
+docs = ["README.md"]

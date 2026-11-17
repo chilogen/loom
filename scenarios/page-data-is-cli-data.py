@@ -1,11 +1,11 @@
 # Scenario: what the page server returns is what the commands show, for any practice: cards = next human --json, a deliverable = export <ID>, the board lists the same deliverables and statuses as ./loom board; an unknown ID gets 404 with a reason
 # Checks: REQ-2 design "One source for data", "Server"
-# Approved: quantuzo
+# Approved:
 from lib import *
 import re
 from urllib.error import HTTPError
 
-thread_in_review()
+# The example's REQ-2 waits on a human: its design and scenarios are written, neither judged.
 port = ex("open", "--no-browser", "--port", "0", "--print-port").strip()
 atexit.register(lambda: ex("open", "--stop"))
 
@@ -20,7 +20,7 @@ def get(path):
 
 for path, args in (
     ("/judgments", ("next", "human", "--json")),
-    ("/doc/THREAD-2", ("export", "THREAD-2")),
+    ("/doc/REQ-2", ("export", "REQ-2")),
     ("/schema", ("export", "--schema")),
 ):
     code, body = get(path)

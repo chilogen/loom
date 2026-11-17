@@ -1,14 +1,16 @@
 # Scenario: taking an order gives enough to start: role description, the context to use, where it may write, which model tier, the identity to post with
 # Checks: design/posting.md "Order: one role, one ID, one claim"
-# Approved: quantuzo
+# Approved:
 from lib import *
-
-order = json.loads(ex("order", "TASK-4", "--as", "implementer"))
-assert order["role"]
-contains(order["context"], "AC-")
-contains(str(order["writable"]), "TASK-4")
-assert order["model"]
-ex("add", "TASK-4", "progress", "text=starting", env={"LOOM_ORDER": order["token"]})
 import re
 
-assert re.search("TASK-4.*implementer", ex("next", "production"))
+ex("write", "REQ-3", "want", input="Bullets bounce off the mirror wall.\n")
+order = json.loads(ex("order", "REQ-3", "--as", "developer"))
+assert order["role"]
+contains(order["context"], "Bullets bounce off the mirror wall")
+# Where it may write: dev declares no writable paths; the order names the workspace prepared for it.
+assert "writable" in order
+contains(order["workspace"], "REQ-3")
+assert order["model"]
+ex("add", "REQ-3", "said", "text=starting", env={"LOOM_ORDER": order["token"]})
+assert re.search(r"REQ-3.*developer", ex("board"))
