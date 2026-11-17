@@ -1,7 +1,7 @@
 ---
 id: FIX-22
 title: ./loom write takes level-2 headings in its text as new sections: writing back a section with the work record that ./loom show prints after it puts the work record's Thoughts/Changes/Results/Left undone into the ledger deliverable, and no command can remove them
-status: open
+status: fixing
 violates: REQ-22
 at:
 repro: ./loom show REQ-x | sed -n '/^## Scenarios/,/^# Chains/p' | sed '1d;$d' | ./loom write REQ-x scenarios → ./loom show REQ-x has ## Thoughts … ## Left undone inside the ledger document (before # Work record); writing them empty leaves the headings; expected: write refuses text containing a heading of its section's level, or keeps it inside the section
