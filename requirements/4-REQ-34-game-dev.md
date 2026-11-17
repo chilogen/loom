@@ -90,9 +90,9 @@ Moved from threads/tasks to requirements, guarantee and negative cases unchanged
 - posting-source-metadata.py: `fr` on THREAD-1 → `said` on REQ-2.
 - defect-any-practice.py: violates an unapproved THREAD-2 refused / finalized THREAD-1 posted → violates REQ-2 (nobody judged) refused / REQ-1 (confirmed, done) posted.
 - extends-adds-conditions.py: thread needs sound_by to enter review → requirement needs sound_by to enter building.
-- order-complete.py: TASK-4 order as implementer, context has AC-, owner shown in `next production` → REQ-3 order as developer, context has its Wanted text, owner shown on the board.
+- order-complete.py: TASK-4 order as implementer, context has AC-, writable names TASK-4, owner shown in `next production` → REQ-3 order as developer, context has its Wanted text, where it may write is the workspace named for REQ-3 (dev declares no writable paths; `writable` is still present), owner shown on the board.
 - stale-order-rejected.py: TASK-4 implementer takeover → REQ-3 developer takeover.
-- run-is-retired.py: TASK-4 implement / reject in review / fix / pass → REQ-3 developed, landing refused by the project's verify, fixed, landed done; no ./loom run, launch settings start nothing.
+- run-is-retired.py: TASK-4 implement / reject in review / fix / pass → REQ-3 developed, landing refused by the project's verify, fixed, landed done (dev has no reviewer, so the send-back is the refused landing); no ./loom run, launch settings start nothing; `next human` lists REQ-2 and an open question instead of matching the word "human".
 - page-work-record.py: a task's approach → a requirement's thought: absent from the ledger copy, present in export.
 - page-data-is-cli-data.py: /doc/THREAD-2 → /doc/REQ-2.
 - snapshot-edits-stopped.py, reminder-when-named.py, priority-by-human.py, find-by-concept.py: threads → requirements (`next ideation` → `next dev`, .ledger/pipeline/threads → .ledger/requirements).
