@@ -23,6 +23,7 @@ updated: 2026-11-17
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+REQ-1 made the Scenarios section the basis of the "Approve scenarios" gate (a judgment holds for the text seen) and kept approved scenarios in `scenarios/`. But the loom-dev template and rules tell Agents to list scenarios as `scenarios/todo/<name>.py` and, once implemented, to move them to `scenarios/`. Following both breaks one of them: correcting the path voids the human's approval; leaving it makes a done requirement point at a file that no longer exists (REQ-32 lists `scenarios/todo/supersede-when-newer-done.py`). The same holds for a defect's Guard section. Decided by quantuzo: the sections list scenarios by file name alone.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
