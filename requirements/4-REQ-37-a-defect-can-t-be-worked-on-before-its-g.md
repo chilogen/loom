@@ -20,6 +20,9 @@ updated: 2026-11-17
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Today a defect goes open → fixed / dropped, and the "Approve guarding scenario" gate sits on open → fixed. The engine looks at the approval only when the fix is finished, so an Agent can write the fix before any human approved what guards it — FIX-19 was fixed that way. Requirements don't have this problem: their two gates sit on wanted → building, so the step that starts the work is refused until a human has judged.
+
+Wanted: a defect can't be worked on before its guarding scenario is approved. The human's direction: add a `fixing` status, so a defect goes open → fixing → fixed, with the guard gate on open → fixing.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
