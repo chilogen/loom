@@ -12,6 +12,7 @@ created: 2026-11-17
 updated: 2026-11-17
 basis_design: ed9dc3649407c705
 basis_scenarios: b7711b01ad241d59
+merged: main@2cea5f54d3f1
 ---
 
 # REQ-37 A defect can't be worked on before its guarding scenario is approved
