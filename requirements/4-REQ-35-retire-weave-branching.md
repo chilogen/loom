@@ -34,6 +34,7 @@ Wanted: delete `branching` and `weave`. Retain their game production capabilitie
 - 2026-11-17 好的，废弃需求30,然后你可以执行剩余三个需求的场景编写吗，这是合理的吗 (quantuzo)
 - 2026-11-17 结合当前实际实现，评审一下啊REQ-33 34 35的设计，你看看还有什么不合理或者是不周到的地方吗 (quantuzo)
 - 2026-11-17 这几个需求的设计和场景设计都很有问题，你重新做吧 (quantuzo)
+- 2026-11-17 req33只添加dev那game是怎么做的。为什么还保留了weave的概念，2听你的 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
