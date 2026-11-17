@@ -1,7 +1,7 @@
 ---
 id: FIX-23
 title: Landing a deliverable that changes the rules pack silently turns off all of Loom's rules in the main checkout: the squash rewrites .jitr/loom by git, nothing runs jitr pack update there, and jitr drops the whole pack on the hash mismatch
-status: open
+status: fixing
 violates: REQ-1
 at: design/project.md 'Rules that hold on both sides exist only once' (rules assembled by ./loom sync are delivered by jitr); scenario framework-rules-delivered.py checks REQ-1 this way
 repro: In the main checkout with ./loom setup done (jitr pack list: loom ok), land any requirement or defect whose branch changes .jitr/loom (e.g. REQ-28 at 2026-11-17 02:03:38 +0800 changed pack.yaml version 87ecb6051963 -> 4695f82a4c15). Then jitr pack list shows 'loom ... units=0 modified', jitr check says '包 loom 已被修改或缺失，运行 jitr pack update loom', and every hook event logs that error in ~/.local/state/jit-rules/errors.jsonl; the jitr journal shows the main checkout's PreToolUse events going from 21 loom units considered to 0 at 2026-11-16T18:03:42Z, 4 s after REQ-28 landed, and staying 0 through FIX-12/13/19 and REQ-38 (three writes to harness memory today got no loom.harness-memory inject, while the same rule did inject on 2026-11-16T08:40Z). ./loom upgrade and ./loom sync in the main checkout don't repair it: sync calls jitr_refresh only when sync itself rewrote the pack, and after a landing the files already match. Only ./loom setup (jitr_setup -> jitr_refresh) does. Expected per REQ-1: once ./loom setup attached the pack, Loom's rules keep being delivered in the main checkout after landings, as framework-rules-delivered.py shows for a fresh setup.
