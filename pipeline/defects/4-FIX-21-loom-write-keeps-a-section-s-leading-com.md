@@ -5,7 +5,7 @@ status: open
 violates: REQ-22
 at:
 repro: loom init a framework project; ./loom new requirement x; ./loom show REQ-1#design | sed 1d | ./loom write REQ-1 design (repeat): the design comment goes 1 -> 2 -> 4 -> 8 in the ledger, and a later plain write never removes the copies. Same path: copying the last section from a full ./loom show takes the generated '# Chains' trailer with it, and write stores it as section text (REQ-34 showed Chains 3 times at ledger c787322).
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
