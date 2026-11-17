@@ -1,7 +1,7 @@
 ---
 id: REQ-39
 title: ./loom show names the sections it prints; without names it shows only the overview
-status: wanted
+status: building
 priority:
 about: [ledger, order]
 owner: developer
