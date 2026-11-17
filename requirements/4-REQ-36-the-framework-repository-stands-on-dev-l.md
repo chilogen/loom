@@ -5,13 +5,14 @@ status: wanted
 priority:
 about: [practice, module, acceptance]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-34]
 created: 2026-11-17
 updated: 2026-11-17
 depends_on: REQ-33
 basis_scenarios: fa4064ca851e350b
+basis_design: b2da269a94b763bc
 ---
 
 # REQ-36 The framework repository stands on dev; loom-dev keeps only what is Loom's own
