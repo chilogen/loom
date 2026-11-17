@@ -60,7 +60,7 @@ Draft, awaiting human confirmation. Supersedes the earlier proposal in full, and
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-Written for approval; each runs in a new game repository (core, dev, game-dev) with the named capability enabled. The last four revise approved scenarios (Design 1: no scenario asserts a retired thing is absent or refused); every positive check stays.
+Written for approval. The first eight are new and each runs in a new game repository (core, dev, game-dev) with the named capability enabled; the last four revise approved scenarios (Design 1: no scenario asserts a retired thing is absent or refused); every positive check stays.
 
 - capabilities-add-no-steps.py: with prototype, playtest-kit, asset-pipeline, perf-budget and release-assets all enabled, requirements and defects keep dev's statuses and gates, and a requirement touching none of them lands with dev's steps alone as one commit.
 - prepare-runs-in-a-new-workspace.py: dev's `prepare` runs inside the workspace an order prepares; when it fails the order is refused with its output and nobody is claimed; fixed, the same order goes through.
