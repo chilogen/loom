@@ -1,7 +1,7 @@
 ---
 id: REQ-36
 title: The framework repository stands on dev; loom-dev keeps only what is Loom's own
-status: wanted
+status: building
 priority:
 about: [practice, module, acceptance]
 owner: developer
