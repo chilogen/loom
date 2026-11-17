@@ -5,12 +5,14 @@ status: wanted
 priority:
 about: []
 owner:
-design_by:
-scenarios_by:
+design_by: quantuzo
+scenarios_by: quantuzo
 decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+basis_design: 2c2872ed22a93524
+basis_scenarios: 13790be958423909
 ---
 
 # REQ-38 Retire the # Approved: header in scenario files
