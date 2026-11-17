@@ -29,6 +29,7 @@ Wanted: `./loom show <ID>` alone answers "what is this and where does it stand" 
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 What does taking an order (./loom order <ID> --as <role>) hand over as context: (a) the overview, the same as ./loom show <ID>, plus the module context part's name if there is one — the taker names the sections it needs next; or (b) the whole ledger document plus module context, as today. Recommendation: (a). The order's context today is the same whole-document copy that show is retiring, and the same copy-and-cut follows from it; one way of seeing a deliverable, not two. Cost: approved scenario order-complete.py asserts the Wanted text is in the order's context and would be revised to read it with ./loom show REQ-3 want.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
