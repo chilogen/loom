@@ -12,7 +12,7 @@ created: 2026-11-16
 updated: 2026-11-17
 depends_on: REQ-33
 basis_scenarios: fee1c95b66deb037
-basis_design: 1b2a9937bc392b48
+basis_design: f33a050da340468e
 ---
 
 # REQ-34 A new game repository starts on dev and game-dev, and the scenarios stand on them
