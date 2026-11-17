@@ -5,12 +5,13 @@ status: wanted
 priority:
 about: [practice, module, requirement]
 owner:
-design_by:
+design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
 created: 2026-11-16
 updated: 2026-11-17
 basis_scenarios: 75eca381f4cb84f7
+basis_design: 0f7f1eca429742c1
 ---
 
 # REQ-33 A shared dev module declares the requirement for any project
