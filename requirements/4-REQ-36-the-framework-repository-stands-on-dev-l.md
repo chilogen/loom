@@ -21,6 +21,11 @@ depends_on: REQ-33
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Split out of REQ-34 on quantuzo's decision (REQ-34#Q-1).
+
+Current state: this repository declares the requirement in its own project extension, loom-dev, which mixes what every software project needs with what only Loom needs.
+
+Wanted: this repository uses the upstream dev released by REQ-33 for its requirements, with `scenarios/run` as its acceptance setting; loom-dev keeps only what is Loom's own. Day-to-day work here looks the same as today, and every protection it has today still holds.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
