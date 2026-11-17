@@ -11,6 +11,8 @@ decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+scenario_by: quantuzo
+basis_guard: d37cc42ddf6ae73e
 ---
 
 # FIX-19 A requirement's Scenarios section lists scenarios/todo/ paths, so moving an implemented scenario either voids the approval or leaves a stale path
