@@ -79,5 +79,12 @@ Existing, guarantees unchanged:
 - scenarios/run: the default game and example repositories are dev + game-dev.
 - Scenarios using a thread, task or build only as some work item move to requirements (by-hand, said-in-chat, judgment-binds-version, judgment-self-sufficient, priority-by-human, find-by-concept, checkpoint-*, posting-source-metadata, replay-preserves-posting-source, history-keeps-posting-sessions, stale-order-rejected, order-complete, order-source-is-initial, defect-any-practice, extends-adds-conditions, snapshot-edits-stopped, reminder-when-named, run-is-retired, page-*, example-checks-clean, init-with-practice); the exact set is confirmed when the files are written.
 - Scenarios proving the engine is practice-neutral (practice-swapped, claim-moves-when-declared, terminal-statuses-sink, extends-only-adds, module-answers-by-code, no-loose-ends) keep their custom practices, made self-sufficient.
-- one-task-one-commit and order-then-start, which test only branching, run on an explicit weave/branching fixture until REQ-35.
+Retired (approved by quantuzo, 2026-11-17): one-task-one-commit (covered by done-one-commit, blame included) and order-then-start (covered by order-workspace).
+
+
+# Chains
+  ↑ from        REQ-30 [dropped] All projects share development collaboration; game pipelines are project capabilities
+  ↑ depends_on  REQ-33 [wanted] A shared dev module declares the requirement for any project
+  ↓ requirement REQ-35 [wanted] Retire weave and branching; prototype and playtest become optional capabilities
+  ↓ requirement REQ-36 [wanted] The framework repository stands on dev; loom-dev keeps only what is Loom's own
 
