@@ -1,6 +1,6 @@
 ---
 name: loom
-description: The single entry to Loom — see where things stand and who should do what next, then move it forward. The argument can be empty (report and give next steps), a capability need (grow a new capability for the project), an ID (move it forward), or whatever this project's practice adds after these. Framework development — something you want done (open a requirement), a requirement's ID (move it forward).
+description: The single entry to Loom — see where things stand and who should do what next, then move it forward. The argument can be empty (report and give next steps), a capability need (grow a new capability for the project), an ID (move it forward), or whatever this project's practice adds after these. Development — something you want done (open a requirement), a requirement's ID (move it forward). In the Loom framework repository, design docs go in design/ and scenarios are Python run through scenarios/run.
 ---
 First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
 
@@ -30,7 +30,13 @@ When the human decides that a newer deliverable withdraws all or part of earlier
 ## Something you want done: open a requirement
 First `./loom about <concept>` to see if the same thing exists. If not, `./loom new requirement "<one sentence: what's wanted>" --set about=<concept>,<concept>`, write the current state and what's wanted into "Wanted", and record the human's own words with `./loom add <ID> said text="…" by=<human>`. What goes first is set by humans; don't fill it in for them.
 
-Refining it here in conversation (its design doc, its scenario files): `./loom enter <ID>` first: it prints the requirement's workspace (its own worktree, on its own branch). Write its files there, not in the checkout you're standing in.
+Refining it here in conversation (its design, its scenarios): `./loom enter <ID>` first: it prints the requirement's workspace (its own worktree, on its own branch). Write its files there, not in the checkout you're standing in.
 
 ## A requirement's ID: move it forward
-Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it can reach done only when all scenarios pass.
+Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it reaches done only when the project's acceptance passes.
+
+## Dropping a requirement
+Only a human decides it: `LOOM_GATE_BY=<human> ./loom set <ID> status=dropped decided_by=<human>`.
+
+## In the Loom framework repository
+A requirement's design doc goes in `design/` and its scenario files in `scenarios/todo/`, both written in the requirement's workspace. It can reach done only when all scenarios pass: `scenarios/run`, run once on landing.

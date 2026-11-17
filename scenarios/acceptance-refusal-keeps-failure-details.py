@@ -30,10 +30,10 @@ git("commit", "-qm", "acceptance output fixture")
 verify("python3 acceptance-output.py")
 
 out = refused(loom, "set", "REQ-1", "status=done")
-contains(out, "scenarios didn't all pass")
+contains(out, "acceptance didn't pass (`python3 acceptance-output.py`)")
 for line in [*lines, "acceptance stderr diagnostic"]:
     contains(out, line)
 record = loom("show", "REQ-1")
 contains(record, "status: building")
 absent(record, "merged:")
-absent(record, "All scenarios pass")
+absent(record, "Acceptance passed")

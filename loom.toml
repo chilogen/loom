@@ -1,8 +1,8 @@
 # Project config of the Loom framework repository itself: it is a Loom project using the "framework development" practice. Run ./loom sync after editing
 
-# Enabled upstream modules: none. The game-making practice (weave) is a product of this repository, not its own practice;
-# Its practice is the project extension project/extensions/loom-dev/ (enabled by existing).
-modules = []
+# Enabled upstream modules: dev, the development practice (one thing is one requirement). The game-making practice (weave) is a product of this repository, not its own practice.
+# What only Loom needs continues dev in the project extension project/extensions/loom-dev/ (enabled by existing).
+modules = ["dev"]
 
 harnesses = ["claude"]
 
@@ -13,3 +13,7 @@ harnesses = ["claude"]
 ref = "ledger"
 remote = "origin"
 push = false
+
+[module.dev]
+# Acceptance: all scenarios pass. Run once when a requirement enters done or a defect fixed; its evidence is recorded in Results
+verify = "scenarios/run"

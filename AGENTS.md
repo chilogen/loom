@@ -2,13 +2,22 @@
 
 # AGENTS.md
 
-This is the **Loom framework repository**, and it's a Loom project itself. The engine `loom.py` `loomkit/`, `core/` and `modules/` at the repository root are this project's product; `./loom` runs the engine version locked in `loom.lock`, regardless of the source being edited in the workspace.
+This project is developed with **Loom**: **humans inject judgment, Agents keep delivering, and only what is posted counts.**
 
-- **To take work, ask `./loom next`.** One thing is one requirement (`REQ-`): `./loom order <ID> --as developer` takes it (that is the claim) and names the `workspace` prepared for it — continue there; it contains the design sections it points to, and nothing else needs reading first. A small problem is a defect (`FIX-`), which lands the same way; main changes only by landing.
-- **Judgment belongs to humans.** The design needs human confirmation and the scenarios human approval before building can start; which goes first is also decided by humans. No design or scenarios yet: write them into that section of the requirement and stop to show a human.
-- **No need to memorize rules.** jitr puts each rule in front of you the moment you hit a boundary; do as it says.
-- **Accept against the scenarios.** It can reach done only when `scenarios/run` passes in full. Scenarios are Python (standard library only), run exclusively through `scenarios/run`, and are acceptance criteria approved by humans; when they fail, change the code, not the scenarios.
-- **Post defects as you find them.** When code doesn't do what a confirmed design or approved scenario says, post it in one command with `./loom new defect "…" --set violates=<REQ> --set repro="…"`, then continue what you were doing.
+- **To take work, ask `./loom next`.** One thing is one requirement (`REQ-`): `./loom order <ID> --as developer` takes it (that is the claim) and names the `workspace` prepared for it — continue there, and prefix every write command with `LOOM_ORDER=<token>`. A small problem is a defect (`FIX-`), which lands the same way; main changes only by landing. If a command reports "the order has been taken over", stop and write nothing more.
+- **Judgment belongs to humans.** The design needs human confirmation and the scenarios human approval before building can start; which goes first, and whether to drop a requirement, are also decided by humans. Trade-offs, scope, ambiguity: write them as open questions in the requirement and ask, don't decide.
+- **The deliverable is the only context.** Given an ID, run `./loom show <ID>`; conclusions and questions are written into it through `./loom`; what's said in conversation doesn't count.
+- **Accept against the scenarios.** A requirement reaches done only when the project's acceptance passes (loom.toml `[module.dev] verify`); when a scenario fails, change the code, not the scenario.
+- **Post defects as you find them.** When code doesn't do what a confirmed design or approved scenario says: `./loom new defect "…" --set violates=<REQ> --set repro="…"`, then continue what you were doing.
+- **No need to memorize rules.** The entry guide is `./loom guide` (`/loom` in Claude Code); other rules are delivered by jitr the moment you hit a boundary. **Session wrap-up**: `./loom checkpoint`.
+
+The full command list: `./loom -h`.
+
+## The Loom framework repository
+
+This repository is itself a Loom project. The engine `loom.py` `loomkit/`, `core/` and `modules/` at the repository root are this project's product; `./loom` runs the engine version locked in `loom.lock`, regardless of the source being edited in the workspace.
+
+- **Scenarios are Python** (standard library only), run exclusively through `scenarios/run`, and approved by humans; acceptance is `scenarios/run` passing in full. A long design goes into `design/`.
 - **Changing the engine isn't the same as using it.** Scenarios accept the workspace source; this repository's lock says "use the latest version", so the new engine is used only after it lands (the full suite runs then, once) and `./loom upgrade` cuts a new version (tag) on that landed commit.
 
 `README.md` is an introduction for humans; no need to read it before starting.
@@ -25,14 +34,18 @@ The following capabilities are provided by enabled modules and project extension
 - Hook `new:defect`: a defect points at a judgment a human made, and says how to reproduce it
 - Hook `defect:fixed`: caused_by is a deliverable, or unknown
 
-### loom-dev — the framework development practice: one thing is one requirement (REQ); the design needs human confirmation and the scenarios human approval; it's done only when all scenarios pass
+### dev — the development practice: one thing is one requirement (REQ); the design needs human confirmation and the scenarios human approval; it's done only when acceptance passes
 - Deliverables: REQ (requirement)
 - Roles (`./loom role <name>`): `loom-developer`
 - Guides (`./loom guide <name>`): `loom`
-- Rules: 13, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
 - **Approve guarding scenario** (human gate): defect `open → fixed` — Does this guard what the cited requirement already says?
-- Hook `requirement:done`: all scenarios pass
-- Hook `defect:fixed`: all scenarios pass
+- Hook `requirement:done`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
+- Hook `defect:fixed`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
+
+### loom-dev — the framework's own practice on top of dev: Python scenarios run through scenarios/run and approved by humans, engine source rules, and a version is cut only on what landed
+- Roles (`./loom role <name>`): `loom-developer`
+- Guides (`./loom guide <name>`): `loom`
+- Rules: 13, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - Hook `release`: landed, its scenarios passed when it landed

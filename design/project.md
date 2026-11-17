@@ -18,7 +18,7 @@ core keeps only what still holds when the practice is swapped: the rules for pos
 
 The test is the same one the engine uses: does it still hold with another practice? What holds belongs to core; what doesn't belongs to the practice.
 
-The ledger's own config (how long until a claim counts as interrupted, the line budget of files read every time) is engine settings, overridden by project config; the engine no longer reads core by name. What scaffold a new project gets, and how `AGENTS.md` introduces the project, is given by the practice.
+The ledger's own config (how long until a claim counts as interrupted, the line budget of files read every time) is engine settings, overridden by project config; the engine no longer reads core by name. What scaffold a new project gets, and how `AGENTS.md` introduces the project, is given by the practice; a module that continues it adds its own introduction after the practice's, as roles and the entry guide continue by name.
 
 Why: `design/engine-words.md` makes the engine not know practice words, but "the module that's always enabled" still holds a practice, which amounts to every project being given a default practice. The engine reading core's config by name is core's last remaining private channel.
 

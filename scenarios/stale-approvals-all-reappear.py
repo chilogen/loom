@@ -1,5 +1,5 @@
 # Scenario: when both a requirement's design and its scenarios change after a human approved them, both judgment cards reappear at once, and ./loom check warns about both
-# Checks: project/extensions/loom-dev/module.toml gate "scenarios": "if the scenarios change later, this card shows up again" (confirmed with REQ-1); guards FIX-1
+# Checks: modules/dev/module.toml gate "scenarios": "if the scenarios change later, this card shows up again" (confirmed with REQ-1); guards FIX-1
 # Approved: quantuzo
 
 import sys

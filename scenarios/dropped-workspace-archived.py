@@ -13,7 +13,7 @@ git("add", "exploration.txt", cwd=workspace)
 git("commit", "-qm", "exploration", cwd=workspace)
 tip = git("rev-parse", "HEAD", cwd=workspace).strip()
 # Do not manually detach the branch: normal completion owns its cleanup.
-loom("set", "REQ-1", "status=dropped", env={"LOOM_GATE_BY": "quantuzo"})
+loom("set", "REQ-1", "status=dropped", "decided_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 contains(loom("show", "REQ-1"), "status: dropped")
 assert git("rev-parse", "refs/loom/archive/" + branch).strip() == tip
 assert git("show", f"refs/loom/archive/{branch}:exploration.txt") == "keep this committed exploration\n"

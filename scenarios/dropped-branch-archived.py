@@ -13,7 +13,7 @@ git("commit", "-qm", "explored")
 tip = git("rev-parse", "HEAD")
 git("switch", "-q", "--detach")
 os.chdir(fw)
-loom("set", "REQ-1", "status=dropped", env={"LOOM_GATE_BY": "quantuzo"})
+loom("set", "REQ-1", "status=dropped", "decided_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 assert not git("branch", "--list", "REQ-1-*").strip()
 absent(git("tag"), "REQ-1")
 assert (

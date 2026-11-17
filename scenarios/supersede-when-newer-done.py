@@ -74,7 +74,7 @@ loom(
 )
 loom("new", "requirement", "cards are a table")
 loom("set", "REQ-3", "supersedes=REQ-2", env={"LOOM_GATE_BY": "quantuzo"})
-loom("set", "REQ-3", "status=dropped", env={"LOOM_GATE_BY": "quantuzo"})
+loom("set", "REQ-3", "status=dropped", "decided_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 assert superseded_by("REQ-2") == set()
 land("cards are a list", lambda: write("cards.txt", "list\n"), supersedes="REQ-1,REQ-2")
 assert superseded_by("REQ-1") == {"REQ-2", "REQ-4"}

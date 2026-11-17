@@ -137,8 +137,8 @@ def copy_source(src, dst):
 
 def verify(cmd):
     p = Path("loom.toml")
-    text = p.read_text().split("[module.loom-dev]")[0]
-    p.write_text(text + "\n[module.loom-dev]\nverify = " + json.dumps(cmd) + "\n")
+    text = p.read_text().split("[module.dev]")[0]
+    p.write_text(text + "\n[module.dev]\nverify = " + json.dumps(cmd) + "\n")
     git("commit", "-q", "-m", f"acceptance command: {cmd}", "--", "loom.toml")
 
 

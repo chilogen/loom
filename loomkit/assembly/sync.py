@@ -69,11 +69,10 @@ def wrapper() -> bytes:
 def build_agents_md(reg: Registry) -> str:
     root = reg.root
     bases = [m for m in reg.enabled if (m.dir / "AGENTS.base.md").is_file()]
-    if len(own := [m for m in bases if m.origin != "core"]) > 1:
-        die("more than one module gave AGENTS.base.md (the introduction to this project): " + ", ".join(m.name for m in own) + ". One practice per project")
-    base = (own or bases)[-1]            # use the practice's if it gives one; core's when only core is enabled
+    bases = [m for m in bases if m.origin != "core"] or bases   # core's introduction only when no other module gives one
+    intro = "\n\n".join((m.dir / "AGENTS.base.md").read_text(encoding="utf-8").strip() for m in bases)  # a later module's continues the earlier one's, as roles do
     parts = [f"<!-- {GENERATED_HEADER}. General rules come from enabled modules; project rules go in project/AGENTS.project.md, then run ./loom sync -->\n",
-             (base.dir / "AGENTS.base.md").read_text(encoding="utf-8").rstrip(), "",
+             intro, "",
              "## Enabled capability modules", "",
              "The following capabilities are provided by enabled modules and project extensions in `project/extensions/`. Run `./loom modules` to see all available modules.", ""]
     for m in reg.enabled:
