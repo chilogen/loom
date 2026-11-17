@@ -47,4 +47,11 @@ Touched approved scenarios (the step open → fixed becomes open → fixing → 
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it: files in scenarios/todo/, one per line, each with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Planned (files not written yet; to be written after the design is confirmed):
+- defect-fixing-needs-approved-guard.py: the order is taken and the guard written while open; open → fixing is refused until a human approves the guard, then goes through
+- defect-fixed-only-from-fixing.py: with the guard approved, open → fixed is refused; fixing → fixed lands when all scenarios pass
+- defect-guard-change-while-fixing.py: changing the Guard section while fixing brings the card back and refuses fixed until a human approves again
+- defect-dropped-from-fixing.py: a human can drop a defect that is fixing; an Agent can't
+- defect-core-only-skips-fixing.py: with only core enabled, a defect may still go open → fixed directly
+- after-status-only-through-gate.py: a requirement with both gates filled can't go wanted → done without passing building
 
