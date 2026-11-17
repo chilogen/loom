@@ -27,5 +27,5 @@ REQ-22 confirms that a section of free text is written via `./loom write`: the t
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
-write-back-what-show-printed.py
+write-back-what-show-printed.py: writing back what ./loom show <ID>#<section> printed gives the same section every time, its comment stored once.
 
