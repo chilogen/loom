@@ -27,5 +27,5 @@ updated: 2026-11-17
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
-- write-keeps-headings-in-its-section.py: a plain level-2 heading written into a section stays there and is removed by rewriting the section; text carrying a section anchor is refused, naming it, with nothing written; a heading whose anchor the deliverable no longer owns reads as part of the section before it and is cleared by rewriting that section.
+- write-keeps-headings-in-its-section.py: a plain level-2 heading written into a section stays there and is removed by rewriting the section; text carrying a section anchor is refused, naming it, with nothing written; a section whose anchor the deliverable no longer owns is not shown with the section before it, not listed, not writable, and is left byte-for-byte intact when that section is rewritten.
 
