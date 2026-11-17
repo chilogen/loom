@@ -4,7 +4,7 @@ title: A shared dev module declares the requirement for any project
 status: wanted
 priority:
 about: [practice, module, requirement]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
