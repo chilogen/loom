@@ -1,6 +1,5 @@
 # Scenario: the framework repository stands on dev: a requirement lands only when scenarios/run passes; a defect is fixed only after a human approves its guarding scenario; the repository enables core, dev and loom-dev, and the requirement is dev's, not loom-dev's; the developer role and the entry guide carry both dev's text and loom-dev's
 # Checks: REQ-36 Design 1 "This repository enables dev with verify = scenarios/run; loom-dev declares no kind" and 2 "loom-dev keeps only what dev can't say for every project"; REQ-37 Design 2 (open → fixing → fixed)
-# Approved: quantuzo
 from lib import *
 import shlex
 

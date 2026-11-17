@@ -1,6 +1,5 @@
 # Scenario: reapproving one stale requirement gate on the page leaves the other gate waiting for its own human judgment, in either order
 # Checks: design/project.md "The framework development practice is the framework repository's own extension" and REQ-1's independently judged design and scenario gates; guards FIX-7
-# Approved: quantuzo
 
 from lib import *
 

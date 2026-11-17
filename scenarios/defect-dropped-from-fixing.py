@@ -1,6 +1,5 @@
 # Scenario: a defect that is already fixing can still be turned down, but only by a human: an Agent can't drop it, a human can, and the timeline says who
 # Checks: REQ-37 Design 7 (dropped stays reachable from fixing, by a human)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

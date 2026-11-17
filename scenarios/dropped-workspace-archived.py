@@ -1,6 +1,5 @@
 # Scenario: dropping a requirement with a clean worktree removes that workspace and hides the branch while preserving its committed work in the archive
 # Checks: FIX-14; REQ-27 Design "A dropped requirement's branch is kept out of sight"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

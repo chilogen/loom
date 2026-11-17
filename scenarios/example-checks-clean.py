@@ -1,6 +1,5 @@
 # Scenario: the example project scenarios/run builds from modules/game-dev/examples is a game on dev and game-dev, written as requirements, and passes ./loom check; the scenario sees what the example holds, so it can't pass while checking nothing: one requirement done with both judgments, one waiting on a human for both, one wanted with nobody on it, one dropped by a human
 # Checks: FIX-5 Guard; design/two-histories.md "What follows"; REQ-34 Design 3 "The example project is rewritten as requirements"
-# Approved:
 import sys
 from pathlib import Path
 

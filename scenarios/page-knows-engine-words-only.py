@@ -1,6 +1,5 @@
 # Scenario: the page's own files name no kind, prefix or gate of any practice; what a practice calls things reaches the page only as data
 # Checks: REQ-2 design "The page knows engine words only"
-# Approved: quantuzo
 from lib import *
 import re
 

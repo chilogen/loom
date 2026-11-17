@@ -1,6 +1,5 @@
 # Scenario: done is run from the requirement's own branch: from another requirement's branch it is refused with "./loom enter" and nothing lands; from its own branch it lands only that branch and leaves the others alone; a requirement that no longer lands cleanly is refused with "./loom enter", not a git command
 # Checks: REQ-27 Design "`done` is run from the requirement's own branch"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

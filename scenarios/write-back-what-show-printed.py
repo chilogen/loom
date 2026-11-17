@@ -1,6 +1,5 @@
 # Scenario: writing a section back exactly as ./loom show printed it leaves the section as it was: its explanatory comment stays one copy however many times it goes round
 # Checks: REQ-22 "A section of free text (design, scenarios, body) is written via ./loom write"; guards FIX-21
-# Approved: quantuzo
 from lib import *
 
 framework()

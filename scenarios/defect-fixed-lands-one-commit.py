@@ -1,6 +1,5 @@
 # Scenario: in the framework repository a fixed defect lands like a done requirement: entering it gives it its own branch, and fixed squashes that branch into one commit "[FIX-n] <title>" on main and deletes it
 # Checks: REQ-25 Design "loom-dev uses it for defects" (merge added to core's defect by an extension); REQ-37 Design 2 (open → fixing → fixed)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

@@ -1,6 +1,5 @@
 # Scenario: in a project with nothing but dev, dropping a requirement without decided_by is refused, an Agent can't supply it, a human can, and the ledger shows who
 # Checks: REQ-33 Design 4 "Dropping a requirement records which human decided it"
-# Approved: quantuzo
 from lib import *
 
 plain = Path(str(GAME) + ".dev")

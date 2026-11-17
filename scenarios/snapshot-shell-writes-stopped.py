@@ -1,6 +1,5 @@
 # Scenario: shell writes to any ledger snapshot directory are blocked and directed through ./loom, while reading the snapshot and editing ordinary project files remain allowed
 # Checks: FIX-13; REQ-21 Design (./loom is the only writer; .ledger/ is a read-only snapshot)
-# Proposed: awaiting human approval
 from lib import *
 import shlex
 

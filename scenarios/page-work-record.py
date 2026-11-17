@@ -1,6 +1,5 @@
 # Scenario: a deliverable's ledger copy holds no sections the practice records in the work record; ./loom export carries the work record, so the page shows how it was made
 # Checks: REQ-2 design "Work record on the page"
-# Approved:
 from lib import *
 import re
 

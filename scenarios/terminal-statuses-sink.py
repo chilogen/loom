@@ -1,6 +1,5 @@
 # Scenario: finished deliverables sink in the folder by their kind's terminal statuses, not by two literal words: the first terminal status is tier 5, the others tier 6, and check flags a wrong number
 # Checks: FIX-4 Guard; design/two-histories.md "What follows" (sorting is decided by the number at the front of the file name)
-# Approved:
 from lib import *
 
 # A practice whose finished statuses are neither "done" nor "dropped": printed (first terminal) and spiked.

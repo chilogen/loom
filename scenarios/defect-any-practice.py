@@ -1,6 +1,5 @@
 # Scenario: defects come with core, so a game project has them too: pointing at a requirement whose design a human confirmed posts a defect; pointing at a requirement nobody judged is refused
 # Checks: REQ-24 Design "A defect is a core deliverable"; design/project.md "Rules that hold on both sides exist only once"
-# Approved:
 from lib import *
 
 repro = "dash into a bullet → expected a parry flash, saw nothing"

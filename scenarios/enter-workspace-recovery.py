@@ -1,6 +1,5 @@
 # Scenario: entering a requirement creates its worktree beside the main checkout on its own branch, or reuses it, without claiming it or switching the caller; when main moves, entering again rebases the branch there, keeping its own commits in a straight line; unfinished work stays when nothing needs rebasing and stops a rebase that would touch it; on a conflict it names the workspace and the files, the Agent only edits them and runs the same command, and --abort restores the branch
 # Checks: REQ-5 Design "enter updates the same workspace"; REQ-27 Design "Entering is a loom command"
-# Approved: quantuzo
 from lib import *
 import re
 

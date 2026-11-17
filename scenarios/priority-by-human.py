@@ -1,6 +1,5 @@
 # Scenario: humans decide what goes first: an Agent can't fill priority; once a human sets it, ./loom next sorts by it and unset ones come after
 # Checks: design/project.md "Rules that hold on both sides exist only once" (priority is set by humans)
-# Approved:
 from lib import *
 import re
 

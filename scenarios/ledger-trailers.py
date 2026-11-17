@@ -1,6 +1,5 @@
 # Scenario: every ledger commit says what it did with trailers (which deliverable it wrote, which kind of event, who judged); gate judgments can be listed from trailers alone; ./loom history can filter across deliverables by event and by person; commit messages hold only English and identifiers; one command writing several entries is one commit, and history folds consecutive entries of the same kind into one line
 # Checks: design/two-histories.md "A ledger commit can say what it did"
-# Approved: quantuzo
 from lib import *
 import re
 

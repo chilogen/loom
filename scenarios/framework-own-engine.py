@@ -1,6 +1,5 @@
 # Scenario: the framework repository is itself a Loom project: its lock says "use this repository's latest version"; if the engine in the workspace breaks, ./loom answers as usual; the new one is used only after a new version is cut
 # Checks: design/project.md "The engine doesn't live in the project; the project only records which version it uses", design/two-histories.md "Versions are tags, the lock doesn't write itself"
-# Approved: quantuzo
 from lib import *
 
 framework()

@@ -1,6 +1,5 @@
 # Scenario: two requirements submitted for completion at once queue: the second waits before its acceptance starts, and once the first has landed it is told to enter again before anything of it is checked; while one is being accepted others still post and take orders; a failed acceptance, or work that changed while being accepted, doesn't finish; a fresh acceptance lands each requirement once
 # Checks: REQ-5 Design "completion holds one lock through acceptance and landing"
-# Approved: quantuzo
 from lib import *
 import subprocess
 import time

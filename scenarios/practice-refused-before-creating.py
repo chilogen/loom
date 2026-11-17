@@ -1,6 +1,5 @@
 # Scenario: a practice whose required module can't be enabled is refused, naming that module, and leaves no directory behind; an unknown practice is refused the same way; the same practice requiring a module its scaffold enables is created
 # Checks: REQ-34 Design 2 "A practice is chosen once, explicitly, at init"
-# Approved:
 from lib import *
 
 

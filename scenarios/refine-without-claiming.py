@@ -1,6 +1,5 @@
 # Scenario: a requirement refined in conversation (its wanted, design and scenarios written, the design confirmed and the scenarios approved by a human) stays "wanted" with nobody on it; refining isn't starting. With both gates passed it can enter building unclaimed, and taking it then records only who
 # Checks: design/project.md "The framework development practice is the framework repository's own extension" — each verb changes only what it names: writing changes content, claiming records who
-# Approved: quantuzo
 from lib import *
 import re
 

@@ -1,6 +1,5 @@
 # Scenario: ./loom open serves the page and every file it references from the engine itself; nothing is loaded from the network
 # Checks: REQ-2 design "Static front end"
-# Approved: quantuzo
 from lib import *
 import re
 

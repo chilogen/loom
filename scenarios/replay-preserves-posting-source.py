@@ -1,6 +1,5 @@
 # Scenario: synchronizing from another conversation preserves each offline posting's source, absent sessions and the order's original issuance reference
 # Checks: REQ-11 "Keep the order's initial source and each later write separate" and "Make sources readable without adding a conversation service"
-# Approved: quantuzo
 from lib import *
 
 for key in (

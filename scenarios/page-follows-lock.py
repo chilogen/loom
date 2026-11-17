@@ -1,6 +1,5 @@
 # Scenario: once the lock moves to another engine version, a page started earlier stops serving the old engine: reading it says Loom changed and to run ./loom open again, and a judgment clicked on it is refused and not posted
 # Checks: design/project.md "The engine doesn't live in the project": ./loom always runs the version the lock points to (confirmed with REQ-1); guards FIX-3
-# Approved: quantuzo
 
 from lib import *
 import urllib.error

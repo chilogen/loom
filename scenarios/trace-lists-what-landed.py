@@ -1,6 +1,5 @@
 # Scenario: ./loom trace lists the deliverables that landed changes in the given paths on main, oldest first, each with its status and what superseded it; a commit without a pointer is listed, not hidden; a line range answers with everything that shaped those lines and leaves out what only touched the file elsewhere; work not yet on main isn't listed, and nothing is written
 # Checks: REQ-32 Design "Finding what landed in a path is a loom command: `./loom trace <path>…`"
-# Approved: quantuzo
 from lib import *
 import re
 

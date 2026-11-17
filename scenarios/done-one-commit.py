@@ -1,6 +1,5 @@
 # Scenario: when a requirement is done, its branch is squashed into one commit with the ID on main, containing the work record of the time and carrying pointers back to the ledger (the requirement, the ledger commit at that moment, every session that handled it), and the branch is deleted; the ledger records that commit on main; blame from any line of code reaches it in one step
 # Checks: design/two-histories.md "When merging into main, the two histories point at each other"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

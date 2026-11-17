@@ -1,6 +1,5 @@
 # Scenario: once an order has been taken over by someone else, the original executor can no longer post
 # Checks: design/posting.md "Order" — when the claim lapses, the identity lapses with it
-# Approved:
 from lib import *
 
 old = jget(ex("order", "REQ-3", "--as", "developer"), "token")

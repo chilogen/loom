@@ -1,6 +1,5 @@
 # Scenario: a version is cut on a commit that landed, without running the scenarios again: a commit made straight on main can't be cut, and the refusal says to land it as a requirement or a defect; a later landing accepts that commit along with its own work, and a version can then be cut on it
 # Checks: REQ-28 Design "One acceptance per landing; cutting a version doesn't accept again"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

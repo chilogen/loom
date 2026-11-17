@@ -1,6 +1,5 @@
 # Scenario: when a step in the middle of a scenario fails, the scenario stops there, and the report gives the scenario file and line, the command, its exit code and its output; a command expected to be refused fails the scenario if it succeeds
 # Checks: REQ-29 Design "A step that fails stops the scenario and names itself"
-# Approved: quantuzo
 import os, subprocess
 from pathlib import Path
 from lib import *

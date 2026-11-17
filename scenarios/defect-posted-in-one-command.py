@@ -1,6 +1,5 @@
 # Scenario: whoever finds that the code doesn't do what a human already judged posts a defect in one command, even while holding an order for something else; the defect waits, unclaimed, in the to-dos, nobody stops for a human, and the order at hand is untouched
 # Checks: REQ-24 Design "A defect is a core deliverable; each practice adds how it's accepted"
-# Approved: quantuzo
 from lib import *
 
 framework()

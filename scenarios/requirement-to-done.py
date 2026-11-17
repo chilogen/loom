@@ -1,6 +1,5 @@
 # Scenario: a requirement in the framework repository goes from wanted to done: starting is claiming, which records who and is visible from other branches, but doesn't change its status; without a human confirming the design and approving the scenarios it can't go from wanted to building; if the design changes after confirmation it must be confirmed again; it can't be done until all scenarios pass
 # Checks: design/project.md "The framework development practice is the framework repository's own extension"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

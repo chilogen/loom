@@ -1,6 +1,5 @@
 # Scenario: when a defect's Guard section changes while it's fixing, the approval card comes back and the defect can't be fixed until a human approves the guard again
 # Checks: REQ-37 Design 6 (a guard change while fixing holds fixed until re-approved) and 3 (not while that judgment is stale)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

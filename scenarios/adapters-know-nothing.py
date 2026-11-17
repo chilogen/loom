@@ -1,6 +1,5 @@
 # Scenario: no role names or deliverable kinds can be found in how harnesses are connected
 # Checks: design/posting.md "./loom explains everything itself" — how harnesses are connected holds no Loom knowledge, and adding a module doesn't touch it
-# Approved: awaiting human confirmation
 from lib import *
 import re, tomllib
 

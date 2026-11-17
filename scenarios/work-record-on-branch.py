@@ -1,6 +1,5 @@
 # Scenario: what others need to see right away in a requirement (said, design) goes into the ledger; how it was made (thoughts, changes) goes into the work record on the executor's branch, travelling with that branch's commits, invisible from other branches; even a long section is written only through ./loom
 # Checks: design/two-histories.md "The ledger records only facts others need to see right away"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

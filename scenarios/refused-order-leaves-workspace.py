@@ -1,6 +1,5 @@
 # Scenario: an order that is refused (already taken, or taken over too soon) changes nothing — the taken requirement's worktree is not brought up to date with a moved main nor prepared again, the main checkout is untouched, and the order stays with the one who holds it
 # Checks: REQ-5 Design "order prepares and returns a workspace" — a refused order claims nothing and touches no workspace
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

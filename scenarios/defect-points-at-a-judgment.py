@@ -1,6 +1,5 @@
 # Scenario: a defect must point at something a human has judged and say how to reproduce it; a defect with no pointer, a pointer to nothing, to something nobody judged, or to a judgment that went stale is refused, nothing is posted, and the refusal says it isn't a defect
 # Checks: REQ-24 Design "The pointer is a deliverable a human has judged"; "Engine: two generic points" (creating is entering the first status)
-# Approved: quantuzo
 from lib import *
 
 framework()

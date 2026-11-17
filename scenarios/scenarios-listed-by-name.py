@@ -1,6 +1,5 @@
 # Scenario: a requirement's Scenarios section names each scenario by its file name alone; once implemented the scenario moves from scenarios/todo/ to scenarios/, and neither the approved section nor the approval changes, while scenarios/run still runs it by that same name
 # Checks: design/project.md "The framework development practice is the framework repository's own extension" — the scenarios gate takes the section's text as its basis and a judgment holds for the version seen; approved scenarios stay in scenarios/ (REQ-1); guards FIX-19
-# Approved: quantuzo
 import shutil, subprocess
 from lib import *
 

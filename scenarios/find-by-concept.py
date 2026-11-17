@@ -1,6 +1,5 @@
 # Scenario: a deliverable states which concepts it's about; asking ./loom by concept finds the related ones; when creating, existing ones with the same concept are listed on the spot
 # Checks: design/project.md "Rules that hold on both sides exist only once" (find by concept)
-# Approved:
 from lib import *
 import re
 

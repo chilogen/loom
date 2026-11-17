@@ -1,6 +1,5 @@
 # Scenario: when a requirement is dropped, its branch leaves the everyday view (git branch, git tag) but its work is kept under refs/loom/archive/
 # Checks: REQ-27 Design "A dropped requirement's branch is kept out of sight"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

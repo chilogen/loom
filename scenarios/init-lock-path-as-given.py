@@ -1,6 +1,5 @@
 # Scenario: loom init run through a symlinked path records the engine source in the lock as the path it was invoked through, not the symlink-resolved one, and the new project fetches its engine through that path
 # Checks: FIX-16; REQ-20 (the lock names the upstream the project was created from, as given)
-# Approved: quantuzo
 from lib import *
 
 t = Path(str(GAME) + ".linked")

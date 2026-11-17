@@ -1,6 +1,5 @@
 # Scenario: loom init, by default and with --practice game-dev, gives core, dev and game-dev with game scaffolding and an introduction in terms of requirements; game-dev adds no work item, gate or role of its own; a requirement lands with no thread, task, prototype or playtest, refused while the project's own verify fails
 # Checks: REQ-34 Design 1 "A new game repository is dev plus a thin game-dev"
-# Approved:
 from lib import *
 import re
 

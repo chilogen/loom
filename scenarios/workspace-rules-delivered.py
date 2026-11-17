@@ -1,6 +1,5 @@
 # Scenario: the workspace that taking an order or entering prepares carries the project's rules: in it, as in the main checkout, an Agent filling a gate field without a human's go-ahead is stopped by jitr before it happens, and asking for the same workspace again doesn't register it twice
 # Checks: REQ-1 "Design": the framework repository is a Loom project whose rules are delivered by jitr; REQ-5 Design "order prepares and returns a workspace"
-# Approved:
 from lib import *
 
 assert shutil.which("jitr"), "jitr isn't installed"

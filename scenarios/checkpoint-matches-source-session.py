@@ -1,6 +1,5 @@
 # Scenario: checkpoint finds the current harness and conversation without mixing equal identifiers from another harness, and preserves explicit-session and no-session fallbacks without writing
 # Checks: REQ-11 "Make sources readable without adding a conversation service"
-# Approved:
 from lib import *
 
 for key in (

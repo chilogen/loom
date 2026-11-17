@@ -1,6 +1,5 @@
 # Scenario: the ledger isn't a branch: it's not in the branch list, has no checked-out worktree, and is written only by ./loom; when two machines claim the same requirement at once, the later one re-runs on the latest ledger and the claim fails; the ledger's history is a straight line
 # Checks: design/two-histories.md "The ledger is nobody's branch, written only by ./loom"
-# Approved: quantuzo
 from lib import *
 
 framework()

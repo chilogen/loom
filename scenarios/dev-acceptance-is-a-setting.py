@@ -1,6 +1,5 @@
 # Scenario: in a project with nothing but dev, what acceptance runs is a setting: a failing verify refuses done (and fixed) and keeps the status; a passing one records its evidence in Results; with none set, done goes through and Results says no program checked it
 # Checks: REQ-33 Design 3 "Acceptance is a setting, its evidence comes from a program"; REQ-37 Design 2 (open → fixing → fixed)
-# Approved: quantuzo
 from lib import *
 
 plain = Path(str(GAME) + ".dev")

@@ -1,6 +1,5 @@
 # Scenario: a project extension's developer role continues dev's, in ./loom role, in an order's role text and in the role file generated for the harness, under dev's description and model
 # Checks: REQ-33 Design 5 "A role continues by name"
-# Approved: quantuzo
 from lib import *
 
 plain = Path(str(GAME) + ".dev")

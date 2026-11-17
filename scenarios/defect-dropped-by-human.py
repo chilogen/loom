@@ -1,6 +1,5 @@
 # Scenario: turning down a defect is a human's judgment: an Agent can't drop one; when what was judged turns out unclear, a requirement is derived from the defect and a human drops it, and the timeline says who
 # Checks: REQ-24 Design "Core's entry conditions" (dropped requires decided_by, filled only by a human)
-# Approved: quantuzo
 from lib import *
 
 framework()

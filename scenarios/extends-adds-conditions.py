@@ -1,6 +1,5 @@
 # Scenario: any practice can add entry conditions to a kind another module declares: a project extension requiring a field before a requirement enters building makes dev refuse without it, and accept with it
 # Checks: REQ-25 Design "A practice adds to another module's kind with [[extends]]" (only adding; behaves as if declared that way)
-# Approved:
 from lib import *
 
 p = EXAMPLE / "project/extensions/sound"

@@ -1,6 +1,5 @@
 # Scenario: if the design is changed after a human confirmed it, the confirmation no longer counts and the design card reappears
 # Checks: design/posting.md "Doing and judging each have their own entry" — a judgment only holds for the version seen at the time
-# Approved:
 from lib import *
 
 

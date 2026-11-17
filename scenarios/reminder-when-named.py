@@ -1,6 +1,5 @@
 # Scenario: the wrap-up reminder at the end of a turn appears only when the AI's last reply names a deliverable that exists in this project's ledger; chat, ID-shaped words that aren't deliverables here, and deliverables that don't exist get no reminder
 # Checks: REQ-17 "Design": the wrap-up reminder appears only when the turn is about a deliverable
-# Approved:
 from lib import *
 
 assert shutil.which("jitr"), "jitr isn't installed"

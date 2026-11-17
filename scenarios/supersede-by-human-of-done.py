@@ -1,6 +1,5 @@
 # Scenario: what is superseded is a human's judgment, and only something already done can be: an Agent filling the field without naming who decided is refused and told how, naming the human it goes through and the ledger says who; a deliverable that isn't done, or doesn't exist, can't be named
 # Checks: REQ-32 Design "Only what is done can be superseded, and a human decides it"
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

@@ -1,6 +1,5 @@
 # Scenario: when acceptance fails early and more than thirty PASS lines follow, the completion refusal retains the full failure report and leaves the requirement unfinished
 # Checks: REQ-29 "A step that fails stops the scenario and names itself"; guards FIX-8
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

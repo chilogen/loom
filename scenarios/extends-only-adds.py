@@ -1,6 +1,5 @@
 # Scenario: an extension can only add: two practices setting where the same kind merges are refused, naming both; an extension that tries to change a kind's statuses, or names a status the kind doesn't have, is refused
 # Checks: REQ-25 Design "A practice adds to another module's kind with [[extends]]" (only adding; what a kind is can't be extended)
-# Approved:
 from lib import *
 
 

@@ -1,6 +1,5 @@
 # Scenario: the framework repository's lock says "use the latest version" once, with no VERSION file; upgrading means cutting an annotated tag on a commit that landed (its scenarios passed when it landed) and whose generated files were assembled by that version, with no extra commit on main; another machine uses it once it gets the tag; rolling back is also cutting a new tag
 # Checks: design/two-histories.md "Versions are tags, the lock doesn't write itself"
-# Approved: quantuzo
 from lib import *
 import re
 

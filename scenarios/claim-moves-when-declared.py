@@ -1,6 +1,5 @@
 # Scenario: a practice whose claim says starting is moving on still moves: claiming a chore declared to move from open to doing takes it to doing
 # Checks: design/project.md "The framework development practice is the framework repository's own extension" — a kind's claim may leave out the status it moves to
-# Approved:
 from lib import *
 
 m = Path("project/extensions/chores")

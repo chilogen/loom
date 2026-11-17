@@ -1,6 +1,5 @@
 # Scenario: fixing a defect from its own clean workspace lands its work on main and removes that workspace instead of leaving it detached
 # Checks: FIX-14; REQ-27 Design (branch lifecycle); REQ-25 Design "loom-dev uses it for defects"; REQ-37 Design 2 (open → fixing → fixed)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

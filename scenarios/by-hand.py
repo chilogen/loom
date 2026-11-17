@@ -1,6 +1,5 @@
 # Scenario: the design card waits for a human; once the human confirms on the page it counts, and the ledger records it was confirmed by hand
 # Checks: design/posting.md "Doing and judging each have their own entry"
-# Approved:
 from lib import *
 import re
 

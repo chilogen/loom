@@ -1,6 +1,5 @@
 # Scenario: a scenario started any way other than scenarios/run runs no step, says how to run it, and fails; started by run it works
 # Checks: REQ-29 Design "Only `scenarios/run` runs a scenario"
-# Approved: quantuzo
 import os, subprocess, sys
 from pathlib import Path
 from lib import *

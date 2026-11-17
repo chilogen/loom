@@ -1,6 +1,5 @@
 # Scenario: claiming a requirement only records who is on it, whether it's wanted or already building: the status doesn't change, someone else can't claim it while the claimant is active, and a takeover after the claimant goes quiet changes only the owner; once claimed, it leaves the "Wanted, nobody on it" to-do list
 # Checks: design/project.md "The framework development practice is the framework repository's own extension" — starting is claiming, and claiming no longer moves status
-# Approved: quantuzo
 from lib import *
 
 framework()

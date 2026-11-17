@@ -1,6 +1,5 @@
 # Scenario: humans can still browse the ledger in .ledger/: it's a read-only snapshot, not in git, stating which commit it was exported from; edits are not posted and the next ./loom overwrites them; when the ledger changes only changed files are rewritten; if deleted it can be re-exported by hand
 # Checks: design/two-histories.md "The ledger is nobody's branch, written only by ./loom"
-# Approved: quantuzo
 from lib import *
 import time
 

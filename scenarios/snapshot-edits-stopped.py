@@ -1,6 +1,5 @@
 # Scenario: with the rules pack attached, an AI's attempt to write or edit any file of the read-only ledger snapshot (.ledger/) with its file tools is stopped before it happens and told to use ./loom write — a deliverable's body as much as a status line, an existing file as much as a new one; editing a file outside the snapshot is not stopped
 # Checks: design/two-histories.md "The ledger is nobody's branch, written only by ./loom": ./loom is the only path that writes it; the snapshot is read-only
-# Approved:
 from lib import *
 import re
 

@@ -1,6 +1,5 @@
 # Scenario: a new project has no copy of the engine, only a one-line lock naming a specific upstream version and its commit; each machine fetches by the lock once and can refetch if lost; another checkout uses the same version; a new upstream version doesn't change it, and upgrading is a one-line change to the lock; if upstream moves the version to another commit, fetching reports an error
 # Checks: design/project.md "The engine doesn't live in the project; the project only records which version it uses", design/two-histories.md "Versions are tags, the lock doesn't write itself"
-# Approved: quantuzo
 from lib import *
 
 t = Path(str(GAME) + ".lock")

@@ -1,6 +1,5 @@
 # Scenario: when a practice declares a gate or a to-do line on a kind the locked engine doesn't have yet (one a newer core brings), ./loom keeps working and skips them; ./loom check warns, naming the kind
 # Checks: design/project.md "The engine doesn't live in the project": a breakage only affects the product, the tool changes only at a moment humans know about (confirmed with REQ-1); guards FIX-2
-# Approved: quantuzo
 import sys
 from pathlib import Path
 

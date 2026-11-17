@@ -1,6 +1,5 @@
 # Scenario: completing a requirement lands its work on main and removes its clean worktree instead of leaving a detached workspace
 # Checks: FIX-14; REQ-27 Design (requirement branch lifecycle); REQ-5 Design (dedicated workspaces)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

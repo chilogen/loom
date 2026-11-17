@@ -1,6 +1,5 @@
 # Scenario: scenarios/run gives the scenarios no model credentials from the shell that started it, and says how long each scenario took and the whole run took — for a passing and a failing scenario alike
 # Checks: REQ-28 Design "Acceptance reaches nothing outside the machine"; "The run says how long it took"
-# Approved: quantuzo
 import os, re, subprocess
 from pathlib import Path
 from lib import *

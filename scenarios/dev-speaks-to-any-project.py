@@ -1,6 +1,5 @@
 # Scenario: the scaffold, AGENTS.md, developer role, entry guide, requirement template and to-dos of a project with nothing but dev mention no Python, scenarios/ or scenarios/run
 # Checks: REQ-33 Design 2 "Everything dev says holds for any software project"
-# Approved: quantuzo
 from lib import *
 import re
 

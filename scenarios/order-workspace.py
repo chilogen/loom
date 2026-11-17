@@ -1,6 +1,5 @@
 # Scenario: taking an order prepares the requirement's own worktree beside the main checkout and returns its path and branch, leaving the caller's branch and unfinished files alone; a branch already checked out somewhere is reused where it is, also on takeover; when the place is occupied or preparation fails, the files are kept and nothing is claimed; orders taken at the same moment each get their own workspace, one order per requirement, and each posts from its own
 # Checks: REQ-5 Design "order prepares and returns a workspace"
-# Approved: quantuzo
 from lib import *
 import subprocess
 

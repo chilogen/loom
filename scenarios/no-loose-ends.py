@@ -1,6 +1,5 @@
 # Scenario: a deliverable with unresolved entries can't enter a finished status; resolving them, or writing their destination (another deliverable), allows it. Same for every practice, checked by the engine
 # Checks: design/project.md "Rules that hold on both sides exist only once" (done only with no loose ends)
-# Approved:
 from lib import *
 
 m = Path("project/extensions/chores")

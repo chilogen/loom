@@ -1,6 +1,5 @@
 # Scenario: IDs aren't zero-padded: a new requirement is called REQ-1, likewise in ledger file names and commit messages; the padded form REQ-0001 isn't accepted, with no compatibility kept
 # Checks: design/two-histories.md "What follows" (IDs not zero-padded)
-# Approved: quantuzo
 from lib import *
 import re
 

@@ -1,6 +1,5 @@
 # Scenario: a requirement whose design and scenarios a human approved still can't go straight from wanted to done; it goes through building, and while building a changed design keeps it from done until a human confirms it again
 # Checks: REQ-37 Design 3 (a status after a gate is entered only through the gate's to status, and not while that judgment is stale)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()

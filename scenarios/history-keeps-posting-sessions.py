@@ -1,6 +1,5 @@
 # Scenario: history shows each posting's available conversation and never folds different sources together; shared session identifiers remain unchanged without synthetic participant identities
 # Checks: REQ-11 "Record postings, not every participant behind them" and "Make sources readable without adding a conversation service"
-# Approved: quantuzo
 from lib import *
 
 for key in (

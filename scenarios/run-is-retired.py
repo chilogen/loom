@@ -1,6 +1,5 @@
 # Scenario: there is no ./loom run, and launch settings left in a project's config or environment start nothing; developing by taking orders directly still works through a refused landing, a fix, a second landing and done, and what waits on a human is still listed; scenarios/run, the acceptance entry, is still there
 # Checks: REQ-5 Design "remove run and keep the remaining boundary small"
-# Approved:
 from lib import *
 
 # No driver: not a command, not in the help.

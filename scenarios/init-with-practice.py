@@ -1,6 +1,5 @@
 # Scenario: whichever practice is chosen when creating a project, the scaffold and AGENTS.md come from that practice; not choosing gives the game-making practice (dev and game-dev), choosing another gives none of the game stuff
 # Checks: design/project.md "core is the ledger's module; the practice is a module the project enables"
-# Approved:
 from lib import *
 import re
 

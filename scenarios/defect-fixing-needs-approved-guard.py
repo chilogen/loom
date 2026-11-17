@@ -1,6 +1,5 @@
 # Scenario: in the framework repository a defect's order is taken and its guard written while it's open, but it can't enter fixing until a human approves the guard; once approved it does
 # Checks: REQ-37 Design 1, 2, 4 (fixing declared by core; the guard gate sits on open → fixing; taking the order isn't refused while open)
-# Approved: quantuzo
 from lib import *
 
 framework()

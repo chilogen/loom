@@ -1,6 +1,5 @@
 # Scenario: taking an order gives enough to start: role description, the context to use, where it may write, which model tier, the identity to post with
 # Checks: design/posting.md "Order: one role, one ID, one claim"
-# Approved:
 from lib import *
 import re
 

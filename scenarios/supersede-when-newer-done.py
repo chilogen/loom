@@ -1,6 +1,5 @@
 # Scenario: a requirement that supersedes others takes effect only when it is done: until then the earlier one shows nothing, afterwards it shows every requirement that superseded it, while its own record and status stay as they were and a defect can still cite it; a replacement that is dropped never takes effect
 # Checks: REQ-32 Design "Superseding is a third relation, written on the newer one"; "It takes effect when the newer one is done, and is computed"; "A superseded deliverable says so, and nothing else about it changes"
-# Approved: quantuzo
 from lib import *
 import re
 

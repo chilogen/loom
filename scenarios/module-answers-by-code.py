@@ -1,6 +1,5 @@
 # Scenario: a project extension answers what needs computing with its own code — computed to-dos, entry conditions, creation conditions, what the next handler needs to see, checks — written the same way as core
 # Checks: design/engine-words.md "core has no private channel"
-# Approved:
 from lib import *
 import re
 

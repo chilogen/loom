@@ -1,6 +1,5 @@
 # Scenario: orders retain their initial source across later conversations, legacy orders remain usable, and takeover replaces the token and source without erasing history
 # Checks: REQ-11 "Keep the order's initial source and each later write separate"
-# Approved: quantuzo
 from lib import *
 
 for key in (

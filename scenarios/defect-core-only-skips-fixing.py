@@ -1,6 +1,5 @@
 # Scenario: core declares fixing on every defect, but only a practice's gate makes it a required step: in a project whose practice puts no gate on defects, a defect may go straight from open to fixed, or through fixing
 # Checks: REQ-37 Design 1 (fixing is declared by core; whether it is required stays with the practice)
-# Approved: quantuzo
 from lib import *
 import re
 

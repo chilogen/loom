@@ -1,6 +1,5 @@
 # Scenario: a project with only core enabled has no practice, and commands work as usual; then enable another practice (manuscripts, editorial desk, to press, written as a project extension), every ./loom command works as usual, and there are no requirements, design or scenario cards anywhere
 # Checks: design/project.md "core is the ledger's module; the practice is a module the project enables"; design/engine-words.md "Ledger words belong to the engine; practice words belong to the module that declares them"
-# Approved:
 from lib import *
 import re
 import re

@@ -1,6 +1,5 @@
 # Scenario: what the page server returns is what the commands show, for any practice: cards = next human --json, a deliverable = export <ID>, the board lists the same deliverables and statuses as ./loom board; an unknown ID gets 404 with a reason
 # Checks: REQ-2 design "One source for data", "Server"
-# Approved:
 from lib import *
 import re
 from urllib.error import HTTPError

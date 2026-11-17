@@ -1,6 +1,5 @@
 # Scenario: two machines each write the ledger several times offline, once racing for the same claim; after sync the remote is still a straight line, the different requirements done on each side are all there with authors and times unchanged, and the losing claim is not posted and the person is told
 # Checks: design/two-histories.md "The ledger is nobody's branch, written only by ./loom"
-# Approved: quantuzo
 from lib import *
 
 framework()

@@ -1,6 +1,5 @@
 # Scenario: when a human says "approved" in conversation, an Agent can post it on their behalf; the ledger records it as by proxy, not by hand
 # Checks: design/posting.md "Trust first", "Doing and judging each have their own entry"
-# Approved:
 from lib import *
 
 token = jget(ex("order", "REQ-2", "--as", "developer"), "token")

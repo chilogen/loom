@@ -1,6 +1,5 @@
 # Scenario: in a project with nothing but dev, a requirement goes wanted → both human gates → building → done as one commit on main, worked in the workspace the order returns, with the same commands as the framework repository; editing an approved Design brings back only the design card and editing approved Scenarios only the acceptance card; said lands in the ledger while thought, change and result land in the work record
 # Checks: REQ-33 Design 1 "dev is today's loom-dev requirement, moved upstream" and 6 "This step only adds dev and loom init --practice dev"
-# Approved: quantuzo
 from lib import *
 
 plain = Path(str(GAME) + ".dev")

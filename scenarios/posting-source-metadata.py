@@ -1,6 +1,5 @@
 # Scenario: supported harnesses supply their source automatically; explicit, ambiguous and unavailable metadata are recorded honestly without blocking posting or requiring generated harness files
 # Checks: REQ-11 "Read the source metadata already supplied by the caller"
-# Approved:
 from lib import *
 
 for key in (

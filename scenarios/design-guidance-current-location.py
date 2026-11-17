@@ -1,6 +1,5 @@
 # Scenario: the design rule delivered to a framework developer points to the requirement's Design section or design/ and never sends drafts through the retired sessions/ directory
 # Checks: FIX-12; REQ-1 Design (sessions/ retired; framework rules delivered by jitr)
-# Approved: quantuzo
 from lib import *
 
 assert shutil.which("jitr"), "jitr isn't installed"

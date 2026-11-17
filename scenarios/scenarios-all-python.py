@@ -1,6 +1,5 @@
 # Scenario: no shell scenario or shell library remains, and scenarios/run doesn't accept one
 # Checks: REQ-29 Design "One language: Python" (no compatibility kept)
-# Approved: quantuzo
 import os, subprocess
 from pathlib import Path
 from lib import *

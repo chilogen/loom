@@ -1,6 +1,5 @@
 # Scenario: in the framework repository a defect whose guard is approved still can't go straight from open to fixed; it goes through fixing, and from there lands when all scenarios pass
 # Checks: REQ-37 Design 3 (a status after a gate is entered only through the gate's to status) and 2 (fixed after the guard gate)
-# Approved: quantuzo
 from lib import *
 
 fw = framework().resolve()
