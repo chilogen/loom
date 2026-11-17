@@ -12,7 +12,7 @@ created: 2026-11-16
 updated: 2026-11-17
 depends_on: [REQ-34, REQ-5]
 basis_scenarios: 9ea5fbebb7048053
-basis_design: 69e69e5ab2e28ad2
+basis_design: 1be95f65578d4d85
 ---
 
 # REQ-35 Retire weave and branching; prototype and playtest become optional capabilities
