@@ -11,6 +11,8 @@ decided_by:
 from: []
 created: 2026-11-17
 updated: 2026-11-17
+scenario_by: quantuzo
+basis_guard: 3ca8ca861c474998
 ---
 
 # FIX-22 ./loom write takes level-2 headings in its text as new sections: writing back a section with the work record that ./loom show prints after it puts the work record's Thoughts/Changes/Results/Left undone into the ledger deliverable, and no command can remove them
