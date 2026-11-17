@@ -5,7 +5,7 @@ status: open
 violates: REQ-22
 at:
 repro: ./loom show REQ-x | sed -n '/^## Scenarios/,/^# Chains/p' | sed '1d;$d' | ./loom write REQ-x scenarios → ./loom show REQ-x has ## Thoughts … ## Left undone inside the ledger document (before # Work record); writing them empty leaves the headings; expected: write refuses text containing a heading of its section's level, or keeps it inside the section
-owner:
+owner: developer
 caused_by:
 decided_by:
 from: []
