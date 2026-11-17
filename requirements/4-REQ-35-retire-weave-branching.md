@@ -4,7 +4,7 @@ title: Retire weave and branching; prototype and playtest become optional capabi
 status: wanted
 priority:
 about: [practice, module, branch, workflow]
-owner:
+owner: developer
 design_by: quantuzo
 scenarios_by: quantuzo
 from: [REQ-30]
