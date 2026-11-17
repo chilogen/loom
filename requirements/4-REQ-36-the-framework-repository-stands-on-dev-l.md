@@ -34,6 +34,7 @@ Wanted: this repository uses the upstream dev released by REQ-33 for its require
 - 2026-11-17 这是之前写了错误的设计的AGent对你的设计的评价，你看看，一定要小心不要完全听信它的，他经常容易看似合理的把事情做的不必要的复杂和防守，仅供参考 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Three approved scenarios match loom-dev's acceptance wording, which dev words differently, so they fail once dev's verify runs here though the guarantee holds: requirement-to-done.py and defect-fixed-guarded.py expect 'scenario' in the refusal and 'All scenarios pass' in Results; acceptance-refusal-keeps-failure-details.py expects "scenarios didn't all pass" in the refusal and asserts 'All scenarios pass' is absent. dev says "acceptance didn't pass (`<cmd>`)" and 'Acceptance passed (`<cmd>`, …)'. Options: (a) change those assertions to what the guarantee is: the refusal carries the command's output, and Results names the command (scenarios/run or the fixture), e.g. 'All scenarios pass' → 'Acceptance passed', "scenarios didn't all pass" → "acceptance didn't pass"; nothing else changes; (b) loom-dev keeps its own verify hook with its wording (two acceptance hooks, against Design 1); (c) dev's wording changes (affects every project, outside REQ-36). Suggest (a).
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections in design/ (point to the sections). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
