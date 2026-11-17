@@ -13,6 +13,7 @@ created: 2026-11-17
 updated: 2026-11-17
 basis_design: 2fcb8f7deabdf7df
 basis_scenarios: c7fa15202777519c
+merged: main@c5e81bdbc6e1
 ---
 
 # REQ-39 ./loom show names the sections it prints; without names it shows only the overview
