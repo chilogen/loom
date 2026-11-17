@@ -85,5 +85,5 @@ Revised (before → after):
 - work-record-on-branch.py: `contains(loom("show", "REQ-1"), "render with marked")` → `contains(loom("show", "REQ-1", "thoughts"), …)`; `contains(loom("show", "REQ-1"), "the basis as Markdown")` → `contains(loom("show", "REQ-1", "design"), …)`.
 - write-back-what-show-printed.py: `shown = loom("show", "REQ-1#design")` → `shown = loom("show", "REQ-1", "design")` (its first line is still the section's anchored heading, dropped before writing back).
 
-Overlap: REQ-35 replaces run-is-retired.py with develop-by-taking-orders.py, which keeps the `test -f wall.txt` check on the whole show; whichever lands second moves that check to `ex("show", "REQ-3", "results")`. FIX-22's write-keeps-headings-in-its-section.py likewise moves to named sections if it lands first.
+Overlap with REQ-35 (building, scenarios on its branch): it replaces run-is-retired.py with develop-by-taking-orders.py, which keeps the `test -f wall.txt` check on the whole show, and its new feedback-becomes-shared-work.py reads the build's `- FB-` entry lines out of the whole show; whichever lands second moves those reads to `ex("show", "REQ-3", "results")` and to the build's feedback section by name. FIX-22's write-keeps-headings-in-its-section.py likewise moves to named sections if it lands first.
 
