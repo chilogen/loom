@@ -28,6 +28,9 @@ updated: 2026-11-19
 - 2026-11-19 当前提issue的时候也没有搜索有没有相似issue，很容易造成issue爆炸 (quantuzo)
 - 2026-11-19 实际的项目仓库还等着snag验收，如果我们不修复，或者是因为重复了，我们合并修复了，项目仓库里就会一直卡着这个验收项对吗？ (quantuzo)
 - 2026-11-19 开一个需求，再开一个独立的subagent去完成设计 (quantuzo)
+- 2026-11-19 1 2没有问题 (quantuzo)
+- 2026-11-19 上游不管什么原因关闭issue，都应该有一个原因，不管是重复还是合并修复或者是决定不改，下游应该从同一个issue中获取这个结论，如果改动的话issue自然需要关闭，就能指向修复版本，下游当然就可以用这个版本验证关闭，即使是重复也能一路往上找到最终的那个修复记录 (quantuzo)
+- 2026-11-19 框架仓库不应该每次主动去拉取issue，应该是有一个进入工作状态命令，例如当前的setup，就应该把所有issue同步好，但是同步下来放在哪里呢 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Does the snag concept stay? It carries two things a bare issue doesn't: the Agent writes it locally with no GitHub identity or external side effect, and handing it over is a human's decision (loom.gate-human). If it goes, what replaces the human gate?
