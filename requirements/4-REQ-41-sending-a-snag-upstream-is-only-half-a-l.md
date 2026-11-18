@@ -38,6 +38,7 @@ updated: 2026-11-19
 - [ ] Q-3 How does the upstream outcome reach the downstream ledger? Nothing syncs: the snag stays sent until a human manually marks it fixed/dropped (core's inbox says set to fixed once upstream fixes it and ./loom upgrade runs, and nothing verifies a fix actually references the ID). Auto-close on upgrade with proof? A reminder? Keep it manual?
 - [ ] Q-4 How does the framework repo intake a received issue? GitHub issue #1 has no counterpart in this repo's ledger. Auto-create a local SNAG/REQ? A receive command? And should a fix be required to reference the snag ID, verified somehow?
 - [ ] Q-5 Q-3's remaining choice: the upgrade has the issue's conclusion (closed, with its reason, the pointed-at version, the referencing commit in range) — who closes the downstream snag then? A human confirming against the snag's own @accept (a gate on sent → fixed/dropped, like the requirement gates), or a purely mechanical check? And does the @accept still gate the close?
+- [ ] Q-6 Q-4's remaining choice: where do the issues the working-state command syncs land? Mirror each into a local open snag (the two directions share the snag kind)? A separate staging area of its own? Straight into the requirement candidate list?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
