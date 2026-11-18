@@ -30,6 +30,10 @@ updated: 2026-11-19
 - 2026-11-19 开一个需求，再开一个独立的subagent去完成设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Does the snag concept stay? It carries two things a bare issue doesn't: the Agent writes it locally with no GitHub identity or external side effect, and handing it over is a human's decision (loom.gate-human). If it goes, what replaces the human gate?
+- [ ] Q-2 How is a duplicate avoided when sending? core/tools/snag.py runs gh issue create with no prior search, and the title uses the downstream-local ID ([SNAG-1]), which collides across projects. Search before creating? A different title scheme?
+- [ ] Q-3 How does the upstream outcome reach the downstream ledger? Nothing syncs: the snag stays sent until a human manually marks it fixed/dropped (core's inbox says set to fixed once upstream fixes it and ./loom upgrade runs, and nothing verifies a fix actually references the ID). Auto-close on upgrade with proof? A reminder? Keep it manual?
+- [ ] Q-4 How does the framework repo intake a received issue? GitHub issue #1 has no counterpart in this repo's ledger. Auto-create a local SNAG/REQ? A receive command? And should a fix be required to reference the snag ID, verified somehow?
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
