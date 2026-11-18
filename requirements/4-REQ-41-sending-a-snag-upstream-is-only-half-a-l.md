@@ -4,7 +4,7 @@ title: Sending a snag upstream is only half a loop: dedupe, sync the outcome bac
 status: wanted
 priority:
 about: [snag]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:

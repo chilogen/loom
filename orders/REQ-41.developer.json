@@ -1,0 +1,10 @@
+{
+  "id": "REQ-41",
+  "as": "developer",
+  "token": "bd9632f4daef1643",
+  "issued": 1795026225.1331174,
+  "issued_from": {
+    "harness": "claude",
+    "session": "85554c3b-18e1-4b5a-a0c8-530da3bcc0d9"
+  }
+}
