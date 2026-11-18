@@ -24,6 +24,10 @@ updated: 2026-11-19
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-19 如果snag就是issue，也没有我们自己的项目之间同步机制，我觉得就不要造概念，就用issue好了 (quantuzo)
+- 2026-11-19 当前提issue的时候也没有搜索有没有相似issue，很容易造成issue爆炸 (quantuzo)
+- 2026-11-19 实际的项目仓库还等着snag验收，如果我们不修复，或者是因为重复了，我们合并修复了，项目仓库里就会一直卡着这个验收项对吗？ (quantuzo)
+- 2026-11-19 开一个需求，再开一个独立的subagent去完成设计 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
