@@ -37,6 +37,13 @@ updated: 2026-11-19
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Draft, awaiting human confirmation.
+
+The design is in design/snags.md; read its sections:
+
+- **Essence** — the invariant: a snag is one thread with two ends, each closing only on proof the other end produced.
+- **Principles** — the invariant's consequences: one link both directions (the issue URL in the ledger entry); the ID travels in the fix's commit, written by the landing, not by convention; each end closes on the other's proof at moments humans already know about (upgrade downstream, landing upstream); the loop is GitHub-shaped.
+- **Decisions** — Q-1…Q-4, each with concrete options, their trade-offs and a recommendation: Q-1 keep the snag; Q-2 drop the downstream ID from the title, search before create, link instead of create; Q-3 compute the proof at upgrade and let a human confirm against the snag's @accept; Q-4 a receive command mirrors the issue into a local snag, routed by a human into a requirement, closed by the landing. These four are the human's to answer — the design stays draft until they are, and design/project.md's handoff sentence is amended to match.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
