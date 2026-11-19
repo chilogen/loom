@@ -26,3 +26,6 @@ updated: 2026-11-20
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+
+## Said <!-- @said -->
+- 2026-11-20 在这次交流中又暴露出一个问题：关于下游提 snag、框架开发仓库没有感知、修复后下游也没有感知的完整闭环，之前已经提过并加入了需求或 fix，但这次 Agent 不知道，说明当前索引机制有问题，无法找到相似需求。 (quantuzo)
