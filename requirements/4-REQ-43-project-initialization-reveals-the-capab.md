@@ -35,6 +35,7 @@ Wanted: when a project is initialized, the newcomer sees the capabilities availa
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 What should initialization do with capabilities relevant to the chosen practice: enable a practice-declared recommended set by default, ask interactively, or keep the base minimal and only print the catalog? Recommendation: apply a practice-declared default set non-interactively for out-of-box use, report the remaining relevant options, and offer explicit --with/--without overrides so the result is reproducible. → 采用实践声明的推荐集合：初始化时非交互默认启用，展示其余相关能力，并允许 --with/--without 显式覆盖。
+- [ ] Q-2 REQ-43 已批准的默认游戏初始化启用 prototype，与 REQ-34 Design 1 及其已批准场景 game-starts-on-dev.py 对默认 enabled 集合恰为 core/dev/game-dev 的判断冲突。是否由 REQ-43 仅替代 REQ-34 的这一部分，并把旧场景期望更新为包含 prototype？建议：是；这是 REQ-43 已批准行为成立并通过全量验收所必需的最小替代，REQ-34 关于 game-dev 建立在 dev 上的其余设计不变。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
