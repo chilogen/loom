@@ -35,6 +35,49 @@ Wanted: while an order occupies a task, Loom exposes the holder’s available wo
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Draft for human confirmation. This extends REQ-11's order-source snapshot and complements REQ-26's cooperative handover; it does not change either requirement's meaning.
+
+### An occupied order identifies the place that took it
+
+Treat the active order, not the generic role name or the latest deliverable write, as the holder. Its public holder description contains the role, the immutable `issued_from` harness/session snapshot established by REQ-11, the available initiating-user identity, and the current idle duration. `./loom show <ID>` includes this active-order description, and a refused `./loom order` reports the same description before explaining how to contact or take over the holder. The token is never displayed.
+
+The harness and session are locators, not proof that the session still exists or is awake. The idle duration is evidence of recorded activity, not a presence signal. Loom does not read the conversation, inspect harness state, or claim that a holder is dormant.
+
+Why: the successor needs the actual available route back to the work, while a role such as `developer` alone does not identify a conversation and a later ledger write may have come from another session.
+
+### Snapshot the initiating user without guessing
+
+At initial order issuance, store `initiated_by` from the same available actor identity that authors the ledger write. Omit it when that identity is unknown. Preserve the snapshot during offline replay, just as `issued_from` is preserved. Historical orders without the field remain valid and display the initiating user as unavailable; Loom does not infer it from repository ownership, deliverable authorship, session text, or a later write.
+
+This identity is provenance under Loom's existing trust model, not authentication. It names the user on whose behalf the order was initiated, so it can be matched against a later explicit human judgment; it does not identify every Agent or person who may contribute inside that session.
+
+Why: an unavailable value must stay unavailable, and the initiating user must not drift when another conversation posts to the same requirement.
+
+### Keep cooperative handover, stale takeover, and early forced takeover distinct
+
+REQ-26's deliberate handover by the current holder remains the preferred relay and is outside this requirement. Existing `--takeover` after `stale_after_hours` remains available without a new human judgment: it says only that the recorded work has been quiet long enough to be suspected interrupted.
+
+Before that timeout, `./loom order <ID> --as <role> --takeover` succeeds only when the command carries an explicit by-hand or by-proxy human judgment and that human exactly matches the occupied order's known `initiated_by`. A proxy uses Loom's established `LOOM_GATE_BY=<human>` mechanism; merely being the would-be successor, sharing the same role, harness, session, actor configuration, or having the token is not authorization. If the initiating user is unavailable or the supplied human differs, early takeover is refused; the choices remain contacting the holder, cooperative handover, or waiting for the normal stale threshold.
+
+Why: early takeover is an exception chosen by the user who initiated the occupied work, not another timeout setting or an Agent's inference that the holder is asleep.
+
+### Replace the order atomically and leave an audit trail
+
+A successful early takeover performs the same ownership transfer as a stale takeover: reuse the requirement workspace, issue a fresh order with the successor's own source snapshot, and invalidate the predecessor token in the same ledger transaction. Record that this was an early forced takeover, the previous holder description, and `authorized_by`; keep the ledger judgment provenance (`by-hand` or `by-proxy`). A stale takeover remains labeled stale and records its quiet duration, without inventing an authorizer.
+
+A refused attempt changes neither the order nor its token, claim, branch, workspace, or preparation state. Once replacement succeeds, a write using the old token receives the existing "order has been taken over" stop instruction.
+
+Why: the current state must identify the new holder, while history must answer who displaced whom, under which rule, and who authorized an early displacement.
+
+### Compatibility and scope
+
+Old order records and integrations continue to work. Missing harness, session, or initiating-user metadata never blocks ordinary work, cooperative handover, or timeout-based takeover; it only prevents a claim that the missing locator is known and prevents early takeover when no initiating user can be matched.
+
+This requirement adds no heartbeat, dormancy detector, automatic message to a session, conversation reader/opener, user authentication, permission system, token secrecy guarantee, historical backfill, or right for a different administrator to authorize early takeover. It exposes only metadata already available to the issuing process plus the ledger actor, and keeps project facts in the ledger even if the referenced conversation disappears.
+
+### Acceptance direction
+
+After confirmation, scenarios should cover holder details in `show` and occupied-order refusal; known, partially known, unknown, replayed, and historical order metadata; immutability across later writes; a matching initiating user authorizing early takeover both by hand and by proxy; absent or mismatched authorization being refused without side effects; unchanged stale takeover; atomic token invalidation and workspace reuse; and distinct audit records for cooperative, stale, and early forced transfers. These are coverage directions, not approved scenarios.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
