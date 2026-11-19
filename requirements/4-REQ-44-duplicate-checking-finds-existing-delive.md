@@ -4,7 +4,7 @@ title: Duplicate checking searches deliverable content, not only exact about tag
 status: wanted
 priority:
 about: [search, duplicate, discovery, ledger]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:
