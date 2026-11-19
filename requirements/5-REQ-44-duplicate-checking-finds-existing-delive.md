@@ -13,6 +13,7 @@ created: 2026-11-20
 updated: 2026-11-20
 basis_design: 0324e74a3f257c34
 basis_scenarios: 686daf2a26f2cb6e
+merged: main@a92c981e5c5e
 ---
 
 # REQ-44 Duplicate checking finds existing deliverables from a natural-language restatement
