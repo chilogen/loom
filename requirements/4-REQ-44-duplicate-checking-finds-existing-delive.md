@@ -21,6 +21,11 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by quantuzo on 2026-11-20 after the existing duplicate check failed to find REQ-41 when its problem was restated.
+
+Current state: ./loom about <concept> compares one query string only with exact values in the about field. It ignores titles and deliverable sections, so an Agent must already know the old tag to find the old work. In the observed case, ./loom about queries returned nothing; REQ-41 was recovered only by using rg over the workspace and following matching implementation words to its ledger record. The entry guide nevertheless presents about as the check for whether "the same thing" already exists.
+
+Wanted: the existing duplicate-check entry searches the canonical ledger's deliverable content as well as explicit about tags and returns useful, ranked candidates for a natural-language query. Exact concept matches remain strongest; matches in the title and human-written problem statement outrank incidental mentions elsewhere; unrelated deliverables are not presented as likely duplicates, and no plausible match is stated plainly. ./loom about with no query continues to list concepts. The first version is a deterministic, offline, dynamically computed full-text search with no separate index or vector service, and both the pre-create workflow and creation-time duplicate notice use the same search behavior.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
