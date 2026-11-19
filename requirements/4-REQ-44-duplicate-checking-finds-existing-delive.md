@@ -1,7 +1,7 @@
 ---
 id: REQ-44
 title: Duplicate checking searches deliverable content, not only exact about tags
-status: wanted
+status: building
 priority:
 about: [search, duplicate, discovery, ledger]
 owner: developer
