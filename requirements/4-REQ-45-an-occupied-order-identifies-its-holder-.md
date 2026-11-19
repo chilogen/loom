@@ -116,4 +116,12 @@ After confirmation, scenarios should cover the shared structured view in `show` 
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Awaiting human approval. These executable Python proposals have empty `# Approved:` headers and describe the confirmed design without starting implementation.
+
+- `order-occupancy-is-qualified.py`: an occupied order presents the same token-free, explicitly qualified occupancy in `show` and refusal; issuance, token-authenticated activity, newer unsourced Git work, initiating user, and machine-local workspace remain distinct rather than becoming a claimed current holder.
+- `order-activity-drives-takeover.py`: the displayed latest activity and stale-takeover guard use one evidence clock; a too-early refusal changes nothing, while ordinary stale takeover still reuses the workspace and invalidates the old token without inventing human authorization.
+- `initiating-user-authorizes-early-takeover.py`: before staleness, missing or mismatched authorization is refused without side effects; the known initiating user may authorize by proxy or by hand, atomically replacing the token and recording the displaced occupancy and judgment provenance.
+- `occupancy-metadata-is-compatible.py`: offline replay retains the original occupancy rather than the synchronizer's identity; historical orders without new fields remain usable and honestly unavailable, cannot be forced early by an unmatchable user, and retain ordinary stale takeover.
+
+No heartbeat, live-session claim, automatic contact/wake operation, conversation access, remote-filesystem access, authentication system, historical backfill, or token disclosure is accepted by these scenarios.
 
