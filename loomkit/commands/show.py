@@ -12,6 +12,7 @@ from ..ledger.entries import entry_items
 from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
+from ..ledger.orders import active, occupancy_text, read_order
 from ..ledger.work import read_work, rel, work_doc
 
 CONTEXT_HEADING = f"## Context <!-- @{CONTEXT_ANCHOR} -->"
@@ -78,6 +79,10 @@ def overview(reg: Registry, pl: Pipeline, d: Doc) -> str:
         out.append(f"  ↓ superseded by {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
     for dd in pl.downstream(d.id):
         out.append(f"  ↓ {dd.kind:<11} {dd.id} [{dd.status}] {dd.meta.get('title', '')}")
+    owner = d.meta.get("owner") or ""
+    order = read_order(reg, d.id, owner) if owner else {}
+    if active(order):
+        out += ["", occupancy_text(reg, order)]
     return "\n".join(out) + "\n"
 
 
