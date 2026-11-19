@@ -21,6 +21,11 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by quantuzo on 2026-11-20 from the prototype capability in game development, but required as a general initialization experience.
+
+Current state: initialization selects a practice and enables only its base modules. Available optional modules are discoverable after the fact through ./loom modules, and loom.toml contains a comment pointing at that command, but the new user's initial path neither presents the capabilities relevant to the chosen practice nor helps enable them. For example, a new game repository starts on dev + game-dev while prototype, playtest-kit, asset-pipeline, perf-budget and release-assets remain disabled; a newcomer cannot benefit from a capability they do not know exists.
+
+Wanted: when a project is initialized, the newcomer sees the capabilities available and relevant to the chosen practice, what each changes, and which are already enabled, and has an obvious path to choose or enable the ones the project needs. The experience is driven by module metadata rather than game-specific knowledge or a hard-coded list, remains useful as modules are added, and leaves the resulting selection explicit and reproducible in the project.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
