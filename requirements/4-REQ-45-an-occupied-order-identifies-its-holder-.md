@@ -24,6 +24,7 @@ updated: 2026-11-20
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-20 有一个对象锁定某个任务时，要记录他的信息，比如ai session，coding harness，发起任务的用户身份，当出现我们这种想接受但是不能跳过loom的时候，能够知道这个占用对象在哪里工作，从而去交流，如果他已经休眠，也可以回复用户，让用户确认，强制接管 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
