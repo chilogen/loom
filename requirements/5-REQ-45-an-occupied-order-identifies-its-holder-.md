@@ -1,7 +1,7 @@
 ---
 id: REQ-45
 title: An occupied order identifies its holder and lets the initiating user authorize an early takeover
-status: building
+status: done
 priority:
 about: [order, claim, session, takeover, handover]
 owner: developer
