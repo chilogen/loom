@@ -47,4 +47,8 @@ Draft, confirmed by quantuzo on 2026-11-20.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Written from the confirmed design; awaiting human approval.
+
+- about-searches-ledger.py: `./loom about` accepts quoted or separate multi-keyword queries, ranks distinct query coverage and high-signal ledger fields ahead of repeated incidental terms, explains each rank, searches every declared shared section including dropped work and text without spaces, preserves exact concepts and the no-argument concept list, and does not search the exported snapshot, source files or work records.
+- new-shares-duplicate-search.py: creating a deliverable searches its proposed title and `about` through the same matcher, presents existing candidates in the same order with reasons, keeps exact concepts strongest, and suggests possible duplicates without blocking creation.
 
