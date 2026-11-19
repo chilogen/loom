@@ -1,6 +1,6 @@
 ---
 id: REQ-44
-title: Duplicate checking finds existing deliverables from a natural-language restatement
+title: Duplicate checking searches deliverable content, not only exact about tags
 status: wanted
 priority:
 about: [search, duplicate, discovery, ledger]
