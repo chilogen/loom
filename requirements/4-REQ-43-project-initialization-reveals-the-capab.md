@@ -6,12 +6,13 @@ priority:
 about: [module, capability, init, discovery]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 decided_by:
 from: [REQ-35]
 created: 2026-11-20
 updated: 2026-11-20
 basis_design: 1309ee63ec7f237e
+basis_scenarios: be50523f03976e38
 ---
 
 # REQ-43 Project initialization reveals the capabilities a newcomer can use and helps choose them
