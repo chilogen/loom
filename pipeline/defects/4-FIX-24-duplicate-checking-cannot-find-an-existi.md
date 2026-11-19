@@ -29,6 +29,9 @@ In this conversation, ./loom about "snag upstream downstream sync" returned no d
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+Proposed guarding scenario, awaiting human approval:
+
+- similar-deliverable-found.py: after an existing requirement describes a problem in its title, Wanted, Said and about tags, the duplicate-check entry accepts a differently worded natural-language description of the same problem and includes that requirement among clearly ranked candidates; an unrelated requirement is not presented as a likely duplicate, and a query with no plausible match says so. The check uses only the public command that the entry guide tells an Agent to run before creating a deliverable.
 
 ## Said <!-- @said -->
 - 2026-11-20 在这次交流中又暴露出一个问题：关于下游提 snag、框架开发仓库没有感知、修复后下游也没有感知的完整闭环，之前已经提过并加入了需求或 fix，但这次 Agent 不知道，说明当前索引机制有问题，无法找到相似需求。 (quantuzo)
