@@ -4,7 +4,7 @@ title: An occupied order identifies its holder and lets the initiating user auth
 status: wanted
 priority:
 about: [order, claim, session, takeover, handover]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:
