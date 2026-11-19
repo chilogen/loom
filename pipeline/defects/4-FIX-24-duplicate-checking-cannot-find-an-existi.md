@@ -23,6 +23,9 @@ updated: 2026-11-20
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+The duplicate-check workflow promises more than the index can do. The entry guide requires an Agent to run ./loom about before creating a deliverable to see whether "the same thing" already exists, and REQ-1's confirmed design says duplicate checking goes through Loom. But ./loom about accepts one exact about tag and compares it for string equality. It does not search titles, Wanted, Said, questions, or related tags, and it gives no ranked candidates for a natural-language restatement.
+
+In this conversation, ./loom about "snag upstream downstream sync" returned no deliverable although REQ-41 describes exactly that loop. REQ-41 was noticed only because ./loom next happened to display its title. No duplicate was ultimately created for that first point, but the required duplicate-check mechanism failed and the next Agent cannot rely on the same accident.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
