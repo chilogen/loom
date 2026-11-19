@@ -21,6 +21,11 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by quantuzo on 2026-11-20 from thinking about game development, but required as a project-independent contract.
+
+Current state: dev asks a human to approve a requirement's Scenarios section and tells an Agent to list each scenario by file name alone, "in the form this project accepts work". It does not require that form to name where executable or otherwise materialized scenario artifacts live, whether they belong to the shared ledger or the code history, when they move, and what reaches main. loom-dev supplies that missing convention only for this repository: the approved meaning/list is in the ledger, while Python implementations start in scenarios/todo/, move to scenarios/, and land on main with the requirement. A new project can therefore leave an Agent to invent a location and lifecycle.
+
+Wanted: every practice or project using scenario approval exposes one unambiguous scenario-storage contract before an Agent writes a scenario. The contract distinguishes the human-approved basis that collaborators must act on immediately from any executable/materialized artifact that travels with code, names the latter's directories and lifecycle, and says what is present in the ledger, a requirement workspace, and main. Generated guidance and the acceptance command agree on that contract, so a fresh project cannot silently choose its own placement.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
