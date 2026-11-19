@@ -1,13 +1,13 @@
 ---
 id: FIX-24
 title: Duplicate checking cannot find an existing deliverable when the same problem is restated in different words
-status: open
+status: dropped
 violates: REQ-1
 at:
 repro: REQ-41 is about the missing upstream/downstream snag loop. Run ./loom about 'snag upstream downstream sync' or restate that problem without already knowing its exact about tag: Loom reports no deliverable, even though the entry guide requires this command before creating a requirement to see whether the same thing exists.
 owner:
 caused_by:
-decided_by:
+decided_by: quantuzo
 from: []
 created: 2026-11-20
 updated: 2026-11-20
