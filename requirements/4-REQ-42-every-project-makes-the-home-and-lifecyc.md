@@ -32,6 +32,7 @@ Wanted: every practice or project using scenario approval exposes one unambiguou
 - 2026-11-20 游戏的场景文件没有指定放在什么地方，可能会被 Agent 放到需求分支中然后合并回 main，而不是像当前框架项目一样维护在 ledger 中；总的来说就是没说清楚该放哪里。这个问题本质上是通用问题，不要局限在游戏开发。 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 Should the generic invariant keep the current framework split: the human-approved scenario meaning and list are ledger facts, while executable/materialized scenario artifacts live in the requirement workspace and land on main; or should those artifacts themselves live in the ledger? Recommendation: keep the split, because executable artifacts must version with the code they accept, and make it explicit rather than treating the framework repository as a special case.
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
