@@ -46,7 +46,8 @@ Capability modules
   loom sync [--check]                   assemble AGENTS.md, the rules pack, ./loom, and the generated files of the adapters chosen in loom.toml harnesses
 
 Creating and upgrading
-  loom init <dir> [--practice <practice>]  generate a project (run by the installed loom command); the practice defaults to the bundled one for making games, or give another module's name or directory
+  loom init <dir> [--practice <practice>] [--with <module>] [--without <module>]  generate a project, showing the practice's relevant capabilities and applying its recommendations
+  loom init --practice <practice> --list-capabilities  inspect that catalog without creating a project
   loom release <version> [<commit>] [--dry-run]   tag a commit on main (main's tip by default) as a version, once every module's release condition accepts it
   loom upgrade [--source URL|PATH] [--ref REF] [--dry-run]   change the lock: make the project use another engine version (default: the source's newest version)
   loom upgrade [--ref version] [--name version]    when the lock says latest (the framework repository itself): cut a new version on the current commit; --ref with an existing version = rollback
@@ -202,8 +203,11 @@ def main(argv=None):
     s.add_argument("--check", action="store_true")
 
     s = sub.add_parser("init", help="generate a project")
-    s.add_argument("dir")
+    s.add_argument("dir", nargs="?")
     s.add_argument("--practice", default="game-dev", metavar="practice", help="an upstream module's name, or a module directory (becomes the new project's own extension); defaults to game-dev, dev for making games")
+    s.add_argument("--with", dest="with_", action="append", default=[], metavar="module", help="enable a relevant optional capability (repeatable)")
+    s.add_argument("--without", action="append", default=[], metavar="module", help="leave a relevant optional capability disabled (repeatable)")
+    s.add_argument("--list-capabilities", action="store_true", help="show the practice's capability catalog without creating a project")
     s = sub.add_parser("upgrade", help="switch engine version: change the lock, or (when the lock says latest) cut a new version")
     s.add_argument("--source", help="where the engine comes from (default: what the lock records)")
     s.add_argument("--ref", help="version, branch or commit (default: the source's newest version); when the lock says latest, giving an existing version = rolling back to it")

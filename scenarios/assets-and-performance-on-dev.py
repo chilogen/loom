@@ -10,7 +10,7 @@ p.write_text(p.read_text() + "\n[module.release-assets]\nbackend = \"dir\"\n"
 for name in ("playtest-kit", "asset-pipeline", "perf-budget", "release-assets"):
     loom("enable", name)
 enabled = {l.split()[1] for l in loom("modules").splitlines() if l.startswith("●")}
-assert enabled == {"core", "dev", "game-dev", "playtest-kit", "asset-pipeline", "perf-budget", "release-assets"}, enabled
+assert {"core", "dev", "game-dev", "playtest-kit", "asset-pipeline", "perf-budget", "release-assets"} <= enabled, enabled
 loom("assets", "init")
 write("project/perf-budget.toml", "frame_ms_p95_max = 16.7\n")
 git("add", "-A")

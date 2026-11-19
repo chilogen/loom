@@ -5,3 +5,9 @@ version = "0.1.0"
 summary = "making a game on dev: game repository scaffolding (game/, assets/, project/vision.md) and an introduction in terms of requirements; no work item, gate or role of its own"
 requires = ["dev"]
 docs = ["README.md"]
+
+[init]
+# Capabilities relevant when starting a game. Prototype is the out-of-box default;
+# the others stay visible at initialization and can be selected explicitly.
+capabilities = ["prototype", "playtest-kit", "asset-pipeline", "perf-budget", "release-assets"]
+recommended = ["prototype"]

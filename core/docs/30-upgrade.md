@@ -57,6 +57,6 @@ Cut only on such a commit: the workspace is clean; generated files were assemble
    project/extensions/x
 ```
 
-- New project: clone the framework repository, install the `loom` command, `loom init <dir> [--practice <practice>]`: lays out the scaffold the practice gives and writes the lock. The practice defaults to game-dev (dev plus the game repository scaffold); you can also give another module's name, or a module directory (which becomes the new project's own extension).
+- New project: clone the framework repository, install the `loom` command, `loom init <dir> [--practice <practice>] [--with <capability>] [--without <capability>]`: shows the practice's relevant capabilities, applies its recommendations and overrides, lays out the selected scaffolds, and writes the explicit selection and lock. `loom init --practice <practice> --list-capabilities` only shows the catalog. The practice defaults to game-dev (dev plus the game repository scaffold); you can also give another module's name, or a module directory (which becomes the new project's own extension).
 - New needs that come up in the project are first made into modules in `project/extensions/` and validated in this project; once proven general, they're contributed back upstream.
 - The engine is missing a piece (you can't proceed with `./loom` alone): open a snag (SNAG), and a human decides whether to hand it upstream.

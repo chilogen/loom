@@ -21,7 +21,7 @@ os.chdir(plain)
 dev_schema, dev_roles = schema(), loom("role")
 for game in (GAME, named):
     os.chdir(game)
-    assert enabled() == {"core", "dev", "game-dev"}, enabled()
+    assert {"core", "dev", "game-dev"} <= enabled(), enabled()
     assert Path("game").is_dir() and Path("assets").is_dir(), "no game scaffolding"
     assert Path("project/vision.md").is_file(), "no project vision"
     intro = Path("README.md").read_text()

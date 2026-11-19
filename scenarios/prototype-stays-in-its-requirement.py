@@ -3,9 +3,8 @@
 from lib import *
 
 human = {"LOOM_GATE_BY": "quantuzo"}
-loom("enable", "prototype")
-git("add", "-A")
-git("commit", "-q", "-m", "prototype capability")
+enabled = {l.split()[1] for l in loom("modules").splitlines() if l.startswith("●")}
+assert "prototype" in enabled, enabled
 
 id = loom("new", "requirement", "parry").split()[0]
 order = json.loads(loom("order", id, "--as", "developer"))

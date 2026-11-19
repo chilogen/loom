@@ -8,7 +8,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from ..ledger.base import LOCK, LOOM_DIR, die, engine_dir_as_invoked, engine_identity, git, is_git, load_config, loom_version, write_lock
+from ..ledger.base import LOCK, LOOM_DIR, die, engine_dir_as_invoked, engine_identity, git, is_git, loom_version, write_lock
 from ..ledger.module import Module, read_module
 from ..ledger.registry import Registry
 from ..assembly.scaffold import copy_scaffold
@@ -46,20 +46,75 @@ def find_practice(practice: str) -> Module:
     return m
 
 
-def check_practice(practice: Module):
-    """The modules a practice needs come from its scaffold; a practice whose requirements its scaffold can't enable is refused before anything is created."""
-    upstream = {d.name: m for d in sorted((LOOM_DIR / "modules").iterdir()) if (m := read_module(d, "upstream"))}
+def upstream_modules() -> dict[str, Module]:
+    return {d.name: m for d in sorted((LOOM_DIR / "modules").iterdir()) if (m := read_module(d, "upstream"))}
+
+
+def practice_modules(practice: Module) -> list[str]:
+    """The upstream modules explicitly enabled by a practice's scaffold."""
     f = practice.dir / "scaffold" / "loom.toml"
-    names = list(tomllib.loads(f.read_text(encoding="utf-8")).get("modules", [])) if f.is_file() else []
-    enabled = {"core", practice.name, *names}
+    return list(tomllib.loads(f.read_text(encoding="utf-8")).get("modules", [])) if f.is_file() else []
+
+
+def capability_selection(practice: Module, with_: list[str], without: list[str]):
+    """Resolve and validate base, relevant, recommended and selected upstream modules before init writes anything."""
+    upstream = upstream_modules()
+    names = practice_modules(practice)
+    base = list(dict.fromkeys(([practice.name] if practice.origin == "upstream" and practice.name not in names else []) + names))
+    init = practice.data.get("init", {})
+    relevant = list(init.get("capabilities", []))
+    recommended = list(init.get("recommended", []))
+    choices = ", ".join(relevant) or "none"
+
     for n in names:
         if n not in upstream:
             die(f"practice {practice.name} enables module {n!r}, which doesn't exist (available: {', '.join(sorted(upstream))})")
-    for m in [practice, *(upstream[n] for n in names)]:
+    invalid = [n for n in relevant if n not in upstream]
+    if invalid:
+        die(f"practice {practice.name} names nonexistent init capabilities: {', '.join(invalid)}")
+    if duplicates := sorted({n for n in relevant if relevant.count(n) > 1}):
+        die(f"practice {practice.name} repeats init capabilities: {', '.join(duplicates)}")
+    if already_base := [n for n in relevant if n in {"core", practice.name, *base}]:
+        die(f"practice {practice.name} lists base modules as optional init capabilities: {', '.join(already_base)}")
+    if invalid := [n for n in recommended if n not in relevant]:
+        die(f"practice {practice.name} recommends capabilities not in its init catalog: {', '.join(invalid)}")
+    if overlap := sorted(set(with_) & set(without)):
+        die(f"{', '.join(overlap)} given in both --with and --without (relevant capabilities: {choices})")
+    if removed := [n for n in without if n in {"core", practice.name, *base}]:
+        die(f"can't remove base module {', '.join(removed)} with --without (relevant capabilities: {choices})")
+    unknown = [n for n in [*with_, *without] if n not in relevant]
+    if unknown:
+        die(f"not a relevant capability for practice {practice.name}: {', '.join(unknown)} (relevant capabilities: {choices})")
+
+    selected_optional = [n for n in relevant if (n in recommended or n in with_) and n not in without]
+    selected = list(dict.fromkeys([*base, *selected_optional]))
+    enabled = {"core", practice.name, *selected}
+    for m in [practice, *(upstream[n] for n in selected)]:
         for r in m.data.get("requires", []):
             if r not in enabled:
-                why = "which its scaffold doesn't enable" if r in upstream else "which doesn't exist"
-                die(f"practice {practice.name} can't be enabled: {m.name} requires module {r!r}, {why}")
+                why = "which isn't selected" if r in upstream else "which doesn't exist"
+                die(f"practice {practice.name} can't enable {m.name}: it requires module {r!r}, {why} (relevant capabilities: {choices})")
+    return upstream, base, relevant, recommended, selected
+
+
+def show_capabilities(practice: Module, upstream: dict[str, Module], base: list[str], relevant: list[str],
+                      recommended: list[str], selected: list[str]):
+    """The init-time view: the choice, each capability's own description, and the later enable path."""
+    print(f"Capabilities for practice {practice.name}:")
+    base_modules = [practice, *(upstream[n] for n in base if n != practice.name)]
+    for m in base_modules:
+        print(f"  base enabled        {m.name:<20} {m.summary}")
+    for n in relevant:
+        m = upstream[n]
+        if n in selected:
+            status = "recommended enabled" if n in recommended else "enabled"
+            action = ""
+        else:
+            status = "available not enabled"
+            action = f" (loom enable {n})"
+        print(f"  {status:<19} {n:<20} {m.summary}{action}")
+        if m.data.get("setup"):
+            print(f"      setup: {m.data['setup']}")
 
 
 def lay_practice(root: Path, practice: Module) -> Module:
@@ -73,19 +128,22 @@ def lay_practice(root: Path, practice: Module) -> Module:
 def cmd_init(reg: Registry, a):
     if not is_git(LOOM_DIR):
         die(f"loom init must run from a checkout of the framework repository ({LOOM_DIR} isn't a git repository): a new project's lock records one of its commits")
+    practice = find_practice(a.practice)
+    upstream, base, relevant, recommended, selected = capability_selection(practice, a.with_, a.without)
+    if a.list_capabilities:
+        show_capabilities(practice, upstream, base, relevant, recommended, selected)
+        return
+    if not a.dir:
+        die("loom init needs <dir>, unless --list-capabilities is used")
     root = Path(a.dir).expanduser().resolve()
     if root.exists() and any(root.iterdir()):
         die(f"{root} isn't an empty directory")
-    practice = find_practice(a.practice)
-    check_practice(practice)
     root.mkdir(parents=True, exist_ok=True)
 
     practice = lay_practice(root, practice)
     copy_scaffold(practice, root, quiet=True)                       # the scaffold is given by the practice
     copy_scaffold(read_module(LOOM_DIR / "core", "core"), root, quiet=True)   # what it doesn't give (loom.toml etc.) is filled in by core
-    names = load_config(root).get("modules", [])
-    if practice.origin == "upstream" and practice.name not in names:
-        write_modules_list(root, [practice.name, *names])
+    write_modules_list(root, selected)
     for m in Registry(root).enabled:
         copy_scaffold(m, root, quiet=True)
 
@@ -106,5 +164,6 @@ def cmd_init(reg: Registry, a):
     git("add", "-A", cwd=root)
     if subprocess.run(["git", "commit", "-q", "-m", "Initialize Loom project"], cwd=root).returncode != 0:
         print("! initial commit failed (most likely git user.name / user.email isn't configured): configure them, then git add -A && git commit in the new repository")
-    print(f"created Loom project {root} (Loom {loom_version()}, practice {practice.name})\n"
+    show_capabilities(practice, upstream, base, relevant, recommended, selected)
+    print(f"\ncreated Loom project {root} (Loom {loom_version()}, practice {practice.name})\n"
           f"Next: cd {root} and open your Agent there (say /loom in Claude Code; have other Agents run ./loom guide); it will walk you through getting started.")

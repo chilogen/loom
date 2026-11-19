@@ -12,6 +12,16 @@ All of Loom's capabilities are organized as **modules**. core is the ledger's mo
 
 Project extensions are **exactly the same format** as upstream modules: a useful capability grown in this project becomes a general module when its directory is committed to upstream `modules/` (contributing back upstream).
 
+A practice can present relevant optional capabilities during `loom init` with metadata in its `module.toml`:
+
+```toml
+[init]
+capabilities = ["prototype", "playtest-kit"]
+recommended = ["prototype"]
+```
+
+Initialization enables the recommended subset by default, shows every relevant capability using that module's `summary` and `setup`, and accepts repeatable `--with` / `--without` overrides. `loom init --practice <practice> --list-capabilities` inspects the same catalog without creating a project. The resolved upstream module list is written explicitly to `loom.toml`; a practice without this metadata keeps its base-only initialization.
+
 A module can add practice-specific conditions to a kind declared by another enabled module with `[[extends]]`:
 
 ```toml
