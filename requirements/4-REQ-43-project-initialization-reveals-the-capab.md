@@ -32,7 +32,7 @@ Wanted: when a project is initialized, the newcomer sees the capabilities availa
 - 2026-11-20 游戏场景有原型模块，但是初始化仓库的时候不知道，所以没有初始化启用，没有达到开箱即用的效果；一个新用户肯定不知道哪些功能可用。这个问题本质上是通用问题，不要局限在游戏开发。 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 What should initialization do with capabilities relevant to the chosen practice: enable a practice-declared recommended set by default, ask interactively, or keep the base minimal and only print the catalog? Recommendation: apply a practice-declared default set non-interactively for out-of-box use, report the remaining relevant options, and offer explicit --with/--without overrides so the result is reproducible.
+- [x] Q-1 What should initialization do with capabilities relevant to the chosen practice: enable a practice-declared recommended set by default, ask interactively, or keep the base minimal and only print the catalog? Recommendation: apply a practice-declared default set non-interactively for out-of-box use, report the remaining relevant options, and offer explicit --with/--without overrides so the result is reproducible. → 采用实践声明的推荐集合：初始化时非交互默认启用，展示其余相关能力，并允许 --with/--without 显式覆盖。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
