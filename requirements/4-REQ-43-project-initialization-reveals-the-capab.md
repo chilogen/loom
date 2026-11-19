@@ -53,4 +53,7 @@ Draft, awaiting Q-1 and human confirmation.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+- init-reveals-recommended-capabilities.py — The bundled game practice enables prototype by default, presents every relevant capability and follow-up, and records the resolved modules explicitly.
+- init-capabilities-come-from-practice.py — A custom practice drives the catalog and recommendations from metadata; inspection creates nothing and --with/--without produce the exact recorded selection.
+- init-refuses-invalid-capability-selection.py — Unknown or contradictory choices and attempts to remove base modules are refused before creating a directory, while practices without the new metadata retain base-only initialization.
 
