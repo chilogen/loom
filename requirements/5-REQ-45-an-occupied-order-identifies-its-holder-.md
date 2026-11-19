@@ -13,6 +13,7 @@ created: 2026-11-20
 updated: 2026-11-20
 basis_design: 563a5e28f661a33e
 basis_scenarios: e8461837613f12e0
+merged: main@ea7afa71c1b8
 ---
 
 # REQ-45 An occupied order identifies its holder and lets the initiating user authorize an early takeover
