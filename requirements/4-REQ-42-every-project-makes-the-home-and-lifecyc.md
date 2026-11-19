@@ -4,7 +4,7 @@ title: Every project makes the home and lifecycle of its acceptance scenarios ex
 status: wanted
 priority:
 about: [scenario, acceptance, ledger, workspace]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:
