@@ -1,7 +1,7 @@
 ---
 id: REQ-43
 title: Project initialization reveals the capabilities a newcomer can use and helps choose them
-status: wanted
+status: building
 priority:
 about: [module, capability, init, discovery]
 owner: developer
