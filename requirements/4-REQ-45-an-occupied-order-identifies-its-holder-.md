@@ -21,6 +21,11 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Raised by: quantuzo, 2026-11-20
+
+Current state: an order records an initial harness/session locator from REQ-11, but when another Agent encounters the occupied order it is not told enough to find and contact the active holder or the user who initiated the work. Takeover is refused until the fixed stale timeout, even when that user knows the holder has gone dormant. REQ-26 covers a cooperative handover by the current holder, not this unavailable-holder case.
+
+Wanted: while an order occupies a task, Loom exposes the holder’s available working identity and location — including AI session, coding harness, and the identity of the user who initiated the task — without treating unavailable metadata as known. A would-be successor can use that information to contact the holder instead of working around Loom. If the holder is dormant and cannot hand over, the initiating user can explicitly confirm an early forced takeover; Loom invalidates the old token and records who authorized the takeover, rather than requiring the successor to wait for the generic stale timeout or bypass it.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
