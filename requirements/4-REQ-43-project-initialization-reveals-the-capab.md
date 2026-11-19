@@ -29,6 +29,7 @@ Wanted: when a project is initialized, the newcomer sees the capabilities availa
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-20 游戏场景有原型模块，但是初始化仓库的时候不知道，所以没有初始化启用，没有达到开箱即用的效果；一个新用户肯定不知道哪些功能可用。这个问题本质上是通用问题，不要局限在游戏开发。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
