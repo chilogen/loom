@@ -32,6 +32,7 @@ Wanted: the existing duplicate-check entry searches the canonical ledger's deliv
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 - 2026-11-20 当前索引机制没有办法找到相似需求。rg 虽然不是更合理的产品接口，但说明搜索交付物全文比只匹配 about 标签更有用；当前最简单的方案是保留 about 接口，改成标签优先的加权全文匹配，暂不引入向量检索。废弃 FIX-24，换成 REQ。 (quantuzo)
 - 2026-11-20 合理的，我确认这个设计，你推进到写场景吧。 (quantuzo)
+- 2026-11-20 帮我开启一个 subagent 去进行落地，有问题你解决，我明天再来验收。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
