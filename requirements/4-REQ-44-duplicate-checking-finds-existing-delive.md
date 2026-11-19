@@ -6,12 +6,13 @@ priority:
 about: [search, duplicate, discovery, ledger]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 decided_by:
 from: [REQ-1]
 created: 2026-11-20
 updated: 2026-11-20
 basis_design: 0324e74a3f257c34
+basis_scenarios: 686daf2a26f2cb6e
 ---
 
 # REQ-44 Duplicate checking finds existing deliverables from a natural-language restatement
