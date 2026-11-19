@@ -37,6 +37,28 @@ Wanted: every practice or project using scenario approval exposes one unambiguou
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+Proposed design, awaiting the answers to Q-1 and Q-2 and then human confirmation.
+
+1. **The approved basis and scenario artifacts are different records.** The requirement's Scenarios section (and a defect's Guard section) remains in the shared ledger: it names each scenario by file name alone and states the behavior the human approved. That basis is immediately visible to every workspace and does not move. An executable or otherwise materialized scenario is code: it lives in the requirement workspace, versions with the product it accepts, and reaches main only when that requirement lands. It is never stored in the ledger. Why: judgment must coordinate current work immediately, while executable acceptance must be reproducible at the product commit it accepted.
+
+2. **`dev` requires one machine-readable scenario-storage contract; the project or a capability that extends its acceptance supplies it.** The contract is part of `[module.dev]` configuration because the scenario gate belongs to `dev`. It explicitly selects one of two modes:
+   - `ledger-only`: the approved descriptions are the complete scenarios and no Agent may invent a materialized scenario artifact;
+   - `tracked`: the contract names the draft directory, the active directory, and the project's acceptance command. A practice scaffold may provide these values, but after initialization they are project facts, visible without reading engine source.
+
+   Enabling a separate scenario/acceptance capability may contribute the tracked defaults and format-specific guidance, but it does not own a second approval gate or a second lifecycle. Missing, partial, absolute, escaping, or overlapping tracked paths are invalid. Why: `dev` owns the invariant; projects own their technology and directories.
+
+3. **A tracked artifact has one lifecycle.** Before scenario approval it is written only in the requirement workspace's draft directory. Approval binds the ledger text, not that path. During building the artifact stays on the requirement branch; when it is implemented it moves, without renaming, to the active directory. Landing is refused if an artifact for the requirement remains in the draft directory. The landing commit puts the active artifact and the accepted product change on main together; main never receives that requirement's draft artifact. Moving draft → active therefore does not stale the approval, because the ledger lists only the stable file name.
+
+4. **Generated instructions expose the same state table before an Agent writes a scenario.** The developer role, entry guide, generated AGENTS.md, requirement template, and defect guidance say, from the resolved contract:
+   - ledger: approved file name plus human-readable guarantee; no materialized artifact;
+   - requirement workspace before implementation: artifact in the configured draft directory;
+   - requirement workspace after implementation: same file name in the configured active directory;
+   - main before landing: neither artifact from this requirement;
+   - main after landing: the artifact in the active directory only.
+
+   In `ledger-only` mode they instead say that no artifact is allowed. Generic `dev` guidance no longer says only “in the form this project accepts work”.
+
+5. **Validation and acceptance use the same contract.** `loom check` reports an absent or invalid contract before development guidance can silently choose a directory. In tracked mode the configured acceptance entry is what landing runs, and generated guidance names that command together with the two directories. Project scaffolds and their acceptance scenarios assert the same values. The Loom framework repository declares its existing contract explicitly: draft `scenarios/todo/`, active `scenarios/`, acceptance `scenarios/run`; `loom-dev` retains only the Python format and runner-specific rules.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
