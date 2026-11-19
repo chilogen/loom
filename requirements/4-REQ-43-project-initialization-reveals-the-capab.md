@@ -11,7 +11,7 @@ decided_by:
 from: [REQ-35]
 created: 2026-11-20
 updated: 2026-11-20
-basis_design: 6572f737ab709cdd
+basis_design: 1309ee63ec7f237e
 ---
 
 # REQ-43 Project initialization reveals the capabilities a newcomer can use and helps choose them
