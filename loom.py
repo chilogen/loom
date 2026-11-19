@@ -27,7 +27,7 @@ Deliverables
   loom order <ID> --as <role> [--takeover]    take an order (JSON): role description, context, where it may write, model tier, the token for posting, and the workspace
                                         to continue in (prepared like enter; your own checkout is left alone);
                                         After that, prefix each write command with LOOM_ORDER=<token>. Taking an order is claiming; --takeover issues a new token, and the old one lapses
-  loom about [concept]                     look up by concept: which deliverables are about it (state it with --set about=concept,concept when creating); omitted = which concepts are in use
+  loom about [word ...]                    weighted search of the canonical ledger; omitted = which concepts are in use
   loom board [--write]
   loom check
 
@@ -178,8 +178,8 @@ def main(argv=None):
     s = sub.add_parser("next", help="who should do what next")
     s.add_argument("who", nargs="?", default="", metavar="who", help="human, or a loop a module declares; omitted = all")
     s.add_argument("--json", action="store_true", help="judgment cards waiting on a human (./loom next human --json)")
-    s = sub.add_parser("about", help="find deliverables by concept")
-    s.add_argument("concept", nargs="?", metavar="concept", help="omitted = list the concepts in use")
+    s = sub.add_parser("about", help="search deliverables; omitted = list concepts")
+    s.add_argument("concept", nargs="*", metavar="word", help="one or more search words; omitted = list concepts")
     s = sub.add_parser("open", help="open the human's entry: a local page with the judgments waiting on you at the top")
     s.add_argument("--port", type=int, default=7420, help="0 = random port")
     s.add_argument("--no-browser", action="store_true")

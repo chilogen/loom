@@ -20,7 +20,7 @@ What the human wants is a way of working ("I want to manage levels", "I want an 
 `./loom checkpoint`, and follow its list to write the decisions the human made in this conversation back into deliverables.
 
 ## Priority and duplicate checks
-What goes first is set by humans: once a human says so, `LOOM_GATE_BY=<human> ./loom set <ID> priority=high|mid|low`, and `./loom next` sorts by it. Before writing a new deliverable, `./loom about <concept>` to see if the same thing exists; when creating, state what it's about with `--set about=<concept>,<concept>`.
+What goes first is set by humans: once a human says so, `LOOM_GATE_BY=<human> ./loom set <ID> priority=high|mid|low`, and `./loom next` sorts by it. Before writing a new deliverable, search the shared ledger with `./loom about <words…>` to see ranked, explained candidates for the same thing; when creating, state its strongest concepts with `--set about=<concept>,<concept>`.
 
 ## Replacing landed behavior
 `./loom trace <path>…` lists deliverables that changed those paths on main, oldest first, with their current status and what superseded them. Use `<path>:<start>-<end>` for the whole history of a text file's current main lines. Commits without a `Loom-Id` pointer appear too. The command reads committed main history and the ledger without posting anything.

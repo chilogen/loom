@@ -14,6 +14,7 @@ from ..ledger.pipeline import Pipeline, artifact_stem, parse_kv, slugify
 from ..ledger.standing import about_of, check_standing
 from ..ledger.relations import check_supersedes
 from ..ledger.work import drop_sections, entry_docs, resolve, work_anchors
+from .about import format_matches, search
 
 
 def cmd_new(reg: Registry, a):
@@ -101,9 +102,12 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
     reg.run_hooks(f"{a.kind}:{doc.status}", doc, quiet=quiet_hooks)
     if sets:
         pl.transition(doc, sets)
-    for c in about_of(doc):                           # check for duplicates before writing something new: list existing ones with the same concept on the spot
-        if same := [d for d in pl.docs.values() if d.id != id_ and c in about_of(d)]:
-            print(f"  ↳ also about \"{c}\": " + "; ".join(f"{d.id} [{d.status}] {d.meta.get('title', '')}" for d in same))
+    # The creation notice and explicit pre-create query share one matcher.
+    # Similarity advises; it never blocks work a human may judge distinct.
+    query = " ".join([a.title, *about_of(doc)]).strip()
+    if matches := search(pl, query, exclude={id_}):
+        print("  ↳ possible duplicates:")
+        print(format_matches(matches, query))
     return doc
 
 
