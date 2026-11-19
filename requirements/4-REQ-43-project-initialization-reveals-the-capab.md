@@ -4,7 +4,7 @@ title: Project initialization reveals the capabilities a newcomer can use and he
 status: wanted
 priority:
 about: [module, capability, init, discovery]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:
