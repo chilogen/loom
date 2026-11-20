@@ -40,7 +40,7 @@ The playable run complements normal program scenarios and post-merge human playt
 - 2026-11-20 启用插件就应该自动改变合并流程；这一点不应该需要人再次提醒。如果现有结构不能自然表达，就应检查模型判断或仓库的插件结构。 (quantuzo)
 
 ## Open questions <!-- @questions -->
-- [ ] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。
+- [x] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。 → Withdrawn as a separate choice. The consolidated design defines a built development Player as the Unity provider default, permits Editor Play only when the approved guide explicitly accepts that boundary, and requires the relevant built/OS surface for packaging, rendering or window behavior.
 - [ ] Q-2 自动运行证据和人类体验判断如何分工？建议：可机械判断的连接、运动、复位、启动和窗口行为由程序验证；视觉可读性、手感和“像不像”由人对绑定精确版本的截图/录屏或可玩构建作判断，程序不能代签。
 - [x] Q-3 先做 Unity 专用 scenario provider，还是先抽象通用的 real-play provider？建议：先实现 Unity provider，并只复用 REQ-42 已有的 scenario capability seam；等第二个引擎出现后再提炼跨引擎合同。 → 做成显式选择、非默认启用的引擎专用验收插件；Loom 只保留稳定的场景/证据接缝，game-dev 不假定 Unity。先实现 Unity 插件不代表把 Unity 写进默认流程，未来 Godot、Unreal 或其他引擎由各自插件提供实现。 (quantuzo)
 - [ ] Q-4 外部对象级驱动采用哪种依赖策略？建议：不把 AltTester、Poco 或 GameDriver 写成强制依赖；provider 定义可配置 driver，并提供一个许可宽松、可在 CI 运行的默认路径，商业/GPL 驱动作为项目选择。
