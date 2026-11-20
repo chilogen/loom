@@ -6,12 +6,13 @@ priority:
 about: [snag]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 decided_by:
 from: []
 created: 2026-11-19
 updated: 2026-11-20
-basis_design: 1cef310b4b24066a
+basis_design: e3be26773bdfb307
+basis_scenarios: 5c16e9417b96a8b2
 ---
 
 # REQ-41 Sending a snag upstream is only half a loop: dedupe, sync the outcome back, intake it here
