@@ -77,5 +77,10 @@ The design is `design/playable-acceptance.md` in full:
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project's resolved scenario contract accepts: one per line, each by its stable reference, with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
-The previous six proposals were withdrawn after human review because they crossed the repository boundary: this collaboration framework must not initialize or drive a Unity project as its own acceptance. No scenarios are currently proposed for approval.
+Written from the confirmed design; awaiting human approval. These scenarios accept only Loom's collaboration behavior with engine-neutral candidates. They simulate the postings of an independent acceptance Agent and make no claim to test how a model operates a particular game.
+
+- playable-acceptance-is-optional.py: dev lands normally without the module; enabling it alone injects an independent exact-candidate acceptance condition and no second play-guide or workflow choice.
+- play-acceptor-reuses-approved-basis.py: the separate acceptor receives the candidate plus the existing confirmed Design and approved Scenarios, not the developer's implementation conversation or a newly invented guide, and the developer keeps the requirement.
+- acceptance-verdict-belongs-to-one-candidate.py: every approved scenario needs a sourced pass/fail/unable result; incomplete, failed or unable runs cannot land, failure returns observations, and a code change stales a prior pass.
+- playable-acceptance-and-playtest-differ.py: pre-merge Agent conformance permits landing but creates no playtest result; later human feedback on main creates future work and affects release without changing the earlier candidate verdict.
 
