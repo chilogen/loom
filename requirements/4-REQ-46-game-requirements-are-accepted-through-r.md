@@ -39,6 +39,7 @@ The playable run complements normal program scenarios and post-merge human playt
 - 2026-11-20 注入 unity-playable-acceptance 插件后就应该默认改变验收合并流程；这个流程与实际游玩验收绑定，没有插件时自然没有必要存在，不应该还要求项目单独写一个流程。 (quantuzo)
 - 2026-11-20 启用插件就应该自动改变合并流程；这一点不应该需要人再次提醒。如果现有结构不能自然表达，就应检查模型判断或仓库的插件结构。 (quantuzo)
 - 2026-11-20 playable acceptance 和 playtest-kit 看起来有冲突，需要明确两者的区别以及是否应该分开。 (quantuzo)
+- 2026-11-20 按符合性验收与探索性 playtest 的区别处理，整体设计确认，继续推进。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。 → Withdrawn as a separate choice. The consolidated design defines a built development Player as the Unity provider default, permits Editor Play only when the approved guide explicitly accepts that boundary, and requires the relevant built/OS surface for packaging, rendering or window behavior.
