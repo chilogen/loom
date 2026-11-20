@@ -32,6 +32,9 @@ updated: 2026-11-20
 - 2026-11-19 上游不管什么原因关闭issue，都应该有一个原因，不管是重复还是合并修复或者是决定不改，下游应该从同一个issue中获取这个结论，如果改动的话issue自然需要关闭，就能指向修复版本，下游当然就可以用这个版本验证关闭，即使是重复也能一路往上找到最终的那个修复记录 (quantuzo)
 - 2026-11-19 框架仓库不应该每次主动去拉取issue，应该是有一个进入工作状态命令，例如当前的setup，就应该把所有issue同步好，但是同步下来放在哪里呢 (quantuzo)
 - 2026-11-20 下游提snap，但是框架开发仓库没有感知，本仓库修复完成后，下游也没有感知，整体缺乏这个完整闭环。这个问题本质上是通用问题，不要局限在游戏开发。 (quantuzo)
+- 2026-11-20 核心是这个同步机制具体的设计，不能只是一些通用的概念，你具体打算怎么实现 (quantuzo)
+- 2026-11-20 你去接手另一个执行者，写入这部分设计吧，他已经休眠了，这个活之后由你来接手，看看还有没有什么带决事项，否则可以继续推进了 (quantuzo)
+- 2026-11-20 看看需求41，没有开发完成的话你开一个subagent接受开发 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Does the snag concept stay? It carries two things a bare issue doesn't: the Agent writes it locally with no GitHub identity or external side effect, and handing it over is a human's decision (loom.gate-human). If it goes, what replaces the human gate? → Keep the snag — accepted the recommendation: the snag stays the downstream end of the thread (an Agent writes it locally with no GitHub identity or side effect; handing it over stays the human's call), and the loop this requirement builds is its mechanism. (quantuzo: "1 2没有问题", 2026-11-19)
