@@ -54,19 +54,19 @@ Wanted: one generic synchronization loop connects the downstream snag, the upstr
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Confirmed by quantuzo on 2026-11-20; scenarios are proposed separately and remain unapproved.
+Revised after the multi-issue mapping question; awaiting renewed human confirmation. Scenarios remain proposed and unapproved.
 
 The concrete protocol is in `design/snags.md`:
 
 - **The GitHub record** defines a stable random source key and searchable fingerprint, the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
 - **Sending and deduplication** defines directed exact-fingerprint Search instead of an issue inventory; a prepared/dispatched outbox that never repeats an uncertain create despite Search index lag; at most four 20-result similarity queries producing at most 80 unique issues for deterministic local SequenceMatcher/Jaccard scoring with a CJK bigram fallback; explainable candidates; and human-gated `--link`/`--create`.
 - **Receiving at the working-state boundary** bootstraps only current open labeled issues, then uses the Issues API `since` watermark with a ten-minute overlap. The cursor advances only in the transaction that applies the complete bounded batch; URL deduplication, batch ceilings, reopen, missing URLs and protocol-label drift have explicit behavior.
-- **Landing records the fix; release publishes it** corrects the old timing error: landing writes a `Loom-Fixes-Snag` URL trailer, while a later released reconciliation can name the real tag and close the issue idempotently.
-- **Upgrade reconciles the downstream end** follows duplicate chains, queries already-tracked URLs directly, verifies the outcome commit and ancestry against the locked engine, records evidence and presents the decided human judgment against the original `@accept`.
+- **Landing records the fix; release publishes it** permits repeated `Loom-Fixes-Snag` URL trailers, preserving them as a list rather than a one-value map. A commit may fix several issues and a release may contain several fixing commits; released reconciliation publishes one outcome per tracked issue URL, so the same commit/version can appear in several outcomes.
+- **Upgrade reconciles the downstream end** starts from each local `issue_url`, follows only its duplicate chain, verifies that terminal outcome commit against the locked engine, and never guesses a local fix by scanning a version or commit.
 - **Retry and transaction rules** make each bounded receive batch all-or-nothing and outcome publication replay-safe without scanning closed history.
 - **End-to-end example** walks one report through send, intake, requirement, landing, release, upgrade and downstream acceptance.
 
-The revision fixes four invalid assumptions in earlier drafts: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; a local `SNAG-x` cannot identify a thread across projects; and scanning every labeled issue does not scale. The design therefore uses structured outcomes, separates landing from release, uses the issue URL in commit trailers, and combines bounded directed Search with incremental receive cursors.
+The revision fixes four invalid assumptions in earlier drafts: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; a local `SNAG-x` cannot identify a thread across projects; and scanning every labeled issue does not scale. The design therefore uses structured outcomes, separates landing from release, uses issue URLs as repeated commit edges, and combines bounded directed Search with incremental receive cursors.
 
 All open choices are now decided:
 
