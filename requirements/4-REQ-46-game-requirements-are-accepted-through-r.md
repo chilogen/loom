@@ -43,6 +43,7 @@ The playable run complements normal program scenarios and post-merge human playt
 - 2026-11-20 按符合性验收与探索性 playtest 的区别处理，整体设计确认，继续推进。 (quantuzo)
 - 2026-11-21 需要确认这些场景在当前项目中是否存在真正的验收条件，而不只是描述流程。 (quantuzo)
 - 2026-11-21 如果没有进一步追问，场景中的“一次构建和启动、连续游玩、只能通过玩家路径到达状态”究竟准备如何被实际验证？ (quantuzo)
+- 2026-11-21 这些场景都是错误的，边界没有守好；Loom 是开发协作项目，不应该为了自身验收初始化 Unity 项目。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。 → Withdrawn as a separate choice. The consolidated design defines a built development Player as the Unity provider default, permits Editor Play only when the approved guide explicitly accepts that boundary, and requires the relevant built/OS surface for packaging, rendering or window behavior.
