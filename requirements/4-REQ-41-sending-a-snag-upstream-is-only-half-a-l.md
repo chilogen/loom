@@ -11,7 +11,7 @@ decided_by:
 from: []
 created: 2026-11-19
 updated: 2026-11-20
-basis_design: 06f66f4f27e3e706
+basis_design: 1cef310b4b24066a
 ---
 
 # REQ-41 Sending a snag upstream is only half a loop: dedupe, sync the outcome back, intake it here
