@@ -4,7 +4,7 @@ title: Game requirements are accepted through real play, not scripts alone
 status: wanted
 priority:
 about: [game, acceptance, playtest, scenario, build, input, visual]
-owner:
+owner: developer
 design_by:
 scenarios_by:
 decided_by:
