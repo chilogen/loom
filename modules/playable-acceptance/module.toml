@@ -1,0 +1,70 @@
+# playable-acceptance — an independent Agent plays an exact requirement candidate before it may land.
+name = "playable-acceptance"
+version = "0.1.0"
+summary = "independent pre-merge playable acceptance of an exact requirement candidate against its already approved Design and Scenarios"
+requires = ["core", "dev"]
+docs = ["README.md"]
+
+[who]
+acceptance = "playable acceptance"
+
+[[kinds]]
+name = "acceptance"
+prefix = "ACCEPT"
+dir = "pipeline/acceptance"
+template = "templates/acceptance.md"
+loop = "acceptance"
+statuses = ["draft", "pending", "passed", "failed", "unable"]
+terminal = ["passed", "failed", "unable"]
+from_prefixes = ["REQ"]
+required = { pending = ["candidate", "design_basis", "scenarios_basis"] }
+fixed = { pending = ["candidate", "design_basis", "scenarios_basis"] }
+claim = { from = ["pending"] }
+done = "passed"
+
+[[entries]]
+kind = "acceptance"
+name = "assessment"
+label = "Assessments"
+anchor = "assessments"
+line = "- {scenario}: {outcome} — {observation}[? (evidence: {evidence})]"
+enums = { outcome = ["pass", "fail", "unable"] }
+
+[[inbox]]
+who = "acceptance"
+title = "Candidates awaiting independent playable acceptance → loom-play-acceptor"
+kind = "acceptance"
+statuses = ["pending"]
+unclaimed = true
+role = "play-acceptor"
+
+[[commands]]
+name = "acceptance"
+run = "{python} {module}/tools/acceptance.py"
+description = "acceptance submit <REQ-ID>: pin the current candidate and queue an independent playable-acceptance order"
+
+[[hooks]]
+on = "context"
+run = "{python} {module}/tools/acceptance.py context"
+description = "give the acceptor only the exact candidate, approved basis and prior failed observations"
+
+[[hooks]]
+on = "acceptance:passed"
+run = "{python} {module}/tools/acceptance.py verdict passed"
+description = "every approved scenario has one observed pass from the play-acceptor"
+
+[[hooks]]
+on = "acceptance:failed"
+run = "{python} {module}/tools/acceptance.py verdict failed"
+description = "every approved scenario was assessed and at least one failed"
+
+[[hooks]]
+on = "acceptance:unable"
+run = "{python} {module}/tools/acceptance.py verdict unable"
+description = "every approved scenario was assessed and at least one could not be assessed"
+
+[[hooks]]
+on = "requirement:done"
+run = "{python} {module}/tools/acceptance.py require-pass"
+description = "independent acceptance passed for the exact current candidate"
+

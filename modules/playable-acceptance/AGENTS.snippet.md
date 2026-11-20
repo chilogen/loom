@@ -1,0 +1,2 @@
+**Playable acceptance (when enabled)**: a requirement cannot land until its exact current candidate passes a separate `play-acceptor` order. The developer submits it with `./loom acceptance submit <REQ-ID>` and keeps the requirement; the acceptor reads the existing approved Design and Scenarios, uses the real product without modifying it, and posts one sourced assessment per scenario. Failed or unable observations return to development, and any candidate change makes an earlier pass stale.
+

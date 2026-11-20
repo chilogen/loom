@@ -20,7 +20,7 @@ from ..ledger.claim import claim, claimable, idle_text, stale_after
 from ..ledger.roles import pick, roles
 from ..ledger.own_branch import branch_name, current_branch, owns_branch
 from .enter import enter
-from .show import overview
+from .show import CONTEXT_HEADING, answers, overview
 
 
 def role_config(reg: Registry, role: str) -> dict:
@@ -45,8 +45,13 @@ def writable_of(reg: Registry, d: Doc) -> list[str]:
 
 
 def order_context(reg: Registry, d: Doc) -> str:
-    """The same overview ./loom show <ID> gives: the taker names the parts it needs next."""
-    return overview(reg, Pipeline(reg), d)
+    """The overview plus computed handoff context a module explicitly supplies for this order."""
+    base = overview(reg, Pipeline(reg), d)
+    said = answers(reg, d)
+    if not said:
+        return base
+    detail = "".join(text.rstrip() + "\n\n" for _, text in said).rstrip()
+    return f"{base}\n{CONTEXT_HEADING}\n{detail}\n"
 
 
 def takeable(reg: Registry, id_: str, as_: str, takeover=False):
