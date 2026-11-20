@@ -1,11 +1,11 @@
 {
   "id": "REQ-46",
   "as": "developer",
-  "token": "bd05e4bd7ecd39aa",
-  "issued": 1795188174.2187788,
+  "token": "525005ab5aa875c0",
+  "issued": 1795193613.367377,
   "issued_from": {
     "harness": "codex",
-    "session": "01a1f98b-4188-72c1-ba4c-5ec19ef24658"
+    "session": "01a1f9de-27d7-7501-8b74-3fdff8a6c463"
   },
   "initiated_by": {
     "name": "quantuzo",
@@ -18,21 +18,64 @@
   },
   "activity": {
     "latest": {
-      "at": 1795193209.6149755,
-      "kind": "ledger write",
+      "at": 1795193613.367377,
+      "kind": "order issued",
       "scope": "ledger",
       "source": {
         "harness": "codex",
-        "session": "01a1f98b-4188-72c1-ba4c-5ec19ef24658"
+        "session": "01a1f9de-27d7-7501-8b74-3fdff8a6c463"
       }
     },
     "latest_sourced": {
-      "at": 1795193209.6149755,
-      "kind": "ledger write",
+      "at": 1795193613.367377,
+      "kind": "order issued",
       "scope": "ledger",
       "source": {
         "harness": "codex",
+        "session": "01a1f9de-27d7-7501-8b74-3fdff8a6c463"
+      }
+    }
+  },
+  "takeover": {
+    "kind": "early forced takeover",
+    "authorized_by": "quantuzo",
+    "source": "by-proxy",
+    "displaced": {
+      "id": "REQ-46",
+      "as": "developer",
+      "issued": 1795188174.2187788,
+      "issued_from": {
+        "harness": "codex",
         "session": "01a1f98b-4188-72c1-ba4c-5ec19ef24658"
+      },
+      "initiated_by": {
+        "name": "quantuzo",
+        "source": "ledger-actor"
+      },
+      "work": {
+        "branch": "REQ-46-game-requirements-are-accepted-through-r",
+        "machine": "a",
+        "workspace": "/home/a/repos/src/github.com/chilogen/loom_worktree/REQ-46"
+      },
+      "activity": {
+        "latest": {
+          "at": 1795193209.6149755,
+          "kind": "ledger write",
+          "scope": "ledger",
+          "source": {
+            "harness": "codex",
+            "session": "01a1f98b-4188-72c1-ba4c-5ec19ef24658"
+          }
+        },
+        "latest_sourced": {
+          "at": 1795193209.6149755,
+          "kind": "ledger write",
+          "scope": "ledger",
+          "source": {
+            "harness": "codex",
+            "session": "01a1f98b-4188-72c1-ba4c-5ec19ef24658"
+          }
+        }
       }
     }
   }
