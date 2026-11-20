@@ -27,3 +27,5 @@ Completion's cleanliness precheck excludes untracked files, so the configured ac
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
+- completion-refuses-untracked-files.py: when an untracked file in a deliverable workspace can make acceptance pass but cannot be part of the committed tree, completion refuses before landing, names the file, and leaves the deliverable building with its branch and workspace intact.
+
