@@ -42,6 +42,7 @@ The following capabilities are provided by enabled modules and project extension
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
 - **Approve guarding scenario** (human gate): defect `open → fixing` — Does this guard what the cited requirement already says?
 - Hook `workspace:ready`: the project's preparation command runs in the workspace (loom.toml [module.dev] prepare)
+- Hook `requirement:done`: listed scenario artifacts follow the resolved provider lifecycle
 - Hook `requirement:done`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
 - Hook `defect:fixed`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it
 
@@ -50,3 +51,7 @@ The following capabilities are provided by enabled modules and project extension
 - Guides (`./loom guide <name>`): `loom`
 - Rules: 13, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - Hook `release`: landed, its scenarios passed when it landed
+
+## Scenario contract
+
+The active provider is `loom-dev`. Record approval in the ledger using `file-name` references. Draft artifacts live at `scenarios/todo/` in the workspace; preserve approval by `draft-to-active` into `scenarios/`. Run `scenarios/run` for acceptance. On main, keep `active-only` scenario artifacts.

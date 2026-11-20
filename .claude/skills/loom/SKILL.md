@@ -40,3 +40,7 @@ Only a human decides it: `LOOM_GATE_BY=<human> ./loom set <ID> status=dropped de
 
 ## In the Loom framework repository
 A requirement's design doc goes in `design/` and its scenario files in `scenarios/todo/` (listed in its Scenarios section by file name alone), both written in the requirement's workspace. It can reach done only when all scenarios pass: `scenarios/run`, run once on landing.
+
+## Scenario contract
+
+The active provider is `loom-dev`. Record approval in the ledger using `file-name` references. Draft artifacts live at `scenarios/todo/` in the workspace; preserve approval by `draft-to-active` into `scenarios/`. Run `scenarios/run` for acceptance. On main, keep `active-only` scenario artifacts.

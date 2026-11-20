@@ -42,6 +42,24 @@ command = ""
 [who]                         # optional: declare a loop (whose to-do it is). Used by ./loom next <name> and the who of [[inbox]]; human needs no declaration
 levels = "level loop"
 
+[[capabilities]]              # define a stable seam independently of its implementation
+name = "level-renderer"
+cardinality = "one"           # one or many; one never chooses implicitly between providers
+contract = ["format"]         # fields every provider contract must supply
+
+[[consumes]]                  # depend on the seam, not a concrete module or module order
+capability = "level-renderer"
+required = true               # missing required providers wait and make check fail
+
+[[provides]]
+capability = "level-renderer"
+contract = { format = "svg" }
+
+[[hook_points]]               # optional custom runtime anchor; non-core names are namespaced
+name = "levels:preview"
+mode = "condition"            # condition: non-zero refuses; answer: stdout contributes an answer
+description = "validate a rendered level preview"
+
 [[kinds]]                     # deliverable kinds
 name = "level"
 prefix = "LEVEL"              # ID prefix, globally unique
@@ -116,7 +134,7 @@ description = "one-line usage"
 hidden = false                # true: only for rules to call
 
 [[hooks]]
-on = "level:approved"
+on = "level:approved"         # new:<kind> and <kind>:<status> are declared by [[kinds]]; custom names need [[hook_points]]
 run = "{python} {module}/tools/check.py"
 description = "one sentence: what it checks"
 ```

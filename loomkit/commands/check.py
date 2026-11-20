@@ -19,6 +19,7 @@ def cmd_check(reg: Registry, a) -> int:
     reg.ledger.refresh()
     pl = Pipeline(reg)
     errors = [f"{pl.rel(p)}: {m}" for p, m in pl.bad]
+    errors += list(reg.activation.errors)
     warns: list[str] = list(reg.warnings)
     for d in pl.docs.values():
         k = reg.kinds[d.kind]
@@ -77,6 +78,10 @@ def cmd_check(reg: Registry, a) -> int:
         warns += [l[5:] for l in lines if l.startswith("WARN ")]
         if r.returncode != 0:
             errors.append(f"[{m.name}] {h.get('description', cmd)}\n" + "\n".join("      " + l for l in lines if not l.startswith("WARN ")))
+        else:
+            for line in lines:
+                if not line.startswith("WARN "):
+                    print(line)
     # ---- are generated files up to date (real projects only)
     if (reg.root / "loom.toml").is_file() and sync(reg, dry=True):
         warns.append("generated files (AGENTS.md / .claude/ etc.) aren't up to date; run ./loom sync")

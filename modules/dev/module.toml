@@ -13,6 +13,15 @@ reconcile = """
   Raised something new                          → offer it to the human as a requirement; only when they ask: ./loom new requirement "<one sentence>" --set about=<concept>
 """
 
+[[capabilities]]
+name = "scenario"
+cardinality = "one"
+contract = ["reference", "draft", "active", "runner", "approval_preserving_move", "main"]
+
+[[consumes]]
+capability = "scenario"
+required = false
+
 [config]
 # What runs for acceptance when a requirement enters "done" or a defect "fixed": set it in loom.toml [module.dev] verify = "<command>".
 # Failure refuses with its output; success records it in "Results". Unset, done goes through and "Results" says no program checked it.
@@ -214,6 +223,12 @@ statuses = ["fixing"]
 on = "workspace:ready"
 run = "{python} {module}/tools/prepare.py"
 description = "the project's preparation command runs in the workspace (loom.toml [module.dev] prepare)"
+quiet = true
+
+[[hooks]]
+on = "requirement:done"
+run = "{python} {module}/tools/scenario_lifecycle.py"
+description = "listed scenario artifacts follow the resolved provider lifecycle"
 quiet = true
 
 [[hooks]]

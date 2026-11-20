@@ -71,6 +71,11 @@ def roles(reg) -> list[Role]:
                 continue
             out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name,
                              meta.get("model", "").strip() or "balanced", meta.get("interactive", "").strip() == "true")
+    if "loom-developer" in out:
+        role = out["loom-developer"]
+        role.body = f"{role.body.rstrip()}\n\n{reg.activation.scenario_guidance()}\n"
+        fm, _ = split_front(role.text)
+        role.text = role.body if fm is None else "---\n" + "".join(l + "\n" for l in fm) + "---\n" + role.body
     return list(out.values())
 
 
@@ -93,6 +98,11 @@ def flows(reg) -> list[Flow]:
             if name in out:
                 die(f"guide name conflict: {d.name} (module {m.name})")
             out[name] = Flow(name, meta.get("description", ""), body, _rename(text, name), files, m.name)
+    if ENTRY in out:
+        flow = out[ENTRY]
+        flow.body = f"{flow.body.rstrip()}\n\n{reg.activation.scenario_guidance()}\n"
+        fm, _ = split_front(flow.text)
+        flow.text = flow.body if fm is None else "---\n" + "".join(l + "\n" for l in fm) + "---\n" + flow.body
     return list(out.values())
 
 

@@ -12,6 +12,7 @@ from .module import Module, available_modules
 from .branch import Ledger
 from .document import Doc, parse_blocks, split_front
 from .entries import Entry
+from .activation import Activation
 
 
 # The ledger's own settings: present whatever the ledger is about.
@@ -76,7 +77,7 @@ class Registry:
                 self.kinds[k["name"]] = k
             self.gates += [dict(g, module=m.name) for g in m.data.get("gates", [])]
             self.inbox += [dict(i, module=m.name) for i in m.data.get("inbox", [])]
-            self.hooks += [dict(h, module=m) for h in m.data.get("hooks", [])]
+            self.hooks += [dict(h, module=m, _key=f"{m.name}:{i}") for i, h in enumerate(m.data.get("hooks", []))]
             self.writable += [dict(w, module=m.name) for w in m.data.get("writable", [])]
         self._apply_extensions()
         self.warnings: list[str] = []
@@ -111,6 +112,7 @@ class Registry:
                 anchors[e.kind] = {b.anchor for b in parse_blocks(split_front(text)[1].splitlines())}
             e.in_template = e.anchor in anchors[e.kind]
         self.prefix_to_kind = {k["prefix"]: n for n, k in self.kinds.items()}
+        self.activation = Activation(self.enabled, self.kinds, self.hooks)
         self.ledger = Ledger(root, self.config.get("ledger", {}))
         self.ledger_root = self.ledger.path
 
@@ -181,6 +183,10 @@ class Registry:
         cfg.update(self.config.get("module", {}).get(m.name, {}))
         return cfg
 
+    def capability(self, name: str) -> dict:
+        """The one resolved provider contract, or the capability's explicit fallback."""
+        return self.activation.contract(name)
+
     def setting(self, key: str):
         """The ledger's own settings (SETTINGS): the engine provides defaults, the project overrides them in [settings] in loom.toml."""
         return self.config.get("settings", {}).get(key, SETTINGS[key])
@@ -231,7 +237,7 @@ class Registry:
     def hooks_at(self, point: str, doc: "Doc | None", extra: dict | None):
         """Hooks on point: (module, hook, command, environment)."""
         for h in self.hooks:
-            if h.get("on") != point:
+            if h.get("on") != point or self.activation.hook_state(h) != "active":
                 continue
             m: Module = h["module"]
             env = self.env(m, point)  # hook scripts can import loom directly

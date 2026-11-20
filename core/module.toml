@@ -19,6 +19,38 @@ reconcile = """
   Can't tell where it belongs                        → ask a human
 """
 
+# Engine-owned extension anchors. Deliverable lifecycle anchors (new:<kind> and
+# <kind>:<status>) are derived from each kind declaration.
+[[hook_points]]
+name = "next"
+mode = "answer"
+description = "contribute the next action"
+
+[[hook_points]]
+name = "context"
+mode = "answer"
+description = "contribute deliverable context"
+
+[[hook_points]]
+name = "check"
+mode = "condition"
+description = "contribute project validation"
+
+[[hook_points]]
+name = "setup"
+mode = "condition"
+description = "validate project setup"
+
+[[hook_points]]
+name = "release"
+mode = "condition"
+description = "validate a release"
+
+[[hook_points]]
+name = "workspace:ready"
+mode = "condition"
+description = "prepare a newly created workspace"
+
 [config]
 # Team-wide conventions: changing them needs human confirmation (field convention_by; rule loom.conventions reminds at write time). Practices may add their own files in loom.toml [module.core]
 conventions = ["project/AGENTS.project.md", "project/extensions/*/rules/**"]

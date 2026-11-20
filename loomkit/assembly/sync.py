@@ -98,6 +98,7 @@ def build_agents_md(reg: Registry) -> str:
         if snippet.is_file():
             parts += ["", snippet.read_text(encoding="utf-8").strip()]
         parts.append("")
+    parts += [reg.activation.scenario_guidance(), ""]
     proj = root / "project" / "AGENTS.project.md"
     if proj.is_file():
         parts += ["## Project rules (from project/AGENTS.project.md)", "", proj.read_text(encoding="utf-8").strip(), ""]
