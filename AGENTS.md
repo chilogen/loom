@@ -30,7 +30,13 @@ The following capabilities are provided by enabled modules and project extension
 - Deliverables: SNAG (snag), FIX (defect)
 - Guides (`./loom guide <name>`): `loom-extend`, `loom`
 - Rules: 10, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
+- **Accept the released snag fix** (human gate): snag `sent → fixed/dropped` — Does the released engine now satisfy this snag's Acceptance?
 - Command `./loom snag`: `./loom snag send <SNAG-ID>`: hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)
+- Hook `setup`: receive changed labeled snag issues with an overlapping watermark
+- Hook `derived`: work derived from received snags tracks those issue URLs
+- Hook `land`: landing records every received issue fixed by the deliverable
+- Hook `released`: publish a versioned outcome for every snag fixed in the release
+- Hook `upgraded`: follow snag outcomes and verify fixes in the locked engine
 - Hook `new:defect`: a defect points at a judgment a human made, and says how to reproduce it
 - Hook `defect:fixed`: caused_by is a deliverable, or unknown
 

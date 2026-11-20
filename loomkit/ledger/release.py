@@ -28,9 +28,15 @@ def cut(reg: "Registry", version: str, commit: str, checked: list[str] | None = 
     """Tag commit as version once every release hook accepts it (they see LOOM_RELEASE_VERSION and LOOM_RELEASE_COMMIT); refused, nothing is tagged.
     checked: what the caller already verified, recorded in the tag's basis with the modules' conditions."""
     root = reg.root
-    if git("rev-parse", "-q", "--verify", f"refs/tags/{version}", cwd=root, check=False).returncode == 0:
-        die(f"version {version} already exists")
     env = {"LOOM_RELEASE_VERSION": version, "LOOM_RELEASE_COMMIT": commit}
+    existing = git("rev-parse", "-q", "--verify", f"refs/tags/{version}^{{commit}}", cwd=root, check=False)
+    if existing.returncode == 0:
+        if existing.stdout.strip() != commit:
+            die(f"version {version} already exists on {existing.stdout.strip()[:12]}, not {commit[:12]}")
+        if fails := reg.run_hooks("released", quiet=True, env=env):
+            die(f"{version} already exists, but released reconciliation still failed:\n" + "\n".join("  " + f for f in fails))
+        print(f"reconciled already-cut {version} on {commit[:12]}")
+        return
     if fails := reg.run_hooks(RELEASE, quiet=True, env=env):
         die(f"{version} not cut on {commit[:12]}:\n" + "\n".join("  " + f for f in fails))
     basis = ", ".join((checked or []) + conditions(reg)) or "no module sets a condition on releasing"
@@ -39,3 +45,6 @@ def cut(reg: "Registry", version: str, commit: str, checked: list[str] | None = 
         return
     git("tag", "-a", version, "-m", f"{version}\n\nDate: {today()}\nWho: {actor()}\nBasis: {basis}\n", commit, cwd=root)
     print(f"cut {version} on {commit[:12]} ({basis})")
+    if fails := reg.run_hooks("released", quiet=True, env=env):
+        die(f"{version} was cut, but its released reconciliation failed; rerun the release reconciliation before continuing:\n"
+            + "\n".join("  " + f for f in fails))

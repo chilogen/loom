@@ -194,10 +194,12 @@ class Registry:
     def kind_of(self, id_: str) -> str:
         return self.prefix_to_kind.get(id_.rsplit("-", 1)[0], "")
 
-    def gate_fields(self, kind: str, status: str) -> list[tuple[str, str]]:
+    def gate_fields(self, kind: str, status: str, current: str = "") -> list[tuple[str, str]]:
         out = []
         for g in self.gates:
-            if g["kind"] == kind and status in g.get("to", []) + g.get("after", []):
+            direct = status in g.get("to", []) and (not current or current == g.get("from"))
+            later = status in g.get("after", []) and (not current or current in g.get("to", []) + g.get("after", []))
+            if g["kind"] == kind and (direct or later):
                 out += [(f, g.get("name", g["id"])) for f in g.get("fields", [])]
         return out
 

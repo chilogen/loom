@@ -36,7 +36,10 @@ def pointers(reg: "Registry", id_: str) -> list[str]:
 
 
 def message(reg: "Registry", d: Doc) -> str:
-    return f"[{d.id}] {d.meta.get('title', '')}".rstrip() + "\n\n" + "\n".join(pointers(reg, d.id)) + "\n"
+    trailers = pointers(reg, d.id)
+    for _, answer in reg.ask("land", d):
+        trailers.extend(line.strip() for line in answer.splitlines() if line.strip())
+    return f"[{d.id}] {d.meta.get('title', '')}".rstrip() + "\n\n" + "\n".join(trailers) + "\n"
 
 
 def due(reg: "Registry", d: Doc, status: str) -> tuple[str, str]:

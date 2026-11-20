@@ -100,6 +100,7 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
         line = resolve(reg, src, entry_id, val, append_ids=True)
         print(f"  ↳ {doc_id}#{entry_id}: {line}")
     reg.run_hooks(f"{a.kind}:{doc.status}", doc, quiet=quiet_hooks)
+    reg.run_hooks("derived", doc, quiet=quiet_hooks)
     if sets:
         pl.transition(doc, sets)
     # The creation notice and explicit pre-create query share one matcher.

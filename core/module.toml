@@ -9,7 +9,7 @@ docs = ["docs/20-modules.md"]
 gitignore = [".ledger/", "/orders/"]   # /orders/: without the ledger enabled, order files land in the project root as local claim records, kept out of the code repository. .jitr/profile.yaml and .jitr/jitr.lock are not ignored: jitr's confirmation of the rules pack travels with the rules (FIX-23). Written into the project .gitignore's managed block
 
 # Fields only humans may fill, beyond gates: confirmation of team conventions (rule loom.conventions reminds at write time); who dropped a defect
-human_fields = ["convention_by", "decided_by"]
+human_fields = ["convention_by", "decided_by", "resolved_by"]
 
 # End-of-session reconciliation (./loom checkpoint): where each decision from the conversation is written back. Practice modules continue the list.
 reconcile = """
@@ -51,6 +51,26 @@ name = "workspace:ready"
 mode = "condition"
 description = "prepare a newly created workspace"
 
+[[hook_points]]
+name = "derived"
+mode = "condition"
+description = "reconcile source deliverables after derived work is created"
+
+[[hook_points]]
+name = "land"
+mode = "answer"
+description = "contribute trailers to a landing commit"
+
+[[hook_points]]
+name = "released"
+mode = "effect"
+description = "reconcile external records after a version is cut"
+
+[[hook_points]]
+name = "upgraded"
+mode = "effect"
+description = "reconcile external records after an engine upgrade"
+
 [config]
 # Team-wide conventions: changing them needs human confirmation (field convention_by; rule loom.conventions reminds at write time). Practices may add their own files in loom.toml [module.core]
 conventions = ["project/AGENTS.project.md", "project/extensions/*/rules/**"]
@@ -63,10 +83,23 @@ prefix = "SNAG"
 dir = "pipeline/snags"
 template = "templates/snag.md"
 loop = "framework"
-statuses = ["open", "sent", "fixed", "dropped"]
+statuses = ["open", "sending", "sent", "tracking", "fixed", "dropped"]
 terminal = ["fixed", "dropped"]
-required = { sent = ["sent_to"] }
-required_sections = { open = ["@doing", "@need", "@gap"], sent = ["@doing", "@need", "@tried", "@gap", "@proposal", "@accept"] }
+required = { sending = ["source_key"], sent = ["issue_url"] }
+required_sections = { open = ["@doing", "@need", "@gap"], sending = ["@doing", "@need", "@tried", "@gap", "@proposal", "@accept"], sent = ["@doing", "@need", "@tried", "@gap", "@proposal", "@accept"] }
+
+[[gates]]
+id = "accept-fixed"
+name = "Accept the released snag fix"
+kind = "snag"
+from = "sent"
+to = ["fixed", "dropped"]
+fields = ["resolved_by"]
+question = "Does the released engine now satisfy this snag's Acceptance?"
+basis = ["@accept", "@resolution"]
+options = [
+  { name = "Acceptance passes", set = { resolved_by = "" }, status = "fixed", then = "the downstream snag is fixed" },
+]
 
 [[inbox]]
 who = "human"
@@ -81,10 +114,47 @@ kind = "snag"
 statuses = ["sent"]
 show = "sent_to"
 
+[[inbox]]
+who = "human"
+title = "Released snag fixes verified mechanically: judge the downstream Acceptance"
+kind = "snag"
+statuses = ["sent"]
+show = "fixed_commit"
+
 [[commands]]
 name = "snag"
 run = "{python} {module}/tools/snag.py"
 description = "`./loom snag send <SNAG-ID>`: hand a framework snag to upstream Loom (opens an issue when upstream is on GitHub; the human decides)"
+
+[[hooks]]
+on = "setup"
+run = "{python} {module}/tools/snag.py receive"
+description = "receive changed labeled snag issues with an overlapping watermark"
+quiet = true
+
+[[hooks]]
+on = "derived"
+run = "{python} {module}/tools/snag.py track"
+description = "work derived from received snags tracks those issue URLs"
+quiet = true
+
+[[hooks]]
+on = "land"
+run = "{python} {module}/tools/snag.py trailers"
+description = "landing records every received issue fixed by the deliverable"
+quiet = true
+
+[[hooks]]
+on = "released"
+run = "{python} {module}/tools/snag.py released"
+description = "publish a versioned outcome for every snag fixed in the release"
+quiet = true
+
+[[hooks]]
+on = "upgraded"
+run = "{python} {module}/tools/snag.py upgraded"
+description = "follow snag outcomes and verify fixes in the locked engine"
+quiet = true
 
 # ------------------------------------------------------------------ defects
 # The product doesn't do what a human already judged it should. It points at that judgment (violates), so nobody judges the design again;

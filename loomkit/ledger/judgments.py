@@ -29,7 +29,7 @@ def card(reg: Registry, d: Doc, gate: dict, changed=False) -> dict:
         sets = dict(o.get("set", {}))
         fills = []
         if "status" in sets:
-            fills = [f for f, _ in reg.gate_fields(d.kind, sets["status"]) if f not in sets]
+            fills = [f for f, _ in reg.gate_fields(d.kind, sets["status"], d.status) if f not in sets]
         fills += [k for k, v in sets.items() if v == ""]          # fields written as empty values: fill in the name of the person judging
         options.append({"name": o["name"], "set": sets, "fills": fills, "then": o.get("then", ""),
                         "writes": " ".join([f"{k}={v}" for k, v in sets.items() if v != ""] + [f"{f}=<your-name>" for f in fills])})
@@ -66,7 +66,7 @@ def judge(reg: Registry, id_: str, sets: dict) -> str:
         d = pl.get(id_)
         updates = {str(k): str(v) or human for k, v in sets.items()}      # fields written as empty values in the option: fill in the person judging
         if "status" in updates:
-            for f, _ in reg.gate_fields(d.kind, updates["status"]):
+            for f, _ in reg.gate_fields(d.kind, updates["status"], d.status):
                 updates.setdefault(f, human)
         done.update(updates)
         # A judgment made by hand on the page replays as this set carrying LOOM_BY_HAND (Loom-Source: by-hand restores it)

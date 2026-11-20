@@ -3,9 +3,21 @@ id: {{id}}
 title: {{title}}
 status: open
 from: {{from}}
+direction:
 reported_by:
 loom_version: {{version}}
 sent_to:
+issue_url:
+source_key:
+send_phase:
+dispatched_at:
+remote_updated_at:
+terminal_issue_url:
+outcome_url:
+fixed_version:
+fixed_commit:
+verified:
+resolved_by:
 created: {{date}}
 updated: {{date}}
 ---
@@ -33,6 +45,9 @@ updated: {{date}}
 
 ## Acceptance <!-- @accept -->
 <!-- After the framework is fixed and this project runs ./loom upgrade, how to prove the same scenario no longer needs reading the engine's source. -->
+
+## Resolution evidence <!-- @resolution -->
+<!-- Written by ./loom upgrade after it follows duplicate outcomes and verifies the fixing commit and release. A human still judges Acceptance. -->
 
 ## How I got past it at the time <!-- @workaround -->
 <!-- The answer or workaround the human gave; if you didn't get past it, write "still blocked". -->

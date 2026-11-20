@@ -27,7 +27,7 @@ ev = json.load(sys.stdin)
 ev = ev.get("event", ev)
 if ev.get("tool") == "shell":
     sys.exit(1)                                             # shell writes are loom.ledger-shell's: it blocks them even when their content is unknown
-FIELDS = ['convention_by', 'decided_by', 'design_by', 'scenario_by', 'scenarios_by']
+FIELDS = ['convention_by', 'decided_by', 'design_by', 'resolved_by', 'scenario_by', 'scenarios_by']
 base = ev.get("root") or ev.get("cwd") or os.getcwd()
 content = ev.get("content") or ""
 new = dict(re.findall(r"^(\w+):[ \t]*(.*?)\s*$", content, re.M))

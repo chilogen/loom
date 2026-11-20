@@ -90,6 +90,8 @@ def cmd_upgrade(reg: Registry, a):
         die("this project has no lock yet (loom.lock): give where the engine comes from with --source")
     version, new = resolve(root, source, a.ref)
     if (source, version, new) == (old_source, old_version, old):
+        if not a.dry_run:
+            _run_upgraded(root, version, new, old)
         print(f"already at {version or new[:12]} of {source}; nothing to switch to")
         return
     print(f"engine {old_version or old[:12] or '(none)'} → {version or new[:12]} ({source})")
@@ -105,8 +107,20 @@ def cmd_upgrade(reg: Registry, a):
         die(f"the new version can't be fetched or won't run; the lock wasn't changed:\n{(r.stderr or r.stdout).strip()}")
     print(f"Loom {loom_version()} → {r.stdout.splitlines()[0].removeprefix('Loom ')}")
     sys.stdout.flush()
-    subprocess.run([loom, "sync"], cwd=root)
-    subprocess.run([loom, "check"], cwd=root)
+    subprocess.run([loom, "sync"], cwd=root, check=True)
+    subprocess.run([loom, "check"], cwd=root, check=True)
+    _run_upgraded(root, version, new, old)
+
+
+def _run_upgraded(root: Path, version: str, new: str, old: str):
+    loom = str(root / WRAPPER_FILE)
+    env = dict(os.environ, LOOM_UPGRADE_VERSION=version, LOOM_UPGRADE_COMMIT=new, LOOM_UPGRADE_OLD_COMMIT=old)
+    r = subprocess.run([loom, "hook", "upgraded"], cwd=root, env=env, capture_output=True, text=True)
+    if r.returncode:
+        die("the engine was upgraded, but snag outcome reconciliation failed; rerun `./loom upgrade`:\n"
+            + (r.stderr or r.stdout).strip())
+    if r.stdout.strip():
+        print(r.stdout.strip())
 
 
 # ---------------------------------------------------------------- lock says "latest version": cut a new version

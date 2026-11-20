@@ -55,7 +55,7 @@ class Pipeline:
 
     def get(self, id_: str) -> Doc:
         if id_ not in self.docs:
-            die(f"{id_} not found")
+            die(f"no {id_} ({id_} not found)")
         return self.docs[id_]
 
     def of(self, kind: str, *statuses: str) -> list[Doc]:
@@ -116,7 +116,7 @@ class Pipeline:
         k = self.reg.kinds[doc.kind]
         out = [f"needs field {f}" for f in k["required"].get(status, []) if not doc.meta.get(f)]
         out += [f"{g}: a human must fill in {f} (with the human's explicit authorization: LOOM_GATE_BY=<human> ./loom set {doc.id} {f}=<human> …)"
-                for f, g in self.reg.gate_fields(doc.kind, status) if not doc.meta.get(f)]
+                for f, g in self.reg.gate_fields(doc.kind, status, doc.status) if not doc.meta.get(f)]
         out += [f"needs '## {self.title_of(doc.kind, s)}' written first" for s in k["required_sections"].get(status, [])
                 if not any(has_content(x.section(s)) for x in self.section_docs(doc, s))]
         if status in k["no_open_questions"] and doc.open_questions():
