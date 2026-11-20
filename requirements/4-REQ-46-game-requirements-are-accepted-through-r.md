@@ -22,11 +22,11 @@ basis_design: 7773b63414c24556
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-Current state: `dev` runs program acceptance and lands a passing requirement directly on main. It has no optional loop in which a separate Agent judges the exact candidate against a human-approved play guide before landing. `playtest-kit` begins from a commit already on main and collects exploratory human feedback, so it does not fill that conformance role.
+Current state: a requirement's Design and Scenarios are confirmed and approved before development, but completion is decided by the developer invoking the project's program acceptance. There is no optional policy that requires a fresh independent Agent to use the actual product and judge the exact candidate against that same approved basis before it lands. `playtest-kit` starts after main and discovers future work, so it does not provide this conformance review.
 
-Wanted: an optional, engine-neutral `playable-acceptance` collaboration module. Enabling it automatically adds approved play guides, candidate handoff to an independent acceptance Agent, Agent-sourced observations and pass/fail, and a condition that blocks landing until the exact current candidate passed. Disabling it removes the whole loop.
+Wanted: an optional, engine-neutral `playable-acceptance` module. When enabled, a developer's candidate is handed to a separate acceptance Agent with the already confirmed Design and approved Scenarios. That Agent autonomously works out how to run and use the product in the consuming project's existing environment, assesses every approved scenario, and posts sourced observations plus pass/fail/unable-to-assess. Only a complete pass for the unchanged candidate permits the requirement to land.
 
-The module does not know how to start or automate Unity, Godot or any other engine. The downstream Agent uses the consuming project's existing instructions, environment and tools to make the candidate playable and follow the guide. Loom records what was judged and what the judgment permits; it does not replace the Agent with engine scripts or claim the Agent's conduct is programmatically proven.
+The module creates no second play guide and supplies no game-engine automation. It organizes an independent judgment over existing acceptance criteria. Program checks remain program checks; post-main human playtesting remains exploratory feedback.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
