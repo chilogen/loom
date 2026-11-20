@@ -35,6 +35,7 @@ The solution should fit REQ-42's scenario-provider contract rather than hard-cod
 ## Open questions <!-- @questions -->
 - [ ] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。
 - [ ] Q-2 自动运行证据和人类体验判断如何分工？建议：可机械判断的连接、运动、复位、启动和窗口行为由程序验证；视觉可读性、手感和“像不像”由人对绑定精确版本的截图/录屏或可玩构建作判断，程序不能代签。
+- [ ] Q-3 先做 Unity 专用 scenario provider，还是先抽象通用的 real-play provider？建议：先实现 Unity provider，并只复用 REQ-42 已有的 scenario capability seam；等第二个引擎出现后再提炼跨引擎合同。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
