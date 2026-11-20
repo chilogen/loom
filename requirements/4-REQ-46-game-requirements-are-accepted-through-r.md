@@ -62,17 +62,17 @@ The module creates no second play guide and supplies no game-engine automation. 
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Rewritten after the repository boundary was corrected; this new basis is awaiting human confirmation and replaces the earlier Unity-specific proposal.
+Re-derived from the existing dev contract after the earlier play-guide and engine-automation proposals were rejected. This new basis is awaiting human confirmation.
 
 The design is `design/playable-acceptance.md` in full:
 
-- **An optional collaboration capability** — module activation adds or removes the whole independent acceptance loop, and the module is engine-neutral.
-- **A play guide gives purpose, not an automation script** — the human approves what to play and judge; the downstream Agent decides how to use the project's existing environment.
-- **Enabling the module changes completion** — a separate play-acceptor order judges an exact candidate, failure returns to development, and code changes stale the pass.
-- **Real play is continuous and Agent-judged** — continuity and player-path observations belong to the independent Agent's sourced judgment, not a false program proof by Loom.
-- **Judgment provenance** — program evidence, Agent verdicts and explicitly human-only judgments remain distinct.
-- **Conformance is not exploratory playtesting** — pre-merge Agent pass/fail and post-main human feedback keep separate conclusions and lifecycles.
-- **Repository boundary** — Loom accepts only the collaboration module with an engine-neutral fixture; no framework scenario creates or drives an engine project.
+- **The approved requirement is the only acceptance basis** — confirmed Design and approved Scenarios are reused directly; the acceptance Agent's temporary execution plan is not another artifact or judgment source.
+- **An optional module changes who may complete a requirement** — enabling the module automatically inserts an independent pre-merge review of the pinned candidate.
+- **The acceptance Agent derives and performs the play** — it receives a bounded fresh context and autonomously uses the consuming project's existing environment; Loom supplies no engine recipe or UI automation.
+- **A verdict is structured evidence, not mechanical proof** — every approved scenario gets pass/fail/unable-to-assess, observations and evidence references with Agent provenance; only all-pass permits completion.
+- **Failure returns to development; change invalidates acceptance** — the same requirement is revised and every changed candidate requires a new independent run.
+- **Conformance review is not exploratory playtesting** — pre-merge evaluation of settled criteria stays distinct from post-main human discovery of future work.
+- **Repository boundary** — Loom accepts only the collaboration lifecycle with an engine-neutral fixture; actual play is performed downstream by the independent Agent.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project's resolved scenario contract accepts: one per line, each by its stable reference, with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
