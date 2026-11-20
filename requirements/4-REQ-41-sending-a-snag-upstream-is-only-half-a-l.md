@@ -53,7 +53,7 @@ Wanted: one generic synchronization loop connects the downstream snag, the upstr
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Draft complete, awaiting human confirmation of the whole design.
+Confirmed by quantuzo on 2026-11-20; scenarios are proposed separately and remain unapproved.
 
 The concrete protocol is in `design/snags.md`:
 
