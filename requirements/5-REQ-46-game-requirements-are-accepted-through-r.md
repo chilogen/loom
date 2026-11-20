@@ -1,7 +1,7 @@
 ---
 id: REQ-46
 title: Game requirements are accepted through real play, not scripts alone
-status: building
+status: done
 priority:
 about: [game, acceptance, playtest, scenario, build, input, visual]
 owner: developer
