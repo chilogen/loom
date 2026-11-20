@@ -45,6 +45,7 @@ The module does not know how to start or automate Unity, Godot or any other engi
 - 2026-11-21 如果没有进一步追问，场景中的“一次构建和启动、连续游玩、只能通过玩家路径到达状态”究竟准备如何被实际验证？ (quantuzo)
 - 2026-11-21 这些场景都是错误的，边界没有守好；Loom 是开发协作项目，不应该为了自身验收初始化 Unity 项目。 (quantuzo)
 - 2026-11-21 实现 playable acceptance 插件不应要求 Unity 环境；下游执行者本身是 AI Agent，应由它使用项目已有环境去打开和游玩游戏，而不是插件实现一堆 Unity 操作脚本教它怎么做。 (quantuzo)
+- 2026-11-21 不要把我提到的“游玩指南”直接固化成新的设计实体并一路扩展；应从整体问题重新推导，避免让用户不断纠正。现有方案不可行，需要重新深度设计。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。 → Withdrawn as a separate choice. The consolidated design defines a built development Player as the Unity provider default, permits Editor Play only when the approved guide explicitly accepts that boundary, and requires the relevant built/OS surface for packaging, rendering or window behavior.
