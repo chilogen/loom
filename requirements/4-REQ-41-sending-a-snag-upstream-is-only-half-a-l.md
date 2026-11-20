@@ -50,13 +50,25 @@ Wanted: one generic synchronization loop connects the downstream snag, the upstr
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Draft, awaiting human confirmation.
+Draft, awaiting answers to Q-5…Q-7 and then human confirmation of the whole design.
 
-The design is in design/snags.md; read its sections:
+The concrete protocol is in `design/snags.md`:
 
-- **Essence** — the invariant: a snag is one thread with two ends; the upstream end closes only with a reason that names what happened, and the downstream end takes that conclusion from the same issue, following the duplicate chain to the final fix.
-- **Principles** — the invariant's consequences: one link both directions (the issue URL in the ledger entry, the duplicate chain followed at read time); every closure carries its reason and the conclusion lives in the issue alone; the ID travels in the fix's commit, written by the landing; each end closes on the other's proof at moments humans already know about (upgrade downstream, landing and the working-state sync upstream); the loop is GitHub-shaped.
-- **Decisions** — Q-1 and Q-2 decided (snag stays; title drops the downstream ID, search before create, link instead of create). Q-3 and Q-4 decided in the human's direction (the outcome comes back through the issue's own closure with its reason, and the fix version; intake is one bulk sync at the working-state command, not per-issue pulls). Q-5…Q-7 open, each with options, trade-offs and a recommendation: Q-5 a human confirms the downstream close against the snag's @accept; Q-6 the synced issues mirror into local open snags, routed by a human into requirements; Q-7 fetch everything first, then one ledger transaction. These three are the human's to answer — the design stays draft until they are, and design/project.md's handoff sentence is amended to match.
+- **The GitHub record** defines the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
+- **Sending and deduplication** defines exact retry lookup, semantic candidates, explicit `--link`/`--create`, and external-before-ledger retry behavior.
+- **Receiving at the working-state boundary** defines opt-in repository configuration, paginated fetch-and-validate, one idempotent ledger transaction, and—subject to Q-6—the received/open snag and tracking lifecycle.
+- **Landing records the fix; release publishes it** corrects the old timing error: landing writes a `Loom-Fixes-Snag` URL trailer, while a later released reconciliation can name the real tag and close the issue idempotently.
+- **Upgrade reconciles the downstream end** follows duplicate chains, verifies the outcome commit and ancestry against the locked engine, records evidence and—subject to Q-5—asks a human to judge the original `@accept`.
+- **Retry and transaction rules** make receive all-or-nothing and outcome publication replay-safe; this is the concrete form of Q-7.
+- **End-to-end example** walks one report through send, intake, requirement, landing, release, upgrade and downstream acceptance.
+
+The revision fixes three invalid assumptions in the earlier draft: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; and a local `SNAG-x` cannot identify a thread across projects. The design therefore uses a structured outcome comment, separates landing from release, and uses the issue URL in commit trailers.
+
+Remaining human choices:
+
+- **Q-5:** after mechanical verification, does a human still confirm the downstream `@accept`? Recommendation: yes.
+- **Q-6:** does an imported issue become a local received/open snag before routing? Recommendation: yes.
+- **Q-7:** does receive fetch and validate the whole batch before one ledger transaction? Recommendation: yes.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
