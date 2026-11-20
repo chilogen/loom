@@ -1,7 +1,7 @@
 ---
 id: REQ-41
 title: Sending a snag upstream is only half a loop: dedupe, sync the outcome back, intake it here
-status: building
+status: done
 priority:
 about: [snag]
 owner: developer

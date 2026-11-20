@@ -18,7 +18,7 @@
   },
   "activity": {
     "latest": {
-      "at": 1795185753.309217,
+      "at": 1795186056.0262895,
       "kind": "ledger write",
       "scope": "ledger",
       "source": {
@@ -27,7 +27,7 @@
       }
     },
     "latest_sourced": {
-      "at": 1795185753.309217,
+      "at": 1795186056.0262895,
       "kind": "ledger write",
       "scope": "ledger",
       "source": {
@@ -78,5 +78,6 @@
         }
       }
     }
-  }
+  },
+  "closed": true
 }
