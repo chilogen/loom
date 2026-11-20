@@ -64,7 +64,7 @@ def precheck(reg: "Registry", d: Doc, status: str):
             + (f"run it in {wt}" if wt else f"first ./loom enter {d.id} (it names the workspace), then run it there")
             + f" (./loom enter {d.id} brings it up to date; then ./loom set {d.id} status={status})")
     rec = record_path(reg, d.id).relative_to(reg.root).as_posix()
-    dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=no", cwd=reg.root).stdout.splitlines()
+    dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=all", cwd=reg.root).stdout.splitlines()
              if l[3:].strip('"') != rec]
     if dirty:
         die(f"{d.id} → {status} needs to squash {branch} into one commit on {into}, but the branch has uncommitted changes: {', '.join(dirty[:5])}. Commit first")
