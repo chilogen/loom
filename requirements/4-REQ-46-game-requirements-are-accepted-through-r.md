@@ -61,18 +61,17 @@ The module does not know how to start or automate Unity, Godot or any other engi
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Confirmed by quantuzo after the exploratory discussion was consolidated and the relationship to playtest-kit was clarified.
+Rewritten after the repository boundary was corrected; this new basis is awaiting human confirmation and replaces the earlier Unity-specific proposal.
 
-The design is `design/playable-acceptance.md` in full, specifically:
+The design is `design/playable-acceptance.md` in full:
 
-- **Activation is the workflow switch** — enabling the optional Unity module activates its complete flow; no second project choice exists, and `game-dev` remains engine-neutral.
-- **Program checks and playable acceptance are different evidence** — normal executable scenarios remain, while human-approved play guides describe journeys for an Agent rather than scripts that call product internals.
-- **The module injects one pre-merge loop** — a clean candidate is submitted, an independent play-acceptor order judges it, and only a pass for the exact current commit permits `done` and landing.
-- **Playing is one continuous journey** — prepare/build/launch once, carry real game state forward, and reach prerequisites only through player-visible behavior; inability to recover is a product failure.
-- **Judgment has explicit provenance** — program facts, Agent judgments and deliberately human-only judgments are distinct and never impersonate one another.
-- **Unity supplies the play surface, not Loom** — the provider owns replaceable tools and defaults to a built development Player; passing evidence cannot depend on gameplay-method calls or state injection.
-- **Conformance acceptance is not exploratory playtesting** — the pre-merge Agent run produces pass/fail against an approved requirement, while post-merge human playtesting produces feedback and release triage; they may share lower-level play facilities but no verdict or lifecycle.
-- **Boundaries** — this optional pre-merge capability neither replaces program acceptance nor post-merge human playtesting and adds nothing when disabled.
+- **An optional collaboration capability** — module activation adds or removes the whole independent acceptance loop, and the module is engine-neutral.
+- **A play guide gives purpose, not an automation script** — the human approves what to play and judge; the downstream Agent decides how to use the project's existing environment.
+- **Enabling the module changes completion** — a separate play-acceptor order judges an exact candidate, failure returns to development, and code changes stale the pass.
+- **Real play is continuous and Agent-judged** — continuity and player-path observations belong to the independent Agent's sourced judgment, not a false program proof by Loom.
+- **Judgment provenance** — program evidence, Agent verdicts and explicitly human-only judgments remain distinct.
+- **Conformance is not exploratory playtesting** — pre-merge Agent pass/fail and post-main human feedback keep separate conclusions and lifecycles.
+- **Repository boundary** — Loom accepts only the collaboration module with an engine-neutral fixture; no framework scenario creates or drives an engine project.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project's resolved scenario contract accepts: one per line, each by its stable reference, with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
