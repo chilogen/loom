@@ -21,6 +21,9 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Current state: a local snag can be sent to an upstream GitHub issue, but send does not reliably deduplicate, the receiving Loom repository does not intake the issue, closing upstream carries no enforceable fixed/duplicate/not-planned protocol, and downstream upgrade does not bring the conclusion back or prove the fix is in use. A snag can therefore remain sent forever even after upstream fixed it, merged it as a duplicate, or declined it.
+
+Wanted: one generic synchronization loop connects the downstream snag, the upstream issue and the receiving Loom ledger. Sending searches and links before creating; the receiving repository bulk-imports issues at its normal working-state entry; upstream closure publishes a reason and, for a fix, the released version and commit; duplicate chains reach their canonical outcome; downstream upgrade verifies the fix is in the engine now used and presents the original acceptance judgment. Network and ledger failures are retryable without duplicate issues or partial intake, and the mechanism is not specific to game projects.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
