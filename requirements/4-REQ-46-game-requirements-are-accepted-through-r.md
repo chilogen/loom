@@ -63,7 +63,7 @@ The module creates no second play guide and supplies no game-engine automation. 
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Re-derived from the existing dev contract after the earlier play-guide and engine-automation proposals were rejected. This new basis is awaiting human confirmation.
+Confirmed by quantuzo after the design was re-derived from the existing dev contract and the earlier play-guide and engine-automation proposals were rejected.
 
 The design is `design/playable-acceptance.md` in full:
 
