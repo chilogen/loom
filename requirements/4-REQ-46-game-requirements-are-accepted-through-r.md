@@ -21,6 +21,11 @@ updated: 2026-11-20
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
+Current state: `dev` accepts a requirement through the project's configured scenario provider and verification command. `game-dev` adds no game-runtime acceptance of its own. `playtest-kit` can record that a human played a build after its commit landed, but it does not prove before landing that a player-visible requirement can be exercised through the real game surface. A game project can therefore complete a feature using scripts that call implementation methods or inspect files while the scene, input path, built Player, rendered result, or desktop window is unusable.
+
+Wanted: player-visible game work is accepted with evidence produced by actually running and interacting with the game, not by scripts alone. Acceptance should be able to drive real mouse, keyboard or controller input across frames, exercise the actual scene and physics, launch a built Player where the behavior depends on the build or operating system, and preserve screenshots or other observable evidence for visual behavior. Experience judgments such as whether an object reads as a tire or whether an interaction feels right remain human judgments tied to the exact version and evidence seen.
+
+The solution should fit REQ-42's scenario-provider contract rather than hard-code Unity or a particular vendor into `dev`. The proposed starting point is a Unity provider with complementary layers: Unity Play Mode tests for deterministic scene/input/physics behavior; object-level automation of a test Player where useful; and black-box visual/desktop automation for rendered appearance and window behavior. Candidate tools include Unity Test Framework with InputTestFixture, AltTester, Airtest/Poco, GameDriver, computer use and OpenCV, but the design may choose another implementation after checking maintenance, licensing, supported Unity versions, CI/headless behavior and whether it exercises the real player-facing path.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
