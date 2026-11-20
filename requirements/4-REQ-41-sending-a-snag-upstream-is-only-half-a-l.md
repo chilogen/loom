@@ -79,6 +79,6 @@ All open choices are now decided:
 - `snag-send-bounds-duplicate-search.py`: send uses only bounded directed searches, presents explainable scored candidates without creating, and records only the issue a human explicitly links.
 - `snag-send-recovers-an-uncertain-create.py`: a stable prepared/dispatched outbox recovers an ambiguously successful create by source fingerprint and never emits a second create.
 - `snag-receive-uses-an-overlapping-watermark.py`: setup bootstraps current open snag issues, then imports only changes through an overlapping watermark that does not advance on fetch or ledger failure.
-- `snag-release-publishes-the-fixed-outcome.py`: landing records the originating issue URL without closing it, and a containing release publishes the structured version/commit outcome and closes it idempotently.
-- `snag-upgrade-follows-duplicate-and-waits-for-acceptance.py`: downstream upgrade follows a duplicate chain, verifies the terminal fix commit is in the locked engine, and presents evidence while a human still decides the original Acceptance.
+- `snag-release-publishes-the-fixed-outcome.py`: one landing commit can preserve several issue trailers, and one release containing several fixing commits publishes a separate version/commit outcome for every tracked issue URL.
+- `snag-upgrade-follows-duplicate-and-waits-for-acceptance.py`: downstream upgrade follows its own issue URL and duplicate chain, verifies the terminal fix commit is in the locked engine, and presents evidence while a human still decides the original Acceptance.
 
