@@ -34,7 +34,7 @@ Wanted: every practice or project using scenario approval exposes one unambiguou
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Should the generic invariant keep the current framework split: the human-approved scenario meaning and list are ledger facts, while executable/materialized scenario artifacts live in the requirement workspace and land on main; or should those artifacts themselves live in the ledger? Recommendation: keep the split, because executable artifacts must version with the code they accept, and make it explicit rather than treating the framework repository as a special case.
-- [ ] Q-2 Who declares the concrete artifact directories and lifecycle: the dev practice, each project in loom.toml, or an acceptance capability module? Recommendation: the acceptance capability/project declares them in machine-readable configuration, while dev only requires that a contract exists; a practice scaffold may supply the default.
+- [x] Q-2 Who declares the concrete artifact directories and lifecycle: the dev practice, each project in loom.toml, or an acceptance capability module? Recommendation: the acceptance capability/project declares them in machine-readable configuration, while dev only requires that a contract exists; a practice scaffold may supply the default. → 由一个启用的场景/验收插件声明和执行场景制品的存储与生命周期，类似 prototype 或 unity-assets 对自身制品负责；dev 只保留场景批准门并要求插件把合同暴露给指导和校验，不直接规定目录。项目通过启用插件来选择方案。 (quantuzo)
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
