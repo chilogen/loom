@@ -29,6 +29,7 @@ The solution should fit REQ-42's scenario-provider contract rather than hard-cod
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
+- 2026-11-20 当前的游戏开发验收，只能通过脚本验收，这是不合理的，而是应该实现真实的游玩验收。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 
