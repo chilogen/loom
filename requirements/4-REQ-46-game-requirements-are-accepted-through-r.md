@@ -5,12 +5,13 @@ status: wanted
 priority:
 about: [game, acceptance, playtest, scenario, build, input, visual]
 owner: developer
-design_by:
+design_by: quantuzo
 scenarios_by:
 decided_by:
 from: [REQ-42]
 created: 2026-11-20
 updated: 2026-11-20
+basis_design: 7773b63414c24556
 ---
 
 # REQ-46 Game requirements are accepted through real play, not scripts alone
