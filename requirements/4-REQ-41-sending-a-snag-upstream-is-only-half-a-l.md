@@ -50,25 +50,25 @@ Wanted: one generic synchronization loop connects the downstream snag, the upstr
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Draft, awaiting answers to Q-5…Q-7 and then human confirmation of the whole design.
+Draft complete, awaiting human confirmation of the whole design.
 
 The concrete protocol is in `design/snags.md`:
 
 - **The GitHub record** defines the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
 - **Sending and deduplication** defines exact retry lookup, semantic candidates, explicit `--link`/`--create`, and external-before-ledger retry behavior.
-- **Receiving at the working-state boundary** defines opt-in repository configuration, paginated fetch-and-validate, one idempotent ledger transaction, and—subject to Q-6—the received/open snag and tracking lifecycle.
+- **Receiving at the working-state boundary** defines opt-in repository configuration, paginated fetch-and-validate, one idempotent ledger transaction, and the decided received/open snag and tracking lifecycle.
 - **Landing records the fix; release publishes it** corrects the old timing error: landing writes a `Loom-Fixes-Snag` URL trailer, while a later released reconciliation can name the real tag and close the issue idempotently.
-- **Upgrade reconciles the downstream end** follows duplicate chains, verifies the outcome commit and ancestry against the locked engine, records evidence and—subject to Q-5—asks a human to judge the original `@accept`.
-- **Retry and transaction rules** make receive all-or-nothing and outcome publication replay-safe; this is the concrete form of Q-7.
+- **Upgrade reconciles the downstream end** follows duplicate chains, verifies the outcome commit and ancestry against the locked engine, records evidence and presents the decided human judgment against the original `@accept`.
+- **Retry and transaction rules** make receive all-or-nothing and outcome publication replay-safe.
 - **End-to-end example** walks one report through send, intake, requirement, landing, release, upgrade and downstream acceptance.
 
 The revision fixes three invalid assumptions in the earlier draft: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; and a local `SNAG-x` cannot identify a thread across projects. The design therefore uses a structured outcome comment, separates landing from release, and uses the issue URL in commit trailers.
 
-Remaining human choices:
+All open choices are now decided:
 
-- **Q-5:** after mechanical verification, does a human still confirm the downstream `@accept`? Recommendation: yes.
-- **Q-6:** does an imported issue become a local received/open snag before routing? Recommendation: yes.
-- **Q-7:** does receive fetch and validate the whole batch before one ledger transaction? Recommendation: yes.
+- **Q-5:** mechanical evidence does not close the downstream snag; a human still confirms fixed against its `@accept`, or decides dropped after not-planned.
+- **Q-6:** an imported Issue becomes a local `direction=received`, `status=open` snag before human routing; there is no staging kind and no automatic requirement.
+- **Q-7:** receive fetches and validates the complete batch before one ledger transaction; failure leaves the ledger untouched and retry adds only new mirrors.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
