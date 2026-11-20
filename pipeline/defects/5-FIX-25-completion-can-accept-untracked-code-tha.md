@@ -13,6 +13,7 @@ created: 2026-11-20
 updated: 2026-11-20
 scenario_by: quantuzo
 basis_guard: 3f2cd37079e2eb21
+merged: main@96d0a5b5eb82
 ---
 
 # FIX-25 Completion can accept untracked code that does not land
