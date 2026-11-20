@@ -55,21 +55,21 @@ Draft complete, awaiting human confirmation of the whole design.
 
 The concrete protocol is in `design/snags.md`:
 
-- **The GitHub record** defines the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
-- **Sending and deduplication** defines a paginated all-state `loom:snag` inventory with PR filtering; exact source-marker retry/conflict handling; NFKC/casefold title normalization; fixed SequenceMatcher/Jaccard scoring, thresholds, top-10 and stable ordering; a Unicode-bigram fallback for CJK/space-less titles; explainable candidate output; human-gated `--link`/`--create`; and recovery when GitHub succeeds before the ledger write.
-- **Receiving at the working-state boundary** defines opt-in repository configuration, paginated fetch-and-validate, one idempotent ledger transaction, and the decided received/open snag and tracking lifecycle.
+- **The GitHub record** defines a stable random source key and searchable fingerprint, the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
+- **Sending and deduplication** defines directed exact-fingerprint Search instead of an issue inventory; a prepared/dispatched outbox that never repeats an uncertain create despite Search index lag; at most four 20-result similarity queries merged to 50; deterministic local SequenceMatcher/Jaccard scoring with a CJK bigram fallback; explainable candidates; and human-gated `--link`/`--create`.
+- **Receiving at the working-state boundary** bootstraps only current open labeled issues, then uses the Issues API `since` watermark with a ten-minute overlap. The cursor advances only in the transaction that applies the complete bounded batch; URL deduplication, batch ceilings, reopen, missing URLs and protocol-label drift have explicit behavior.
 - **Landing records the fix; release publishes it** corrects the old timing error: landing writes a `Loom-Fixes-Snag` URL trailer, while a later released reconciliation can name the real tag and close the issue idempotently.
-- **Upgrade reconciles the downstream end** follows duplicate chains, verifies the outcome commit and ancestry against the locked engine, records evidence and presents the decided human judgment against the original `@accept`.
-- **Retry and transaction rules** make receive all-or-nothing and outcome publication replay-safe.
+- **Upgrade reconciles the downstream end** follows duplicate chains, queries already-tracked URLs directly, verifies the outcome commit and ancestry against the locked engine, records evidence and presents the decided human judgment against the original `@accept`.
+- **Retry and transaction rules** make each bounded receive batch all-or-nothing and outcome publication replay-safe without scanning closed history.
 - **End-to-end example** walks one report through send, intake, requirement, landing, release, upgrade and downstream acceptance.
 
-The revision fixes three invalid assumptions in the earlier draft: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; and a local `SNAG-x` cannot identify a thread across projects. The design therefore uses a structured outcome comment, separates landing from release, and uses the issue URL in commit trailers.
+The revision fixes four invalid assumptions in earlier drafts: GitHub `stateReason` cannot express the required protocol; landing happens before a release version exists; a local `SNAG-x` cannot identify a thread across projects; and scanning every labeled issue does not scale. The design therefore uses structured outcomes, separates landing from release, uses the issue URL in commit trailers, and combines bounded directed Search with incremental receive cursors.
 
 All open choices are now decided:
 
 - **Q-5:** mechanical evidence does not close the downstream snag; a human still confirms fixed against its `@accept`, or decides dropped after not-planned.
 - **Q-6:** an imported Issue becomes a local `direction=received`, `status=open` snag before human routing; there is no staging kind and no automatic requirement.
-- **Q-7:** receive fetches and validates the complete batch before one ledger transaction; failure leaves the ledger untouched and retry adds only new mirrors.
+- **Q-7:** each bounded receive batch is completely fetched and validated before one ledger transaction; failure leaves the ledger and watermark untouched, and retry deduplicates by URL.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
