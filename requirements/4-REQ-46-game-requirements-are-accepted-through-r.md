@@ -53,7 +53,7 @@ The playable run complements normal program scenarios and post-merge human playt
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
-Rewritten as one proposal after the exploratory discussion; awaiting human confirmation.
+Confirmed by quantuzo after the exploratory discussion was consolidated and the relationship to playtest-kit was clarified.
 
 The design is `design/playable-acceptance.md` in full, specifically:
 
@@ -63,6 +63,7 @@ The design is `design/playable-acceptance.md` in full, specifically:
 - **Playing is one continuous journey** — prepare/build/launch once, carry real game state forward, and reach prerequisites only through player-visible behavior; inability to recover is a product failure.
 - **Judgment has explicit provenance** — program facts, Agent judgments and deliberately human-only judgments are distinct and never impersonate one another.
 - **Unity supplies the play surface, not Loom** — the provider owns replaceable tools and defaults to a built development Player; passing evidence cannot depend on gameplay-method calls or state injection.
+- **Conformance acceptance is not exploratory playtesting** — the pre-merge Agent run produces pass/fail against an approved requirement, while post-merge human playtesting produces feedback and release triage; they may share lower-level play facilities but no verdict or lifecycle.
 - **Boundaries** — this optional pre-merge capability neither replaces program acceptance nor post-merge human playtesting and adds nothing when disabled.
 
 ## Scenarios <!-- @scenarios -->
