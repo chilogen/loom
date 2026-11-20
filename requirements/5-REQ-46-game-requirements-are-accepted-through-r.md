@@ -13,6 +13,7 @@ created: 2026-11-20
 updated: 2026-11-21
 basis_design: 5efb36e9e75029e0
 basis_scenarios: 15903d14508daed1
+merged: main@0d6cd7a9e7bc
 ---
 
 # REQ-46 Game requirements are accepted through real play, not scripts alone
