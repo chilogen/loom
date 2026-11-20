@@ -55,7 +55,7 @@ Draft complete, awaiting human confirmation of the whole design.
 The concrete protocol is in `design/snags.md`:
 
 - **The GitHub record** defines the versioned `loom-snag:v1` body marker, `loom-snag-outcome:v1` fixed/duplicate/not-planned records, the issue URL as the cross-repository identity, and rejection of closed issues with no outcome.
-- **Sending and deduplication** defines exact retry lookup, semantic candidates, explicit `--link`/`--create`, and external-before-ledger retry behavior.
+- **Sending and deduplication** defines a paginated all-state `loom:snag` inventory with PR filtering; exact source-marker retry/conflict handling; NFKC/casefold title normalization; fixed SequenceMatcher/Jaccard scoring, thresholds, top-10 and stable ordering; a Unicode-bigram fallback for CJK/space-less titles; explainable candidate output; human-gated `--link`/`--create`; and recovery when GitHub succeeds before the ledger write.
 - **Receiving at the working-state boundary** defines opt-in repository configuration, paginated fetch-and-validate, one idempotent ledger transaction, and the decided received/open snag and tracking lifecycle.
 - **Landing records the fix; release publishes it** corrects the old timing error: landing writes a `Loom-Fixes-Snag` URL trailer, while a later released reconciliation can name the real tag and close the issue idempotently.
 - **Upgrade reconciles the downstream end** follows duplicate chains, verifies the outcome commit and ancestry against the locked engine, records evidence and presents the decided human judgment against the original `@accept`.
