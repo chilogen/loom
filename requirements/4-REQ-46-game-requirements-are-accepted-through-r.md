@@ -39,6 +39,7 @@ The solution should fit REQ-42's scenario-provider contract rather than hard-cod
 - [ ] Q-2 自动运行证据和人类体验判断如何分工？建议：可机械判断的连接、运动、复位、启动和窗口行为由程序验证；视觉可读性、手感和“像不像”由人对绑定精确版本的截图/录屏或可玩构建作判断，程序不能代签。
 - [x] Q-3 先做 Unity 专用 scenario provider，还是先抽象通用的 real-play provider？建议：先实现 Unity provider，并只复用 REQ-42 已有的 scenario capability seam；等第二个引擎出现后再提炼跨引擎合同。 → 做成显式选择、非默认启用的引擎专用验收插件；Loom 只保留稳定的场景/证据接缝，game-dev 不假定 Unity。先实现 Unity 插件不代表把 Unity 写进默认流程，未来 Godot、Unreal 或其他引擎由各自插件提供实现。 (quantuzo)
 - [ ] Q-4 外部对象级驱动采用哪种依赖策略？建议：不把 AltTester、Poco 或 GameDriver 写成强制依赖；provider 定义可配置 driver，并提供一个许可宽松、可在 CI 运行的默认路径，商业/GPL 驱动作为项目选择。
+- [ ] Q-5 验收隔离应以什么粒度重新初始化？建议区分“逻辑干净”与“物理全新”：一次提交的验收运行复用依赖导入、构建产物和兼容的 Player 会话；每个场景声明最低隔离级别（状态复位、场景重载、进程重启、完整冷环境），runner 按兼容 fixture 分组执行。缓存必须由提交、引擎版本、平台、依赖和配置指纹约束，不能让前一场景的游戏状态或旧提交证据泄漏到后一场景。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
