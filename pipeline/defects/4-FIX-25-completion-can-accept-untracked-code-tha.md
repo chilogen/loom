@@ -23,6 +23,7 @@ updated: 2026-11-20
 
 ## What's wrong <!-- @wrong -->
 <!-- What is seen against what was judged, in a few sentences, understandable without the conversation it was found in. -->
+Completion's cleanliness precheck excludes untracked files, so the configured acceptance command can read code that is absent from the committed branch tree. Completion then squashes only that committed tree onto main and marks the deliverable done. The later workspace-retirement check preserves the untracked file, but it runs after the incorrect landing and does not make the accepted and landed trees identical.
 
 ## Guard <!-- @guard -->
 <!-- What keeps it from coming back; the practice says what that is. Needed before fixed. -->
