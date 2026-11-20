@@ -22,11 +22,11 @@ basis_design: 7773b63414c24556
 
 ## Wanted <!-- @want -->
 <!-- The current state and what's wanted (what humans can see, not how it's done). A few sentences, self-contained, understandable without other files. -->
-Current state: `dev` runs a project's program acceptance and lands a passing requirement directly on main. `game-dev` adds no runtime acceptance. `playtest-kit` records human play only for a build whose commit is already on main. A game feature can therefore land even when scripts pass but a player cannot use the scene, controls, rendered result or recovery path.
+Current state: `dev` runs program acceptance and lands a passing requirement directly on main. It has no optional loop in which a separate Agent judges the exact candidate against a human-approved play guide before landing. `playtest-kit` begins from a commit already on main and collects exploratory human feedback, so it does not fill that conformance role.
 
-Wanted: an optional Unity capability makes real play a pre-merge acceptance condition. When the plugin is enabled, an independent Agent follows human-approved play guides against the exact candidate, continuously operates the game through player-visible controls, records what it did and saw, and contributes an explicitly sourced judgment; a current pass is required before the requirement can land. Enabling the plugin activates this whole flow without further project configuration. Without it, the flow does not exist, and neither `dev` nor `game-dev` assumes Unity.
+Wanted: an optional, engine-neutral `playable-acceptance` collaboration module. Enabling it automatically adds approved play guides, candidate handoff to an independent acceptance Agent, Agent-sourced observations and pass/fail, and a condition that blocks landing until the exact current candidate passed. Disabling it removes the whole loop.
 
-The playable run complements normal program scenarios and post-merge human playtesting. It prepares and launches the candidate once, carries state forward as real play does, reaches required states through product behavior rather than test-only backdoors, and repeats only when the candidate changes or the approved guide itself requires a process boundary.
+The module does not know how to start or automate Unity, Godot or any other engine. The downstream Agent uses the consuming project's existing instructions, environment and tools to make the candidate playable and follow the guide. Loom records what was judged and what the judgment permits; it does not replace the Agent with engine scripts or claim the Agent's conduct is programmatically proven.
 
 ## Said <!-- @said -->
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
