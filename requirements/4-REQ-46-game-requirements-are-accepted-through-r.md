@@ -33,6 +33,7 @@ The solution should fit REQ-42's scenario-provider contract rather than hard-cod
 - 2026-11-20 这是另一个Agent给的方案，你可以看看，你也允许自己去探索别的方法。 (quantuzo)
 
 ## Open questions <!-- @questions -->
+- [ ] Q-1 “真实游玩验收”的最低保证是什么：所有玩家可见需求都必须启动构建后的 Player，还是允许真实场景中的 Play Mode 输入验收，并只在构建/系统边界相关时要求 Player？建议：按场景声明证据层级；玩家可见需求至少通过真实场景与公开输入路径，涉及打包、渲染后端、分辨率或窗口行为时必须运行构建后的 Player。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
