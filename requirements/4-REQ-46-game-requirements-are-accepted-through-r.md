@@ -49,6 +49,7 @@ The playable run complements normal program scenarios and post-merge human playt
 - [x] Q-6 真实游玩验收位于落地前还是落地后？当前 dev 是程序 verify 通过即落 main，playtest-kit 只玩已经在 main 的 build。建议：启用该插件后，独立验收 Agent 必须在 requirement 候选提交上通过游玩验收，结果成为进入 done/合并 main 的硬条件；落地后的 playtest-kit 继续承担更广泛的人类反馈和发布判断。 → 真实游玩验收是启用该插件后自动注入的合并前硬门槛：插件启用时，适用的 requirement 必须由独立验收 Agent 按游玩指南通过后才能进入 done 并合并 main；插件未启用时，这个回路、角色和条件均不存在，项目无需另写或重复选择流程。 (quantuzo)
 - [x] Q-7 谁执行真实游玩验收？建议：由独立于 developer 的验收角色领取单独 order/session，读取 requirement、获批的游玩指南和候选构建；它可以操作、观察、判断并发布证据，但不能修改产品代码。失败交回开发回路，修复后由新的验收运行复查。 → 由独立于开发 Agent 的验收 Agent 执行，以控制上下文长度并避免开发者自证；验收 Agent 按独立会话/order工作，负责游玩、观察、判断和记录，不承担实现修改。 (quantuzo)
 - [x] Q-8 真实游玩场景采用什么形式？建议：它不是调用断言函数的普通脚本，而是人批准的游玩指南，描述目标、玩家可用的操作、要观察的现象和判断问题；验收 Agent 自主选择具体操作路径并连续游玩，提交输入轨迹、截图/录像、观察和带来源的判断。 → 采用区别于常规程序场景的游玩指南；独立验收 Agent 根据指南自主进行真实游玩，并承担指南所要求的观察与一定判断过程，同时记录其操作、证据和判断来源。 (quantuzo)
+- [ ] Q-9 合并前的 playable acceptance 与 playtest-kit 应是什么关系？建议：保留两个不同语义的回路，但共享引擎启动、输入、截图、录像等底层能力。Playable acceptance 是对获批 requirement 的符合性判断，绑定未合并候选并产生 pass/fail；playtest-kit 是对 main build 的开放式人类体验研究，产生 observation/feedback/triage 和发布判断。前者不能把新想法当失败，后者不能把符合原需求当成体验已经足够好。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
