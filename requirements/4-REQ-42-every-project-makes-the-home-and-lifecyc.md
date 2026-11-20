@@ -6,12 +6,13 @@ priority:
 about: [scenario, acceptance, ledger, workspace]
 owner: developer
 design_by: quantuzo
-scenarios_by:
+scenarios_by: quantuzo
 decided_by:
 from: [REQ-34]
 created: 2026-11-20
 updated: 2026-11-20
 basis_design: 24bc24cb7359c8ed
+basis_scenarios: 2454407908c6c7e9
 ---
 
 # REQ-42 Every project makes the home and lifecycle of its acceptance scenarios explicit
