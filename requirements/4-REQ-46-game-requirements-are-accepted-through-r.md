@@ -70,4 +70,12 @@ The design is `design/playable-acceptance.md` in full, specifically:
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project's resolved scenario contract accepts: one per line, each by its stable reference, with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Written from the confirmed design; awaiting human approval.
+
+- playable-plugin-injects-merge-gate.py: without the plugin dev lands normally; enabling it automatically injects the play-guide contract, independent acceptance queue and exact-candidate pass as a pre-merge condition, with no second workflow setting.
+- play-acceptor-judges-exact-candidate.py: a separate play-acceptor judges the pinned candidate without editing product code; failure returns observations, success belongs only to that commit, and a later change requires a new run.
+- play-guide-is-one-continuous-journey.py: one run prepares, builds and launches once, carries game state through the guide, reaches prerequisites through player-visible actions and treats an unavailable recovery path as product failure.
+- play-verdict-keeps-its-provenance.py: program facts, Agent judgments and human-only judgments remain distinguishable; the Agent can settle its own questions but cannot impersonate the human.
+- unity-play-surface-is-player-facing.py: the Unity provider defaults to a built development Player, uses Editor Play only when the approved guide permits it, and never accepts gameplay-method calls or component writes as player evidence.
+- playable-acceptance-is-not-playtest.py: pre-merge Agent conformance can permit landing but cannot satisfy post-main human playtesting; playtest feedback creates future work and affects release without rewriting the earlier conformance verdict.
 
