@@ -11,7 +11,7 @@ decided_by:
 from: [REQ-42]
 created: 2026-11-20
 updated: 2026-11-21
-basis_design: 7773b63414c24556
+basis_design: 87bc67f6a1cdce15
 ---
 
 # REQ-46 Game requirements are accepted through real play, not scripts alone
