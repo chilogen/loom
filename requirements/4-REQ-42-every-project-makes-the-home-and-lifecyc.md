@@ -67,4 +67,10 @@ Confirmed by quantuzo after resolving Q-1 through Q-5.
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project accepts work: one per line, each by its file name alone (no directory: moving it changes nothing approved), with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->
+Written from the confirmed design; awaiting human approval.
+
+- capability-seams.py: modules consume a named capability independently of concrete provider and module order; inventory and check distinguish missing, active, duplicate-single-provider and cyclic graphs, refuse implicit precedence, and direct intentional multi-provider use to an explicit composite.
+- module-anchors-are-validated.py: engine hooks are declared contracts; inventory shows each contribution's source and active/waiting/invalid state, refuses unknown or misspelled points, and runs a namespaced custom hook only after its owner declares it.
+- scenario-provider-guides-dev.py: dev without a scenario provider explicitly permits ledger descriptions only and forbids invented artifacts; enabling a provider renders its stable reference, workspace/main lifecycle and runner consistently across generated guidance and validation, which rejects an incomplete or unsafe contract.
+- loom-dev-provides-scenarios.py: loom-dev is the framework repository's active scenario provider; an approved Python draft exists only in its requirement workspace, cannot land from scenarios/todo/, moves by the same stable name without staling approval, and lands only in scenarios/ where scenarios/run accepts it.
 
