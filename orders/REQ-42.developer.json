@@ -6,5 +6,25 @@
   "issued_from": {
     "harness": "codex",
     "session": "01a1f8e8-ac67-7042-ae9d-1c67006e8627"
+  },
+  "activity": {
+    "latest": {
+      "at": 1795178449.610236,
+      "kind": "ledger write",
+      "scope": "ledger",
+      "source": {
+        "harness": "codex",
+        "session": "01a1f8e8-ac67-7042-ae9d-1c67006e8627"
+      }
+    },
+    "latest_sourced": {
+      "at": 1795178449.610236,
+      "kind": "ledger write",
+      "scope": "ledger",
+      "source": {
+        "harness": "codex",
+        "session": "01a1f8e8-ac67-7042-ae9d-1c67006e8627"
+      }
+    }
   }
 }
