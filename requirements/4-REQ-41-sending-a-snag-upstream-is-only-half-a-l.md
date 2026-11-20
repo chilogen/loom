@@ -41,6 +41,7 @@ Wanted: one generic synchronization loop connects the downstream snag, the upstr
 - 2026-11-20 看看需求41，没有开发完成的话你开一个subagent接受开发 (quantuzo)
 - 2026-11-20 拉取所有issue吗，那之后所有的issue会很多的，这个方案不太合理 (quantuzo)
 - 2026-11-20 当前设计我觉得没有问题了，可以推进落地，如果要具体写代码开启subagent去执行 (quantuzo)
+- 2026-11-20 一个commit可能同时修复好多个问题吗？不行的话，一个发布肯定可以同时修复好多问题，这个时候下游是怎么映射到自己提的问题被修复了呢 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [x] Q-1 Does the snag concept stay? It carries two things a bare issue doesn't: the Agent writes it locally with no GitHub identity or external side effect, and handing it over is a human's decision (loom.gate-human). If it goes, what replaces the human gate? → Keep the snag — accepted the recommendation: the snag stays the downstream end of the thread (an Agent writes it locally with no GitHub identity or side effect; handing it over stays the human's call), and the loop this requirement builds is its mechanism. (quantuzo: "1 2没有问题", 2026-11-19)
