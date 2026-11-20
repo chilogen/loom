@@ -33,6 +33,7 @@ Wanted: every practice or project using scenario approval exposes one unambiguou
 - 2026-11-20 我认为这三种方案都不太合理，应该是有一个插件，就类似prototype一样，比如unity_asset，由unity_asset决定怎么管理资产，我们现在有这种方便，而且简单的增加插件的方案吗？ (quantuzo)
 - 2026-11-20 第三方安装器是什么？直觉告诉我不需要，但是没有的话，插件是怎么管理以及注册的，以及用户使用loom的时候，怎么知道有哪些插件可用？ (quantuzo)
 - 2026-11-20 prototype、asset-pipeline、release-assets、playtest-kit、unity-scenarios 这几个都是负责什么功能的？“注册”是声明式发现，不是执行一次注册命令后写入某个全局数据库，是不是会加重 loom 命令执行的负担，每次都要扫描全部，而且没有固定锚点的吗？一个插件是怎么起作用的？我理解的插件机制，是能够在系统的一些定义好的 hook 点产生影响，但是 loom 当前的插件好像不是这样的。 (quantuzo)
+- 2026-11-20 好的，这一版你的理解正确了，我没有问题，同意。 (quantuzo)
 
 ## Open questions <!-- @questions -->
 - [ ] Q-1 Should the generic invariant keep the current framework split: the human-approved scenario meaning and list are ledger facts, while executable/materialized scenario artifacts live in the requirement workspace and land on main; or should those artifacts themselves live in the ledger? Recommendation: keep the split, because executable artifacts must version with the code they accept, and make it explicit rather than treating the framework repository as a special case.
