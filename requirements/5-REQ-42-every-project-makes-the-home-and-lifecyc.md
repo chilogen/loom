@@ -1,7 +1,7 @@
 ---
 id: REQ-42
 title: Every project makes the home and lifecycle of its acceptance scenarios explicit
-status: building
+status: done
 priority:
 about: [scenario, acceptance, ledger, workspace]
 owner: developer
