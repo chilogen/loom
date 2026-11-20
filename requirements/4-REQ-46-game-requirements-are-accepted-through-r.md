@@ -53,6 +53,7 @@ The playable run complements normal program scenarios and post-merge human playt
 - [x] Q-7 谁执行真实游玩验收？建议：由独立于 developer 的验收角色领取单独 order/session，读取 requirement、获批的游玩指南和候选构建；它可以操作、观察、判断并发布证据，但不能修改产品代码。失败交回开发回路，修复后由新的验收运行复查。 → 由独立于开发 Agent 的验收 Agent 执行，以控制上下文长度并避免开发者自证；验收 Agent 按独立会话/order工作，负责游玩、观察、判断和记录，不承担实现修改。 (quantuzo)
 - [x] Q-8 真实游玩场景采用什么形式？建议：它不是调用断言函数的普通脚本，而是人批准的游玩指南，描述目标、玩家可用的操作、要观察的现象和判断问题；验收 Agent 自主选择具体操作路径并连续游玩，提交输入轨迹、截图/录像、观察和带来源的判断。 → 采用区别于常规程序场景的游玩指南；独立验收 Agent 根据指南自主进行真实游玩，并承担指南所要求的观察与一定判断过程，同时记录其操作、证据和判断来源。 (quantuzo)
 - [x] Q-9 合并前的 playable acceptance 与 playtest-kit 应是什么关系？建议：保留两个不同语义的回路，但共享引擎启动、输入、截图、录像等底层能力。Playable acceptance 是对获批 requirement 的符合性判断，绑定未合并候选并产生 pass/fail；playtest-kit 是对 main build 的开放式人类体验研究，产生 observation/feedback/triage 和发布判断。前者不能把新想法当失败，后者不能把符合原需求当成体验已经足够好。 → 保留两个不同语义的回路并共享底层游玩设施：playable acceptance 对未合并候选作 requirement 符合性 pass/fail 并阻止落地；playtest-kit 对 main build 做开放式真人体验研究，产生 feedback、triage 和发布判断。两者不共享 verdict 或 lifecycle。 (quantuzo)
+- [ ] Q-10 真实 Unity 端到端验收如何进入本框架仓库的完成条件？当前 scenarios/run 能稳定检查 Loom 工作流，但不启动 Unity Player。建议保留快速的确定性流程场景，并增加一个模块拥有的真实 Unity fixture：构建 development Player、通过玩家输入完成短旅程、保存截图/录像并验证证据；只有修改 unity-playable-acceptance 或它依赖的共享接缝时才要求该昂贵场景，缺少所需 Unity 环境时明确失败而非跳过。当前 runner 尚无按变更路径选择昂贵场景的一等能力，设计需要决定是本需求一并补上，还是让全套 scenarios/run 每次都运行 Unity。
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
