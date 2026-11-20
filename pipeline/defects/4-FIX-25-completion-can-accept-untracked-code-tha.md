@@ -1,7 +1,7 @@
 ---
 id: FIX-25
 title: Completion can accept untracked code that does not land
-status: open
+status: fixing
 violates: REQ-28
 at: One acceptance per landing: the full suite runs on exactly the code that is squashed onto main
 repro: In a deliverable workspace, create an untracked file required by the configured acceptance command, then run ./loom set <ID> status=done. Acceptance sees the file and passes, but completion builds the landing from the committed branch tree, so main lacks the file; only after marking the deliverable done does cleanup keep the workspace because it is dirty. Expected: completion refuses before acceptance/landing, or otherwise guarantees the accepted tree is exactly the landed tree.
