@@ -1,11 +1,39 @@
 {
   "id": "REQ-41",
   "as": "developer",
-  "token": "63ee8a2eb55e4175",
-  "issued": 1795139695.27097,
+  "token": "0a8d49b95f4f34c0",
+  "issued": 1795179294.818104,
   "issued_from": {
     "harness": "codex",
     "session": "01a1f6a9-ae3e-7ae3-931f-bdc07d3012c0"
   },
-  "closed": true
+  "initiated_by": {
+    "name": "quantuzo",
+    "source": "ledger-actor"
+  },
+  "work": {
+    "branch": "REQ-41-sending-a-snag-upstream-is-only-half-a-l",
+    "machine": "a",
+    "workspace": "/home/a/repos/src/github.com/chilogen/loom_worktree/REQ-41"
+  },
+  "activity": {
+    "latest": {
+      "at": 1795179294.818104,
+      "kind": "order issued",
+      "scope": "ledger",
+      "source": {
+        "harness": "codex",
+        "session": "01a1f6a9-ae3e-7ae3-931f-bdc07d3012c0"
+      }
+    },
+    "latest_sourced": {
+      "at": 1795179294.818104,
+      "kind": "order issued",
+      "scope": "ledger",
+      "source": {
+        "harness": "codex",
+        "session": "01a1f6a9-ae3e-7ae3-931f-bdc07d3012c0"
+      }
+    }
+  }
 }
