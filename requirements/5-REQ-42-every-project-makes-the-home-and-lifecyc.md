@@ -13,6 +13,7 @@ created: 2026-11-20
 updated: 2026-11-20
 basis_design: 24bc24cb7359c8ed
 basis_scenarios: 2454407908c6c7e9
+merged: main@9595a4158214
 ---
 
 # REQ-42 Every project makes the home and lifecycle of its acceptance scenarios explicit
