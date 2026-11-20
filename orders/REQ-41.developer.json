@@ -18,8 +18,8 @@
   },
   "activity": {
     "latest": {
-      "at": 1795179294.818104,
-      "kind": "order issued",
+      "at": 1795179692.6996424,
+      "kind": "ledger write",
       "scope": "ledger",
       "source": {
         "harness": "codex",
@@ -27,8 +27,8 @@
       }
     },
     "latest_sourced": {
-      "at": 1795179294.818104,
-      "kind": "order issued",
+      "at": 1795179692.6996424,
+      "kind": "ledger write",
       "scope": "ledger",
       "source": {
         "harness": "codex",
