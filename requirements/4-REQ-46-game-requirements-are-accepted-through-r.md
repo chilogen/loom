@@ -44,7 +44,7 @@ The solution should fit REQ-42's scenario-provider contract rather than hard-cod
 - [ ] Q-4 外部对象级驱动采用哪种依赖策略？建议：不把 AltTester、Poco 或 GameDriver 写成强制依赖；provider 定义可配置 driver，并提供一个许可宽松、可在 CI 运行的默认路径，商业/GPL 驱动作为项目选择。
 - [x] Q-5 验收隔离应以什么粒度重新初始化？建议区分“逻辑干净”与“物理全新”：一次提交的验收运行复用依赖导入、构建产物和兼容的 Player 会话；每个场景声明最低隔离级别（状态复位、场景重载、进程重启、完整冷环境），runner 按兼容 fixture 分组执行。缓存必须由提交、引擎版本、平台、依赖和配置指纹约束，不能让前一场景的游戏状态或旧提交证据泄漏到后一场景。 → 真实游玩验收以连续游玩旅程为单位，不要求每个场景重新初始化或获得人工隔离状态。后续检查可以承接此前真实操作产生的状态；需要特定起点时，Agent 必须通过玩家可用的公开路径到达，例如新开局、一键重置或实际操控对象移动。无法通过产品能力恢复或到达需求规定的状态，应作为实现问题或缺陷暴露，不能用测试专用后门掩盖。仅当验收对象本身是首次启动、安装或进程边界时才要求相应重启或冷环境。 (quantuzo)
 - [ ] Q-6 真实游玩验收位于落地前还是落地后？当前 dev 是程序 verify 通过即落 main，playtest-kit 只玩已经在 main 的 build。建议：启用该插件后，独立验收 Agent 必须在 requirement 候选提交上通过游玩验收，结果成为进入 done/合并 main 的硬条件；落地后的 playtest-kit 继续承担更广泛的人类反馈和发布判断。
-- [ ] Q-7 谁执行真实游玩验收？建议：由独立于 developer 的验收角色领取单独 order/session，读取 requirement、获批的游玩指南和候选构建；它可以操作、观察、判断并发布证据，但不能修改产品代码。失败交回开发回路，修复后由新的验收运行复查。
+- [x] Q-7 谁执行真实游玩验收？建议：由独立于 developer 的验收角色领取单独 order/session，读取 requirement、获批的游玩指南和候选构建；它可以操作、观察、判断并发布证据，但不能修改产品代码。失败交回开发回路，修复后由新的验收运行复查。 → 由独立于开发 Agent 的验收 Agent 执行，以控制上下文长度并避免开发者自证；验收 Agent 按独立会话/order工作，负责游玩、观察、判断和记录，不承担实现修改。 (quantuzo)
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
