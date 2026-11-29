@@ -25,7 +25,7 @@ ENTRY_TOKEN_RE = re.compile(r"\[\?(.*?)\]|\{(\w+)\}")
 ENTRY_AUTO = ("id", "n", "date")
 
 
-ID_LIKE_RE = re.compile(r"\b[A-Z]+-\d+\b")
+ID_LIKE_RE = re.compile(r"\b[A-Z]+-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d+)\b")
 
 
 @dataclass

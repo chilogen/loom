@@ -51,7 +51,7 @@ terminal = "https://github.com/acme/loom/issues/22"
 def issue(n, url):
     return {"number": n, "html_url": url, "url": "https://api.github.com/repos/acme/loom/issues/%d" % n,
             "state": "closed", "title": "snag", "labels": [{"name": "loom:snag"}],
-            "body": "<!-- loom-snag:v1\n{\"source_key\":\"ls1_%d\"}\n-->" % n}
+            "body": "<!-- loom-snag:v1\n{\"source_key\":\"%08x-0000-4000-8000-0000000000%02d\"}\n-->" % (n, n)}
 if joined.endswith("/issues/11/comments"):
     print(json.dumps([{"html_url": reported + "#issuecomment-1", "body":
       '<!-- loom-snag-outcome:v1\n{"outcome":"duplicate","canonical":"' + terminal + '"}\n-->'}]))

@@ -66,6 +66,9 @@ class Registry:
                 if any(x["prefix"] == k["prefix"] for x in self.kinds.values()):
                     die(f"ID prefix conflict: {k['prefix']} (module {m.name})")
                 k = dict(k, module=m)
+                k.setdefault("id_format", "sequence")
+                if k["id_format"] not in ("sequence", "uuid"):
+                    die(f"deliverable kind {k['name']} (module {m.name}): id_format must be 'sequence' or 'uuid', got {k['id_format']!r}")
                 k.setdefault("terminal", [])
                 k.setdefault("from_prefixes", [])
                 k.setdefault("enums", {})
@@ -119,7 +122,7 @@ class Registry:
     def _apply_extensions(self):
         """Add each enabled module's [[extends]] declarations to kinds declared elsewhere."""
         allowed = {"kind", "required", "required_sections", "merge", "claim"}
-        structural = {"statuses", "terminal", "prefix", "dir", "template"}
+        structural = {"statuses", "terminal", "prefix", "dir", "template", "id_format"}
         sources = {
             (name, key): kind["module"].name
             for name, kind in self.kinds.items()
@@ -192,7 +195,10 @@ class Registry:
         return self.config.get("settings", {}).get(key, SETTINGS[key])
 
     def kind_of(self, id_: str) -> str:
-        return self.prefix_to_kind.get(id_.rsplit("-", 1)[0], "")
+        for prefix in sorted(self.prefix_to_kind, key=len, reverse=True):
+            if id_.startswith(prefix + "-"):
+                return self.prefix_to_kind[prefix]
+        return ""
 
     def gate_fields(self, kind: str, status: str, current: str = "") -> list[tuple[str, str]]:
         out = []

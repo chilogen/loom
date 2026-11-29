@@ -63,7 +63,8 @@ def export_schema(reg: Registry) -> dict:
     kinds = {}
     for n, k in reg.kinds.items():
         kinds[n] = {
-            "prefix": k["prefix"], "module": k["module"].name, "statuses": k["statuses"], "terminal": k["terminal"],
+            "prefix": k["prefix"], "id_format": k.get("id_format", "sequence"),
+            "module": k["module"].name, "statuses": k["statuses"], "terminal": k["terminal"],
             "gates": [{"id": g["id"], "name": g.get("name", g["id"]), "from": g["from"], "to": g["to"],
                        "fields": g.get("fields", []), "question": g.get("question", "")}
                       for g in reg.gates if g["kind"] == n],

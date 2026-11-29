@@ -235,10 +235,6 @@ def main(argv=None):
             f"  loom {n:<12} {c.get('description', '')}\n" for n, c in shown)
     os.environ["LOOM_COMMAND"] = json.dumps({"argv": rest})   # the command that produced this write: recorded in the ledger commit, used to replay after being offline
     if rest and rest[0] in module_cmds:
-        c = module_cmds[rest[0]]
-        if set(rest[1:]) & {"-h", "--help"}:
-            print(f"loom {rest[0]} (module {c['module'].name}): {c.get('description', '')}")
-            sys.exit(0)
         sys.exit(run_module_command(r, rest[0], rest[1:]))
     a = p.parse_args(argv)
     reg = project(a.root)

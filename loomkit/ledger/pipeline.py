@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import uuid
 from pathlib import Path
 
 from .base import die, today
@@ -15,6 +16,14 @@ from .orders import close_orders
 from .standing import check_standing, filename_number
 from .relations import check_supersedes, superseded_by
 from .work import entry_docs
+
+
+UUID_RE = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+
+
+def id_pattern(prefix: str, id_format: str = "sequence") -> str:
+    suffix = UUID_RE if id_format == "uuid" else r"\d+"
+    return rf"{re.escape(prefix)}-{suffix}"
 
 
 def artifact_stem(id_: str, slug: str, priority="", status="", terminal=()) -> str:
@@ -40,8 +49,9 @@ class Pipeline:
             d = self.root / k["dir"]
             if not d.is_dir():
                 continue
+            pat = id_pattern(k["prefix"], k.get("id_format", "sequence"))
             for p in sorted(d.glob("*.md")):
-                if not re.search(rf"(?:^|-){re.escape(k['prefix'])}-\d+", p.stem):
+                if not re.search(rf"(?:^|-){pat}(?:$|-)", p.stem):
                     continue
                 doc = load_doc(p, kind, owned=reg.owned(kind))
                 if not doc.meta:
@@ -70,6 +80,11 @@ class Pipeline:
 
     def next_id(self, kind: str) -> str:
         k = self.reg.kinds[kind]
+        if k.get("id_format") == "uuid":
+            while True:
+                candidate = f"{k['prefix']}-{uuid.uuid4()}"
+                if candidate not in self.docs:
+                    return candidate
         n = 0
         for doc in self.of(kind):
             m = re.fullmatch(rf"{re.escape(k['prefix'])}-(\d+)", doc.id)

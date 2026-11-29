@@ -23,7 +23,7 @@ async function loadSchema() {
   schema = await get("/schema");
   const prefixes = Object.values(schema.kinds).map(k => k.prefix).filter(Boolean)
     .sort((a, b) => b.length - a.length).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  idRe = prefixes.length ? new RegExp(`\\b(?:${prefixes.join("|")})-\\d+\\b`, "g") : null;
+  idRe = prefixes.length ? new RegExp(`\\b(?:${prefixes.join("|")})-(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\\d+)\\b`, "g") : null;
 }
 
 async function refreshShared() {

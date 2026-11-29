@@ -19,11 +19,12 @@ with open(os.environ["GH_LOG"], "a") as f:
     f.write(json.dumps(args) + "\n")
 phase = open(os.environ["GH_PHASE"]).read().strip()
 def issue(n, title):
+    uid = f"{n:08x}-0000-4000-8000-00000000000{n}"
     return {"number": n, "html_url": f"https://github.com/acme/loom/issues/{n}",
             "url": f"https://api.github.com/repos/acme/loom/issues/{n}", "state": "open",
             "title": title, "updated_at": f"2026-11-20T00:0{n}:00Z",
             "labels": [{"name": "loom:snag"}],
-            "body": "<!-- loom-snag:v1\n{\"source_key\":\"ls1_%032d\"}\n-->" % n}
+            "body": "<!-- loom-snag:v1\n{\"source_key\":\"%s\"}\n-->" % uid}
 if phase == "fail" and "issues" in joined:
     print("temporary network failure", file=sys.stderr)
     raise SystemExit(1)
@@ -44,8 +45,12 @@ config = Path("loom.toml")
 config.write_text(config.read_text() + '\n[module.core]\nsnag_repo = "acme/loom"\nsnag_label = "loom:snag"\n')
 env = {"PATH": str(fake) + os.pathsep + os.environ["PATH"], "GH_PHASE": str(phase), "GH_LOG": str(log)}
 
+snag1 = "SNAG-00000001-0000-4000-8000-000000000001"
+snag2 = "SNAG-00000002-0000-4000-8000-000000000002"
+snag3 = "SNAG-00000003-0000-4000-8000-000000000003"
+
 loom("setup", env=env)
-first = loom("show", "SNAG-1")
+first = loom("show", snag1)
 contains(first, "direction: received")
 contains(first, "https://github.com/acme/loom/issues/1")
 
@@ -59,6 +64,6 @@ loom("setup", env=env)
 successful_calls = [json.loads(x) for x in log.read_text().splitlines()]
 successful_since = [next((v for v in a if "since=" in v), " ".join(a)) for a in successful_calls if "since" in " ".join(a)][-1]
 assert successful_since == failed_since, (failed_since, successful_since)
-contains(loom("show", "SNAG-1"), "first open snag updated")
-contains(loom("show", "SNAG-2"), "https://github.com/acme/loom/issues/2")
-contains(refused(loom, "show", "SNAG-3"), "no SNAG-3")
+contains(loom("show", snag1), "first open snag updated")
+contains(loom("show", snag2), "https://github.com/acme/loom/issues/2")
+contains(refused(loom, "show", snag3), f"no {snag3}")

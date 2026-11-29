@@ -38,7 +38,7 @@ if "repos/chilogen/loom/issues" in joined:
         "title": "downstream snag report",
         "updated_at": "2026-11-29T06:00:00Z",
         "labels": [{"name": "loom:snag"}],
-        "body": '<!-- loom-snag:v1\n{"source_key":"ls1_00000000000000000000000000000042"}\n-->\nLoom source: loomsource_ls1_00000000000000000000000000000042\n',
+        "body": '<!-- loom-snag:v1\n{"source_key":"11111111-1111-4111-8111-111111111142"}\n-->\nLoom source: loomsource_11111111-1111-4111-8111-111111111142\n',
     }]))
 else:
     print(json.dumps([]))
@@ -56,10 +56,11 @@ assert log.exists(), "expected ./loom setup to invoke gh to receive upstream sna
 calls = [json.loads(line) for line in log.read_text().splitlines()]
 assert any("repos/chilogen/loom/issues" in " ".join(c) for c in calls), f"expected gh call for repos/chilogen/loom/issues, got {calls!r}"
 
-snag_files = list((fw / ".ledger/pipeline/snags").glob("*SNAG-1*.md"))
-assert snag_files, f"expected received SNAG-1 file in .ledger/pipeline/snags/, found {list((fw / '.ledger/pipeline/snags').glob('*'))}"
+expected_id = "SNAG-11111111-1111-4111-8111-111111111142"
+snag_files = list((fw / ".ledger/pipeline/snags").glob(f"*{expected_id}*.md"))
+assert snag_files, f"expected received {expected_id} file in .ledger/pipeline/snags/, found {list((fw / '.ledger/pipeline/snags').glob('*'))}"
 
-shown = loom("show", "SNAG-1")
+shown = loom("show", expected_id)
 contains(shown, "direction: received")
 contains(shown, "https://github.com/chilogen/loom/issues/42")
 contains(shown, "downstream snag report")

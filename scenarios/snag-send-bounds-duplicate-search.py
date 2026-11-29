@@ -22,7 +22,7 @@ issue = {
   "number": 17, "html_url": "https://github.com/acme/loom/issues/17",
   "url": "https://api.github.com/repos/acme/loom/issues/17", "state": "open",
   "title": "Setup does not import an upstream snag issue",
-  "body": "<!-- loom-snag:v1\n{\"source_key\":\"ls1_other\"}\n-->\nLoom source: loomsource_ls1_other",
+  "body": "<!-- loom-snag:v1\n{\"source_key\":\"11111111-1111-4111-8111-111111111111\"}\n-->\nLoom source: loomsource_11111111-1111-4111-8111-111111111111",
   "labels": [{"name": "loom:snag"}]
 }
 if "search/issues" in joined:

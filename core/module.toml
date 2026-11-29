@@ -80,6 +80,7 @@ conventions = ["project/AGENTS.project.md", "project/extensions/*/rules/**"]
 [[kinds]]
 name = "snag"
 prefix = "SNAG"
+id_format = "uuid"
 dir = "pipeline/snags"
 template = "templates/snag.md"
 loop = "framework"

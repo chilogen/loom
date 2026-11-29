@@ -24,7 +24,7 @@ n = int(m.group(1)) if m else 0
 issue = {"number": n, "html_url": f"https://github.com/acme/loom/issues/{n}",
          "url": f"https://api.github.com/repos/acme/loom/issues/{n}", "state": "open",
          "title": f"received framework gap {n}", "labels": [{"name": "loom:snag"}],
-         "body": "<!-- loom-snag:v1\n{\"source_key\":\"ls1_received_%d\"}\n-->" % n}
+         "body": "<!-- loom-snag:v1\n{\"source_key\":\"%08x-0000-4000-8000-0000000000%02d\"}\n-->" % (n, n)}
 if m and joined.endswith(f"/issues/{n}/comments") and not ("POST" in args or "-X" in args):
     print(json.dumps([]))
 elif m and f"/issues/{n}" in joined and not ("POST" in args or "PATCH" in args):
@@ -86,9 +86,9 @@ assert not log.exists(), "landing must not close issues before a version exists"
 loom("release", "v9.0.0", env=env)
 calls = log.read_text()
 assert calls.count("loom-snag-outcome:v1") == 3, calls
-for number in (41, 42, 43):
+for (snag_id, _), number in zip(first + third, (41, 42, 43)):
     contains(calls, f"/issues/{number}")
-    contains(loom("show", f"SNAG-{number - 40}"), "status: fixed")
+    contains(loom("show", snag_id), "status: fixed")
 contains(calls, "v9.0.0")
 contains(calls, two_issue_commit)
 contains(calls, one_issue_commit)

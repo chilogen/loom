@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import subprocess
+import uuid
 
 from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
@@ -29,6 +30,14 @@ def cmd_check(reg: Registry, a) -> int:
         for f in ("id", "title", "status", "created", "updated"):
             if not d.meta.get(f):
                 E(f"missing field {f}")
+        if k.get("id_format") == "uuid":
+            suffix = d.id.removeprefix(k["prefix"] + "-")
+            try:
+                parsed = uuid.UUID(suffix)
+                if parsed.version != 4 or suffix != str(parsed):
+                    E(f"ID {d.id} must be {k['prefix']}-<lowercase-uuid4>")
+            except ValueError:
+                E(f"ID {d.id} must be {k['prefix']}-<lowercase-uuid4>")
         expected = f"{filename_number(d.meta.get('priority'), d.status, k['terminal'])}-{d.id}"
         if d.path.stem != expected and not d.path.stem.startswith(expected + "-"):
             E(f"file name should start with {expected}")
@@ -46,7 +55,9 @@ def cmd_check(reg: Registry, a) -> int:
                     E(f"{key} references a nonexistent {x}")
         for msg in supersession_problems(reg, pl.docs, d.id, d.lst("supersedes")):
             E(msg)
-        if k["from_prefixes"] and not any(x.rsplit("-", 1)[0] in k["from_prefixes"] for x in d.lst("from")):
+        if k["from_prefixes"] and not any(
+            any(x.startswith(p + "-") for p in k["from_prefixes"]) for x in d.lst("from")
+        ):
             E(f"from must include at least one {'/'.join(p + '-' for p in k['from_prefixes'])}")
         for g in outdated(reg, d):
             W(f"{g.get('name', g['id'])}: the basis changed after approval; waiting for a human to approve again (./loom next human)")

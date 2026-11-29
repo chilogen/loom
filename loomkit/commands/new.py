@@ -21,14 +21,20 @@ def cmd_new(reg: Registry, a):
     reg.ledger.write(lambda: create(reg, a.kind, a.title, a.from_, a.slug, a.set))
 
 
-def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=None, gate_by: str = "", quiet_hooks=False) -> Doc:
+def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=None, gate_by: str = "", quiet_hooks=False, id_: str = "") -> Doc:
     """Create a deliverable (called inside a ledger transaction). gate_by: whose judgment this creation is (defaults to LOOM_GATE_BY)."""
     a = argparse.Namespace(kind=kind, title=title, from_=from_, slug=slug, set=sets)
     pl = Pipeline(reg)
     if a.kind not in reg.kinds:
         die(f"unknown kind {a.kind!r}; available: {' '.join(reg.kinds)}")
     k = reg.kinds[a.kind]
-    id_ = pl.next_id(a.kind)
+    if id_:
+        if not id_.startswith(k["prefix"] + "-"):
+            die(f"explicit ID {id_!r} must start with {k['prefix']}-")
+        if id_ in pl.docs:
+            die(f"deliverable {id_} already exists")
+    else:
+        id_ = pl.next_id(a.kind)
     sets = dict(parse_kv(x) for x in a.set or [])
     check_standing(id_, sets)
     check_supersedes(reg, pl.docs, id_, sets)
@@ -65,7 +71,9 @@ def create(reg: Registry, kind: str, title: str, from_=None, slug=None, sets=Non
                                                                  "LOOM_SETS": json.dumps(sets, ensure_ascii=False)})
     if problems:
         die(f"can't create {a.kind}:\n" + "\n".join("  " + f for f in problems))
-    if k["from_prefixes"] and not any(f.rsplit("-", 1)[0] in k["from_prefixes"] for f in froms):
+    if k["from_prefixes"] and not any(
+        any(f.startswith(p + "-") for p in k["from_prefixes"]) for f in froms
+    ):
         die(f"{a.kind} needs a basis: --from {' / '.join(p + '-x' for p in k['from_prefixes'])}")
     code = ""
     if k.get("code_dir"):
