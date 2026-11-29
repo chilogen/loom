@@ -75,8 +75,15 @@ def handoff(reg, d):
 
 def search(repo, query):
     q = f"repo:{repo} label:{LABEL} is:issue {query}".strip()
-    data = gh("api", "search/issues", "-f", f"q={q}", "-f", "per_page=20")
+    data = gh("api", "-X", "GET", "search/issues", "-f", f"q={q}", "-f", "per_page=20")
     return list(data.get("items", []))[:20]
+
+
+def ensure_label(repo):
+    try:
+        gh("label", "create", LABEL, "-R", repo, "--force", "--description", "Framework snag handed to upstream Loom")
+    except RuntimeError:
+        pass
 
 
 def exact(repo, key):
@@ -174,6 +181,7 @@ def send(reg, id_, link="", force_create=False):
         lines = ["possible existing snag issues; nothing was created or linked:"]
         lines += [f"  #{x.get('number')} {x.get('html_url')} {x.get('title')} score {why}" for _, x, why in ranked]
         loom.die("\n".join(lines) + "\nuse --link <url>, or --create to explicitly create a distinct issue")
+    ensure_label(repo)
     mark(reg, d.id, {"send_phase": "dispatched", "dispatched_at": dt.datetime.now(dt.timezone.utc).isoformat()})
     d = loom.Pipeline(reg).get(id_)
     try:
