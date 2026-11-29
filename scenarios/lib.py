@@ -111,6 +111,9 @@ def framework(name=""):
     copy_source(LOOM, fw)
     os.chdir(fw)
     write("loom.lock", ". latest\n")
+    # Offline framework scenarios must not hit GitHub during setup; snag intake is tested directly with a fake gh shim.
+    cfg = Path("loom.toml")
+    cfg.write_text("\n".join(line for line in cfg.read_text().splitlines() if not line.strip().startswith("snag_repo")) + "\n")
     Path("VERSION").unlink(missing_ok=True)
     shutil.rmtree("records", ignore_errors=True)
     git("init", "-q", "-b", "main")

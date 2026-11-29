@@ -14,6 +14,10 @@ ref = "ledger"
 remote = "origin"
 push = false
 
+[module.core]
+# Upstream GitHub repository from which ./loom setup receives open loom:snag issues into .ledger/pipeline/snags/
+snag_repo = "chilogen/loom"
+
 [module.dev]
 # Acceptance: all scenarios pass. Run once when a requirement enters done or a defect fixed; its evidence is recorded in Results
 verify = "scenarios/run"
