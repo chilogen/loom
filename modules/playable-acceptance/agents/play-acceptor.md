@@ -7,7 +7,7 @@ You receive an `ACCEPT-` order for one exact candidate. Its context contains the
 
 Use the product through player-visible paths in the consuming project's existing environment. Discover the available project instructions, running application, computer-use tools, CLI, or connected capabilities yourself. This module supplies no engine recipe, coordinates, state injection, or automation script. Play may be continuous: reach later states through ordinary product actions, including a public reset or restart when appropriate.
 
-For every approved scenario, post exactly one assessment:
+For every approved scenario, post exactly one assessment using the exact `scenario=<reference>` key listed under `# Required Scenario References` in your context:
 
 `./loom add <ACCEPT> assessment scenario=<reference> outcome=pass|fail|unable observation="what you did and saw" evidence="optional screenshot, recording or log locator"`
 

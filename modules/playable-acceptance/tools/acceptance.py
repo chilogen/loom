@@ -10,6 +10,11 @@ from pathlib import Path
 import loom
 
 
+SCENARIO_REF_RE = re.compile(r"^\s*-\s+([^:\s]+)\s*(?::|—|–|-)")
+SCENARIO_BULLET_RE = re.compile(r"^\s*-\s+\S")
+SCENARIO_EXAMPLE = "- <reference>: <behavior> (e.g. - reset-cart: resetting returns the cart to its start)"
+
+
 def die(message: str):
     loom.die(f"playable acceptance: {message}")
 
@@ -18,10 +23,46 @@ def scenario_references(requirement) -> list[str]:
     """Stable references at the start of approved scenario list items."""
     out = []
     for line in requirement.section("@scenarios").splitlines():
-        match = re.match(r"^\s*-\s+([^:\s]+)\s*(?::|—|–|-)", line)
+        match = SCENARIO_REF_RE.match(line)
         if match:
             out.append(match.group(1))
     return out
+
+
+def require_valid_scenarios(requirement) -> list[str]:
+    """Validate that @scenarios has readable, non-empty, unique canonical scenario references."""
+    refs = []
+    unreadable = []
+    for line in requirement.section("@scenarios").splitlines():
+        match = SCENARIO_REF_RE.match(line)
+        if match:
+            refs.append(match.group(1))
+        elif SCENARIO_BULLET_RE.match(line):
+            unreadable.append(line.strip())
+    if unreadable:
+        die(
+            f"{requirement.id} has unreadable approved scenario items ({'; '.join(unreadable[:3])}); "
+            f"format each line as {SCENARIO_EXAMPLE}"
+        )
+    if not refs:
+        die(
+            f"{requirement.id} has no readable approved scenario references; "
+            f"format each line as {SCENARIO_EXAMPLE}"
+        )
+    duplicates = sorted({x for x in refs if refs.count(x) > 1})
+    if duplicates:
+        die(
+            f"{requirement.id} has duplicate approved scenario references: {', '.join(duplicates)}; "
+            f"each line must use a unique reference as {SCENARIO_EXAMPLE}"
+        )
+    return refs
+
+
+def check_scenarios():
+    reg = loom.project()
+    pl = loom.Pipeline(reg)
+    requirement = pl.get(os.environ["LOOM_ID"])
+    require_valid_scenarios(requirement)
 
 
 def source_requirement(pl, acceptance):
@@ -77,6 +118,7 @@ def submit(requirement_id: str):
     scenarios_basis = str(requirement.meta.get("basis_scenarios") or "")
     if not design_basis or not scenarios_basis:
         die(f"{requirement.id} needs confirmed Design and approved Scenarios")
+    require_valid_scenarios(requirement)
 
     existing = [a for a in pl.of("acceptance") if requirement.id in a.lst("from") and a.status == "pending"
                 and str(a.meta.get("candidate")) == candidate]
@@ -114,9 +156,11 @@ def context():
         if str(doc.meta.get("design_basis")) != str(requirement.meta.get("basis_design")) or \
                 str(doc.meta.get("scenarios_basis")) != str(requirement.meta.get("basis_scenarios")):
             die(f"{doc.id}'s approved basis is stale; submit the current requirement again")
+        refs = require_valid_scenarios(requirement)
         print(f"Candidate: {doc.meta.get('candidate')}\n")
         print("# Confirmed Design\n" + requirement.section("@design").strip() + "\n")
         print("# Approved Scenarios\n" + requirement.section("@scenarios").strip())
+        print("\n# Required Scenario References\n" + "\n".join(f"- scenario={ref}" for ref in refs))
         earlier = [a for a in pl.of("acceptance") if requirement.id in a.lst("from") and a.id != doc.id
                    and a.status in ("failed", "unable")]
         if earlier:
@@ -136,9 +180,7 @@ def validate_verdict(expected_status: str):
     requirement = source_requirement(pl, acceptance)
     if acceptance.meta.get("owner") != "play-acceptor":
         die(f"{acceptance.id} needs an independent play-acceptor order before a verdict")
-    expected = scenario_references(requirement)
-    if not expected:
-        die(f"{requirement.id} has no readable approved scenario references")
+    expected = require_valid_scenarios(requirement)
     rows = assessments(reg, acceptance)
     names = [x["scenario"] for x in rows]
     duplicate = sorted({x for x in names if names.count(x) > 1})
@@ -185,6 +227,8 @@ def main():
     args = sys.argv[1:]
     if args[:1] == ["submit"] and len(args) == 2:
         submit(args[1])
+    elif args == ["check-scenarios"]:
+        check_scenarios()
     elif args == ["context"]:
         context()
     elif args[:1] == ["verdict"] and len(args) == 2:

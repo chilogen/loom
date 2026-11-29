@@ -44,6 +44,11 @@ run = "{python} {module}/tools/acceptance.py"
 description = "acceptance submit <REQ-ID>: pin the current candidate and queue an independent playable-acceptance order"
 
 [[hooks]]
+on = "requirement:building"
+run = "{python} {module}/tools/acceptance.py check-scenarios"
+description = "approved scenarios use readable, unique references before building starts"
+
+[[hooks]]
 on = "context"
 run = "{python} {module}/tools/acceptance.py context"
 description = "give the acceptor only the exact candidate, approved basis and prior failed observations"
