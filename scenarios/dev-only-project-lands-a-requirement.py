@@ -29,6 +29,8 @@ def cards():
 contains(refused(loom, "set", "REQ-1", "status=building", env=e), "Design")
 loom("write", "REQ-1", "design", input="Every page reads on its own.\n", env=e)
 loom("write", "REQ-1", "scenarios", input="- a reader finds the title\n", env=e)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", "REQ-1", "traced=yes", env=e)
 contains(refused(loom, "set", "REQ-1", "status=building", env=e), "design_by")
 loom("set", "REQ-1", "design_by=quantuzo", env=human)
 contains(refused(loom, "set", "REQ-1", "status=building", env=e), "scenarios_by")

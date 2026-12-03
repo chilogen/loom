@@ -27,6 +27,8 @@ def building(title):
     os.chdir(order["workspace"])
     loom("write", id, "design", input=f"{title}.\n", env=e)
     loom("write", id, "scenarios", input="- how we will know\n", env=e)
+    loom("write", id, "trace", input="Greenfield: touches no existing files.\n", env=e)
+    loom("set", id, "traced=yes", env=e)
     loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
     loom("set", id, "status=building", env=e)
     write(f"{id}.txt", title + "\n")

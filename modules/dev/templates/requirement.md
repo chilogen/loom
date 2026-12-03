@@ -7,6 +7,7 @@ about: []
 owner:
 design_by:
 scenarios_by:
+traced:
 decided_by:
 from: {{from}}
 created: {{date}}
@@ -16,7 +17,7 @@ updated: {{date}}
 # {{id}} {{title}}
 
 <!-- One requirement = the full record of one thing from wanted to done.
-     wanted ⟨Confirm design⟩⟨Approve scenarios⟩ → building → done; dropped (decided_by: the human who decided). Claiming only records who (owner), in wanted or building.
+     wanted ⟨Confirm design⟩⟨Approve scenarios⟩ (+ Trace written, traced: yes) → building → done; dropped (decided_by: the human who decided). Claiming only records who (owner), in wanted or building.
      priority (what goes first) is set only by humans; about lists which concepts it's about, using words already in the design and deliverables. -->
 
 ## Wanted <!-- @want -->
@@ -26,6 +27,9 @@ updated: {{date}}
 <!-- The human's own words, in order, not paraphrased; also record changes of mind midway and rejected proposals. ./loom add <ID> said text="…" by=<human> -->
 
 ## Open questions <!-- @questions -->
+
+## Trace <!-- @trace -->
+<!-- Before designing: the existing files this requirement expects to modify or remove (or "greenfield" if none), what ./loom trace <paths> returned for them (follow pre-refactor paths when a traced deliverable moved or split them), and for each active deliverable found (./loom show <OLD-ID> design scenarios): compatible, conflicting, superseded, or an open question. Then ./loom set <ID> traced=yes; building waits on both. -->
 
 ## Design <!-- @design -->
 <!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->

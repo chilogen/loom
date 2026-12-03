@@ -12,6 +12,8 @@ e = {"LOOM_ORDER": order["token"]}
 
 loom("write", "REQ-1", "design", input="The accepted source lands on main.", env=e, cwd=workspace)
 loom("write", "REQ-1", "scenarios", input="- the accepted source is present on main\n", env=e, cwd=workspace)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e, cwd=workspace)
+loom("set", "REQ-1", "traced=yes", env=e, cwd=workspace)
 loom(
     "set",
     "REQ-1",

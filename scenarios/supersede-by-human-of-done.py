@@ -13,6 +13,8 @@ order = json.loads(loom("order", "REQ-1", "--as", "developer"))
 e = {"LOOM_ORDER": order["token"]}
 loom("write", "REQ-1", "design", input="Cards are self-contained.", env=e)
 loom("write", "REQ-1", "scenarios", input="- scenarios/todo/x.py", env=e)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", "REQ-1", "traced=yes", env=e)
 loom(
     "set",
     "REQ-1",

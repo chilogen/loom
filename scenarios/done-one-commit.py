@@ -11,6 +11,8 @@ os.chdir(order["workspace"])
 e = {"LOOM_ORDER": token, "LOOM_SESSION": "s-1"}
 loom("write", "REQ-1", "design", input="Every judgment card is self-contained.", env=e)
 loom("write", "REQ-1", "scenarios", input="- scenarios/todo/page.py", env=e)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", "REQ-1", "traced=yes", env=e)
 loom(
     "set",
     "REQ-1",

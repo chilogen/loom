@@ -47,6 +47,7 @@ The following capabilities are provided by enabled modules and project extension
 - **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
 - **Approve guarding scenario** (human gate): defect `open → fixing` — Does this guard what the cited requirement already says?
+- Hook `requirement:building`: the touched files are traced: Trace written and traced=yes (an Agent's good-faith step, no human gate)
 - Hook `workspace:ready`: the project's preparation command runs in the workspace (loom.toml [module.dev] prepare)
 - Hook `requirement:done`: listed scenario artifacts follow the resolved provider lifecycle
 - Hook `requirement:done`: acceptance passes (loom.toml [module.dev] verify), or Results says no program checked it

@@ -64,9 +64,10 @@ def cmd_check(reg: Registry, a) -> int:
         blocks = d.blocks()
         have = {b.anchor for b in blocks if b.anchor}
         kept_elsewhere = work_anchors(reg, d.kind)          # sections of the work record aren't in the ledger copy
-        for tb in template_blocks(reg, d.kind):
+        for tb in template_blocks(reg, d.kind):             # written before the template gained it (an upgrade): ./loom write adds it at its template place
             if tb.anchor and tb.anchor not in have and tb.anchor not in kept_elsewhere and tb.parent not in kept_elsewhere:
-                E(f"missing section '{'#' * tb.level} {tb.title} <!-- @{tb.anchor} -->'")
+                W(f"no section '{'#' * tb.level} {tb.title} <!-- @{tb.anchor} -->' (written before the template had it); "
+                  f"./loom write {d.id} {tb.anchor} adds it")
         for x in sorted({b.anchor for b in blocks if b.anchor and sum(c.anchor == b.anchor for c in blocks) > 1}):
             E(f"duplicate anchor @{x}")
         for e in reg.entries_of(d.kind):

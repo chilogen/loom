@@ -33,6 +33,8 @@ loom(
     input="Every judgment card on the page is self-contained.",
 )
 loom("write", "REQ-1", "scenarios", input="- scenarios/todo/page-self-sufficient.py")
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n")
+loom("set", "REQ-1", "traced=yes")
 loom(
     "set",
     "REQ-1",

@@ -10,6 +10,8 @@ e = {"LOOM_ORDER": order["token"]}
 os.chdir(order["workspace"])
 loom("write", "REQ-1", "design", input="Every judgment card is self-contained.", env=e)
 loom("write", "REQ-1", "scenarios", input="- page.py: a card shows its basis text\n", env=e)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", "REQ-1", "traced=yes", env=e)
 loom("set", "REQ-1", "design_by=quantuzo", "scenarios_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 write("page.txt", "cards\n")
 git("add", "-A")

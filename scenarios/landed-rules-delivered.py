@@ -11,6 +11,8 @@ workspace = Path(order["workspace"])
 e = {"LOOM_ORDER": order["token"]}
 loom("write", "REQ-1", "design", input="The file-length rule says how to split.", env=e, cwd=workspace)
 loom("write", "REQ-1", "scenarios", input="- clearer-file-length-rule.py", env=e, cwd=workspace)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e, cwd=workspace)
+loom("set", "REQ-1", "traced=yes", env=e, cwd=workspace)
 loom("set", "REQ-1", "design_by=quantuzo", "scenarios_by=quantuzo", "status=building",
      env=dict(e, LOOM_GATE_BY="quantuzo"), cwd=workspace)
 

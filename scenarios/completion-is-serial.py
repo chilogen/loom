@@ -33,6 +33,8 @@ def ready(id, title, name):
     loom("new", "requirement", title)
     loom("write", id, "design", input="a design")
     loom("write", id, "scenarios", input="- scenarios/todo/x.py")
+    loom("write", id, "trace", input="Greenfield: touches no existing files.\n")
+    loom("set", id, "traced=yes")
     loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", "status=building", env={"LOOM_GATE_BY": "quantuzo"})
     wt = Path(json.loads(loom("order", id, "--as", "developer"))["workspace"])
     write(wt / name, name + "\n")

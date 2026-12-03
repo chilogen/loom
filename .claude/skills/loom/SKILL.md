@@ -33,7 +33,7 @@ First search the shared ledger with `./loom about <words…>` and inspect its ra
 Refining it here in conversation (its design, its scenarios): `./loom enter <ID>` first: it prints the requirement's workspace (its own worktree, on its own branch). Write its files there, not in the checkout you're standing in.
 
 ## A requirement's ID: move it forward
-Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place it goes to building, and it reaches done only when the project's acceptance passes.
+Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), trace the existing files it touches (`./loom trace <paths>` → its Trace section, then `traced=yes`), write the design and the scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place and the trace done it goes to building, and it reaches done only when the project's acceptance passes.
 
 ## Dropping a requirement
 Only a human decides it: `LOOM_GATE_BY=<human> ./loom set <ID> status=dropped decided_by=<human>`.

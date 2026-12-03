@@ -47,6 +47,7 @@ claim = { from = ["wanted", "building"], log = "thought" }     # starting is cla
 merge = { at = "done", into = "main" }      # when done, the requirement's branch is squashed into one commit with pointers on main, and the branch is deleted
 no_open_questions = ["building", "done"]
 required_sections = { building = ["@design", "@scenarios"] }
+enums = { traced = ["yes"] }                                  # traced: yes once the Agent has traced the files it touches (Trace section); building waits on it (tools/check_trace.py)
 
 # core declares defects; this practice adds the branch-and-land behavior it needs.
 [[extends]]
@@ -219,6 +220,12 @@ kind = "defect"
 statuses = ["fixing"]
 
 # ------------------------------------------------------------------ computed
+[[hooks]]
+on = "requirement:building"
+run = "{python} {module}/tools/check_trace.py"
+description = "the touched files are traced: Trace written and traced=yes (an Agent's good-faith step, no human gate)"
+quiet = true
+
 [[hooks]]
 on = "workspace:ready"
 run = "{python} {module}/tools/prepare.py"

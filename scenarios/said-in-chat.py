@@ -3,6 +3,8 @@
 from lib import *
 
 token = jget(ex("order", "REQ-2", "--as", "developer"), "token")
+ex("write", "REQ-2", "trace", input="Greenfield: touches no existing files.\n", env={"LOOM_ORDER": token})
+ex("set", "REQ-2", "traced=yes", env={"LOOM_ORDER": token})
 ex(
     "set",
     "REQ-2",

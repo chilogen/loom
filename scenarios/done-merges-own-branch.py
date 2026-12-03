@@ -11,6 +11,8 @@ def ready(id, title):
     loom("new", "requirement", title)
     loom("write", id, "design", input="a design")
     loom("write", id, "scenarios", input="- scenarios/todo/x.py")
+    loom("write", id, "trace", input="Greenfield: touches no existing files.\n")
+    loom("set", id, "traced=yes")
     loom(
         "set",
         id,

@@ -61,6 +61,8 @@ def land(title, snags, filename):
     wt = Path(order["workspace"])
     loom("write", req, "design", input="Fix every received snag named by this requirement.", env={"LOOM_ORDER": token})
     loom("write", req, "scenarios", input="- scenarios/todo/received-gap.py", env={"LOOM_ORDER": token})
+    loom("write", req, "trace", input="Greenfield: touches no existing files.\n", env={"LOOM_ORDER": token})
+    loom("set", req, "traced=yes", env={"LOOM_ORDER": token})
     loom("set", req, "design_by=quantuzo", "scenarios_by=quantuzo", "status=building",
          env={"LOOM_ORDER": token, "LOOM_GATE_BY": "quantuzo"})
     write(wt / filename, "fixed\n")

@@ -38,6 +38,8 @@ contains(loom("next", "human"), "again")
 loom("set", "REQ-1", "design_by=quantuzo", env={"LOOM_GATE_BY": "quantuzo"})
 absent(loom("next", "human"), "again")
 section("scenarios", "- scenarios/todo/page-self-sufficient.py")
+section("trace", "Greenfield: touches no existing files.\n")
+loom("set", "REQ-1", "traced=yes", env=e)
 contains(refused(loom, "set", "REQ-1", "status=building", env=e), "scenarios_by")
 loom(
     "set",

@@ -200,6 +200,9 @@ class Pipeline:
         A completion (commands/edit.py) splits this in three so that a long acceptance never holds the ledger: propose=True saves the other fields and
         checks the entry conditions without entering the status; the hooks then run outside any ledger transaction; hooks=False enters without running them again."""
         check_standing(doc.id, updates, doc.meta)
+        for f, allowed in self.reg.kinds[doc.kind]["enums"].items():     # the values a kind declares for a field: a typo is refused, not stored
+            if updates.get(f) and str(updates[f]) not in allowed:
+                die(f"{f}={updates[f]!r} is invalid; valid values: {' '.join(allowed)}")
         self.check_fixed(doc, updates)
         check_supersedes(self.reg, self.docs, doc.id, updates, doc.meta)
         if (theirs := sorted(f for f in updates if f in self.reg.human_fields and updates[f])) and not judged_by():

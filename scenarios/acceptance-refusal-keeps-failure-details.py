@@ -8,6 +8,8 @@ loom("enter", "REQ-1")
 os.chdir(Path(str(fw) + "_worktree") / "REQ-1")
 loom("write", "REQ-1", "design", input="Acceptance failures name their failing step.")
 loom("write", "REQ-1", "scenarios", input="Acceptance reports keep the failing step visible.")
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n")
+loom("set", "REQ-1", "traced=yes")
 loom("set", "REQ-1", "design_by=quantuzo", "scenarios_by=quantuzo",
      env={"LOOM_GATE_BY": "quantuzo"})
 loom("set", "REQ-1", "status=building")

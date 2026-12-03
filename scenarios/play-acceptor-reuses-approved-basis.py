@@ -20,6 +20,8 @@ loom(
     "- drive-cart — after installation the wheel turns and the cart moves\n",
     env=de,
 )
+loom("write", rid, "trace", input="Greenfield: touches no existing files.\n", env=de)
+loom("set", rid, "traced=yes", env=de)
 loom("add", rid, "thought", "text=implementation shortcut: set connected directly", env=de)
 loom("set", rid, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", rid, "status=building", env=de)

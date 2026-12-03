@@ -16,6 +16,8 @@ def land(title, change, supersedes=None, source=None, before_done=None):
     e = {"LOOM_ORDER": order["token"]}
     loom("write", id, "design", input=f"{title}.", env=e)
     loom("write", id, "scenarios", input="- scenarios/todo/x.py", env=e)
+    loom("write", id, "trace", input="Greenfield: touches no existing files.\n", env=e)
+    loom("set", id, "traced=yes", env=e)
     loom(
         "set",
         id,

@@ -38,6 +38,8 @@ loom("check")
 
 loom("write", id, "design", input="A parry reflects the bullet within 9 frames.\n", env=e)
 loom("write", id, "scenarios", input="- the bullet comes back\n", env=e)
+loom("write", id, "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", id, "traced=yes", env=e)
 loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", id, "status=building", env=e)
 loom("set", id, "status=done", env=e)

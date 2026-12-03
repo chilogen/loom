@@ -20,6 +20,8 @@ loom(
     "- continue-play — the cart remains controllable after reset\n",
     env=de,
 )
+loom("write", rid, "trace", input="Greenfield: touches no existing files.\n", env=de)
+loom("set", rid, "traced=yes", env=de)
 loom("set", rid, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", rid, "status=building", env=de)
 write("game/reset.txt", "returns but input stays disabled\n")

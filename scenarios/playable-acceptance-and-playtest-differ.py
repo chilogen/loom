@@ -14,6 +14,8 @@ de = {"LOOM_ORDER": developer["token"]}
 os.chdir(developer["workspace"])
 loom("write", rid, "design", input="The player can drive the cart across the ramp.\n", env=de)
 loom("write", rid, "scenarios", input="- cross-ramp — the cart reaches the far side under player control\n", env=de)
+loom("write", rid, "trace", input="Greenfield: touches no existing files.\n", env=de)
+loom("set", rid, "traced=yes", env=de)
 loom("set", rid, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", rid, "status=building", env=de)
 write("game/ramp.txt", "crossable\n")

@@ -21,6 +21,8 @@ def at(where, *args, **kw):
 e, ws = order()
 at(ws, "write", "REQ-3", "design", input="Bullets bounce off the mirror wall.\n", env=e)
 at(ws, "write", "REQ-3", "scenarios", input="- a bullet comes back off the wall\n", env=e)
+at(ws, "write", "REQ-3", "trace", input="Greenfield: touches no existing files.\n", env=e)
+at(ws, "set", "REQ-3", "traced=yes", env=e)
 at(ws, "set", "REQ-3", "design_by=amy", "scenarios_by=amy", env={"LOOM_GATE_BY": "amy"})
 at(ws, "set", "REQ-3", "status=building", env=e)
 contains(refused(at, ws, "set", "REQ-3", "status=done", env=e), "no-wall-yet")

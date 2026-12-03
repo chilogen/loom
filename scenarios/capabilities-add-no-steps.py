@@ -34,6 +34,8 @@ e = {"LOOM_ORDER": order["token"]}
 os.chdir(order["workspace"])
 loom("write", id, "design", input="Escape pauses the game.\n", env=e)
 loom("write", id, "scenarios", input="- escape shows the menu\n", env=e)
+loom("write", id, "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", id, "traced=yes", env=e)
 loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", id, "status=building", env=e)
 write("game/pause.txt", "pause\n")

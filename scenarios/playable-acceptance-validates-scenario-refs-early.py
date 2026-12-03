@@ -18,6 +18,8 @@ loom(
     input="- **改变施力方向**\u3000把推进器固定在车尾中线，启动后小车向前移动。\n",
     env=le,
 )
+loom("write", legacy, "trace", input="Greenfield: touches no existing files.\n", env=le)
+loom("set", legacy, "traced=yes", env=le)
 loom("set", legacy, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", legacy, "status=building", env=le)
 write("game/legacy.txt", "candidate\n")
@@ -55,6 +57,8 @@ loom(
     "- **重置小车位置** 点击重置后，小车回到起点并保持可操作。\n",
     env=de,
 )
+loom("write", rid, "trace", input="Greenfield: touches no existing files.\n", env=de)
+loom("set", rid, "traced=yes", env=de)
 loom("set", rid, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 build_err = refused(loom, "set", rid, "status=building", env=de)
 contains(build_err, "- <reference>: <behavior>")

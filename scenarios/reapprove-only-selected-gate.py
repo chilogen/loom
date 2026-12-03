@@ -42,6 +42,8 @@ for number, (chosen, other) in enumerate(
     loom("new", "requirement", f"independent approval with {chosen} first")
     for section in ("design", "scenarios"):
         loom("write", id_, section, input=f"Original {section} for {id_}.\n")
+    loom("write", id_, "trace", input="Greenfield: touches no existing files.\n")
+    loom("set", id_, "traced=yes")
     loom(
         "set", id_, "design_by=initial-reviewer", "scenarios_by=initial-reviewer",
         env={"LOOM_GATE_BY": "initial-reviewer"},

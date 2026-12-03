@@ -44,6 +44,8 @@ e = {"LOOM_ORDER": order["token"]}
 os.chdir(order["workspace"])
 loom("write", id, "design", input="A parry reflects the bullet.\n", env=e)
 loom("write", id, "scenarios", input="- the bullet comes back\n", env=e)
+loom("write", id, "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", id, "traced=yes", env=e)
 loom("set", id, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", id, "status=building", env=e)
 contains(refused(loom, "set", id, "status=done", env=e), "no-parry-yet")

@@ -12,6 +12,8 @@ def begin(title, scenarios):
     os.chdir(order["workspace"])
     loom("write", rid, "design", input=f"{title} is available to the user.\n", env=env)
     loom("write", rid, "scenarios", input=scenarios, env=env)
+    loom("write", rid, "trace", input="Greenfield: touches no existing files.\n", env=env)
+    loom("set", rid, "traced=yes", env=env)
     loom("set", rid, "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
     loom("set", rid, "status=building", env=env)
     return rid, env

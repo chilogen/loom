@@ -26,6 +26,8 @@ e = {"LOOM_ORDER": order["token"]}
 listed = "- provider-lifecycle.py: the provider lifecycle is explicit"
 loom("write", "REQ-1", "design", input="The provider lifecycle is explicit.\n", env=e)
 loom("write", "REQ-1", "scenarios", input=listed + "\n", env=e)
+loom("write", "REQ-1", "trace", input="Greenfield: touches no existing files.\n", env=e)
+loom("set", "REQ-1", "traced=yes", env=e)
 loom("set", "REQ-1", "design_by=quantuzo", "scenarios_by=quantuzo", env=human)
 loom("set", "REQ-1", "status=building", env=e)
 

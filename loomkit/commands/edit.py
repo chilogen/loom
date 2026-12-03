@@ -6,15 +6,15 @@ import os
 import sys
 
 from ..ledger.base import die, git, is_git, today
-from ..ledger.document import ANCHOR_ANYWHERE_RE, Doc, format_value, save_doc
-from ..ledger.entries import entry_add, entry_items
+from ..ledger.document import ANCHOR_ANYWHERE_RE, Doc, format_value, named, save_doc, split_front
+from ..ledger.entries import entry_add, entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.merge import due, land, precheck
 from ..ledger.orders import check_token
 from ..ledger.own_branch import archive, merge_rule
 from ..ledger.workspace import completing, retire
-from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc
+from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc, work_anchors
 
 
 def cmd_set(reg: Registry, a):
@@ -180,16 +180,40 @@ def _leading_comment(lines: list[str]) -> list[str]:
     return list(lines)
 
 
+def _insert_from_template(reg: Registry, d: Doc, name: str) -> bool:
+    """A deliverable written before its template gained a section (an upgrade added it): put that section in, with its template heading and
+    leading comment, at its template place — before the next template section the deliverable has, else after the previous one. False if the template has no such section."""
+    tlines = split_front(reg.template(d.kind).read_text(encoding="utf-8"))[1].splitlines()
+    tblocks = [tb for tb in template_blocks(reg, d.kind) if tb.anchor]
+    tb = named(tblocks, name)
+    if not tb or tb.anchor in work_anchors(reg, d.kind):
+        return False
+    have = {b.anchor: b for b in d.blocks() if b.anchor}
+    peers = [x for x in tblocks if x.level == tb.level and x.parent == tb.parent]
+    i = peers.index(tb)
+    lines = d.lines
+    at = next((have[x.anchor].start for x in peers[i + 1:] if x.anchor in have), None)
+    if at is None:
+        at = next((have[x.anchor].end for x in reversed(peers[:i]) if x.anchor in have), len(lines))
+    head = [tlines[tb.start], *_leading_comment(tlines[tb.start + 1:tb.end])]
+    pre = [""] if at and lines[at - 1].strip() else []
+    d.body = "".join(l + "\n" for l in lines[:at] + pre + head + [""] + lines[at:])
+    return True
+
+
 def _write(reg: Registry, a, text: str):
     """Replace a whole section of free text (design, scenarios, body) with the given content; the section name may be an anchor or a heading, and only the deliverable's own sections can be named.
     The text stays entirely in that section: headings in it are its body, and text carrying a section anchor (<!-- @x -->, the engine's own syntax) is refused.
-    The explanatory comment at the start of the section is kept, once: if the text starts with it, as a section read back from ./loom show does, that copy isn't added again."""
+    The explanatory comment at the start of the section is kept, once: if the text starts with it, as a section read back from ./loom show does, that copy isn't added again.
+    A section the template has but this older deliverable lacks is added first, at its template place."""
     pl = Pipeline(reg)
     d = pl.get(a.id)
     if anchors := list(dict.fromkeys(ANCHOR_ANYWHERE_RE.findall(text))):
         die(f"{d.id}: nothing written: the text carries section anchors ({' '.join('@' + x for x in anchors)}); anchors mark a deliverable's sections and are the engine's own. "
             f"Write only the content of {a.section!r}, without them")
     b = d.named(a.section)
+    if not b and _insert_from_template(reg, d, a.section):
+        b = d.named(a.section)
     if not b:
         avail = " ".join(f"{b.anchor} ({b.title})" for b in d.blocks() if b.anchor and b.level == 2)
         die(f"{d.id} has no section {a.section!r}; available: {avail}")

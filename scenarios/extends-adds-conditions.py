@@ -9,6 +9,8 @@ write(
     'name = "sound"\nversion = "0.1.0"\nsummary = "sound review"\n\n[[extends]]\nkind = "requirement"\nrequired = { building = ["sound_by"] }\n',
 )
 human = {"LOOM_GATE_BY": "amy"}
+ex("write", "REQ-2", "trace", input="Greenfield: touches no existing files.\n")
+ex("set", "REQ-2", "traced=yes")
 contains(refused(ex, "set", "REQ-2", "design_by=amy", "scenarios_by=amy", "status=building", env=human),
          "sound_by")
 ex("set", "REQ-2", "design_by=amy", "scenarios_by=amy", "status=building", "sound_by=amy", env=human)
