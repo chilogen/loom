@@ -28,6 +28,14 @@ def filename_number(priority="", status="", terminal=()) -> int:
     return priority_number(priority)
 
 
+def archived(doc: "Doc", terminal=()) -> bool:
+    """Finished and already sunk to the tier its status gives (5-/6-): an archive, settled."""
+    if doc.status not in terminal:
+        return False
+    stem = f"{filename_number(doc.meta.get('priority'), doc.status, terminal)}-{doc.id}"
+    return doc.path.stem == stem or doc.path.stem.startswith(stem + "-")
+
+
 def rank(doc: "Doc | None") -> int:
     """Which tier it ranks in: human-set ones by high, mid, low; unset ones last."""
     return priority_number(doc.meta.get("priority") if doc else "") - 1

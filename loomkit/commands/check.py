@@ -10,7 +10,7 @@ from ..ledger.gates import outdated
 from ..ledger.merge import stray_pointers
 from ..ledger.relations import RELATIONS, supersession_problems
 from ..ledger.pipeline import Pipeline
-from ..ledger.standing import filename_number
+from ..ledger.standing import archived, filename_number
 from ..ledger.work import work_anchors
 from ..assembly.sync import build_agents_md, sync
 
@@ -24,6 +24,8 @@ def cmd_check(reg: Registry, a) -> int:
     warns: list[str] = list(reg.warnings)
     for d in pl.docs.values():
         k = reg.kinds[d.kind]
+        if archived(d, k["terminal"]):                      # finished and sunk: an archive, still a reference target, not checked
+            continue
         where = pl.rel(d.path)
         E = lambda m: errors.append(f"{where}: {m}")  # noqa: E731
         W = lambda m: warns.append(f"{where}: {m}")  # noqa: E731
