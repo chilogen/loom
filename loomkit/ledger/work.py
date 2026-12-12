@@ -11,16 +11,33 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from .base import git, today
+from .base import die, git, is_git, today
 from .document import Doc, load_doc, parse_blocks, save_doc, split_front
 from .entries import Entry, entry_add, entry_items, entry_resolve, template_blocks
+from .own_branch import branch_name, exists, owns_branch
+from .workspace import located, workspace
 
 if TYPE_CHECKING:
     from .registry import Registry
 
 
-def record_path(reg: "Registry", id_: str) -> Path:
-    return reg.root / str(reg.setting("work_records")) / f"{id_}.md"
+def record_path(reg: "Registry", id_: str, root: Path | None = None) -> Path:
+    return (root or reg.root) / str(reg.setting("work_records")) / f"{id_}.md"
+
+
+def _own_worktree(reg: "Registry", d: Doc) -> bool:
+    """Whether d's work record belongs in d's own git worktree rather than the caller's checkout."""
+    return reg.ledger.enabled and is_git(reg.root) and owns_branch(reg, d)
+
+
+def _write_root(reg: "Registry", d: Doc) -> Path:
+    """Workspace root to write d's work record into: d's own worktree (created if active), refusing once finished."""
+    if not _own_worktree(reg, d):
+        return reg.root
+    if d.status in reg.kinds[d.kind]["terminal"] or d.meta.get("merged"):
+        die(f"{d.id} is already {d.status} (finished/archived): work-record entries can no longer be written")
+    wt, _ = workspace(reg, d)
+    return wt
 
 
 def separate(reg: "Registry", e: Entry) -> bool:
@@ -45,10 +62,16 @@ def drop_sections(body: str, anchors: set[str]) -> str:
     return "".join(l + "\n" for i, l in enumerate(lines) if i not in gone)
 
 
-def work_doc(reg: "Registry", d: Doc) -> Doc:
-    """d's work record (the copy in the executor's workspace); if there is none yet, start one from the work-record sections of the template (not written to disk)."""
-    p = record_path(reg, d.id)
-    if p.is_file():
+def work_doc(reg: "Registry", d: Doc, root: Path | None = None) -> Doc:
+    """d's work record; if there is none yet, start one from the work-record sections of the template (not written to disk)."""
+    if root is not None:
+        p, check_disk = record_path(reg, d.id, root), True
+    elif _own_worktree(reg, d):
+        wt = located(reg.root, branch_name(d))
+        p, check_disk = record_path(reg, d.id, wt), wt is not None
+    else:
+        p, check_disk = record_path(reg, d.id), True
+    if check_disk and p.is_file():
         return load_doc(p, d.kind, owned=reg.owned(d.kind, work=True))
     anchors = {e.anchor for e in reg.entries_of(d.kind) if e.work}
     body_lines = split_front(reg.template(d.kind).read_text(encoding="utf-8"))[1].splitlines()
@@ -66,8 +89,8 @@ def work_doc(reg: "Registry", d: Doc) -> Doc:
 
 
 def entry_doc(reg: "Registry", d: Doc, e: Entry) -> Doc:
-    """Where this kind of entry is written: the work record, or the deliverable itself."""
-    return work_doc(reg, d) if separate(reg, e) else d
+    """Where this kind of entry is written: the work record (in d's own worktree when applicable), or the deliverable itself."""
+    return work_doc(reg, d, _write_root(reg, d)) if separate(reg, e) else d
 
 
 def entry_docs(reg: "Registry", d: Doc, e: Entry) -> list[Doc]:
@@ -78,16 +101,29 @@ def entry_docs(reg: "Registry", d: Doc, e: Entry) -> list[Doc]:
     return [d, w] if w else [d]
 
 
+def _git_work(reg: "Registry", d: Doc, rev: str, p: Path) -> Doc | None:
+    rel_path = p.relative_to(reg.root).as_posix()
+    r = git("show", f"{rev}:{rel_path}", cwd=reg.root, check=False)
+    return load_doc(p, d.kind, r.stdout, owned=reg.owned(d.kind, work=True)) if r.returncode == 0 else None
+
+
 def read_work(reg: "Registry", d: Doc) -> Doc | None:
-    """Read d's work record: the one in this workspace; once landed, the one in its landing commit."""
+    """Read d's work record: in d's own worktree when active; once landed, in its landing commit; else on its branch if any."""
     p = record_path(reg, d.id)
+    if _own_worktree(reg, d):
+        branch = branch_name(d)
+        if wt := located(reg.root, branch):
+            wp = record_path(reg, d.id, wt)
+            return load_doc(wp, d.kind, owned=reg.owned(d.kind, work=True)) if wp.is_file() else None
+        if landed := str(d.meta.get("merged") or "").partition("@")[2]:
+            return _git_work(reg, d, landed, p)
+        if exists(reg.root, branch):
+            return _git_work(reg, d, branch, p)
+        return None
     if p.is_file():
         return load_doc(p, d.kind, owned=reg.owned(d.kind, work=True))
-    rel_path = p.relative_to(reg.root).as_posix()
     if landed := str(d.meta.get("merged") or "").partition("@")[2]:     # landed: its workspace and branch are gone, the record is in the landing commit
-        r = git("show", f"{landed}:{rel_path}", cwd=reg.root, check=False)
-        if r.returncode == 0:
-            return load_doc(p, d.kind, r.stdout, owned=reg.owned(d.kind, work=True))
+        return _git_work(reg, d, landed, p)
     return None
 
 
@@ -109,13 +145,19 @@ def record(reg: "Registry", d: Doc, name: str, vals: dict) -> tuple[str, str]:
     return ref, line
 
 
+def resolve_target(reg: "Registry", d: Doc, entry_id: str) -> Doc:
+    """The document holding entry_id for writing: d itself if the entry lives there, else the writable work record."""
+    e = next((e for e in reg.entries_of(d.kind) if e.prefix and entry_id.startswith(e.prefix + "-")), None)
+    if not e:
+        return d
+    if any(it["fields"].get("id") == entry_id for it in entry_items(d, e)):
+        return d
+    return entry_doc(reg, d, e)
+
+
 def resolve(reg: "Registry", d: Doc, entry_id: str, route: str, append_ids=False) -> str:
     """Resolve an entry (check it, write its destination) in whichever copy it lives in (the deliverable itself or the work record), and write to disk. Returns the changed line."""
-    target = d
-    e = next((e for e in reg.entries_of(d.kind) if e.prefix and entry_id.startswith(e.prefix + "-")), None)
-    if e:
-        target = next((x for x in entry_docs(reg, d, e)
-                       if any(it["fields"].get("id") == entry_id for it in entry_items(x, e))), entry_doc(reg, d, e))
+    target = resolve_target(reg, d, entry_id)
     line = entry_resolve(target, entry_id, route, reg, append_ids)
     save_entry_doc(reg, d, target)
     return line

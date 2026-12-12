@@ -88,7 +88,7 @@ def issue(reg: Registry, id_: str, as_: str, takeover=False, where: dict | None 
     name = short(as_)
     c = reg.kinds[d.kind].get("claim")
     if c and d.status in claimable(c):                # taking an order is claiming
-        claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True))
+        claim(reg, argparse.Namespace(id=id_, as_=name, takeover=takeover, force=False, by_order=True, transfer=transfer))
         d = Pipeline(reg).get(id_)
     f = order_file(reg, id_, name)
     # Replaying an order taken while offline: the token is the same as before, and the executor holding it keeps writing (ledger/branch.py Ledger._replay)

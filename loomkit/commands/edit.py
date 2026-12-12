@@ -7,14 +7,14 @@ import sys
 
 from ..ledger.base import die, git, is_git, today
 from ..ledger.document import ANCHOR_ANYWHERE_RE, Doc, format_value, named, save_doc, split_front
-from ..ledger.entries import entry_add, entry_items, template_blocks
+from ..ledger.entries import entry_add, entry_items, entry_resolve, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.merge import due, land, precheck
 from ..ledger.orders import check_token
 from ..ledger.own_branch import archive, merge_rule
 from ..ledger.workspace import completing, retire
-from ..ledger.work import entry_doc, entry_docs, resolve, save_entry_doc, work_anchors
+from ..ledger.work import entry_doc, entry_docs, resolve_target, save_entry_doc, work_anchors
 
 
 def cmd_set(reg: Registry, a):
@@ -116,7 +116,8 @@ def _add(reg: Registry, a):
         target = entry_doc(reg, d, e)               # the deliverable in the ledger, or the work record in the executor's workspace (declared by the practice)
         ref, line = entry_add(target, e, vals)
         save_entry_doc(reg, d, target)
-        print(f"{d.id}#{ref}  {line}" if e.prefix else f"{d.id} @{e.anchor}  {line}")
+        where = f"  ({target.path})" if target is not d and not target.path.resolve().is_relative_to(reg.root.resolve()) else ""
+        print((f"{d.id}#{ref}  {line}" if e.prefix else f"{d.id} @{e.anchor}  {line}") + where)
         if blocked and blocked.status not in reg.kinds[blocked.kind]["terminal"]:
             pl.transition(blocked, {"status": e.blocks["status"], "blocked_reason": f"waiting on {d.id}#{ref} {vals.get('title', '')}".rstrip()})
             print(f"  ↳ {blocked.id} → {e.blocks['status']}")
@@ -158,8 +159,11 @@ def _resolve(reg: Registry, a):
         if route and by not in route:
             route = f"{route} ({by})"
     reg.ledger.note("entry", d.id, f"resolve {entry_id}", rank=3, Entry=e.name if e else "")
-    line = resolve(reg, d, entry_id, route)
-    print(f"{doc_id}#{entry_id}  {line}")
+    target = resolve_target(reg, d, entry_id)
+    line = entry_resolve(target, entry_id, route, reg)
+    save_entry_doc(reg, d, target)
+    where = f"  ({target.path})" if target is not d and not target.path.resolve().is_relative_to(reg.root.resolve()) else ""
+    print(f"{doc_id}#{entry_id}  {line}{where}")
     unblock_after(reg, pl, d, entry_id)
 
 

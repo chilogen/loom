@@ -41,7 +41,7 @@ def stored(path, anchor):
 
 
 ledger = next(Path(".ledger").rglob("*REQ-1-*.md"))
-work = Path("records/REQ-1.md")
+work = Path(str(Path.cwd().resolve()) + "_worktree") / "REQ-1/records/REQ-1.md"
 
 shown = parts(loom("show", "REQ-1", "thoughts", "design", "Q-2", "want"))
 assert [a for a, _ in shown] == ["thoughts", "design", "questions", "want"], shown

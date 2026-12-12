@@ -9,11 +9,12 @@ import os
 import time
 
 from .base import die, git
+from .branch import replaying
 from .document import Doc
 from .registry import Registry
 from .pipeline import Pipeline
 from .orders import active, order_file, order_of_token, read_order
-from .work import record
+from .work import record, separate
 
 
 # ---------------------------------------------------------------- claim activity
@@ -76,12 +77,16 @@ def claim(reg: Registry, a):
         took = f"took over from {owner} (quiet for {idle_text(idle)})"
         if ordered:                               # the claim was taken over, so the predecessor's order is void: the old token can no longer post
             order_file(reg, d.id, owner).unlink()
+    elif (t := getattr(a, "transfer", None)) and owner:
+        detail = (f"quiet for {t['quiet_for']}" if t.get("quiet_for")
+                  else f"authorized by {t['authorized_by']}" if t.get("authorized_by") else t.get("kind", ""))
+        took = f"took over from {owner}" + (f" ({detail})" if detail else "")
     if d.status not in claimable(c) and not a.force:
         die(f"{d.id} has status {d.status}; it can't be claimed")
     pending = pl.pending_deps(d)
     if pending and not a.force:
         die(f"{d.id}: dependencies unfinished: {', '.join(pending)}")
     pl.transition(d, {"owner": a.as_, **({"status": c["to"]} if c.get("to") else {})})
-    if took and c.get("log"):                     # a takeover is logged in the kind of entry the kind declares
+    if took and c.get("log") and not (replaying() and separate(reg, reg.entry(d.kind, c["log"]))):
         record(reg, d, c["log"], {"by": a.as_, "text": took})
     print(f"{d.id} claimed by {a.as_}" + (f": {took}" if took else ""))

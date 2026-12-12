@@ -83,5 +83,5 @@ Posting only through `./loom`, claiming as the only lock, gates bound to the ver
 ## Not verified
 
 - Whether GitHub's protection rules can cover `refs/loom/*` (block force-push, block deletion). Only tested: custom refs can be pushed and pulled, non-fast-forward pushes are rejected, force-pushes go through.
-- The work record is written into "the executor's workspace"; when the executor isn't on the deliverable's branch (such as running `./loom add` on main), where it's written and whether to refuse hasn't been tried.
+- Resolved (REQ-51): work-record writes and reads resolve by deliverable ID to the deliverable's own worktree — creating it for active deliverables without switching the caller's checkout or claiming, and refusing once the deliverable is finished or archived.
 - Resolving the latest version by tag has to go into the `./loom` wrapper script in the repository; it must be small enough to almost never change, and how long it gets with this added hasn't been written out.
