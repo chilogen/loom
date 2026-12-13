@@ -8,12 +8,12 @@ from dataclasses import dataclass
 
 from ..ledger.base import CONTEXT_ANCHOR, die
 from ..ledger.document import ANCHOR_ANYWHERE_RE, Block, Doc, has_content, named
-from ..ledger.entries import entry_items
+from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
 from ..ledger.orders import active, occupancy_text, read_order
-from ..ledger.work import read_work, rel, work_doc
+from ..ledger.work import read_work, rel, work_anchors, work_doc
 
 CONTEXT_HEADING = f"## Context <!-- @{CONTEXT_ANCHOR} -->"
 
@@ -115,8 +115,14 @@ def named_parts(reg: Registry, pl: Pipeline, d: Doc, names: list[str]) -> str:
     if unknown:
         ids = [it["fields"]["id"] for p in ps if p.doc for e in reg.entries_of(p.doc.kind) if e.prefix and e.anchor == p.anchor
                for it in entry_items(p.doc, e) if it["fields"].get("id")]
+        kept_elsewhere = work_anchors(reg, d.kind)
+        tblocks = [tb for tb in template_blocks(reg, d.kind)
+                   if tb.anchor and tb.anchor not in kept_elsewhere and tb.parent not in kept_elsewhere]
+        addable = list(dict.fromkeys(tb.anchor for n in unknown if (tb := named(tblocks, n))))
+        hint = ("; missing template section — " + ", ".join(f"./loom write {d.id} {a}" for a in addable) + " adds it"
+                if addable else "")
         die(f"{d.id} has no part {' '.join(repr(n) for n in unknown)}; nothing printed. Available sections: {' '.join(p.anchor for p in ps)}; "
-            f"or an entry ID{' (' + ' '.join(ids) + ')' if ids else ''}")
+            f"or an entry ID{' (' + ' '.join(ids) + ')' if ids else ''}{hint}")
     out = []
     for p, rows in picked.values():
         if p.doc is None:
