@@ -15,6 +15,7 @@ Deliverables
   loom add <ID> [<entry> k=v ...]        append entries: numbering, dates and format handled by the script; without an entry name, list the entries available for this kind of deliverable
   loom write <ID> <section> < content           replace a whole section of free text (design, scenarios, body) with what stdin gives; the section is an anchor or heading
   loom resolve <ID>#<entry> ["destination"]     check an entry / write → destination; new --from <ID>#<entry> writes it back automatically
+  loom batch < ops.json                         apply multiple add/write/set/resolve operations (JSON array or NDJSON on stdin) in one atomic ledger commit and push
   loom enter <ID> [--abort]             locate or create the deliverable's workspace (kinds that declare merge; default ../<project>_worktree/<ID>/) and rebase its branch
                                         onto main there; prints the path, never switches the caller's checkout. Every git step is loom's; re-running it carries on
                                         after conflicts are resolved; --abort restores the branch
@@ -65,6 +66,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Implementation of each built-in command: main finds it by cmd_<command-name>, all in loomkit/commands/
 from loomkit.commands.about import cmd_about  # noqa: E402,F401
+from loomkit.commands.batch import cmd_batch  # noqa: E402,F401
 from loomkit.commands.board import cmd_board  # noqa: E402,F401
 from loomkit.commands.check import cmd_check  # noqa: E402,F401
 from loomkit.commands.checkpoint import cmd_checkpoint  # noqa: E402,F401
@@ -146,6 +148,7 @@ def main(argv=None):
     s = sub.add_parser("resolve", help="resolve an entry: check it, or write → destination")
     s.add_argument("ref", metavar="ID#entry")
     s.add_argument("route", nargs="?", help="destination / answer")
+    sub.add_parser("batch", help="apply multiple add/write/set/resolve operations (JSON array or NDJSON on stdin) in one atomic transaction")
     s = sub.add_parser("enter", help="locate or create a deliverable's workspace and bring its branch up to date with main")
     s.add_argument("id")
     s.add_argument("--abort", action="store_true", help="give up a rebase stopped on conflicts: the workspace's branch is restored")
