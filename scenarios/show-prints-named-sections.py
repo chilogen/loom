@@ -32,16 +32,16 @@ def parts(text):
     return out
 
 
-def stored(path, anchor):
-    """The section as the file stores it: the lines after its anchored heading, up to the next one."""
-    lines = Path(path).read_text().splitlines()
+def stored(text, anchor):
+    """The section as stored: the lines after its anchored heading, up to the next one."""
+    lines = text.splitlines()
     i = next(i for i, l in enumerate(lines) if (m := ANCHORED.match(l)) and m.group(1) == anchor)
     j = next((j for j in range(i + 1, len(lines)) if ANCHORED.match(lines[j])), len(lines))
     return "\n".join(lines[i + 1:j]).rstrip("\n")
 
 
-ledger = next(Path(".ledger").rglob("*REQ-1-*.md"))
-work = Path(str(Path.cwd().resolve()) + "_worktree") / "REQ-1/records/REQ-1.md"
+ledger = next(Path(".ledger").rglob("*REQ-1-*.md")).read_text()
+work = git("show", "refs/loom/work/REQ-1:REQ-1.md")
 
 shown = parts(loom("show", "REQ-1", "thoughts", "design", "Q-2", "want"))
 assert [a for a, _ in shown] == ["thoughts", "design", "questions", "want"], shown

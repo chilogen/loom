@@ -91,9 +91,16 @@ def candidate_at(root: Path) -> str:
     return git_output(root, "rev-parse", "HEAD")
 
 
+def _is_record_path(path: str, work_dir: str) -> bool:
+    prefix = f"{work_dir}/"
+    for part in path.split(" -> "):
+        clean = part.strip().strip('"')
+        if clean == work_dir or clean.startswith(prefix):
+            return True
+    return False
+
+
 def dirty_paths(reg, requirement) -> list[str]:
-    allowed = f"{reg.setting('work_records')}/{requirement.id}.md"
-    dirty = []
     result = subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=all"],
         cwd=reg.root,
@@ -101,17 +108,30 @@ def dirty_paths(reg, requirement) -> list[str]:
         text=True,
         check=True,
     )
-    for line in result.stdout.splitlines():
-        path = line[3:].strip('"')
-        if path != allowed:
-            dirty.append(path)
-    return dirty
+    return [line[3:].strip('"') for line in result.stdout.splitlines()]
 
 
 def require_clean_candidate(reg, requirement):
-    dirty = dirty_paths(reg, requirement)
-    if dirty:
-        die("commit the candidate before submitting it; uncommitted paths: " + ", ".join(dirty[:5]))
+    work_dir = str(reg.setting("work_records")).strip("/")
+    record_paths = []
+    other_paths = []
+    for path in dirty_paths(reg, requirement):
+        if _is_record_path(path, work_dir):
+            record_paths.append(path)
+        else:
+            other_paths.append(path)
+    if record_paths and other_paths:
+        die(
+            f"commit or clean the worktree before submitting; uncommitted work record(s): {', '.join(record_paths[:5])}; "
+            f"other uncommitted paths: {', '.join(other_paths[:5])}"
+        )
+    if record_paths:
+        die(
+            f"uncommitted work record(s) in worktree: {', '.join(record_paths[:5])}. "
+            f"Active work records live in refs/loom/work/{requirement.id}; remove or commit stray {work_dir}/ files before submitting"
+        )
+    if other_paths:
+        die("commit the candidate before submitting it; uncommitted paths: " + ", ".join(other_paths[:5]))
 
 
 def dev_verify_command(reg) -> str:

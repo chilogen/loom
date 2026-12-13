@@ -19,6 +19,7 @@ from ..ledger.document import Doc
 from ..ledger.own_branch import branch_name, owns_branch, trunk
 from ..ledger.pipeline import Pipeline
 from ..ledger.registry import Registry
+from ..ledger.work import fetch_work
 from ..ledger.workspace import located, ready, rebasing, workspace
 
 MARKER = re.compile(r"^(<{7}|>{7})( |$)", re.M)
@@ -104,6 +105,7 @@ def enter(reg: Registry, d: Doc) -> Path:
             die(f"the rebase of {branch} onto {into} didn't succeed:\n{(r.stderr or r.stdout).strip()}")
     ready(reg, d, root)
     _rules(reg, root)
+    fetch_work(reg, d)
     new = created and git("rev-parse", branch, cwd=root).stdout == git("rev-parse", into, cwd=root).stdout
     print(f"{d.id}: workspace {root} on {branch}, {'new from' if new else 'up to date with'} {into}")
     return root

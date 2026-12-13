@@ -24,7 +24,7 @@ def part(name):
 for name in ("want", "said", "questions", "design", "scenarios"):
     contains(part(name), "ledger")
 for name in ("thoughts", "changes", "results", "left"):
-    contains(part(name), "records/REQ-1.md")
+    contains(part(name), "refs/loom/work/REQ-1")
 contains(part("said"), "empty")
 contains(part("questions"), "1 entry")
 contains(part("thoughts"), "1 entry")

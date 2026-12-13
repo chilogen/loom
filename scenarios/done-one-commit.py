@@ -29,8 +29,6 @@ for i in range(1, 4):
 e = {"LOOM_ORDER": token, "LOOM_SESSION": "s-2"}
 loom("add", "REQ-1", "thought", "text=render with marked", env=e)
 loom("add", "REQ-1", "change", "text=added three lines to the page", env=e)
-git("add", "-A")
-git("commit", "-q", "-m", "work record")
 base = git("rev-parse", "main").strip()
 loom("set", "REQ-1", "status=done", env=e)
 os.chdir(fw)

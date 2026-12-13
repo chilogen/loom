@@ -16,7 +16,7 @@ write("prototypes/parry/main.gd", "var window = 9\n")
 loom("add", id, "tuning", "change=parry window 6 → 9 frames", "said=too tight, I keep missing it", env=e)
 git("add", "-A")
 git("commit", "-q", "-m", f"[{id}] parry prototype")
-contains(Path(f"records/{id}.md").read_text(), "6 → 9 frames")
+contains(loom("show", id, "tuning"), "6 → 9 frames")
 
 
 def on_main(path):

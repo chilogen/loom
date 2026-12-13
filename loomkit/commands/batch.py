@@ -13,7 +13,7 @@ from ..ledger.branch import replaying
 from ..ledger.own_branch import merge_rule
 from ..ledger.pipeline import Pipeline, parse_kv
 from ..ledger.registry import Registry
-from ..ledger.work import entry_doc, resolve_target, separate
+from ..ledger.work import resolve_target, restore_work, separate, snapshot_work
 from .edit import _add, _resolve, _set, _write
 
 SUPPORTED_OPS = ("add", "write", "set", "resolve")
@@ -119,7 +119,7 @@ def _snap(path: Path, snapshot: dict[Path, bytes | None]):
         snapshot[p] = p.read_bytes() if p.is_file() else None
 
 
-def _restore(snapshot: dict[Path, bytes | None]):
+def _restore(reg: Registry, snapshot: dict[Path, bytes | None], work_snap: dict[str, str]):
     for p, data in snapshot.items():
         if data is None:
             if p.exists():
@@ -127,9 +127,11 @@ def _restore(snapshot: dict[Path, bytes | None]):
         else:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(data)
+    for id_, old_sha in work_snap.items():
+        restore_work(reg, id_, old_sha)
 
 
-def _run_op(reg: Registry, op: dict, snapshot: dict[Path, bytes | None]):
+def _run_op(reg: Registry, op: dict, snapshot: dict[Path, bytes | None], work_snap: dict[str, str]):
     pl = Pipeline(reg)
     kind = op["op"]
     if kind == "add":
@@ -138,7 +140,7 @@ def _run_op(reg: Registry, op: dict, snapshot: dict[Path, bytes | None]):
         if separate(reg, e):
             if replaying():
                 return
-            _snap(entry_doc(reg, d, e).path, snapshot)
+            work_snap.setdefault(d.id, snapshot_work(reg, d.id))
         elif not reg.ledger.enabled:
             _snap(d.path, snapshot)
         _add(reg, argparse.Namespace(id=op["id"], entry=op["entry"], pairs=op["pairs"]))
@@ -165,7 +167,7 @@ def _run_op(reg: Registry, op: dict, snapshot: dict[Path, bytes | None]):
     if target is not d:
         if replaying():
             return
-        _snap(target.path, snapshot)
+        work_snap.setdefault(d.id, snapshot_work(reg, d.id))
     elif not reg.ledger.enabled:
         _snap(d.path, snapshot)
     _resolve(reg, argparse.Namespace(ref=op["ref"], route=op["route"]))
@@ -177,12 +179,14 @@ def cmd_batch(reg: Registry, a):
     if reg.ledger.command:
         reg.ledger.command["stdin"] = raw
     snapshot: dict[Path, bytes | None] = {}
+    work_snap: dict[str, str] = {}
     out_holder: list[str] = []
 
     def _run_batch():
-        if snapshot:
-            _restore(snapshot)
+        if snapshot or work_snap:
+            _restore(reg, snapshot, work_snap)
             snapshot.clear()
+            work_snap.clear()
         buf = io.StringIO()
         idx = 0
         current = None
@@ -190,14 +194,14 @@ def cmd_batch(reg: Registry, a):
             with contextlib.redirect_stdout(buf):
                 for idx, op in enumerate(ops, 1):
                     current = op
-                    _run_op(reg, op, snapshot)
+                    _run_op(reg, op, snapshot, work_snap)
         except SystemExit as exc:
-            _restore(snapshot)
+            _restore(reg, snapshot, work_snap)
             msg = str(exc.code or "").removeprefix("loom: ").strip()
             label = _op_label(current) if current else "batch"
             die(f"batch op #{idx} ({label}): {msg}" if msg else f"batch op #{idx} ({label}) failed")
         except BaseException:
-            _restore(snapshot)
+            _restore(reg, snapshot, work_snap)
             raise
         out_holder[:] = [buf.getvalue()]
 

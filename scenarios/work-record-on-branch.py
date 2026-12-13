@@ -24,26 +24,13 @@ loom(
 )
 refused(git, "grep", "-q", "render with marked", "refs/loom/ledger")
 refused(git, "grep", "-q", "the basis switched from pre to", "refs/loom/ledger")
-assert git("status", "--porcelain").strip()
+assert git("status", "--porcelain") == ""
 
-
-def records():
-    return [
-        p
-        for p in Path(".").rglob("*")
-        if p.is_file()
-        and not any(part in (".git", ".ledger", "scenarios") for part in p.parts)
-        and "render with marked" in p.read_text(errors="replace")
-    ]
-
-
-w = records()
-assert len(w) == 1
-contains(w[0].read_text(), "the basis switched from pre to")
+work = git("show", "refs/loom/work/REQ-1:REQ-1.md")
+contains(work, "render with marked")
+contains(work, "the basis switched from pre to")
 contains(loom("show", "REQ-1", "thoughts"), "render with marked")
-git("add", "-A")
-git("commit", "-q", "-m", "[REQ-1] work record")
 os.chdir(fw)
 assert git("branch", "--show-current").strip() == "main"
-assert not records()
+assert not Path("records/REQ-1.md").exists()
 contains(loom("show", "REQ-1", "design"), "the basis as Markdown")

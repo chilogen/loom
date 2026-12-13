@@ -10,7 +10,7 @@ from ..ledger.entries import entry_items, template_blocks
 from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
-from ..ledger.work import read_work, rel
+from ..ledger.work import read_work, work_location
 
 
 # ---------------------------------------------------------------- export
@@ -23,7 +23,7 @@ def export_doc(reg: Registry, pl: "Pipeline", d: Doc) -> dict:
     w = read_work(reg, d) if reg.ledger.enabled else None
     return {"id": d.id, "kind": d.kind, "title": d.meta.get("title", ""), "status": d.status,
             "path": pl.rel(d.path), "meta": d.meta, "links": links, "blocks": block_tree(reg, d),
-            "work": {"path": rel(reg, w.path), "blocks": block_tree(reg, w)} if w else None}
+            "work": {"path": work_location(reg, d), "blocks": block_tree(reg, w)} if w else None}
 
 
 def block_tree(reg: Registry, d: Doc) -> list[dict]:

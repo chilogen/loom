@@ -9,7 +9,10 @@ The ledger in turn records this commit on main (the merge event, the merged fiel
 """
 from __future__ import annotations
 
+import os
 import subprocess
+import tempfile
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from .base import die, git, is_git, worktree_of
@@ -17,7 +20,7 @@ from .branch import detect_session
 from .document import Doc
 from .own_branch import branch_name, current_branch, exists, merge_rule, trunk
 from .workspace import located
-from .work import record_path
+from .work import cleanup_landed, materialize_text, record_rel
 
 if TYPE_CHECKING:
     from .registry import Registry
@@ -66,9 +69,7 @@ def precheck(reg: "Registry", d: Doc, status: str):
         die(f"{d.id} → {status} verifies and lands the work of its own workspace, and this one isn't on {branch}: "
             + (f"run it in {wt}" if wt else f"first ./loom enter {d.id} (it names the workspace), then run it there")
             + f" (./loom enter {d.id} brings it up to date; then ./loom set {d.id} status={status})")
-    rec = record_path(reg, d.id).relative_to(reg.root).as_posix()
-    dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=all", cwd=reg.root).stdout.splitlines()
-             if l[3:].strip('"') != rec]
+    dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=all", cwd=reg.root).stdout.splitlines()]
     if dirty:
         die(f"{d.id} → {status} needs to squash {branch} into one commit on {into}, but the branch has uncommitted changes: {', '.join(dirty[:5])}. Commit first")
     if git("merge-base", "--is-ancestor", into, branch, cwd=reg.root, check=False).returncode != 0:
@@ -76,14 +77,28 @@ def precheck(reg: "Registry", d: Doc, status: str):
             f"up to date with {into}, then ./loom set {d.id} status={status}")
 
 
+def _inject_into_tree(root: Path, tree: str, rel_path: str, text: str) -> str:
+    """Return a new tree SHA equal to tree with rel_path set to text (overwriting any existing entry)."""
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=root, input=text, capture_output=True, text=True, check=True).stdout.strip()
+    fd, tmp = tempfile.mkstemp(prefix="loom-land-index-")
+    os.close(fd)
+    os.unlink(tmp)
+    env = {**os.environ, "GIT_INDEX_FILE": tmp}
+    try:
+        subprocess.run(["git", "read-tree", tree], cwd=root, env=env, capture_output=True, text=True, check=True)
+        subprocess.run(["git", "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel_path}"],
+                       cwd=root, env=env, capture_output=True, text=True, check=True)
+        return subprocess.run(["git", "write-tree"], cwd=root, env=env, capture_output=True, text=True, check=True).stdout.strip()
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
 def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
-    """Squash branch, checked out here, into one commit with pointers on into (work record included) and delete the branch; returns the new commit on main.
+    """Squash branch, checked out here, into one commit with pointers on into (materializing records/<ID>.md from refs/loom/work/<ID>) and delete the branch; returns the new commit on main.
     The caller records it in the ledger."""
     root = reg.root
-    rec = record_path(reg, d.id)
-    if rec.is_file() and git("status", "--porcelain", "--", str(rec), cwd=root).stdout.strip():
-        git("add", "--", str(rec), cwd=root)
-        git("commit", "-q", "-m", f"[{d.id}] work record", "--", str(rec), cwd=root)
+    work_text = materialize_text(reg, d)
+    rec_rel = record_rel(reg, d.id)
     tree = git("rev-parse", f"{branch}^{{tree}}", cwd=root).stdout.strip()      # the branch sits on main (precheck): its tree is what lands
     msg = message(reg, d)
     there = worktree_of(root, into)
@@ -92,9 +107,16 @@ def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
             die(f"the worktree {there} of {into} has uncommitted changes ({', '.join(l[3:] for l in dirty[:5])}); can't merge into it. "
                 f"Commit or put them away there, then run the same command again")
         git("merge", "--squash", "-q", branch, cwd=there)
+        if work_text is not None:
+            dst = there / rec_rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(work_text, encoding="utf-8")
+            git("add", "-f", "--", rec_rel, cwd=there)
         subprocess.run(["git", "commit", "-q", "--allow-empty", "-F", "-"], cwd=there, input=msg, text=True, check=True)
         sha = git("rev-parse", into, cwd=root).stdout.strip()
     else:
+        if work_text is not None:
+            tree = _inject_into_tree(root, tree, rec_rel, work_text)
         old = git("rev-parse", f"refs/heads/{into}", cwd=root).stdout.strip()
         c = subprocess.run(["git", "commit-tree", tree, "-p", old, "-F", "-"], cwd=root, input=msg,
                            capture_output=True, text=True)
@@ -106,6 +128,7 @@ def land(reg: "Registry", d: Doc, branch: str, into: str) -> str:
     if current_branch(root) == branch:
         git("switch", "-q", "--detach", into, cwd=root)
     git("branch", "-D", branch, cwd=root)
+    cleanup_landed(reg, d)
     print(f"  ✓ {branch} → {into}: one commit {sha[:12]}, branch deleted")
     return sha
 

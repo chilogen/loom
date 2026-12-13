@@ -14,7 +14,7 @@ from ..ledger.merge import due, land, precheck
 from ..ledger.orders import check_token
 from ..ledger.own_branch import archive, merge_rule
 from ..ledger.workspace import completing, retire
-from ..ledger.work import entry_doc, entry_docs, resolve_target, save_entry_doc, work_anchors
+from ..ledger.work import entry_doc, entry_docs, resolve_target, save_entry_doc, separate, work_anchors
 
 
 def cmd_set(reg: Registry, a):
@@ -83,6 +83,12 @@ def cmd_add(reg: Registry, a):
         for e in reg.entries_of(d.kind):
             print(f"  {e.name:<10} {e.label or '':<8} @{e.anchor:<16} {e.line}")
         return
+    if reg.ledger.enabled:
+        d = Pipeline(reg).get(a.id)
+        e = reg.entry(d.kind, a.entry)
+        if separate(reg, e) and not e.blocks:
+            (reg.ledger.before_write or (lambda: None))()
+            return _add(reg, a)
     reg.ledger.write(lambda: _add(reg, a))
 
 
@@ -113,11 +119,10 @@ def _add(reg: Registry, a):
         blocked = pl.get(vals["from"]) if e.blocks and vals.get("from") else None
         if blocked and e.blocks["status"] not in reg.kinds[blocked.kind]["statuses"]:
             die(f"from={blocked.id}: {blocked.kind} has no status {e.blocks['status']}, so it won't be blocked by entries")
-        target = entry_doc(reg, d, e)               # the deliverable in the ledger, or the work record in the executor's workspace (declared by the practice)
+        target = entry_doc(reg, d, e)               # the deliverable in the ledger, or refs/loom/work/<ID> (declared by the practice)
         ref, line = entry_add(target, e, vals)
         save_entry_doc(reg, d, target)
-        where = f"  ({target.path})" if target is not d and not target.path.resolve().is_relative_to(reg.root.resolve()) else ""
-        print((f"{d.id}#{ref}  {line}" if e.prefix else f"{d.id} @{e.anchor}  {line}") + where)
+        print(f"{d.id}#{ref}  {line}" if e.prefix else f"{d.id} @{e.anchor}  {line}")
         if blocked and blocked.status not in reg.kinds[blocked.kind]["terminal"]:
             pl.transition(blocked, {"status": e.blocks["status"], "blocked_reason": f"waiting on {d.id}#{ref} {vals.get('title', '')}".rstrip()})
             print(f"  ↳ {blocked.id} → {e.blocks['status']}")
@@ -140,6 +145,13 @@ def unblock_after(reg: Registry, pl: "Pipeline", d: Doc, entry_id: str):
 
 
 def cmd_resolve(reg: Registry, a):
+    doc_id, _, entry_id = a.ref.partition("#")
+    if reg.ledger.enabled and entry_id:
+        d = Pipeline(reg).get(doc_id)
+        e = next((e for e in reg.entries_of(d.kind) if e.prefix and entry_id.startswith(e.prefix + "-")), None)
+        if e and separate(reg, e) and not any(it["fields"].get("id") == entry_id for it in entry_items(d, e)) and not any(x.blocks for x in reg.entries_of(d.kind)):
+            (reg.ledger.before_write or (lambda: None))()
+            return _resolve(reg, a)
     reg.ledger.write(lambda: _resolve(reg, a))
 
 
@@ -162,8 +174,7 @@ def _resolve(reg: Registry, a):
     target = resolve_target(reg, d, entry_id)
     line = entry_resolve(target, entry_id, route, reg)
     save_entry_doc(reg, d, target)
-    where = f"  ({target.path})" if target is not d and not target.path.resolve().is_relative_to(reg.root.resolve()) else ""
-    print(f"{doc_id}#{entry_id}  {line}{where}")
+    print(f"{doc_id}#{entry_id}  {line}")
     unblock_after(reg, pl, d, entry_id)
 
 

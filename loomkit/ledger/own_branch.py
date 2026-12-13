@@ -58,10 +58,13 @@ def elsewhere(root: Path, branch: str) -> Path | None:
 
 
 def archive(reg: "Registry", d: Doc):
-    """The deliverable ended without merging: its workspace is removed (workspace.retire), its branch moves to refs/loom/archive/<branch> and is deleted.
-    The work stays reachable, out of git branch and git tag."""
+    """The deliverable ended without merging: its active work ref moves to refs/loom/archive/work/<ID>, its workspace is removed (workspace.retire),
+    and its branch moves to refs/loom/archive/<branch> and is deleted. The work stays reachable, out of git branch and git tag."""
+    from .work import cleanup_archived
     from .workspace import retire
     root = reg.root
+    if is_git(root):
+        cleanup_archived(reg, d)
     if not owns_branch(reg, d) or not is_git(root):
         return
     name = branch_name(d)

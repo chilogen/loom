@@ -66,6 +66,7 @@ contains(loom("show", "REQ-1"), "owner: developer")
 # It continues there: loom commands run in the workspace, and what it writes stays there.
 e = {"LOOM_ORDER": order["token"]}
 loom("add", "REQ-1", "thought", "text=render with marked", env=e, cwd=one)
+write(one / "page.txt", "work in one\n")
 assert git("status", "--porcelain", cwd=one).strip()
 assert git("status", "--porcelain") == before
 
@@ -75,7 +76,7 @@ contains(refused(loom, "order", "REQ-1", "--as", "developer"), "already been tak
 again = json.loads(loom("order", "REQ-1", "--as", "developer", "--takeover", env={"LOOM_STALE_AFTER_HOURS": "0"}))
 assert again["workspace"] == str(one) and again["token"] != order["token"]
 contains(refused(loom, "add", "REQ-1", "said", "text=late", env=e, cwd=one), "taken over")
-contains((one / "records/REQ-1.md").read_text(), "render with marked")
+contains(loom("show", "REQ-1", "thoughts"), "render with marked")
 
 # From another requirement's workspace the place is still beside the main checkout.
 two = json.loads(loom("order", "REQ-6", "--as", "developer", cwd=one))

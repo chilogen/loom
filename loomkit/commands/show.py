@@ -13,7 +13,7 @@ from ..ledger.registry import Registry
 from ..ledger.relations import RELATIONS
 from ..ledger.pipeline import Pipeline
 from ..ledger.orders import active, occupancy_text, read_order
-from ..ledger.work import read_work, rel, work_anchors, work_doc
+from ..ledger.work import read_work, work_anchors, work_doc, work_location
 
 CONTEXT_HEADING = f"## Context <!-- @{CONTEXT_ANCHOR} -->"
 
@@ -43,7 +43,8 @@ def parts(reg: Registry, pl: Pipeline, d: Doc) -> tuple[list[Part], list[tuple[s
     out = [Part(b.anchor, b.title, d, b, "ledger" if reg.ledger.enabled else pl.rel(d.path)) for b in d.blocks()]
     if reg.ledger.enabled:
         w = read_work(reg, d) or work_doc(reg, d)
-        out += [Part(b.anchor, b.title, w, b, rel(reg, w.path)) for b in w.blocks()]
+        where = work_location(reg, d)
+        out += [Part(b.anchor, b.title, w, b, where) for b in w.blocks()]
     said = answers(reg, d)
     if said:
         out.append(Part(CONTEXT_ANCHOR, "Context", None, None, "modules " + ", ".join(dict.fromkeys(m for m, _ in said))))

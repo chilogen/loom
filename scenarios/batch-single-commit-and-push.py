@@ -77,7 +77,8 @@ contains(loom("show", "REQ-1"), "traced: yes")
 contains(loom("show", "REQ-2", "said"), "batch note 10")
 assert git("status", "--porcelain") == ""
 assert not Path("records/REQ-1.md").exists()
-assert (one / "records/REQ-1.md").is_file()
+assert not (one / "records/REQ-1.md").exists()
+assert git("rev-parse", "-q", "--verify", "refs/loom/work/REQ-1").strip()
 
 # 2. NDJSON batch including a human gate: single commit + push, and Loom-Event: gate takes precedence.
 write(push_log, "")

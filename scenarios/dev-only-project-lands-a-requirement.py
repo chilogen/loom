@@ -59,7 +59,7 @@ write("page.txt", "page\n")
 git("add", "-A")
 git("commit", "-q", "-m", "[REQ-1] readable page")
 for text in ("one heading per page", "pages gained a heading", "the heading shows offline"):
-    git("grep", "-q", text, "HEAD")
+    git("grep", "-q", text, "refs/loom/work/REQ-1")
 
 base = git("rev-parse", "main").strip()
 loom("set", "REQ-1", "status=done", env=e)
@@ -67,5 +67,7 @@ os.chdir(plain)
 assert git("rev-list", "--count", base + "..main").strip() == "1"
 assert git("log", "-1", "--format=%s", "main").startswith("[REQ-1]")
 assert "page.txt" in git("show", "--name-only", "--format=", "main")
+for text in ("one heading per page", "pages gained a heading", "the heading shows offline"):
+    git("grep", "-q", text, "main")
 contains(loom("show", "REQ-1"), "status: done")
 loom("check")

@@ -16,7 +16,7 @@ This design is about what the ledger and the code each record, and how they poin
 
 The ledger holds: deliverable status, claims and orders, priority, about, human input (wanted, said, open questions), and gates and their basis. Judgments are made on a basis, so the basis (design, scenarios) is in the ledger too. Others act on all of these: claims are locks, judgments let things through, priority sets the order.
 
-How it was made (thoughts, changes, results, left undone) is the work record. It's a file in the code tree, one per deliverable, written in the executor's workspace and travelling with the commits there, reviewed with the code and merged into main with it. Entries are declared by the practice, and whether an entry kind goes into the ledger or the work record is also written in the practice's declaration; the engine writes it where the declaration says, without knowing entry names.
+How it was made (thoughts, changes, results, left undone) is the work record. While a deliverable is active, its work record lives in a per-deliverable git ref `refs/loom/work/<ID>` (outside `refs/heads/` and outside `refs/loom/ledger`, so writing it never dirties the code worktree and never contends with the shared ledger). When the deliverable lands on main, the engine materializes it into `<work_records>/<ID>.md` in the single squash commit on main and deletes the active ref (on drop, it archives to `refs/loom/archive/work/<ID>`). Entries are declared by the practice, and whether an entry kind goes into the ledger or the work record is also written in the practice's declaration; the engine writes it where the declaration says, without knowing entry names.
 
 Test: once something is written down, does someone else need to act on it before it merges into main? If so, it goes into the ledger; if not, into the work record.
 
@@ -83,5 +83,5 @@ Posting only through `./loom`, claiming as the only lock, gates bound to the ver
 ## Not verified
 
 - Whether GitHub's protection rules can cover `refs/loom/*` (block force-push, block deletion). Only tested: custom refs can be pushed and pulled, non-fast-forward pushes are rejected, force-pushes go through.
-- Resolved (REQ-51): work-record writes and reads resolve by deliverable ID to the deliverable's own worktree — creating it for active deliverables without switching the caller's checkout or claiming, and refusing once the deliverable is finished or archived.
+- Resolved (REQ-53, superseding REQ-51): active work records live under per-deliverable refs `refs/loom/work/<ID>` (never creating or dirtying worktrees), sync across machines on `loom ledger sync` and `loom enter`/`order`, materialize into `<work_records>/<ID>.md` on merge to main, archive to `refs/loom/archive/work/<ID>` on drop, and refuse further writes once finished.
 - Resolving the latest version by tag has to go into the `./loom` wrapper script in the repository; it must be small enough to almost never change, and how long it gets with this added hasn't been written out.

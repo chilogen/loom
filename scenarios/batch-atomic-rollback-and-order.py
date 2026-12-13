@@ -27,8 +27,7 @@ old_token = {"LOOM_ORDER": order1["token"]}
 
 # Seed an existing work record in REQ-1 so rollback restores existing content exactly.
 loom("add", "REQ-1", "change", "text=baseline change before batch", env=old_token)
-rec1 = one / "records/REQ-1.md"
-rec1_baseline = rec1.read_bytes()
+rec1_baseline = git("show", "refs/loom/work/REQ-1:REQ-1.md")
 
 # 1. Malformed, empty, unknown-op, and disallowed merge/terminal set inputs fail before touching ledger or remote.
 write(push_log, "")
@@ -53,14 +52,14 @@ contains(err_drop, "loom set")
 
 assert git("rev-parse", "refs/loom/ledger").strip() == head_before
 assert push_log.read_text() == ""
-assert rec1.read_bytes() == rec1_baseline
+assert git("show", "refs/loom/work/REQ-1:REQ-1.md") == rec1_baseline
 
-# 2. Taken-over LOOM_ORDER is rejected up front with zero commits, zero pushes, and untouched worktree.
+# 2. Taken-over LOOM_ORDER is rejected up front with zero commits, zero pushes, and untouched work ref.
 order2 = json.loads(
     loom("order", "REQ-1", "--as", "developer", "--takeover", env={"LOOM_STALE_AFTER_HOURS": "0"})
 )
 new_token = {"LOOM_ORDER": order2["token"]}
-rec1_after_takeover = rec1.read_bytes()
+rec1_after_takeover = git("show", "refs/loom/work/REQ-1:REQ-1.md")
 write(push_log, "")
 head_before = git("rev-parse", "refs/loom/ledger").strip()
 
@@ -75,10 +74,10 @@ stale_err = refused(
 contains(stale_err, "taken over")
 assert git("rev-parse", "refs/loom/ledger").strip() == head_before
 assert push_log.read_text() == ""
-assert rec1.read_bytes() == rec1_after_takeover
+assert git("show", "refs/loom/work/REQ-1:REQ-1.md") == rec1_after_takeover
 absent(loom("show", "REQ-1", "said"), "should not post")
 
-# 3. Mid-batch failure rolls back ledger edits, existing worktree file, and newly created worktree file.
+# 3. Mid-batch failure rolls back ledger edits, existing work ref, and newly created work ref.
 write(push_log, "")
 head_before = git("rev-parse", "refs/loom/ledger").strip()
 failing_ops = [
@@ -95,7 +94,7 @@ absent(fail_out, "rolled back existing work record")
 
 assert git("rev-parse", "refs/loom/ledger").strip() == head_before
 assert push_log.read_text() == ""
-assert rec1.read_bytes() == rec1_after_takeover
-assert not (side / "REQ-2" / "records/REQ-2.md").exists()
+assert git("show", "refs/loom/work/REQ-1:REQ-1.md") == rec1_after_takeover
+refused(git, "rev-parse", "-q", "--verify", "refs/loom/work/REQ-2")
 absent(loom("show", "REQ-1", "said"), "rolled back ledger note")
 absent(loom("show", "REQ-2", "thoughts"), "rolled back new work record")
