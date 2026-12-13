@@ -18,7 +18,7 @@ statuses = ["draft", "pending", "passed", "failed", "unable"]
 terminal = ["passed", "failed", "unable"]
 from_prefixes = ["REQ"]
 required = { pending = ["candidate", "design_basis", "scenarios_basis"] }
-fixed = { pending = ["candidate", "design_basis", "scenarios_basis"] }
+fixed = { draft = ["verify_commit", "verify_command", "verify_exit", "verify_clean", "verify_host", "verify_at"], pending = ["candidate", "design_basis", "scenarios_basis"] }
 claim = { from = ["pending"] }
 done = "passed"
 
@@ -72,4 +72,10 @@ description = "every approved scenario was assessed and at least one could not b
 on = "requirement:done"
 run = "{python} {module}/tools/acceptance.py require-pass"
 description = "independent acceptance passed for the exact current candidate"
+
+[[hooks]]
+on = "dev:verify-reuse"
+run = "{python} {module}/tools/acceptance.py verify-reuse"
+description = "offer a trusted submit-time verify attestation when a passing acceptance matches the exact clean candidate and command"
+quiet = true
 

@@ -7,6 +7,12 @@ from: {{from}}
 candidate:
 design_basis:
 scenarios_basis:
+verify_commit:
+verify_command:
+verify_exit:
+verify_clean:
+verify_host:
+verify_at:
 created: {{date}}
 updated: {{date}}
 ---

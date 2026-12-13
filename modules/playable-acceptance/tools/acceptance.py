@@ -1,10 +1,13 @@
 """Independent playable acceptance of an exact requirement candidate."""
 from __future__ import annotations
 
+import json
 import os
 import re
+import socket
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import loom
@@ -88,7 +91,7 @@ def candidate_at(root: Path) -> str:
     return git_output(root, "rev-parse", "HEAD")
 
 
-def require_clean_candidate(reg, requirement):
+def dirty_paths(reg, requirement) -> list[str]:
     allowed = f"{reg.setting('work_records')}/{requirement.id}.md"
     dirty = []
     result = subprocess.run(
@@ -102,8 +105,54 @@ def require_clean_candidate(reg, requirement):
         path = line[3:].strip('"')
         if path != allowed:
             dirty.append(path)
+    return dirty
+
+
+def require_clean_candidate(reg, requirement):
+    dirty = dirty_paths(reg, requirement)
     if dirty:
         die("commit the candidate before submitting it; uncommitted paths: " + ", ".join(dirty[:5]))
+
+
+def dev_verify_command(reg) -> str:
+    dev_mod = reg.available.get("dev")
+    if not dev_mod:
+        return ""
+    return str(reg.module_config(dev_mod).get("verify", "") or "").strip()
+
+
+def decode_verify_command(raw) -> str:
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError):
+        return ""
+    return value if isinstance(value, str) else ""
+
+
+def run_submit_verify(reg, requirement, candidate: str) -> dict:
+    cmd = dev_verify_command(reg)
+    if not cmd:
+        return {}
+    result = subprocess.run(cmd, shell=True, cwd=reg.root, capture_output=True, text=True)
+    if result.returncode != 0:
+        die(f"acceptance verify failed (`{cmd}`):\n{(result.stdout + result.stderr).strip()}")
+    after = candidate_at(reg.root)
+    if after != candidate:
+        die(f"verify moved HEAD from {candidate[:12]} to {after[:12]}; cannot attest a clean candidate")
+    dirty = dirty_paths(reg, requirement)
+    if dirty:
+        die("verify did not leave a clean candidate worktree; uncommitted paths: " + ", ".join(dirty[:5]))
+    return {
+        "verify_commit": candidate,
+        "verify_command": json.dumps(cmd, ensure_ascii=False),
+        "verify_exit": "0",
+        "verify_clean": "yes",
+        "verify_host": socket.gethostname(),
+        "verify_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
 
 
 def submit(requirement_id: str):
@@ -125,8 +174,10 @@ def submit(requirement_id: str):
     if existing:
         die(f"{existing[-1].id} already awaits independent acceptance of current candidate {candidate[:12]}")
 
+    attestation = run_submit_verify(reg, requirement, candidate)
+
     def write():
-        loom.create(
+        doc = loom.create(
             reg,
             "acceptance",
             f"play {requirement.id} candidate {candidate[:12]}",
@@ -134,6 +185,8 @@ def submit(requirement_id: str):
             sets=[f"candidate={candidate}", f"design_basis={design_basis}", f"scenarios_basis={scenarios_basis}", "status=pending"],
             quiet_hooks=True,
         )
+        if attestation:
+            loom.save_doc(doc, attestation)
 
     reg.ledger.write(write)
 
@@ -161,6 +214,19 @@ def context():
         print("# Confirmed Design\n" + requirement.section("@design").strip() + "\n")
         print("# Approved Scenarios\n" + requirement.section("@scenarios").strip())
         print("\n# Required Scenario References\n" + "\n".join(f"- scenario={ref}" for ref in refs))
+        vcmd = decode_verify_command(doc.meta.get("verify_command"))
+        if (
+            vcmd
+            and str(doc.meta.get("verify_commit") or "") == str(doc.meta.get("candidate") or "")
+            and str(doc.meta.get("verify_exit") or "") == "0"
+            and str(doc.meta.get("verify_clean") or "") == "yes"
+        ):
+            print(
+                f"\n# Verified at submission\n"
+                f"- command: `{vcmd}`\n"
+                f"- commit: {doc.meta.get('verify_commit')}\n"
+                f"- result: passed on clean candidate (reusable at landing if unchanged)"
+            )
         earlier = [a for a in pl.of("acceptance") if requirement.id in a.lst("from") and a.id != doc.id
                    and a.status in ("failed", "unable")]
         if earlier:
@@ -223,6 +289,42 @@ def require_current_pass():
     die(f"independent acceptance is required for current candidate {candidate[:12]}; submit it with ./loom acceptance submit {requirement.id}")
 
 
+def verify_reuse():
+    reg = loom.project()
+    pl = loom.Pipeline(reg)
+    doc = pl.get(os.environ["LOOM_ID"])
+    if doc.kind != "requirement":
+        return
+    cmd = os.environ.get("LOOM_VERIFY_CMD", "").strip()
+    commit = os.environ.get("LOOM_VERIFY_COMMIT", "").strip()
+    if not cmd or not commit:
+        return
+    design_basis = str(doc.meta.get("basis_design") or "")
+    scenarios_basis = str(doc.meta.get("basis_scenarios") or "")
+    if not design_basis or not scenarios_basis:
+        return
+    runs = [a for a in pl.of("acceptance") if doc.id in a.lst("from")]
+    for a in reversed(runs):
+        if (
+            a.status == "passed"
+            and a.meta.get("owner") == "play-acceptor"
+            and str(a.meta.get("candidate") or "") == commit
+            and str(a.meta.get("design_basis") or "") == design_basis
+            and str(a.meta.get("scenarios_basis") or "") == scenarios_basis
+            and str(a.meta.get("verify_commit") or "") == commit
+            and str(a.meta.get("verify_exit") or "") == "0"
+            and str(a.meta.get("verify_clean") or "") == "yes"
+            and decode_verify_command(a.meta.get("verify_command")) == cmd
+        ):
+            print(
+                json.dumps(
+                    {"source": a.id, "commit": commit, "command": cmd, "clean": True, "exit_code": 0},
+                    ensure_ascii=False,
+                )
+            )
+            return
+
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["submit"] and len(args) == 2:
@@ -235,6 +337,8 @@ def main():
         validate_verdict(args[1])
     elif args == ["require-pass"]:
         require_current_pass()
+    elif args == ["verify-reuse"]:
+        verify_reuse()
     else:
         die("usage: ./loom acceptance submit <REQ-ID>")
 

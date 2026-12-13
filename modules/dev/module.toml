@@ -22,6 +22,11 @@ contract = ["reference", "draft", "active", "runner", "approval_preserving_move"
 capability = "scenario"
 required = false
 
+[[hook_points]]
+name = "dev:verify-reuse"
+mode = "answer"
+description = "offer a trusted verification attestation for the exact clean commit and verify command"
+
 [config]
 # What runs for acceptance when a requirement enters "done" or a defect "fixed": set it in loom.toml [module.dev] verify = "<command>".
 # Failure refuses with its output; success records it in "Results". Unset, done goes through and "Results" says no program checked it.

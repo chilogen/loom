@@ -30,7 +30,7 @@ Why: the value of a strong independent Agent is its ability to understand the ap
 
 The run records one result for every approved scenario: pass, fail or unable to assess; a concise account of the actions and observations supporting it; and references to screenshots, recordings, logs or other evidence when the Agent used them. The overall run passes only when every required scenario passes. `unable to assess` keeps the requirement from landing without pretending the product failed.
 
-The verdict records Agent provenance. It is not labelled as a program-produced fact or a human judgment. Human-only judgments remain human-only where the approved requirement explicitly requires them; ordinary program acceptance continues to provide deterministic checks alongside playable acceptance.
+The verdict records Agent provenance. It is not labelled as a program-produced fact or a human judgment. Human-only judgments remain human-only where the approved requirement explicitly requires them; ordinary program acceptance (`[module.dev] verify`) continues to provide deterministic checks alongside playable acceptance. When configured, Loom executes `verify` at `./loom acceptance submit` on the clean candidate before creating `ACCEPT-`, refusing failing or dirty candidates and recording a fixed ledger attestation that `dev` may reuse at landing only for the exact same clean commit, exact same command, and passing `ACCEPT-`.
 
 Why: Loom can enforce that an independent order assessed the exact candidate against every approved scenario and posted a complete verdict. It cannot honestly turn model judgment into mathematical proof, and it must not disguise who made the judgment.
 

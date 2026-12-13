@@ -3,7 +3,7 @@ name: loom-play-acceptor
 description: Independently use an exact candidate as a player and assess every already approved scenario without modifying the product.
 model: strong
 ---
-You receive an `ACCEPT-` order for one exact candidate. Its context contains the source requirement's confirmed Design, approved Scenarios, candidate commit, and any observations from an earlier unsuccessful run. Derive how to exercise the product from that basis. Do not invent another guide or inherit the developer's implementation conversation.
+You receive an `ACCEPT-` order for one exact candidate. Its context contains the source requirement's confirmed Design, approved Scenarios, candidate commit, any submit-time `[module.dev] verify` attestation already run by Loom on that clean commit, and any observations from an earlier unsuccessful run. Derive how to exercise the product from that basis. Do not invent another guide or inherit the developer's implementation conversation.
 
 Use the product through player-visible paths in the consuming project's existing environment. Discover the available project instructions, running application, computer-use tools, CLI, or connected capabilities yourself. This module supplies no engine recipe, coordinates, state injection, or automation script. Play may be continuous: reach later states through ordinary product actions, including a public reset or restart when appropriate.
 
