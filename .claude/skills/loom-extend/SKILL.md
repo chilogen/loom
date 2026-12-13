@@ -14,7 +14,7 @@ The human only says what they want and signs off on the result; you write the mo
 ```
 project/extensions/<name>/      enabled by existing; after changing, ./loom sync, then ./loom check
 ├── module.toml          required
-├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better)
+├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better; never put rule-local numeric thresholds or coding constraints here)
 ├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human, so it stays in the human's own conversation): output by ./loom role, then translated by adapters (Claude: .claude/agents/). A role of the same name as one an earlier module declares continues it: its body is appended, the earlier frontmatter holds
 ├── skills/<name>/SKILL.md optional: guide loom-<name>: output by ./loom guide (other files in the directory via ./loom guide <name> <file>), then translated by adapters (Claude: .claude/skills/)
 ├── harnesses/<name>.py    optional: harness adapter; DETECT = [env vars], SESSION = "env var", outputs(roles, flows) -> {path: bytes}; loom.toml harnesses = [...] selects generated files, not source detection
@@ -28,8 +28,9 @@ project/extensions/<name>/      enabled by existing; after changing, ./loom sync
 ```toml
 name = "levels"               # same as the directory name
 version = "0.1.0"
-summary = "one sentence: appears in AGENTS.md and ./loom modules"
+summary = "one sentence: appears in AGENTS.md and ./loom modules (never include rule-local numeric thresholds or coding constraints)"
 requires = ["core"]
+agents_md = false             # optional, top-level boolean: omit this module from AGENTS.md (pure jitr-rule modules with only rules/*.md are omitted automatically unless agents_md = true)
 gitignore = ["build/"]        # top-level key, written before any [...]: written into the .gitignore's managed block
 human_fields = ["signed_by"]  # optional, top-level key: fields only humans may fill, beyond gates
 reconcile = """
@@ -166,7 +167,7 @@ In scripts, after `import loom`, only these can be used:
 - Others: `loom.die` `loom.git` `loom.is_git` `loom.read_lock` `loom.today` `loom.actor` `loom.write_gitignore_block` `loom.guard_main` `loom.trunk_of(reg)` (the branch work lands on) `loom.filled` `loom.outdated` (a gate's judgment made / gone stale).
 
 ## Rules
-Before writing, run `jitr guide` and follow it. Rule files can use assembly-time placeholders: `{{cfg.<key>}}`, `{{gate_fields}}`, `{{include:<path under rules/>}}`, with filters `|py` (Python literal) and `|alt` (regex alternation). When a judgment must read runtime state such as the ledger, call out to a `hidden` command implemented with `loom.guard_main({"name": function}, "name")` (exceptions and die become exit code 2: delivered anyway, not blocked).
+Before writing, run `jitr guide` and follow it. Rule files can use assembly-time placeholders: `{{cfg.<key>}}`, `{{gate_fields}}`, `{{include:<path under rules/>}}`, with filters `|py` (Python literal) and `|alt` (regex alternation). Pure `jitr`-rule modules (only `rules/*.md`, with no other AGENTS-facing surface) are omitted from global `AGENTS.md` by default so local thresholds never leak to every session; set `agents_md = true` or `agents_md = false` in `module.toml` to override. Keep rule-local numeric thresholds in `rules/*.md` and `[config]`, never in `module.toml` `summary` or `AGENTS.snippet.md`. When a judgment must read runtime state such as the ledger, call out to a `hidden` command implemented with `loom.guard_main({"name": function}, "name")` (exceptions and die become exit code 2: delivered anyway, not blocked).
 
 ## Wrapping up
 `./loom sync` → `./loom check` → walk through the real flow with the new capability and show the human the result. For capabilities proven general, suggest the human open a snag (`./loom new snag`) for upstream Loom.

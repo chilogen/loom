@@ -66,6 +66,26 @@ def wrapper() -> bytes:
     return WRAPPER.format(header=GENERATED_HEADER).encode()
 
 
+def _include_in_agents_md(reg: Registry, m) -> bool:
+    """Whether an enabled module appears in AGENTS.md: explicit agents_md=true/false wins; otherwise pure jitr-rule modules stay out so local rule thresholds don't leak globally."""
+    if "agents_md" in m.data:
+        val = m.data["agents_md"]
+        if not isinstance(val, bool):
+            die(f"{m.dir / 'module.toml'}: agents_md must be true or false (got {val!r})")
+        return val
+    has_surface = bool(
+        m.data.get("kinds")
+        or m.agents()
+        or m.skills()
+        or any(g["module"] == m.name for g in reg.gates)
+        or any(not c.get("hidden") for c in m.data.get("commands", []))
+        or m.data.get("hooks")
+        or (m.dir / "AGENTS.base.md").is_file()
+        or (m.dir / "AGENTS.snippet.md").is_file()
+    )
+    return has_surface or not m.rules()
+
+
 def build_agents_md(reg: Registry) -> str:
     root = reg.root
     bases = [m for m in reg.enabled if (m.dir / "AGENTS.base.md").is_file()]
@@ -76,6 +96,8 @@ def build_agents_md(reg: Registry) -> str:
              "## Enabled capability modules", "",
              "The following capabilities are provided by enabled modules and project extensions in `project/extensions/`. Run `./loom modules` to see all available modules.", ""]
     for m in reg.enabled:
+        if not _include_in_agents_md(reg, m):
+            continue
         parts.append(f"### {m.name} — {m.summary}")
         lines = []
         kinds = [f"{k['prefix']} ({k['name']})" for k in m.data.get("kinds", [])]

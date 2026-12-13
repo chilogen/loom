@@ -4,4 +4,4 @@ units: {}
 packs:
     loom:
         source: loom
-        hash: sha256:b1ecb67c3de5a78c32a96d253122d865ba1eebd89c435f575ac3495665f2c68b
+        hash: sha256:6c10fdfe1295ef277f86b4089a83bb6f85c97141b21484bc368c6eb4914e4c12
