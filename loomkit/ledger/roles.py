@@ -20,6 +20,7 @@ class Role:
     module: str
     model: str = "balanced"    # default model tier (frontmatter model); projects change it in loom.toml [roles.<role>]
     interactive: bool = False  # needs live interaction with a human (frontmatter interactive): done in the human's own conversation, not handed to another session
+    session: str = ""          # fresh requires a separate conversation with no inherited history
 
 
 @dataclass
@@ -46,7 +47,7 @@ def _front(text: str) -> tuple[dict, str]:
     return meta, body.lstrip("\n")
 
 
-LOOM_KEYS = ("model", "interactive")     # keys in role frontmatter only for ./loom: not written into each harness's generated files
+LOOM_KEYS = ("model", "interactive", "session")     # keys in role frontmatter only for ./loom: not written into each harness's generated files
 
 
 def _rename(text: str, name: str) -> str:
@@ -69,8 +70,12 @@ def roles(reg) -> list[Role]:
                 fm, _ = split_front(r.text)
                 r.text = r.body if fm is None else "---\n" + "".join(l + "\n" for l in fm) + "---\n" + r.body
                 continue
+            interactive = meta.get("interactive", "").strip() == "true"
+            session = meta.get("session", "").strip()
+            if session and (session != "fresh" or interactive):
+                die(f"{p}: session may only be fresh, and only on a non-interactive role")
             out[name] = Role(name, meta.get("description", ""), body, _rename(text, name), m.name,
-                             meta.get("model", "").strip() or "balanced", meta.get("interactive", "").strip() == "true")
+                             meta.get("model", "").strip() or "balanced", interactive, session)
     if "loom-developer" in out:
         role = out["loom-developer"]
         role.body = f"{role.body.rstrip()}\n\n{reg.activation.scenario_guidance()}\n"

@@ -1,0 +1,15 @@
+name = "profiles"
+version = "0.1.0"
+summary = "saved assignments for Loom roles"
+requires = ["core"]
+docs = ["README.md"]
+
+[[commands]]
+name = "profile"
+run = "{python} {module}/tools/profiles.py"
+description = "Before delegating, follow the human’s assignments and use ./loom profile with ./loom guide for saved choices. Assigned workers take their role and ID directly."
+
+[[hooks]]
+on = "check"
+run = "{python} {module}/tools/profiles.py"
+description = "validate project/profiles/*.toml"

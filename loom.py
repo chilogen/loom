@@ -37,7 +37,7 @@ shared ledger (a history under refs/loom/ in git, written only by ./loom; .ledge
   loom ledger init|sync|status|path|snapshot    snapshot: re-export the .ledger/ snapshot
 
 Roles and guides (usable by any harness; Claude Code also has .claude/agents and /loom)
-  loom role [name]                      role description: handing to a role = opening a new Agent session with only the role description and ID
+  loom role [name]                      role description and session policy (see loom guide for handoff)
   loom guide [name [file]] [--list]     guides; without a name, the entry guide (/loom in Claude Code)
 
 Capability modules
@@ -103,6 +103,9 @@ from loomkit.ledger.claim import idle_text, last_activity, stale_after  # noqa: 
 from loomkit.ledger.document import has_content, load_doc, parse_blocks, save_doc, strip_comments  # noqa: E402,F401
 from loomkit.ledger.gates import filled, outdated  # noqa: E402,F401
 from loomkit.ledger.entries import ID_LIKE_RE, entry_add, entry_items, entry_resolve, template_blocks  # noqa: E402,F401
+from loomkit.ledger.harness import handoff_guides  # noqa: E402,F401
+from loomkit.ledger.identity import detect_harness  # noqa: E402,F401
+from loomkit.ledger.roles import flows, roles  # noqa: E402,F401
 from loomkit.ledger.merge import pointers  # noqa: E402,F401
 from loomkit.ledger.pipeline import Pipeline  # noqa: E402,F401
 from loomkit.ledger.registry import Registry  # noqa: E402

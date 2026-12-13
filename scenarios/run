@@ -53,6 +53,7 @@ def main():
         for key in ('LOOM_ORDER','LOOM_ID','LOOM_DOC','LOOM_ENGINE','LOOM_VERSION','LOOM_COMMIT',
                     'LOOM_HARNESS','LOOM_SESSION','LOOM_AGENT','LOOM_GATE_BY','LOOM_BY_HAND',
                     'CLAUDECODE','CLAUDE_CODE_SESSION_ID','CODEX_THREAD_ID',
+                    'ANTIGRAVITY_AGENT','ANTIGRAVITY_CONVERSATION_ID',
                     # Acceptance reaches nothing outside the machine: no model keys, so jitr asks no remote model.
                     'TYPESAFE_API_KEY','OPENAI_API_KEY'):
             env.pop(key,None)

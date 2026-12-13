@@ -4,7 +4,11 @@ description: The single entry to Loom — see where things stand and who should 
 ---
 First run `./loom next`, then branch by argument. Keep the conversation with the human short, in their language; what the human needs to decide always goes first.
 
-"Hand to `loom-<role>`" = open a new Agent session with only the role and ID — do not attach or restate extra coding constraints, numeric thresholds, or local rule details in the dispatch prompt (the worker gets its role and scope from `./loom order`, its task context from the deliverable, and local rules from jitr at the moment of acting): if the harness has sub-Agents, dispatch one; otherwise open a new session; failing both, hand it to a human. The new session's first step is taking the order: `./loom order <ID> --as <role>` outputs the role description, context, the scope to write, a token (taking an order is claiming) and, for work that has a branch of its own, the `workspace` Loom prepared for it; after that it continues in that workspace (files, commits and `./loom` all there), and each of its write commands carries `LOOM_ORDER=<token>`.
+**Hand to `loom-<role>`** with only the role and ID. Do not add coding constraints, thresholds or local rules. Follow the human’s harness, model and session choice for this task, and consult saved assignments if enabled before delegating. Check `./loom role <role>` first. Interactive roles stay here. Fresh sessions inherit no conversation history.
+
+Prefer a native child when it fits, otherwise start the target in the project (see `./loom guide loom harnesses/codex.md` or `harnesses/antigravity.md`). Resume only the exact conversation for this project, work, role and harness. Only `resume-or-new` allows a fresh start if that conversation is missing. Report unavailable choices without substituting. If no delegation is possible, return the work to the human.
+
+**Given a role and ID?** Take it directly with `./loom order <ID> --as <role>`, or continue your own order. Work in its `workspace`, prefix writes with `LOOM_ORDER=<token>` and follow the current deliverable. A new session grants no takeover rights.
 
 ## No arguments: report
 1. `./loom next` and `./loom check`.
@@ -33,7 +37,7 @@ First search the shared ledger with `./loom about <words…>` and inspect its ra
 Refining it here in conversation (its design, its scenarios): `./loom enter <ID>` first: it prints the requirement's workspace (its own worktree, on its own branch). Write its files there, not in the checkout you're standing in.
 
 ## A requirement's ID: move it forward
-Work per `./loom role developer`: take the order (`./loom order <ID> --as developer`), record the mechanical blast radius in its Trace section (`./loom trace <paths>` for historical deliverables plus a repo-wide reference scan across production code, tests, and config/script/asset files for any breaking change, then `traced=yes`), and write the Design (core architecture, contracts, and user-facing/system entrypoints — not an exhaustive file list) and Scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place and the trace done it goes to building, and it reaches done only when the project's acceptance passes.
+Hand to `loom-developer`. The developer follows `./loom role developer` to take the order (`./loom order <ID> --as developer`), record the mechanical blast radius in its Trace section (`./loom trace <paths>` for historical deliverables plus a repo-wide reference scan across production code, tests, and config/script/asset files for any breaking change, then `traced=yes`), and write the Design (core architecture, contracts, and user-facing/system entrypoints — not an exhaustive file list) and Scenarios, stopping after each to show a human; the human confirms on the `./loom open` page, or says it in conversation and you post it by proxy. With both in place and the trace done it goes to building, and it reaches done only when the project's acceptance passes.
 
 ## Dropping a requirement
 Only a human decides it: `LOOM_GATE_BY=<human> ./loom set <ID> status=dropped decided_by=<human>`.

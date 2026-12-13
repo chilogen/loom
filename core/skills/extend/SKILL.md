@@ -15,9 +15,9 @@ The human only says what they want and signs off on the result; you write the mo
 project/extensions/<name>/      enabled by existing; after changing, ./loom sync, then ./loom check
 ├── module.toml          required
 ├── AGENTS.snippet.md    optional: spliced into AGENTS.md (every session reads it, the shorter the better; never put rule-local numeric thresholds or coding constraints here)
-├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and interactive: true meaning it needs live interaction with a human, so it stays in the human's own conversation): output by ./loom role, then translated by adapters (Claude: .claude/agents/). A role of the same name as one an earlier module declares continues it: its body is appended, the earlier frontmatter holds
+├── agents/*.md          optional: role loom-<file-name> (frontmatter name / description; you may also write model: strong|balanced|fast as the default model tier, and either interactive: true to stay with the human or session: fresh for an isolated worker): output by ./loom role, then translated by adapters (Claude: .claude/agents/). A role of the same name as one an earlier module declares continues it: its body is appended, the earlier frontmatter holds
 ├── skills/<name>/SKILL.md optional: guide loom-<name>: output by ./loom guide (other files in the directory via ./loom guide <name> <file>), then translated by adapters (Claude: .claude/skills/)
-├── harnesses/<name>.py    optional: harness adapter; DETECT = [env vars], SESSION = "env var", outputs(roles, flows) -> {path: bytes}; loom.toml harnesses = [...] selects generated files, not source detection
+├── harnesses/<name>.py    optional: harness adapter; DETECT = [env vars], SESSION = "env var", optional HANDOFF = "harnesses/<name>.md" pointing to model, fresh start and resume help in skills/loom/, outputs(roles, flows) -> {path: bytes}; loom.toml harnesses = [...] selects generated files, not source detection
 ├── rules/*.md           optional: jitr judgment units → rules pack .jitr/loom/ (format: jitr guide)
 ├── templates/*.md       optional: deliverable templates
 ├── tools/               optional: scripts for hooks and commands

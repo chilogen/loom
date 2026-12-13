@@ -5,15 +5,21 @@ from ..ledger.base import die
 from ..ledger.roles import flows, pick, roles
 
 
+def session_note(role):
+    if role.interactive:
+        return " [interactive, stays in the human's conversation]"
+    return f" [session: {role.session}]" if role.session else ""
+
+
 def cmd_role(reg, a):
     rs = roles(reg)
     if not a.name:
         for r in rs:
-            print(f"  {r.name:<24} {r.description}")
-        print("\n./loom role <name> outputs the role description. Handing to a role = opening a new Agent session with only the role description and ID.")
+            print(f"  {r.name:<24} {r.description}{session_note(r)}")
+        print("\n./loom role <name> outputs the role description. See ./loom guide for handoff.")
         return
     r = pick(rs, a.name, "role", "role")
-    print(f"# Role {r.name}\n\n> {r.description}\n\n{r.body.rstrip()}")
+    print(f"# Role {r.name}{session_note(r)}\n\n> {r.description}\n\n{r.body.rstrip()}")
 
 
 def cmd_guide(reg, a):
