@@ -30,6 +30,7 @@ Rules currently in place (generated from rule files by `./loom sync`):
 - `loom.ledger-cli`: Status, creation and gate fields go through loom; the snapshot isn't edited
 - `loom.ledger-shell`: Don't edit deliverables in the ledger directly with the shell; use loom commands
 - `loom.rule-placement`: Write each constraint once — a rule if it has a trigger moment, else in md
+- `dev.trace-breaking-scan`: Scan repo-wide references for breaking changes in Trace
 - `loom-dev.delivered-sources`: Project Agents can't read module docs — put what they need in generated sources
 - `loom-dev.design-doc`: Design docs state only essential principles and why — structure, end state
 - `loom-dev.engine-file-length`: The engine's Python files must not exceed 300 lines

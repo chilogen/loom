@@ -29,10 +29,10 @@ updated: {{date}}
 ## Open questions <!-- @questions -->
 
 ## Trace <!-- @trace -->
-<!-- Before designing: the existing files this requirement expects to modify or remove (or "greenfield" if none), what ./loom trace <paths> returned for them (follow pre-refactor paths when a traced deliverable moved or split them), and for each active deliverable found (./loom show <OLD-ID> design scenarios): compatible, conflicting, superseded, or an open question. Then ./loom set <ID> traced=yes; building waits on both. -->
+<!-- Before designing (and updated if Design introduces new breaking changes): (1) the existing files this requirement expects to modify or remove (or "greenfield" if none), what ./loom trace <paths> returned for them (follow pre-refactor paths when a traced deliverable moved or split them), and for each active deliverable found (./loom show <OLD-ID> design scenarios): compatible, conflicting, superseded, or an open question; (2) for any breaking change (deletion, rename, signature/visibility/contract change, or data/storage/config schema change), a repo-wide reference scan across production code, tests, and config/script/asset files recording the affected blast radius (or note that no breaking change is introduced). Then ./loom set <ID> traced=yes; building waits on both. -->
 
 ## Design <!-- @design -->
-<!-- The principles that decide the essence and their why, or pointers to the sections of a longer design document. What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
+<!-- The principles, core architecture, contracts and their why, trade-offs, and user-facing/system entrypoints (or pointers to the sections of a longer design document) — not an exhaustive file-change list (which belongs in Trace). What the human confirms is this section as it was at the time; if it changes, it must be confirmed again. -->
 
 ## Scenarios <!-- @scenarios -->
 <!-- The scenarios accepting it, in the form this project's resolved scenario contract accepts: one per line, each by its stable reference, with one sentence on the behavior it guards. What the human approves is this section as it was at the time. -->

@@ -2,6 +2,7 @@
 .claude/skills/loom-extend/SKILL.md
 .claude/skills/loom/SKILL.md
 .jitr/loom/pack.yaml
+.jitr/loom/units/dev.trace-breaking-scan.md
 .jitr/loom/units/loom-dev.delivered-sources.md
 .jitr/loom/units/loom-dev.design-doc.md
 .jitr/loom/units/loom-dev.engine-file-length.md

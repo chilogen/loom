@@ -44,6 +44,7 @@ The following capabilities are provided by enabled modules and project extension
 - Deliverables: REQ (requirement)
 - Roles (`./loom role <name>`): `loom-developer`
 - Guides (`./loom guide <name>`): `loom`
+- Rules: 1, delivered automatically by jitr at the relevant moments (`.jitr/loom/`)
 - **Confirm design** (human gate): requirement `wanted → building` — Is this design right?
 - **Approve scenarios** (human gate): requirement `wanted → building` — Accept against these scenarios — right?
 - **Approve guarding scenario** (human gate): defect `open → fixing` — Does this guard what the cited requirement already says?
